@@ -83,5 +83,5 @@ difference in the learned algorithm.
 - Environment: [`env/requirements.txt`](env/requirements.txt) (Python 3.12.16); [`results/environment.json`](results/environment.json)
 - Results: [`results/`](results/)
 - Logs: [`logs/`](logs/) (all driver attempts, failed ones included, and per-run train logs)
-- Agent trace: _TBD (ML Intern "Publish Trace")_
+- Agent trace: [chans/neurips26-repro-traces · f5a3b010.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/f5a3b010.jsonl) (full ML Intern session, tool calls included)
 - HF Space: https://huggingface.co/spaces/chans/neurips26-repro-2605.05755
