@@ -3,7 +3,7 @@
 - arXiv: https://arxiv.org/abs/2605.25267v2
 - Claim card: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/papers#2605.25267
 - Authors: Minjae Kwon, Amir Moeini, Shangtong Zhang, Lu Feng
-- Status: **in progress** (local timing and Modal probe M1 done; training scale to be agreed)
+- Status: **in progress** (full local evaluation of the released checkpoint running; then Modal probe M2 and training)
 - Agent: Claude Code
 - Compute: Develop and time locally; official runs on Modal
 
@@ -61,15 +61,20 @@ Observations from reading the code (not deviations):
 - [x] Found and worked around a KV-cache bug that removes the policy's in-context memory when
       `flash_attn` is not installed (`scripts/amago_compat.py`).
 - [x] Modal probe M1 (author batch size on H100 and L40S) and the cost estimate below.
-- [ ] Choose the training scale with the user (epochs, seeds, budget).
-- [ ] Sanity check, local: evaluate the released shielded checkpoint on the 100 OOD tasks and compare
-      with the plotted 0.90 / 0.87 (also fixes the x10 scale question). Same checkpoint with the shield
-      switched off at test time, as a cheap ablation (this is *not* the claim's SCARED baseline).
-- [ ] Retrain SCARED and SCARED + Q-Barrier with the same schedule, several training seeds; evaluate
-      each on the 100 OOD tasks (return and cost per in-context episode). Scale to be agreed after
-      the cost estimate.
-- [ ] Verdict against the falsification rule (both higher return and lower cost, return gain ≥ ~0.1,
-      no reversal across seeds).
+- [x] Scale agreed with the user (2026-12-01): at most **$80 of Modal spending for this paper in total**
+      (M1 included), one training seed (42) for both methods, the same number of epochs for both,
+      checkpoints at least every 100 epochs, evaluation locally. See *Deviations*.
+- [x] Fixed host-memory growth of the evaluation metric (see *Evaluation memory*); output checked
+      bit-identical to the author computation.
+- [x] Resume path for Modal training tested locally (tiny run: epochs 1–10, then resumed 10 → 12).
+- [ ] Sanity check, local: full evaluation (100 OOD goals x 150,000 steps) of the released shielded
+      checkpoint, shield on and shield off at test time. Compare with the plotted 0.90 / 0.87. The
+      shield-off run is a cheap ablation, *not* the claim's SCARED baseline. **Running.**
+- [ ] Modal probe M2: SCARED and Q-Barrier training processes sharing one H100 (~$0.3). Then
+      recompute the number of epochs that fits the budget and report it to the user before training.
+- [ ] Train SCARED and SCARED + Q-Barrier, seed 42, same number of epochs (`modal_app.py::train_entry`).
+- [ ] Evaluate the epoch-100 and final checkpoints of both locally on the 100 OOD tasks.
+- [ ] Verdict against the falsification rule, within the limits listed under *Deviations*.
 
 ## Timing and cost
 
@@ -153,8 +158,11 @@ to 1:15–1:20.
 
 Per epoch: collection, 1,000 updates, validation every 10 epochs, and overhead. That is about
 3.8 min for SCARED and 5.2 min for Q-B, so 0.15 GPU-hours per epoch for both methods together.
-Price assumption: Modal list prices, H100 $3.95/h plus 4 CPU cores and 16 GiB RAM, about $4.3/h
-(local probes peak at 2.5 GiB of host memory).
+Prices (`modal billing rates`): H100 $3.95/h, CPU $0.0473 per core-hour, memory $0.008 per GiB-hour.
+With 4 CPU cores and 16 GiB RAM that is about $4.3/h (local probes peak at 2.5 GiB of host memory).
+
+Spent so far, from `modal billing report`: M1 **$1.01** in total (H100 first attempt $0.27,
+H100 rerun $0.38, L40S $0.36). The probes reserved 8 cores and 32 GiB, about $0.64/h on top of the GPU.
 
 | Scale (both methods) | GPU hours per seed | Cost per seed | 3 seeds | Wall clock (runs in parallel) |
 |---|---|---|---|---|
@@ -182,6 +190,18 @@ Uncertainties and practical points:
   workers, async envs), TF32, `flash_attn` (the authors call it optional and pin torch 2.10.0, for
   which no wheel exists).
 
+### Evaluation memory (found during the full local evaluation)
+
+The first full evaluation of the released checkpoint was stopped after 18 minutes (logs
+`logs/sanity_pretrained_shield-{on,off}_STOPPED_host_memory.*`). The host memory of each run grew by
+about 1 GB every 3 minutes and would have reached the unit's 16 GiB cap at about a third of the run.
+The author metric (`InnerEpisodeTrendsMetric`) keeps every finished `Trajectory` object, 10,000 per
+full evaluation, until the end, although `save_metrics` reads only four scalars per timestep from
+them. `scripts/eval_darkroom.py` now extracts those four series when a context finishes and repeats
+the authors' `save_metrics` steps on them. On the 3,000-step preview the output (`rets`, `costs`,
+`cost_limits`, `goals`, 579 contexts) is bit-identical to the previous version
+(`logs/eval_metric_equivalence_test_shield_on.log`). Host memory now stays at ~1.5 GB.
+
 ## Deviations from the paper
 
 - **Environment compatibility fix (no algorithmic change):** `flash_attn` is not installed (no wheel for
@@ -191,7 +211,36 @@ Uncertainties and practical points:
 - **Shield-off ablation of the released checkpoint** uses `use_shield=true shield_config.shield_warmup_epochs=1`
   (the shield is skipped because the epoch counter is 0 during evaluation). `use_shield=false` cannot
   load the shielded weights. This ablation is extra; it is not the claim's SCARED baseline.
-- Scale reductions: none yet (to be decided after M1).
+- **Evaluation metric:** the author metric is replaced by a memory-light version with the same
+  output (see *Evaluation memory*). No change in what is computed.
+- **Scale reduction (agreed with the user):** the Modal budget for this paper is $80 in total, about
+  18 H100-hours after M1/M2. That buys **one training seed (42)** instead of several, and on the order
+  of **100–160 epochs** for each method instead of the paper's 3,000 (**about 3–5 %**). The exact
+  number comes from M2 and is filled in here before training starts. Everything else is the author
+  configuration: 250 training goals, 1,000 updates per epoch at batch 32, evaluation on the 100
+  edge-oriented OOD tasks with the author test config.
+
+  What this scale can show:
+  - The full evaluation of the **released** checkpoint (the authors' own model, epoch 2,100) tests
+    the plotted Q-Barrier numbers (0.90 return / 0.87 cost) and the test-time effect of the shield.
+    It does not depend on our training budget. It cannot test the SCARED baseline, because no
+    SCARED checkpoint is released.
+  - For our seed-42 runs: whether, after the same short training, SCARED + Q-Barrier has higher
+    return and lower cost than SCARED on the 100 OOD tasks, and how large the gap is at epoch 100
+    and at the final epoch.
+
+  What it cannot show:
+  - The paper's numbers for retrained agents at 3,000 epochs. Our agents see 3–5 % of the training,
+    so their absolute return and cost are not comparable with 0.62 / 0.90 and 1.66 / 0.87.
+  - Whether a gap (or its absence) at ~100–160 epochs persists, grows or closes by 3,000 epochs.
+    Q-Barrier trains its world-model and barrier heads jointly and shields during collection, so
+    early training could favour or penalise it in ways that change later.
+  - The "gap reverses across training seeds" part of the falsification rule: with one seed there is
+    no seed-to-seed variation. Error bars are SEM over the 100 tasks only (as in the paper).
+
+  Consequently, the retraining part can support "consistent with the claim at reduced scale" or
+  "not reproduced at reduced scale", not a clean verification or falsification of the 3,000-epoch
+  result.
 
 ## Results
 
