@@ -3,7 +3,7 @@
 - arXiv: https://arxiv.org/abs/2605.25267v2
 - Claim card: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/papers#2605.25267
 - Authors: Minjae Kwon, Amir Moeini, Shangtong Zhang, Lu Feng
-- Status: **in progress** (local timing done; Modal probe pending approval)
+- Status: **in progress** (local timing and Modal probe M1 done; training scale to be agreed)
 - Agent: Claude Code
 - Compute: Develop and time locally; official runs on Modal
 
@@ -60,7 +60,8 @@ Observations from reading the code (not deviations):
 - [x] Local timing probes T0–T3 under the GPU memory rules (see *Timing and cost*).
 - [x] Found and worked around a KV-cache bug that removes the policy's in-context memory when
       `flash_attn` is not installed (`scripts/amago_compat.py`).
-- [ ] Modal probe M1 (full batch on H100 and maybe L40S), then a final cost estimate and choice of scale.
+- [x] Modal probe M1 (author batch size on H100 and L40S) and the cost estimate below.
+- [ ] Choose the training scale with the user (epochs, seeds, budget).
 - [ ] Sanity check, local: evaluate the released shielded checkpoint on the 100 OOD tasks and compare
       with the plotted 0.90 / 0.87 (also fixes the x10 scale question). Same checkpoint with the shield
       switched off at test time, as a cheap ablation (this is *not* the claim's SCARED baseline).
@@ -121,38 +122,65 @@ no test-time difference for this checkpoint. Both are previews; the full 150,000
 decides. The bug also made collection slower (a 2.3 GB cache copy per step): epoch 1 went from 1:43
 to 1:15–1:20.
 
-### Cost estimate (preliminary; to be replaced by Modal probe M1)
+### Modal probe M1 (done, 2026-12-01)
 
-Per epoch with the author schedule (collection + 1,000 updates at batch 32 + validation every 10 epochs):
+`modal run modal_app.py::m1 --gpu <GPU>`: author config with the cache fix, one collection epoch
+(250 actors x 1,500 steps), then 200 updates at the author batch size of 32. One container per method
+(24 CPUs visible, Python 3.10, torch 2.10.0+cu128, no `flash_attn`). Logs and memory traces:
+`logs/modal_m1_*`. Package freeze of the image: `env/freeze-x86_64-modal.txt`.
 
-| | SCARED | SCARED + Q-Barrier |
-|---|---|---|
-| Local GB10 (measured / extrapolated) | ~1.3 + 13 ≈ 15 min | ~1.4 + 24 ≈ 26 min |
-| 3,000 epochs locally | ~750 h | ~1,300 h |
+| | H100 SCARED | H100 Q-B | L40S SCARED | L40S Q-B |
+|---|---|---|---|---|
+| Collection, 1 epoch | 48 s | 51 s | 61 s | 81 s |
+| Update at batch 32 (steps 50–200) | 0.173 s/step | 0.253 s/step | 0.32 s/step | 0.53 s/step |
+| Peak GPU memory (nvidia-smi, incl. allocator cache) | 29 GB | 37 GB | 29 GB | 37 GB |
+| Container wall time | 121 s | 144 s | 167 s | 236 s |
 
-The full schedule is out of reach locally. On Modal the update should be several times faster on an
-H100 (the GB10 has ~1/12 of the H100's memory bandwidth, and vanilla attention at length 1,500 is
-mostly memory-bound). Collection (CPU) does not speed up with a bigger GPU. It sets a floor of about
-2 x 3,000 x 1.3 min ≈ 130 h per seed for the two methods. With a 5–10x faster update on an H100
-(assumed ~$4/h), one seed of both methods at 3,000 epochs is roughly 320–500 h, **~$1.3k–2k per
-seed**. Three seeds would cost $4k–6k, so a reduced scale is unavoidable. M1 measures the numbers
-that decide which reduction makes sense.
+- The first ~20 updates include `torch.compile` (~20 s) and are excluded from s/step.
+- On the H100 the update is ~4.6x (SCARED) and ~5.5x (Q-B) faster than the local GB10 extrapolation.
+  GPU utilization during updates is only ~60 %. With `deterministic: true`, the author script forces
+  0 DataLoader workers, so batches are loaded in the main process.
+- The L40S costs about half as much per hour but is ~2x slower, so the cost per update is the same or
+  higher and the wall clock doubles. The H100 is the choice.
+- The first H100 attempt failed after SCARED had finished. The result dict held `torch.__version__`
+  (a `TorchVersion` object), which the local Modal client cannot unpickle without torch. The app then
+  stopped, which cancelled the Q-B container during its updates. Fixed (plain strings) and rerun; log in
+  `logs/modal_m1_h100_try1_FAILED_deserialize.log`.
+- Modal warns that clients from 1.7 on will not run Python 3.10 images. The authors recommend Python
+  3.10, so the app keeps it. It was run with Modal client 1.6.4.
 
-Notes for the options (decided after M1):
+### Cost estimate (H100, from M1)
 
-- `flash_attn` has no prebuilt wheel for torch 2.10 (latest v2.8.3.post2 ships torch 2.4–2.8).
-  Using it on Modal means compiling it in the image (sm_90 only) or changing the torch pin. With
-  `flash_attn` the update runs in bf16 with O(L) attention memory, probably close to the authors' setup.
-- Peak memory at batch 32 is ~24 GB, so a 48 GB GPU (L40S) also fits and is cheaper per hour than an H100.
-- Collection could use `env_mode=async` (one process per actor). This needs `deterministic=false`,
-  which also changes how cost-map seeds and cuDNN determinism are set, so it would be a deviation.
+Per epoch: collection, 1,000 updates, validation every 10 epochs, and overhead. That is about
+3.8 min for SCARED and 5.2 min for Q-B, so 0.15 GPU-hours per epoch for both methods together.
+Price assumption: Modal list prices, H100 $3.95/h plus 4 CPU cores and 16 GiB RAM, about $4.3/h
+(local probes peak at 2.5 GiB of host memory).
 
-### Next: Modal probe M1 (needs approval)
+| Scale (both methods) | GPU hours per seed | Cost per seed | 3 seeds | Wall clock (runs in parallel) |
+|---|---|---|---|---|
+| 3,000 epochs (paper) | 450 h | ~$1,940 | ~$5,800 | ~11 days |
+| 1,000 epochs | 150 h | ~$650 | ~$1,940 | ~3.6 days |
+| 500 epochs | 75 h | ~$320 | ~$970 | ~1.8 days |
+| 300 epochs | 45 h | ~$190 | ~$580 | ~1.1 days |
 
-One H100 container, author config with the cache fix, both methods: one collection epoch (250 actors)
-followed by 200 updates at batch 32. Optionally the same on an L40S. Measures update time, collection
-time on Modal's x86 CPUs, and peak memory. Estimated 20–30 min of GPU time in total, **under ~$3**
-(plus a one-time image build).
+Evaluation comes on top: one checkpoint (100 goals x 150,000 steps) takes ~50 min locally, or
+roughly $2 on Modal.
+
+Uncertainties and practical points:
+
+- Collection may slow down in later epochs. In the early uncapped local run, epochs 2–6 were up to
+  45 % slower than epoch 1.
+- The replay buffer grows to 100,000 trajectories (~123 KB each, ~12 GB), which it reaches at epoch 400.
+  Batch loading reads from it.
+- A Modal call is limited to 24 h, so training runs in chunks of 100 epochs. Each chunk resumes from
+  the authors' training-state checkpoint (`resume_from_epoch`, saved every 100 epochs), and the run
+  directory is synced to a Modal Volume between chunks.
+- Possible saving, not yet measured: two training processes on one H100 (29 + 37 GB fits in 80 GB,
+  and the GPU is only ~60 % busy). This might cut cost by a quarter to a third. A one-container probe
+  costs about $0.3.
+- Options that change the authors' setup and are not planned: `deterministic=false` (DataLoader
+  workers, async envs), TF32, `flash_attn` (the authors call it optional and pin torch 2.10.0, for
+  which no wheel exists).
 
 ## Deviations from the paper
 
@@ -176,8 +204,8 @@ _Pending_ (verified / falsified / inconclusive, with a short reason)
 
 ## Artifacts
 
-- Run script: _TBD_
-- Environment: _TBD_
+- Run script: `run.sh` (local stages), `modal_app.py` (Modal probes; training to follow)
+- Environment: `env/setup.sh`, `env/requirements.txt`, `env/freeze-aarch64.txt` (local), `env/freeze-x86_64-modal.txt` (Modal image)
 - Logs: `logs/`
 - Agent trace: _TBD (Hub dataset)_
 - HF Space: _TBD_

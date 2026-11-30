@@ -1,0 +1,1662 @@
+✓ Initialized. View run at 
+<modal-url>
+╭─ Modal Deprecation Warning (2026-11-04) ─────────────────────────────────────╮
+│ Image im-UJMh4KkFxTff5mYgO8cGjc uses Python 3.10, which is EOL. Modal 1.7.0  │
+│ and later will not run or deploy apps that use Images with Python 3.10; apps │
+│ already deployed with older clients keep working. Please update the Image to │
+│ use Python 3.11 or later (e.g. via `python_version=` or `add_python=`).      │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Building image im-R5POgP8FqWspiOzCHfxdUM
+
+=> Step 0: FROM base
+
+=> Step 1: RUN apt-get update
+Get:1 http://deb.debian.org/debian bookworm InRelease [151 kB]
+Get:2 http://deb.debian.org/debian bookworm-updates InRelease [55.4 kB]
+Get:3 http://deb.debian.org/debian-security bookworm-security InRelease [34.8 kB]
+Get:4 http://deb.debian.org/debian bookworm/main amd64 Packages [8790 kB]
+Get:5 http://deb.debian.org/debian bookworm-updates/main amd64 Packages.diff/Index [21.8 kB]
+Ign:5 http://deb.debian.org/debian bookworm-updates/main amd64 Packages.diff/Index
+Get:6 http://deb.debian.org/debian bookworm-updates/main amd64 Packages [6924 B]
+Get:7 http://deb.debian.org/debian-security bookworm-security/main amd64 Packages [386 kB]
+Fetched 9446 kB in 1s (9364 kB/s)
+Reading package lists...
+
+=> Step 2: RUN apt-get install -y git libglib2.0-0
+Reading package lists...
+Building dependency tree...
+Reading state information...
+The following additional packages will be installed:
+  git-man less libcbor0.8 libcurl3-gnutls libedit2 liberror-perl libfido2-1
+  libglib2.0-data libicu72 libnghttp2-14 libpsl5 librtmp1 libssh2-1 libssl3
+  libxext6 libxml2 libxmuu1 openssh-client openssl publicsuffix
+  shared-mime-info xauth xdg-user-dirs
+Suggested packages:
+  gettext-base git-daemon-run | git-daemon-sysvinit git-doc git-email git-gui
+  gitk gitweb git-cvs git-mediawiki git-svn low-memory-monitor keychain
+  libpam-ssh monkeysphere ssh-askpass
+The following NEW packages will be installed:
+  git git-man less libcbor0.8 libcurl3-gnutls libedit2 liberror-perl
+  libfido2-1 libglib2.0-0 libglib2.0-data libicu72 libnghttp2-14 libpsl5
+  librtmp1 libssh2-1 libxext6 libxml2 libxmuu1 openssh-client publicsuffix
+  shared-mime-info xauth xdg-user-dirs
+The following packages will be upgraded:
+  libssl3 openssl
+2 upgraded, 23 newly installed, 0 to remove and 69 not upgraded.
+Need to get 28.6 MB of archives.
+After this operation, 116 MB of additional disk space will be used.
+Get:1 http://deb.debian.org/debian bookworm/main amd64 less amd64 590-2.1~deb12u2 [132 kB]
+Get:2 http://deb.debian.org/debian bookworm/main amd64 libedit2 amd64 3.1-20221030-2 [93.0 kB]
+Get:3 http://deb.debian.org/debian bookworm/main amd64 libcbor0.8 amd64 0.8.0-2+b1 [27.4 kB]
+Get:4 http://deb.debian.org/debian-security bookworm-security/main amd64 libssl3 amd64 3.0.22-1~deb12u2 [2040 kB]
+Get:5 http://deb.debian.org/debian bookworm/main amd64 libfido2-1 amd64 1.12.0-2+b1 [77.2 kB]
+Get:6 http://deb.debian.org/debian bookworm/main amd64 openssh-client amd64 1:9.2p1-2+deb12u10 [994 kB]
+Get:7 http://deb.debian.org/debian bookworm/main amd64 libnghttp2-14 amd64 1.52.0-1+deb12u3 [72.4 kB]
+Get:8 http://deb.debian.org/debian bookworm/main amd64 libpsl5 amd64 0.21.2-1 [58.7 kB]
+Get:9 http://deb.debian.org/debian bookworm/main amd64 librtmp1 amd64 2.4+20151223.gitfa8646d.1-2+b2 [60.8 kB]
+Get:10 http://deb.debian.org/debian-security bookworm-security/main amd64 libssh2-1 amd64 1.10.0-3+deb12u1 [176 kB]
+Get:11 http://deb.debian.org/debian bookworm/main amd64 libcurl3-gnutls amd64 7.88.1-10+deb12u15 [386 kB]
+Get:12 http://deb.debian.org/debian bookworm/main amd64 liberror-perl all 0.17029-2 [29.0 kB]
+Get:13 http://deb.debian.org/debian bookworm/main amd64 git-man all 1:2.39.5-0+deb12u3 [2053 kB]
+Get:14 http://deb.debian.org/debian bookworm/main amd64 git amd64 1:2.39.5-0+deb12u3 [7264 kB]
+Get:15 http://deb.debian.org/debian bookworm/main amd64 libglib2.0-0 amd64 2.74.6-2+deb12u9 [1403 kB]
+Get:16 http://deb.debian.org/debian bookworm/main amd64 libglib2.0-data all 2.74.6-2+deb12u9 [1211 kB]
+Get:17 http://deb.debian.org/debian bookworm/main amd64 libicu72 amd64 72.1-3+deb12u1 [9376 kB]
+Get:18 http://deb.debian.org/debian bookworm/main amd64 libxext6 amd64 2:1.3.4-1+b1 [52.9 kB]
+Get:19 http://deb.debian.org/debian bookworm/main amd64 libxml2 amd64 2.9.14+dfsg-1.3~deb12u6 [689 kB]
+Get:20 http://deb.debian.org/debian bookworm/main amd64 libxmuu1 amd64 2:1.1.3-3 [23.9 kB]
+Get:21 http://deb.debian.org/debian-security bookworm-security/main amd64 openssl amd64 3.0.22-1~deb12u2 [1442 kB]
+Get:22 http://deb.debian.org/debian bookworm/main amd64 publicsuffix all 20230209.2326-1 [126 kB]
+Get:23 http://deb.debian.org/debian bookworm/main amd64 shared-mime-info amd64 2.2-1 [729 kB]
+Get:24 http://deb.debian.org/debian bookworm/main amd64 xauth amd64 1:1.1.2-1 [36.0 kB]
+Get:25 http://deb.debian.org/debian bookworm/main amd64 xdg-user-dirs amd64 0.18-1 [54.4 kB]
+debconf: delaying package configuration, since apt-utils is not installed
+Fetched 28.6 MB in 0s (131 MB/s)
+Selecting previously unselected package less.
+(Reading database ... 
+[1A(Reading database ... 5%
+[1A(Reading database ... 10%
+[1A(Reading database ... 15%
+[1A(Reading database ... 20%
+[1A(Reading database ... 25%
+[1A(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 16439 files and directories currently installed.)
+Preparing to unpack .../00-less_590-2.1~deb12u2_amd64.deb ...
+Unpacking less (590-2.1~deb12u2) ...
+Selecting previously unselected package libedit2:amd64.
+Preparing to unpack .../01-libedit2_3.1-20221030-2_amd64.deb ...
+Unpacking libedit2:amd64 (3.1-20221030-2) ...
+Selecting previously unselected package libcbor0.8:amd64.
+Preparing to unpack .../02-libcbor0.8_0.8.0-2+b1_amd64.deb ...
+Unpacking libcbor0.8:amd64 (0.8.0-2+b1) ...
+Preparing to unpack .../03-libssl3_3.0.22-1~deb12u2_amd64.deb ...
+Unpacking libssl3:amd64 (3.0.22-1~deb12u2) over (3.0.16-1~deb12u1) ...
+Selecting previously unselected package libfido2-1:amd64.
+Preparing to unpack .../04-libfido2-1_1.12.0-2+b1_amd64.deb ...
+Unpacking libfido2-1:amd64 (1.12.0-2+b1) ...
+Selecting previously unselected package openssh-client.
+Preparing to unpack .../05-openssh-client_1%3a9.2p1-2+deb12u10_amd64.deb ...
+Unpacking openssh-client (1:9.2p1-2+deb12u10) ...
+Selecting previously unselected package libnghttp2-14:amd64.
+Preparing to unpack .../06-libnghttp2-14_1.52.0-1+deb12u3_amd64.deb ...
+Unpacking libnghttp2-14:amd64 (1.52.0-1+deb12u3) ...
+Selecting previously unselected package libpsl5:amd64.
+Preparing to unpack .../07-libpsl5_0.21.2-1_amd64.deb ...
+Unpacking libpsl5:amd64 (0.21.2-1) ...
+Selecting previously unselected package librtmp1:amd64.
+Preparing to unpack .../08-librtmp1_2.4+20151223.gitfa8646d.1-2+b2_amd64.deb ...
+Unpacking librtmp1:amd64 (2.4+20151223.gitfa8646d.1-2+b2) ...
+Selecting previously unselected package libssh2-1:amd64.
+Preparing to unpack .../09-libssh2-1_1.10.0-3+deb12u1_amd64.deb ...
+Unpacking libssh2-1:amd64 (1.10.0-3+deb12u1) ...
+Selecting previously unselected package libcurl3-gnutls:amd64.
+Preparing to unpack .../10-libcurl3-gnutls_7.88.1-10+deb12u15_amd64.deb ...
+Unpacking libcurl3-gnutls:amd64 (7.88.1-10+deb12u15) ...
+Selecting previously unselected package liberror-perl.
+Preparing to unpack .../11-liberror-perl_0.17029-2_all.deb ...
+Unpacking liberror-perl (0.17029-2) ...
+Selecting previously unselected package git-man.
+Preparing to unpack .../12-git-man_1%3a2.39.5-0+deb12u3_all.deb ...
+Unpacking git-man (1:2.39.5-0+deb12u3) ...
+Selecting previously unselected package git.
+Preparing to unpack .../13-git_1%3a2.39.5-0+deb12u3_amd64.deb ...
+Unpacking git (1:2.39.5-0+deb12u3) ...
+Selecting previously unselected package libglib2.0-0:amd64.
+Preparing to unpack .../14-libglib2.0-0_2.74.6-2+deb12u9_amd64.deb ...
+Unpacking libglib2.0-0:amd64 (2.74.6-2+deb12u9) ...
+Selecting previously unselected package libglib2.0-data.
+Preparing to unpack .../15-libglib2.0-data_2.74.6-2+deb12u9_all.deb ...
+Unpacking libglib2.0-data (2.74.6-2+deb12u9) ...
+Selecting previously unselected package libicu72:amd64.
+Preparing to unpack .../16-libicu72_72.1-3+deb12u1_amd64.deb ...
+Unpacking libicu72:amd64 (72.1-3+deb12u1) ...
+Selecting previously unselected package libxext6:amd64.
+Preparing to unpack .../17-libxext6_2%3a1.3.4-1+b1_amd64.deb ...
+Unpacking libxext6:amd64 (2:1.3.4-1+b1) ...
+Selecting previously unselected package libxml2:amd64.
+Preparing to unpack .../18-libxml2_2.9.14+dfsg-1.3~deb12u6_amd64.deb ...
+Unpacking libxml2:amd64 (2.9.14+dfsg-1.3~deb12u6) ...
+Selecting previously unselected package libxmuu1:amd64.
+Preparing to unpack .../19-libxmuu1_2%3a1.1.3-3_amd64.deb ...
+Unpacking libxmuu1:amd64 (2:1.1.3-3) ...
+Preparing to unpack .../20-openssl_3.0.22-1~deb12u2_amd64.deb ...
+Unpacking openssl (3.0.22-1~deb12u2) over (3.0.16-1~deb12u1) ...
+Selecting previously unselected package publicsuffix.
+Preparing to unpack .../21-publicsuffix_20230209.2326-1_all.deb ...
+Unpacking publicsuffix (20230209.2326-1) ...
+Selecting previously unselected package shared-mime-info.
+Preparing to unpack .../22-shared-mime-info_2.2-1_amd64.deb ...
+Unpacking shared-mime-info (2.2-1) ...
+Selecting previously unselected package xauth.
+Preparing to unpack .../23-xauth_1%3a1.1.2-1_amd64.deb ...
+Unpacking xauth (1:1.1.2-1) ...
+Selecting previously unselected package xdg-user-dirs.
+Preparing to unpack .../24-xdg-user-dirs_0.18-1_amd64.deb ...
+Unpacking xdg-user-dirs (0.18-1) ...
+Setting up libpsl5:amd64 (0.21.2-1) ...
+Setting up libicu72:amd64 (72.1-3+deb12u1) ...
+Setting up xdg-user-dirs (0.18-1) ...
+Setting up libglib2.0-0:amd64 (2.74.6-2+deb12u9) ...
+No schema files found: doing nothing.
+Setting up libcbor0.8:amd64 (0.8.0-2+b1) ...
+Setting up libedit2:amd64 (3.1-20221030-2) ...
+Setting up libssl3:amd64 (3.0.22-1~deb12u2) ...
+Setting up libnghttp2-14:amd64 (1.52.0-1+deb12u3) ...
+Setting up less (590-2.1~deb12u2) ...
+Setting up libxext6:amd64 (2:1.3.4-1+b1) ...
+Setting up liberror-perl (0.17029-2) ...
+Setting up libglib2.0-data (2.74.6-2+deb12u9) ...
+Setting up librtmp1:amd64 (2.4+20151223.gitfa8646d.1-2+b2) ...
+Setting up git-man (1:2.39.5-0+deb12u3) ...
+Setting up libssh2-1:amd64 (1.10.0-3+deb12u1) ...
+Setting up libfido2-1:amd64 (1.12.0-2+b1) ...
+Setting up openssl (3.0.22-1~deb12u2) ...
+Setting up publicsuffix (20230209.2326-1) ...
+Setting up libxml2:amd64 (2.9.14+dfsg-1.3~deb12u6) ...
+Setting up libxmuu1:amd64 (2:1.1.3-3) ...
+Setting up openssh-client (1:9.2p1-2+deb12u10) ...
+Setting up libcurl3-gnutls:amd64 (7.88.1-10+deb12u15) ...
+Setting up shared-mime-info (2.2-1) ...
+Setting up git (1:2.39.5-0+deb12u3) ...
+Setting up xauth (1:1.1.2-1) ...
+Processing triggers for libc-bin (2.36-9+deb12u10) ...
+Saving image...
+Image saved, took 908.33ms
+
+Built image im-R5POgP8FqWspiOzCHfxdUM in 7.40s
+
+
+Building image im-n8NnOXyhnAAV0eXeUbMWPY
+
+=> Step 0: FROM base
+
+=> Step 1: COPY --from=ghcr.io/astral-sh/uv:latest /uv /.uv/uv
+Getting image source signatures
+Copying blob sha256:f7381e89659e889c8a96ff3d4b2a2cb9f7bf087d7e4720e6914f614f296dc54a
+Copying blob sha256:d3cf3ce9490778fee2974a388fda4a300d3efadc1a0d70a21c4108b99ddc53bd
+Copying config sha256:dac3b321b249d289ee8d1e7fc6eb0cb6dff3c9368d5d3edf99a40ce38064b59f
+Writing manifest to image destination
+Unpacking OCI image
+   • unpacking rootfs ...     
+   • ... done                 
+   • unpacked image rootfs: /tmp/task-data/ta-01M8QA6KEQK72NH3DRCGSJNB7B/registry-unpackWozyGc
+
+=> Step 2: RUN /.uv/uv pip install --python $(command -v python) --compile-bytecode --index-url https://download.pytorch.org/whl/cu128 torch==2.10.0
+Using Python 3.10.17 environment at: /usr/local
+Resolved 27 packages in 410ms
+Downloading sympy (6.0MiB)
+Downloading networkx (1.6MiB)
+Downloading cuda-bindings (11.6MiB)
+Downloading nvidia-cusolver-cu12 (255.1MiB)
+Downloading nvidia-nvjitlink-cu12 (37.4MiB)
+Downloading torch (874.3MiB)
+Downloading triton (179.4MiB)
+Downloading nvidia-cublas-cu12 (566.8MiB)
+Downloading nvidia-nvshmem-cu12 (132.7MiB)
+Downloading nvidia-cusparselt-cu12 (273.9MiB)
+Downloading nvidia-cuda-nvrtc-cu12 (84.0MiB)
+Downloading nvidia-cusparse-cu12 (274.9MiB)
+Downloading nvidia-cufft-cu12 (184.2MiB)
+Downloading nvidia-cufile-cu12 (1.1MiB)
+Downloading nvidia-curand-cu12 (60.7MiB)
+Downloading nvidia-cuda-cupti-cu12 (9.8MiB)
+Downloading nvidia-cudnn-cu12 (674.0MiB)
+Downloading nvidia-nccl-cu12 (307.4MiB)
+ Downloaded networkx
+ Downloaded nvidia-cufile-cu12
+ Downloaded cuda-bindings
+ Downloaded sympy
+ Downloaded nvidia-cuda-cupti-cu12
+ Downloaded nvidia-nvjitlink-cu12
+ Downloaded triton
+ Downloaded nvidia-cuda-nvrtc-cu12
+ Downloaded nvidia-curand-cu12
+ Downloaded nvidia-nvshmem-cu12
+ Downloaded nvidia-cusolver-cu12
+ Downloaded nvidia-cusparselt-cu12
+ Downloaded torch
+ Downloaded nvidia-cufft-cu12
+ Downloaded nvidia-cublas-cu12
+ Downloaded nvidia-nccl-cu12
+ Downloaded nvidia-cusparse-cu12
+ Downloaded nvidia-cudnn-cu12
+Prepared 27 packages in 23.43s
+Installed 27 packages in 1.50s
+Bytecode compiled 4687 files in 1.77s
+ + cuda-bindings==12.9.4
+ + cuda-pathfinder==1.6.0
+ + filelock==4.1.0
+ + fsspec==2026.9.0
+ + jinja2==3.1.6
+ + markupsafe==3.0.3
+ + mpmath==1.3.0
+ + networkx==3.4.2
+ + nvidia-cublas-cu12==12.8.4.1
+ + nvidia-cuda-cupti-cu12==12.8.90
+ + nvidia-cuda-nvrtc-cu12==12.8.93
+ + nvidia-cuda-runtime-cu12==12.8.90
+ + nvidia-cudnn-cu12==9.10.2.21
+ + nvidia-cufft-cu12==11.3.3.83
+ + nvidia-cufile-cu12==1.13.1.3
+ + nvidia-curand-cu12==10.3.9.90
+ + nvidia-cusolver-cu12==11.7.3.90
+ + nvidia-cusparse-cu12==12.5.8.93
+ + nvidia-cusparselt-cu12==0.7.1
+ + nvidia-nccl-cu12==2.27.5
+ + nvidia-nvjitlink-cu12==12.8.93
+ + nvidia-nvshmem-cu12==3.4.5
+ + nvidia-nvtx-cu12==12.8.90
+ + sympy==1.14.0
+ + torch==2.10.0+cu128
+ + triton==3.6.0
+ + typing-extensions==4.16.0
+Saving image...
+Image saved, took 3.40s
+
+Built image im-n8NnOXyhnAAV0eXeUbMWPY in 33.42s
+
+
+Building image im-WjjAewYLumYJ1CjZb8AxvQ
+
+=> Step 0: FROM base
+
+=> Step 1: COPY --from=ghcr.io/astral-sh/uv:latest /uv /.uv/uv
+Getting image source signatures
+Copying blob sha256:f7381e89659e889c8a96ff3d4b2a2cb9f7bf087d7e4720e6914f614f296dc54a
+Copying blob sha256:d3cf3ce9490778fee2974a388fda4a300d3efadc1a0d70a21c4108b99ddc53bd
+Copying config sha256:dac3b321b249d289ee8d1e7fc6eb0cb6dff3c9368d5d3edf99a40ce38064b59f
+Writing manifest to image destination
+Unpacking OCI image
+   • unpacking rootfs ...     
+   • ... done                 
+   • unpacked image rootfs: /tmp/task-data/ta-01M8QA7NQPRX2Y1XERS8JMGY1B/registry-unpack6Enxa4
+
+=> Step 2: COPY /.0_requirements.txt /.uv/0/requirements.txt
+
+=> Step 3: RUN /.uv/uv pip install --python $(command -v python) --compile-bytecode --requirements /.uv/0/requirements.txt
+Using Python 3.10.17 environment at: /usr/local
+Resolved 91 packages in 1.10s
+Downloading pydantic-core (2.2MiB)
+Downloading numpy (16.3MiB)
+Downloading fonttools (5.0MiB)
+Downloading wandb (24.1MiB)
+Downloading pillow (4.3MiB)
+Downloading hf-xet (4.1MiB)
+Downloading pygments (1.2MiB)
+Downloading opencv-python-headless (47.7MiB)
+Downloading kiwisolver (1.6MiB)
+Downloading matplotlib (7.9MiB)
+ Downloaded kiwisolver
+ Downloaded pydantic-core
+ Downloaded hf-xet
+   Building antlr4-python3-runtime==4.9.3
+ Downloaded pillow
+ Downloaded pygments
+ Downloaded fonttools
+ Downloaded matplotlib
+ Downloaded opencv-python-headless
+ Downloaded numpy
+ Downloaded wandb
+      Built antlr4-python3-runtime==4.9.3
+Prepared 64 packages in 1.32s
+Installed 64 packages in 729ms
+Bytecode compiled 4304 files in 1.51s
+ + accelerate==1.12.0
+ + annotated-doc==0.0.6
+ + annotated-types==0.8.0
+ + antlr4-python3-runtime==4.9.3
+ + anyio==4.16.0
+ + certifi==2026.11.20
+ + charset-normalizer==3.5.3
+ + click==8.5.1
+ + cloudpickle==3.1.3
+ + contourpy==1.3.2
+ + cycler==0.12.1
+ + einops==0.8.2
+ + exceptiongroup==1.3.2
+ + farama-notifications==0.0.6
+ + fonttools==4.65.0
+ + gin-config==0.5.0
+ + gitdb==4.0.12
+ + gitpython==3.2.1
+ + gymnasium==0.29.0
+ + h11==0.16.0
+ + hf-xet==1.8.0
+ + httpcore==1.0.9
+ + httpx==0.29.0
+ + huggingface-hub==1.4.1
+ + hydra-core==1.3.2
+ + idna==3.20
+ + imageio==2.37.0
+ + iniconfig==2.3.1
+ + kiwisolver==1.5.1
+ + markdown-it-py==4.3.0
+ + matplotlib==3.9.2
+ + mdurl==0.1.2
+ + numpy==1.23.5
+ + omegaconf==2.3.0
+ + opencv-python-headless==4.11.0.86
+ + packaging==26.4
+ + pillow==11.1.0
+ + platformdirs==4.12.4
+ + pluggy==1.7.0
+ + protobuf==6.33.6
+ + psutil==7.2.2
+ + pydantic==2.14.4
+ + pydantic-core==2.50.5
+ + pygments==2.21.0
+ + pyparsing==3.3.3
+ + pytest==8.3.4
+ + python-dateutil==3.0.0
+ + pyyaml==6.0.2
+ + requests==2.34.2
+ + rich==15.0.0
+ + safetensors==0.8.0
+ + sentry-sdk==3.0.2
+ + shellingham==1.5.4
+ + six==1.17.0
+ + smmap==5.0.3
+ + termcolor==2.5.0
+ + tomli==2.5.0
+ + tqdm==4.67.1
+ + typer==0.29.1
+ + typer-slim==0.24.0
+ + typing-inspection==0.4.5
+ + tzdata==2026.6
+ + urllib3==2.8.0
+ + wandb==0.25.0
+Saving image...
+Image saved, took 2.71s
+
+Built image im-WjjAewYLumYJ1CjZb8AxvQ in 12.81s
+
+
+Building image im-dDpGiXL3YUJDVhpCitMKuj
+
+=> Step 0: FROM base
+
+=> Step 1: RUN git clone https://github.com/kmj1122/q-barrier /opt/q-barrier
+Cloning into '/opt/q-barrier'...
+
+=> Step 2: RUN git -C /opt/q-barrier checkout --quiet 622d9b9c6c7a0731f7ee44d6b72873eb38404930
+
+=> Step 3: RUN python -m pip install --no-deps -e /opt/q-barrier/amago
+Looking in indexes: http://pypi-mirror.modal.local:5555/simple
+Obtaining file:///opt/q-barrier/amago
+  Preparing metadata (setup.py): started
+  Preparing metadata (setup.py): finished with status 'done'
+Installing collected packages: amago
+  DEPRECATION: Legacy editable install of amago==3.1.0 from file:///opt/q-barrier/amago (setup.py develop) is deprecated. pip 25.3 will enforce this behaviour change. A possible replacement is to add a pyproject.toml or enable --use-pep517, and use setuptools >= 64. If the resulting installation is not behaving as expected, try using --config-settings editable_mode=compat. Please consult the setuptools documentation for more information. Discussion can be found at https://github.com/pypa/pip/issues/11457
+  Running setup.py develop for amago
+Successfully installed amago
+
+[notice] A new release of pip is available: 25.1.1 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+Saving image...
+Image saved, took 9.07s
+
+Built image im-dDpGiXL3YUJDVhpCitMKuj in 17.13s
+
+
+Building image im-lHRKLDDzuvCAiQCCYsawiq
+
+=> Step 0: FROM base
+
+=> Step 1: ENV PYTHONPATH=/opt/q-barrier
+
+=> Step 2: ENV PYTHONUNBUFFERED=1
+
+=> Step 3: ENV WANDB_MODE=disabled
+Saving image...
+Image saved, took 637.50ms
+
+Built image im-lHRKLDDzuvCAiQCCYsawiq in 1.59s
+
+
+✓ Created objects.
+├── ✓ Uploaded 
+│   <repo>/papers/2605.25267-q-barrier-safe-i
+│   crl/modal_app.py
+├── ✓ Uploaded 
+│   <repo>/papers/2605.25267-q-barrier-safe-i
+│   crl/scripts
+└── ✓ Created Function probe.
+{"gpu": "NVIDIA H100 80GB HBM3", "driver": "620.70.06", "cpu_model": "unknown", "cpus_available": 24, "python": "3.10.17", "torch": "2.10.0+cu128", "flash_attn": false}
+/opt/q-barrier/amago/amago/utils.py:30: AmagoWarning: Missing FlashAttention (2.0) Install
+  warnings.warn(colored(f"{msg}", "green"), category=category)
+[amago_compat] flash_attn missing -> float32 KV cache
+safety_gymnasium not found. Skipping registration of safety-gymnasium environments.
+[2026-11-30 22:49:35,271][accelerate.utils.other][WARNING] - Detected kernel version 4.19.0, which is below the recommended minimum of 5.5.0; this can cause the process to hang. It is recommended to upgrade the kernel to the minimum version or higher.
+[2026-11-30 22:49:35,273][py.warnings][WARNING] - /opt/q-barrier/amago/amago/utils.py:30: AmagoWarning: `Experiment.parallel_actors` is 12 but `make_train_env` is a list of length 250
+  warnings.warn(colored(f"{msg}", "green"), category=category)
+
+[2026-11-30 22:49:35,273][py.warnings][WARNING] - /opt/q-barrier/amago/amago/utils.py:30: AmagoWarning: `Experiment.parallel_actors` is 12 but `make_val_env` is a list of length 10
+  warnings.warn(colored(f"{msg}", "green"), category=category)
+
+
+
+                 AMAGO v3.1
+                 -------------------------
+                 Agent: Agent
+                         Max Sequence Length: 1500
+                         TstepEncoder Type: FFTstepEncoder
+                         TrajEncoder Type: TformerTrajEncoder
+                         Total Parameters: 6,495,666
+                         Offline Loss Weight: 0.1
+                         Online Loss Weight: 1.0
+                         Mixed Precision: NO
+                         Checkpoint Path: /tmp/qb/m1-scared/ckpts
+                 Environment:
+                         DummyAsyncVectorEnv(Gym Env)
+                         Exploration Type: None
+                 Dataset: DiskTrajDataset
+                                FIFO Buffer Path: /tmp/qb/m1-scared/buffer/fifo
+                                Protected Buffer Path: /tmp/qb/m1-scared/buffer/protected
+                                FIFO Buffer Max Size: 100000
+                                FIFO Buffer Initial Size: 0
+                                Protected Buffer Initial Size: 0
+                                Trajectory File Max Sequence Length: 1500
+                                Trajectory Padded Sampling: none
+                                
+                 Accelerate Processes: 1 
+
+
+
+[1AEnv Interaction:   0%|[33m          [0m| 0/1500 [00:00<?, ?it/s][2026-11-30 22:49:38,688][py.warnings][WARNING] - /usr/local/lib/python3.10/site-packages/torch/_inductor/compile_fx.py:321: UserWarning: TensorFloat32 tensor cores for float32 matrix multiplication available but not enabled. Consider setting `torch.set_float32_matmul_precision('high')` for better performance.
+  warnings.warn(
+
+W1130 22:49:38.953000 16 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0] Graph break from `Tensor.item()`, consider setting:
+W1130 22:49:38.953000 16 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0]     torch._dynamo.config.capture_scalar_outputs = True
+W1130 22:49:38.953000 16 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0] or:
+W1130 22:49:38.953000 16 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0]     env TORCHDYNAMO_CAPTURE_SCALAR_OUTPUTS=1
+W1130 22:49:38.953000 16 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0] to include these operations in the captured graph.
+W1130 22:49:38.953000 16 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0] 
+W1130 22:49:38.953000 16 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0] Graph break: from user code at:
+W1130 22:49:38.953000 16 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0]   File "/opt/q-barrier/amago/amago/nets/transformer.py", line 123, in _inference_with_cache
+W1130 22:49:38.953000 16 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0]     k_cache = torch.nan_to_num(key_cache[:, :max_len])
+W1130 22:49:38.953000 16 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0] 
+W1130 22:49:38.953000 16 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0] 
+
+[1AEnv Interaction:   0%|[33m          [0m| 1/1500 [00:04<1:52:19,  4.50s/it]
+[1AEnv Interaction:   0%|[33m          [0m| 6/1500 [00:04<14:14,  1.75it/s]  
+[1AEnv Interaction:   1%|[33m          [0m| 11/1500 [00:04<06:36,  3.75it/s]
+[1AEnv Interaction:   1%|[33m          [0m| 16/1500 [00:04<03:54,  6.32it/s]
+[1AEnv Interaction:   1%|[33m▏         [0m| 21/1500 [00:04<02:35,  9.49it/s]
+[1AEnv Interaction:   2%|[33m▏         [0m| 26/1500 [00:05<01:51, 13.20it/s]
+[1AEnv Interaction:   2%|[33m▏         [0m| 31/1500 [00:05<01:24, 17.32it/s]
+[1AEnv Interaction:   2%|[33m▏         [0m| 36/1500 [00:05<01:07, 21.63it/s]
+[1AEnv Interaction:   3%|[33m▎         [0m| 41/1500 [00:05<00:56, 25.84it/s]
+[1AEnv Interaction:   3%|[33m▎         [0m| 46/1500 [00:05<00:48, 29.94it/s]
+[1AEnv Interaction:   3%|[33m▎         [0m| 51/1500 [00:05<00:43, 33.36it/s]
+[1AEnv Interaction:   4%|[33m▎         [0m| 56/1500 [00:05<00:39, 36.11it/s]
+[1AEnv Interaction:   4%|[33m▍         [0m| 61/1500 [00:05<00:38, 37.23it/s]
+[1AEnv Interaction:   4%|[33m▍         [0m| 66/1500 [00:05<00:36, 39.06it/s]
+[1AEnv Interaction:   5%|[33m▍         [0m| 71/1500 [00:06<00:35, 40.50it/s]
+[1AEnv Interaction:   5%|[33m▌         [0m| 76/1500 [00:06<00:33, 42.27it/s]
+[1AEnv Interaction:   5%|[33m▌         [0m| 81/1500 [00:06<00:33, 42.92it/s]
+[1AEnv Interaction:   6%|[33m▌         [0m| 86/1500 [00:06<00:32, 43.48it/s]
+[1AEnv Interaction:   6%|[33m▌         [0m| 91/1500 [00:06<00:32, 43.70it/s]
+[1AEnv Interaction:   6%|[33m▋         [0m| 96/1500 [00:06<00:32, 43.66it/s]
+[1AEnv Interaction:   7%|[33m▋         [0m| 101/1500 [00:06<00:31, 44.03it/s]
+[1AEnv Interaction:   7%|[33m▋         [0m| 106/1500 [00:06<00:31, 44.57it/s]
+[1AEnv Interaction:   7%|[33m▋         [0m| 111/1500 [00:06<00:31, 44.63it/s]
+[1AEnv Interaction:   8%|[33m▊         [0m| 116/1500 [00:07<00:30, 44.82it/s]
+[1AEnv Interaction:   8%|[33m▊         [0m| 121/1500 [00:07<00:30, 44.51it/s]
+[1AEnv Interaction:   8%|[33m▊         [0m| 126/1500 [00:07<00:30, 44.47it/s]
+[1AEnv Interaction:   9%|[33m▊         [0m| 131/1500 [00:07<00:50, 26.94it/s]
+[1AEnv Interaction:   9%|[33m▉         [0m| 136/1500 [00:07<00:44, 30.65it/s]
+[1AEnv Interaction:   9%|[33m▉         [0m| 141/1500 [00:07<00:40, 33.53it/s]
+[1AEnv Interaction:  10%|[33m▉         [0m| 146/1500 [00:08<00:37, 35.84it/s]
+[1AEnv Interaction:  10%|[33m█         [0m| 151/1500 [00:08<00:35, 38.02it/s]
+[1AEnv Interaction:  10%|[33m█         [0m| 156/1500 [00:08<00:33, 40.16it/s]
+[1AEnv Interaction:  11%|[33m█         [0m| 161/1500 [00:08<00:32, 40.95it/s]
+[1AEnv Interaction:  11%|[33m█         [0m| 166/1500 [00:08<00:31, 41.93it/s]
+[1AEnv Interaction:  11%|[33m█▏        [0m| 171/1500 [00:08<00:31, 42.39it/s]
+[1AEnv Interaction:  12%|[33m█▏        [0m| 176/1500 [00:08<00:30, 43.41it/s]
+[1AEnv Interaction:  12%|[33m█▏        [0m| 181/1500 [00:08<00:30, 43.83it/s]
+[1AEnv Interaction:  12%|[33m█▏        [0m| 186/1500 [00:08<00:29, 44.30it/s]
+[1AEnv Interaction:  13%|[33m█▎        [0m| 191/1500 [00:09<00:29, 44.68it/s]
+[1AEnv Interaction:  13%|[33m█▎        [0m| 196/1500 [00:09<00:28, 45.58it/s]
+[1AEnv Interaction:  13%|[33m█▎        [0m| 201/1500 [00:09<00:28, 45.65it/s]
+[1AEnv Interaction:  14%|[33m█▎        [0m| 206/1500 [00:09<00:28, 45.99it/s]
+[1AEnv Interaction:  14%|[33m█▍        [0m| 211/1500 [00:09<00:28, 45.53it/s]
+[1AEnv Interaction:  14%|[33m█▍        [0m| 216/1500 [00:09<00:28, 45.82it/s]
+[1AEnv Interaction:  15%|[33m█▍        [0m| 221/1500 [00:09<00:27, 45.95it/s]
+[1AEnv Interaction:  15%|[33m█▌        [0m| 226/1500 [00:09<00:27, 45.90it/s]
+[1AEnv Interaction:  15%|[33m█▌        [0m| 231/1500 [00:09<00:27, 45.36it/s]
+[1AEnv Interaction:  16%|[33m█▌        [0m| 236/1500 [00:09<00:27, 45.22it/s]
+[1AEnv Interaction:  16%|[33m█▌        [0m| 241/1500 [00:10<00:28, 44.83it/s]
+[1AEnv Interaction:  16%|[33m█▋        [0m| 246/1500 [00:10<00:27, 45.50it/s]
+[1AEnv Interaction:  17%|[33m█▋        [0m| 251/1500 [00:10<00:27, 45.46it/s]
+[1AEnv Interaction:  17%|[33m█▋        [0m| 256/1500 [00:10<00:27, 45.79it/s]
+[1AEnv Interaction:  17%|[33m█▋        [0m| 261/1500 [00:10<00:27, 45.67it/s]
+[1AEnv Interaction:  18%|[33m█▊        [0m| 266/1500 [00:10<00:27, 45.46it/s]
+[1AEnv Interaction:  18%|[33m█▊        [0m| 271/1500 [00:10<00:27, 45.20it/s]
+[1AEnv Interaction:  18%|[33m█▊        [0m| 276/1500 [00:10<00:27, 44.96it/s]
+[1AEnv Interaction:  19%|[33m█▊        [0m| 281/1500 [00:10<00:27, 44.61it/s]
+[1AEnv Interaction:  19%|[33m█▉        [0m| 286/1500 [00:11<00:26, 45.17it/s]
+[1AEnv Interaction:  19%|[33m█▉        [0m| 291/1500 [00:11<00:27, 44.77it/s]
+[1AEnv Interaction:  20%|[33m█▉        [0m| 296/1500 [00:11<00:26, 44.75it/s]
+[1AEnv Interaction:  20%|[33m██        [0m| 301/1500 [00:11<00:26, 44.58it/s]
+[1AEnv Interaction:  20%|[33m██        [0m| 306/1500 [00:11<00:26, 44.55it/s]
+[1AEnv Interaction:  21%|[33m██        [0m| 311/1500 [00:11<00:26, 44.69it/s]
+[1AEnv Interaction:  21%|[33m██        [0m| 316/1500 [00:11<00:26, 44.99it/s]
+[1AEnv Interaction:  21%|[33m██▏       [0m| 321/1500 [00:11<00:26, 44.55it/s]
+[1AEnv Interaction:  22%|[33m██▏       [0m| 326/1500 [00:11<00:26, 44.65it/s]
+[1AEnv Interaction:  22%|[33m██▏       [0m| 331/1500 [00:12<00:26, 44.57it/s]
+[1AEnv Interaction:  22%|[33m██▏       [0m| 336/1500 [00:12<00:26, 44.58it/s]
+[1AEnv Interaction:  23%|[33m██▎       [0m| 341/1500 [00:12<00:25, 44.72it/s]
+[1AEnv Interaction:  23%|[33m██▎       [0m| 346/1500 [00:12<00:25, 44.81it/s]
+[1AEnv Interaction:  23%|[33m██▎       [0m| 351/1500 [00:12<00:25, 44.69it/s]
+[1AEnv Interaction:  24%|[33m██▎       [0m| 356/1500 [00:12<00:25, 44.08it/s]
+[1AEnv Interaction:  24%|[33m██▍       [0m| 361/1500 [00:12<00:26, 43.65it/s]
+[1AEnv Interaction:  24%|[33m██▍       [0m| 366/1500 [00:12<00:25, 44.20it/s]
+[1AEnv Interaction:  25%|[33m██▍       [0m| 371/1500 [00:13<00:25, 44.56it/s]
+[1AEnv Interaction:  25%|[33m██▌       [0m| 376/1500 [00:13<00:25, 44.23it/s]
+[1AEnv Interaction:  25%|[33m██▌       [0m| 381/1500 [00:13<00:25, 44.30it/s]
+[1AEnv Interaction:  26%|[33m██▌       [0m| 386/1500 [00:13<00:25, 44.03it/s]
+[1AEnv Interaction:  26%|[33m██▌       [0m| 391/1500 [00:13<00:25, 43.82it/s]
+[1AEnv Interaction:  26%|[33m██▋       [0m| 396/1500 [00:13<00:42, 25.97it/s]
+[1AEnv Interaction:  27%|[33m██▋       [0m| 401/1500 [00:13<00:36, 29.79it/s]
+[1AEnv Interaction:  27%|[33m██▋       [0m| 406/1500 [00:14<00:33, 33.03it/s]
+[1AEnv Interaction:  27%|[33m██▋       [0m| 411/1500 [00:14<00:30, 35.71it/s]
+[1AEnv Interaction:  28%|[33m██▊       [0m| 416/1500 [00:14<00:28, 37.79it/s]
+[1AEnv Interaction:  28%|[33m██▊       [0m| 421/1500 [00:14<00:27, 39.56it/s]
+[1AEnv Interaction:  28%|[33m██▊       [0m| 426/1500 [00:14<00:26, 40.41it/s]
+[1AEnv Interaction:  29%|[33m██▊       [0m| 431/1500 [00:14<00:25, 41.19it/s]
+[1AEnv Interaction:  29%|[33m██▉       [0m| 436/1500 [00:14<00:25, 41.57it/s]
+[1AEnv Interaction:  29%|[33m██▉       [0m| 441/1500 [00:14<00:25, 42.17it/s]
+[1AEnv Interaction:  30%|[33m██▉       [0m| 446/1500 [00:14<00:24, 42.77it/s]
+[1AEnv Interaction:  30%|[33m███       [0m| 451/1500 [00:15<00:24, 42.51it/s]
+[1AEnv Interaction:  30%|[33m███       [0m| 456/1500 [00:15<00:24, 42.96it/s]
+[1AEnv Interaction:  31%|[33m███       [0m| 461/1500 [00:15<00:24, 43.13it/s]
+[1AEnv Interaction:  31%|[33m███       [0m| 466/1500 [00:15<00:24, 42.93it/s]
+[1AEnv Interaction:  31%|[33m███▏      [0m| 471/1500 [00:15<00:23, 42.89it/s]
+[1AEnv Interaction:  32%|[33m███▏      [0m| 476/1500 [00:15<00:23, 43.09it/s]
+[1AEnv Interaction:  32%|[33m███▏      [0m| 481/1500 [00:15<00:23, 42.92it/s]
+[1AEnv Interaction:  32%|[33m███▏      [0m| 486/1500 [00:15<00:23, 43.00it/s]
+[1AEnv Interaction:  33%|[33m███▎      [0m| 491/1500 [00:16<00:23, 42.96it/s]
+[1AEnv Interaction:  33%|[33m███▎      [0m| 496/1500 [00:16<00:23, 42.96it/s]
+[1AEnv Interaction:  33%|[33m███▎      [0m| 501/1500 [00:16<00:23, 43.21it/s]
+[1AEnv Interaction:  34%|[33m███▎      [0m| 506/1500 [00:16<00:23, 43.19it/s]
+[1AEnv Interaction:  34%|[33m███▍      [0m| 511/1500 [00:16<00:23, 42.84it/s]
+[1AEnv Interaction:  34%|[33m███▍      [0m| 516/1500 [00:16<00:22, 42.83it/s]
+[1AEnv Interaction:  35%|[33m███▍      [0m| 521/1500 [00:16<00:22, 42.72it/s]
+[1AEnv Interaction:  35%|[33m███▌      [0m| 526/1500 [00:16<00:22, 42.72it/s]
+[1AEnv Interaction:  35%|[33m███▌      [0m| 531/1500 [00:16<00:22, 43.20it/s]
+[1AEnv Interaction:  36%|[33m███▌      [0m| 536/1500 [00:17<00:22, 43.04it/s]
+[1AEnv Interaction:  36%|[33m███▌      [0m| 541/1500 [00:17<00:22, 42.88it/s]
+[1AEnv Interaction:  36%|[33m███▋      [0m| 546/1500 [00:17<00:22, 42.96it/s]
+[1AEnv Interaction:  37%|[33m███▋      [0m| 551/1500 [00:17<00:22, 42.80it/s]
+[1AEnv Interaction:  37%|[33m███▋      [0m| 556/1500 [00:17<00:22, 42.75it/s]
+[1AEnv Interaction:  37%|[33m███▋      [0m| 561/1500 [00:17<00:22, 42.23it/s]
+[1AEnv Interaction:  38%|[33m███▊      [0m| 566/1500 [00:17<00:22, 41.25it/s]
+[1AEnv Interaction:  38%|[33m███▊      [0m| 571/1500 [00:17<00:23, 39.12it/s]
+[1AEnv Interaction:  38%|[33m███▊      [0m| 575/1500 [00:18<00:24, 38.00it/s]
+[1AEnv Interaction:  39%|[33m███▊      [0m| 579/1500 [00:18<00:24, 38.16it/s]
+[1AEnv Interaction:  39%|[33m███▉      [0m| 583/1500 [00:18<00:23, 38.55it/s]
+[1AEnv Interaction:  39%|[33m███▉      [0m| 587/1500 [00:18<00:23, 38.59it/s]
+[1AEnv Interaction:  39%|[33m███▉      [0m| 591/1500 [00:18<00:23, 38.64it/s]
+[1AEnv Interaction:  40%|[33m███▉      [0m| 595/1500 [00:18<00:23, 38.37it/s]
+[1AEnv Interaction:  40%|[33m███▉      [0m| 599/1500 [00:18<00:23, 38.33it/s]
+[1AEnv Interaction:  40%|[33m████      [0m| 603/1500 [00:18<00:23, 37.89it/s]
+[1AEnv Interaction:  40%|[33m████      [0m| 607/1500 [00:18<00:23, 38.19it/s]
+[1AEnv Interaction:  41%|[33m████      [0m| 611/1500 [00:18<00:23, 38.33it/s]
+[1AEnv Interaction:  41%|[33m████      [0m| 615/1500 [00:19<00:23, 38.28it/s]
+[1AEnv Interaction:  41%|[33m████▏     [0m| 619/1500 [00:19<00:23, 38.17it/s]
+[1AEnv Interaction:  42%|[33m████▏     [0m| 623/1500 [00:19<00:23, 37.87it/s]
+[1AEnv Interaction:  42%|[33m████▏     [0m| 627/1500 [00:19<00:23, 37.54it/s]
+[1AEnv Interaction:  42%|[33m████▏     [0m| 631/1500 [00:19<00:23, 37.39it/s]
+[1AEnv Interaction:  42%|[33m████▏     [0m| 635/1500 [00:19<00:23, 37.33it/s]
+[1AEnv Interaction:  43%|[33m████▎     [0m| 639/1500 [00:19<00:22, 37.44it/s]
+[1AEnv Interaction:  43%|[33m████▎     [0m| 643/1500 [00:19<00:22, 37.32it/s]
+[1AEnv Interaction:  43%|[33m████▎     [0m| 647/1500 [00:19<00:23, 36.98it/s]
+[1AEnv Interaction:  43%|[33m████▎     [0m| 651/1500 [00:20<00:23, 36.46it/s]
+[1AEnv Interaction:  44%|[33m████▎     [0m| 655/1500 [00:20<00:23, 36.20it/s]
+[1AEnv Interaction:  44%|[33m████▍     [0m| 659/1500 [00:20<00:23, 35.92it/s]
+[1AEnv Interaction:  44%|[33m████▍     [0m| 663/1500 [00:20<00:23, 35.57it/s]
+[1AEnv Interaction:  44%|[33m████▍     [0m| 667/1500 [00:20<00:23, 35.42it/s]
+[1AEnv Interaction:  45%|[33m████▍     [0m| 671/1500 [00:20<00:23, 35.29it/s]
+[1AEnv Interaction:  45%|[33m████▌     [0m| 675/1500 [00:20<00:23, 35.02it/s]
+[1AEnv Interaction:  45%|[33m████▌     [0m| 679/1500 [00:20<00:23, 35.07it/s]
+[1A
+[1AEnv Interaction:  46%|[33m████▌     [0m| 683/1500 [00:20<00:23, 34.99it/s]{"gpu": "NVIDIA H100 80GB HBM3", "driver": "620.70.06", "cpu_model": "unknown", "cpus_available": 24, "python": "3.10.17", "torch": "2.10.0+cu128", "flash_attn": false}
+
+[1AEnv Interaction:  46%|[33m████▌     [0m| 687/1500 [00:21<00:23, 35.14it/s]
+[1AEnv Interaction:  46%|[33m████▌     [0m| 691/1500 [00:21<00:23, 35.07it/s]
+[1AEnv Interaction:  46%|[33m████▋     [0m| 695/1500 [00:21<00:22, 35.21it/s]
+[1AEnv Interaction:  47%|[33m████▋     [0m| 699/1500 [00:21<00:22, 35.47it/s]
+[1AEnv Interaction:  47%|[33m████▋     [0m| 703/1500 [00:21<00:22, 35.60it/s]
+[1AEnv Interaction:  47%|[33m████▋     [0m| 707/1500 [00:21<00:22, 35.53it/s]
+[1AEnv Interaction:  47%|[33m████▋     [0m| 711/1500 [00:21<00:22, 35.35it/s]
+[1AEnv Interaction:  48%|[33m████▊     [0m| 715/1500 [00:21<00:22, 35.33it/s]
+[1AEnv Interaction:  48%|[33m████▊     [0m| 719/1500 [00:21<00:22, 35.39it/s]
+[1AEnv Interaction:  48%|[33m████▊     [0m| 723/1500 [00:22<00:22, 35.02it/s]
+[1AEnv Interaction:  48%|[33m████▊     [0m| 727/1500 [00:22<00:21, 35.15it/s]
+[1AEnv Interaction:  49%|[33m████▊     [0m| 731/1500 [00:22<00:41, 18.68it/s]
+[1AEnv Interaction:  49%|[33m████▉     [0m| 735/1500 [00:22<00:34, 22.17it/s]
+[1AEnv Interaction:  49%|[33m████▉     [0m| 739/1500 [00:22<00:30, 25.34it/s]
+[1AEnv Interaction:  50%|[33m████▉     [0m| 743/1500 [00:22<00:26, 28.29it/s]
+[1AEnv Interaction:  50%|[33m████▉     [0m| 747/1500 [00:23<00:24, 30.60it/s]
+[1AEnv Interaction:  50%|[33m█████     [0m| 751/1500 [00:23<00:23, 32.55it/s]
+[1AEnv Interaction:  50%|[33m█████     [0m| 755/1500 [00:23<00:21, 34.02it/s]
+[1AEnv Interaction:  51%|[33m█████     [0m| 759/1500 [00:23<00:21, 35.16it/s]
+[1AEnv Interaction:  51%|[33m█████     [0m| 763/1500 [00:23<00:20, 36.03it/s]
+[1AEnv Interaction:  51%|[33m█████     [0m| 767/1500 [00:23<00:19, 36.84it/s]
+[1AEnv Interaction:  51%|[33m█████▏    [0m| 771/1500 [00:23<00:19, 37.05it/s]
+[1AEnv Interaction:  52%|[33m█████▏    [0m| 776/1500 [00:23<00:18, 38.22it/s]
+[1AEnv Interaction:  52%|[33m█████▏    [0m| 781/1500 [00:23<00:18, 39.12it/s]
+[1AEnv Interaction:  52%|[33m█████▏    [0m| 786/1500 [00:24<00:17, 39.97it/s]
+[1AEnv Interaction:  53%|[33m█████▎    [0m| 791/1500 [00:24<00:17, 40.61it/s]
+[1AEnv Interaction:  53%|[33m█████▎    [0m| 796/1500 [00:24<00:17, 41.04it/s]
+[1AEnv Interaction:  53%|[33m█████▎    [0m| 801/1500 [00:24<00:16, 41.23it/s]
+[1AEnv Interaction:  54%|[33m█████▎    [0m| 806/1500 [00:24<00:16, 41.57it/s]
+[1AEnv Interaction:  54%|[33m█████▍    [0m| 811/1500 [00:24<00:16, 41.47it/s]
+[1AEnv Interaction:  54%|[33m█████▍    [0m| 816/1500 [00:24<00:16, 41.71it/s]
+[1AEnv Interaction:  55%|[33m█████▍    [0m| 821/1500 [00:24<00:16, 41.91it/s]/opt/q-barrier/amago/amago/utils.py:30: AmagoWarning: Missing FlashAttention (2.0) Install
+  warnings.warn(colored(f"{msg}", "green"), category=category)
+
+[1AEnv Interaction:  55%|[33m█████▌    [0m| 826/1500 [00:25<00:16, 41.89it/s]
+[1AEnv Interaction:  55%|[33m█████▌    [0m| 831/1500 [00:25<00:15, 41.88it/s]
+[1AEnv Interaction:  56%|[33m█████▌    [0m| 836/1500 [00:25<00:16, 41.26it/s]
+[1AEnv Interaction:  56%|[33m█████▌    [0m| 841/1500 [00:25<00:16, 40.67it/s]
+[1AEnv Interaction:  56%|[33m█████▋    [0m| 846/1500 [00:25<00:16, 40.54it/s]
+[1AEnv Interaction:  57%|[33m█████▋    [0m| 851/1500 [00:25<00:15, 40.59it/s]
+[1AEnv Interaction:  57%|[33m█████▋    [0m| 856/1500 [00:25<00:15, 40.55it/s]
+[1AEnv Interaction:  57%|[33m█████▋    [0m| 861/1500 [00:25<00:15, 40.47it/s]
+[1AEnv Interaction:  58%|[33m█████▊    [0m| 866/1500 [00:26<00:15, 41.12it/s]
+[1AEnv Interaction:  58%|[33m█████▊    [0m| 871/1500 [00:26<00:15, 40.46it/s]
+[1AEnv Interaction:  58%|[33m█████▊    [0m| 876/1500 [00:26<00:15, 40.82it/s]
+[1AEnv Interaction:  59%|[33m█████▊    [0m| 881/1500 [00:26<00:14, 41.35it/s]
+[1AEnv Interaction:  59%|[33m█████▉    [0m| 886/1500 [00:26<00:14, 40.96it/s]
+[1AEnv Interaction:  59%|[33m█████▉    [0m| 891/1500 [00:26<00:14, 41.12it/s]
+[1AEnv Interaction:  60%|[33m█████▉    [0m| 896/1500 [00:26<00:15, 39.99it/s]
+[1AEnv Interaction:  60%|[33m██████    [0m| 901/1500 [00:26<00:15, 39.74it/s]
+[1AEnv Interaction:  60%|[33m██████    [0m| 906/1500 [00:27<00:14, 40.46it/s]
+[1AEnv Interaction:  61%|[33m██████    [0m| 911/1500 [00:27<00:14, 40.97it/s]
+[1AEnv Interaction:  61%|[33m██████    [0m| 916/1500 [00:27<00:14, 40.61it/s]
+[1AEnv Interaction:  61%|[33m██████▏   [0m| 921/1500 [00:27<00:14, 41.03it/s]
+[1AEnv Interaction:  62%|[33m██████▏   [0m| 926/1500 [00:27<00:14, 40.89it/s]
+[1AEnv Interaction:  62%|[33m██████▏   [0m| 931/1500 [00:27<00:14, 40.54it/s]
+[1AEnv Interaction:  62%|[33m██████▏   [0m| 936/1500 [00:27<00:13, 40.58it/s]
+[1AEnv Interaction:  63%|[33m██████▎   [0m| 941/1500 [00:27<00:13, 40.07it/s]
+[1AEnv Interaction:  63%|[33m██████▎   [0m| 946/1500 [00:27<00:13, 40.29it/s]
+[1A
+[1AEnv Interaction:  63%|[33m██████▎   [0m| 951/1500 [00:28<00:13, 40.56it/s][amago_compat] flash_attn missing -> float32 KV cache
+
+[1AEnv Interaction:  64%|[33m██████▎   [0m| 956/1500 [00:28<00:13, 39.86it/s]
+[1AEnv Interaction:  64%|[33m██████▍   [0m| 961/1500 [00:28<00:13, 40.14it/s]
+[1AEnv Interaction:  64%|[33m██████▍   [0m| 966/1500 [00:28<00:13, 40.01it/s]
+[1AEnv Interaction:  65%|[33m██████▍   [0m| 971/1500 [00:28<00:13, 39.68it/s]
+[1A
+[1AEnv Interaction:  65%|[33m██████▌   [0m| 976/1500 [00:28<00:13, 40.03it/s]safety_gymnasium not found. Skipping registration of safety-gymnasium environments.
+
+[1AEnv Interaction:  65%|[33m██████▌   [0m| 981/1500 [00:28<00:13, 39.54it/s]
+[1AEnv Interaction:  66%|[33m██████▌   [0m| 986/1500 [00:28<00:12, 39.83it/s]
+[1AEnv Interaction:  66%|[33m██████▌   [0m| 991/1500 [00:29<00:12, 40.05it/s][2026-11-30 22:50:05,508][accelerate.utils.other][WARNING] - Detected kernel version 4.19.0, which is below the recommended minimum of 5.5.0; this can cause the process to hang. It is recommended to upgrade the kernel to the minimum version or higher.
+[2026-11-30 22:50:05,510][py.warnings][WARNING] - /opt/q-barrier/amago/amago/utils.py:30: AmagoWarning: `Experiment.parallel_actors` is 12 but `make_train_env` is a list of length 250
+  warnings.warn(colored(f"{msg}", "green"), category=category)
+
+[2026-11-30 22:50:05,510][py.warnings][WARNING] - /opt/q-barrier/amago/amago/utils.py:30: AmagoWarning: `Experiment.parallel_actors` is 12 but `make_val_env` is a list of length 10
+  warnings.warn(colored(f"{msg}", "green"), category=category)
+
+
+[1AEnv Interaction:  66%|[33m██████▋   [0m| 996/1500 [00:29<00:12, 39.80it/s]
+[1AEnv Interaction:  67%|[33m██████▋   [0m| 1000/1500 [00:29<00:12, 39.35it/s]
+[1AEnv Interaction:  67%|[33m██████▋   [0m| 1005/1500 [00:29<00:12, 39.54it/s]
+[1AEnv Interaction:  67%|[33m██████▋   [0m| 1009/1500 [00:29<00:12, 39.21it/s][2026-11-30 22:50:06,005][py.warnings][WARNING] - /opt/q-barrier/amago/amago/utils.py:30: AmagoWarning: CPU lacks AVX-512; falling back to fast-init for SigmaReparam.
+  warnings.warn(colored(f"{msg}", "green"), category=category)
+
+
+[1AEnv Interaction:  68%|[33m██████▊   [0m| 1014/1500 [00:29<00:12, 39.96it/s]
+[1AEnv Interaction:  68%|[33m██████▊   [0m| 1019/1500 [00:29<00:11, 40.13it/s]
+[1AEnv Interaction:  68%|[33m██████▊   [0m| 1024/1500 [00:29<00:11, 39.88it/s]
+[1AEnv Interaction:  69%|[33m██████▊   [0m| 1029/1500 [00:30<00:11, 40.33it/s]
+
+                 AMAGO v3.1
+                 -------------------------
+                 Agent: ShieldedAMAGOAgent
+                         Max Sequence Length: 1500
+                         TstepEncoder Type: FFTstepEncoder
+                         TrajEncoder Type: TformerTrajEncoder
+                         Total Parameters: 6,974,790
+                         Offline Loss Weight: 0.1
+                         Online Loss Weight: 1.0
+                         Mixed Precision: NO
+                         Checkpoint Path: /tmp/qb/m1-shield/ckpts
+                 Environment:
+                         DummyAsyncVectorEnv(Gym Env)
+                         Exploration Type: None
+                 Dataset: DiskTrajDataset
+                                FIFO Buffer Path: /tmp/qb/m1-shield/buffer/fifo
+                                Protected Buffer Path: /tmp/qb/m1-shield/buffer/protected
+                                FIFO Buffer Max Size: 100000
+                                FIFO Buffer Initial Size: 0
+                                Protected Buffer Initial Size: 0
+                                Trajectory File Max Sequence Length: 1500
+                                Trajectory Padded Sampling: none
+                                
+                 Accelerate Processes: 1 
+
+
+[1AEnv Interaction:  69%|[33m██████▉   [0m| 1034/1500 [00:30<00:11, 40.03it/s]
+
+[1AEnv Interaction:   0%|[33m          [0m| 0/1500 [00:00<?, ?it/s]
+[1AEnv Interaction:  69%|[33m██████▉   [0m| 1039/1500 [00:30<00:11, 40.18it/s]
+[1AEnv Interaction:  70%|[33m██████▉   [0m| 1044/1500 [00:30<00:11, 39.78it/s]
+[1AEnv Interaction:  70%|[33m██████▉   [0m| 1048/1500 [00:30<00:11, 39.19it/s]
+[1AEnv Interaction:  70%|[33m███████   [0m| 1052/1500 [00:30<00:11, 39.21it/s]
+[1AEnv Interaction:  70%|[33m███████   [0m| 1057/1500 [00:30<00:11, 39.58it/s]
+[1AEnv Interaction:  71%|[33m███████   [0m| 1061/1500 [00:30<00:11, 39.11it/s]
+[1AEnv Interaction:  71%|[33m███████   [0m| 1065/1500 [00:30<00:11, 39.17it/s]
+[1AEnv Interaction:  71%|[33m███████▏  [0m| 1070/1500 [00:31<00:10, 39.56it/s]
+[1AEnv Interaction:  72%|[33m███████▏  [0m| 1074/1500 [00:31<00:10, 39.17it/s]
+[1AEnv Interaction:  72%|[33m███████▏  [0m| 1078/1500 [00:31<00:10, 39.35it/s]
+[1AEnv Interaction:  72%|[33m███████▏  [0m| 1083/1500 [00:31<00:10, 39.56it/s]
+[1AEnv Interaction:  72%|[33m███████▏  [0m| 1087/1500 [00:31<00:10, 39.13it/s]
+[1AEnv Interaction:  73%|[33m███████▎  [0m| 1091/1500 [00:31<00:10, 39.34it/s]
+[1AEnv Interaction:  73%|[33m███████▎  [0m| 1096/1500 [00:31<00:10, 39.97it/s]
+[1AEnv Interaction:  73%|[33m███████▎  [0m| 1100/1500 [00:31<00:10, 38.91it/s]
+[1AEnv Interaction:  74%|[33m███████▎  [0m| 1104/1500 [00:31<00:10, 38.51it/s]
+[1AEnv Interaction:  74%|[33m███████▍  [0m| 1108/1500 [00:32<00:10, 38.44it/s]
+[1AEnv Interaction:  74%|[33m███████▍  [0m| 1112/1500 [00:32<00:10, 37.77it/s]
+[1AEnv Interaction:  74%|[33m███████▍  [0m| 1116/1500 [00:32<00:10, 38.23it/s]
+[1AEnv Interaction:  75%|[33m███████▍  [0m| 1120/1500 [00:32<00:09, 38.37it/s]
+[1AEnv Interaction:  75%|[33m███████▍  [0m| 1124/1500 [00:32<00:19, 19.03it/s]
+[1AEnv Interaction:  75%|[33m███████▌  [0m| 1128/1500 [00:32<00:16, 22.29it/s]
+[1AEnv Interaction:  75%|[33m███████▌  [0m| 1132/1500 [00:33<00:14, 25.42it/s]
+[1AEnv Interaction:  76%|[33m███████▌  [0m| 1136/1500 [00:33<00:12, 28.03it/s]
+[1AEnv Interaction:  76%|[33m███████▌  [0m| 1140/1500 [00:33<00:12, 30.00it/s]
+[1AEnv Interaction:  76%|[33m███████▋  [0m| 1144/1500 [00:33<00:11, 32.04it/s]
+[1AEnv Interaction:  77%|[33m███████▋  [0m| 1148/1500 [00:33<00:10, 33.36it/s][2026-11-30 22:50:09,925][py.warnings][WARNING] - /usr/local/lib/python3.10/site-packages/torch/_inductor/compile_fx.py:321: UserWarning: TensorFloat32 tensor cores for float32 matrix multiplication available but not enabled. Consider setting `torch.set_float32_matmul_precision('high')` for better performance.
+  warnings.warn(
+
+
+[1AEnv Interaction:  77%|[33m███████▋  [0m| 1152/1500 [00:33<00:10, 34.34it/s]
+[1AEnv Interaction:  77%|[33m███████▋  [0m| 1156/1500 [00:33<00:09, 35.66it/s]
+[1AEnv Interaction:  77%|[33m███████▋  [0m| 1160/1500 [00:33<00:09, 36.65it/s]W1130 22:50:10.288000 15 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0] Graph break from `Tensor.item()`, consider setting:
+W1130 22:50:10.288000 15 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0]     torch._dynamo.config.capture_scalar_outputs = True
+W1130 22:50:10.288000 15 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0] or:
+W1130 22:50:10.288000 15 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0]     env TORCHDYNAMO_CAPTURE_SCALAR_OUTPUTS=1
+W1130 22:50:10.288000 15 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0] to include these operations in the captured graph.
+W1130 22:50:10.288000 15 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0] 
+W1130 22:50:10.288000 15 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0] Graph break: from user code at:
+W1130 22:50:10.288000 15 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0]   File "/opt/q-barrier/amago/amago/nets/transformer.py", line 123, in _inference_with_cache
+W1130 22:50:10.288000 15 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0]     k_cache = torch.nan_to_num(key_cache[:, :max_len])
+W1130 22:50:10.288000 15 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0] 
+W1130 22:50:10.288000 15 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0] 
+
+[1AEnv Interaction:  78%|[33m███████▊  [0m| 1164/1500 [00:33<00:09, 36.91it/s]
+[1AEnv Interaction:  78%|[33m███████▊  [0m| 1168/1500 [00:34<00:08, 37.62it/s]
+[1AEnv Interaction:  78%|[33m███████▊  [0m| 1172/1500 [00:34<00:08, 37.80it/s]
+[1AEnv Interaction:  78%|[33m███████▊  [0m| 1176/1500 [00:34<00:08, 37.83it/s]
+[1AEnv Interaction:  79%|[33m███████▊  [0m| 1180/1500 [00:34<00:08, 38.00it/s]
+[1AEnv Interaction:  79%|[33m███████▉  [0m| 1184/1500 [00:34<00:08, 37.75it/s]
+[1AEnv Interaction:  79%|[33m███████▉  [0m| 1188/1500 [00:34<00:08, 37.34it/s]
+[1AEnv Interaction:  79%|[33m███████▉  [0m| 1192/1500 [00:34<00:08, 37.64it/s]
+[1AEnv Interaction:  80%|[33m███████▉  [0m| 1196/1500 [00:34<00:08, 38.00it/s]
+[1AEnv Interaction:  80%|[33m████████  [0m| 1200/1500 [00:34<00:07, 37.59it/s]
+[1AEnv Interaction:  80%|[33m████████  [0m| 1204/1500 [00:34<00:07, 37.71it/s]
+[1AEnv Interaction:  81%|[33m████████  [0m| 1208/1500 [00:35<00:07, 38.05it/s]
+[1AEnv Interaction:  81%|[33m████████  [0m| 1212/1500 [00:35<00:07, 37.56it/s]
+[1AEnv Interaction:  81%|[33m████████  [0m| 1216/1500 [00:35<00:07, 36.71it/s]
+[1AEnv Interaction:  81%|[33m████████▏ [0m| 1220/1500 [00:35<00:07, 36.87it/s]
+[1AEnv Interaction:  82%|[33m████████▏ [0m| 1224/1500 [00:35<00:07, 36.57it/s]
+[1AEnv Interaction:  82%|[33m████████▏ [0m| 1228/1500 [00:35<00:07, 36.77it/s]
+[1AEnv Interaction:  82%|[33m████████▏ [0m| 1232/1500 [00:35<00:07, 37.49it/s]
+[1AEnv Interaction:  82%|[33m████████▏ [0m| 1236/1500 [00:35<00:06, 37.73it/s]
+[1AEnv Interaction:  83%|[33m████████▎ [0m| 1240/1500 [00:35<00:06, 37.81it/s]
+[1AEnv Interaction:  83%|[33m████████▎ [0m| 1244/1500 [00:36<00:06, 38.20it/s]
+[1AEnv Interaction:  83%|[33m████████▎ [0m| 1248/1500 [00:36<00:06, 38.32it/s]
+[1AEnv Interaction:  83%|[33m████████▎ [0m| 1252/1500 [00:36<00:06, 37.82it/s]
+[1AEnv Interaction:  84%|[33m████████▎ [0m| 1256/1500 [00:36<00:06, 38.03it/s]
+[1AEnv Interaction:  84%|[33m████████▍ [0m| 1260/1500 [00:36<00:06, 38.44it/s]
+[1AEnv Interaction:  84%|[33m████████▍ [0m| 1264/1500 [00:36<00:06, 37.97it/s]
+[1AEnv Interaction:  85%|[33m████████▍ [0m| 1268/1500 [00:36<00:06, 38.47it/s]
+[1AEnv Interaction:  85%|[33m████████▍ [0m| 1273/1500 [00:36<00:05, 38.92it/s]
+[1AEnv Interaction:  85%|[33m████████▌ [0m| 1277/1500 [00:36<00:05, 38.52it/s]
+[1AEnv Interaction:  85%|[33m████████▌ [0m| 1281/1500 [00:37<00:05, 38.77it/s]
+[1AEnv Interaction:  86%|[33m████████▌ [0m| 1285/1500 [00:37<00:05, 38.99it/s]
+[1AEnv Interaction:  86%|[33m████████▌ [0m| 1289/1500 [00:37<00:05, 38.36it/s]
+[1AEnv Interaction:  86%|[33m████████▌ [0m| 1293/1500 [00:37<00:05, 38.43it/s]
+[1AEnv Interaction:  86%|[33m████████▋ [0m| 1297/1500 [00:37<00:05, 38.85it/s]
+[1AEnv Interaction:  87%|[33m████████▋ [0m| 1301/1500 [00:37<00:05, 37.89it/s]
+[1AEnv Interaction:  87%|[33m████████▋ [0m| 1305/1500 [00:37<00:05, 35.93it/s]
+[1AEnv Interaction:  87%|[33m████████▋ [0m| 1309/1500 [00:37<00:05, 35.65it/s]
+[1AEnv Interaction:  88%|[33m████████▊ [0m| 1313/1500 [00:37<00:05, 35.19it/s]
+[1AEnv Interaction:  88%|[33m████████▊ [0m| 1317/1500 [00:38<00:05, 35.64it/s]
+[1AEnv Interaction:   0%|[33m          [0m| 1/1500 [00:08<3:19:56,  8.00s/it]
+[1AEnv Interaction:  88%|[33m████████▊ [0m| 1321/1500 [00:38<00:05, 35.80it/s]
+[1AEnv Interaction:   0%|[33m          [0m| 4/1500 [00:08<38:39,  1.55s/it]  
+[1AEnv Interaction:  88%|[33m████████▊ [0m| 1325/1500 [00:38<00:04, 36.11it/s]
+[1AEnv Interaction:   0%|[33m          [0m| 7/1500 [00:08<18:28,  1.35it/s]
+[1AEnv Interaction:  89%|[33m████████▊ [0m| 1329/1500 [00:38<00:04, 37.10it/s]
+[1AEnv Interaction:   1%|[33m          [0m| 10/1500 [00:08<10:52,  2.28it/s]
+[1AEnv Interaction:  89%|[33m████████▉ [0m| 1333/1500 [00:38<00:04, 37.88it/s]
+[1AEnv Interaction:   1%|[33m          [0m| 13/1500 [00:08<07:06,  3.48it/s]
+[1AEnv Interaction:  89%|[33m████████▉ [0m| 1337/1500 [00:38<00:04, 38.26it/s]
+[1AEnv Interaction:  89%|[33m████████▉ [0m| 1341/1500 [00:38<00:04, 38.57it/s]
+[1AEnv Interaction:  90%|[33m████████▉ [0m| 1345/1500 [00:38<00:04, 38.45it/s]
+[1AEnv Interaction:   1%|[33m          [0m| 16/1500 [00:08<04:58,  4.98it/s]
+[1AEnv Interaction:  90%|[33m████████▉ [0m| 1349/1500 [00:38<00:03, 38.29it/s]
+[1AEnv Interaction:   1%|[33m▏         [0m| 19/1500 [00:08<03:41,  6.68it/s]
+[1AEnv Interaction:  90%|[33m█████████ [0m| 1353/1500 [00:38<00:03, 38.06it/s]
+[1AEnv Interaction:   1%|[33m▏         [0m| 22/1500 [00:08<02:50,  8.67it/s]
+[1AEnv Interaction:  90%|[33m█████████ [0m| 1357/1500 [00:39<00:03, 38.37it/s]
+[1AEnv Interaction:   2%|[33m▏         [0m| 25/1500 [00:09<02:14, 10.96it/s]
+[1AEnv Interaction:  91%|[33m█████████ [0m| 1361/1500 [00:39<00:03, 37.30it/s]
+[1AEnv Interaction:   2%|[33m▏         [0m| 28/1500 [00:09<01:50, 13.37it/s]
+[1AEnv Interaction:  91%|[33m█████████ [0m| 1365/1500 [00:39<00:03, 37.12it/s]
+[1AEnv Interaction:   2%|[33m▏         [0m| 31/1500 [00:09<01:34, 15.60it/s]
+[1AEnv Interaction:  91%|[33m█████████▏[0m| 1369/1500 [00:39<00:03, 37.75it/s]
+[1AEnv Interaction:   2%|[33m▏         [0m| 34/1500 [00:09<01:22, 17.75it/s]
+[1AEnv Interaction:  92%|[33m█████████▏[0m| 1373/1500 [00:39<00:03, 38.12it/s]
+[1AEnv Interaction:   2%|[33m▏         [0m| 37/1500 [00:09<01:14, 19.65it/s]
+[1AEnv Interaction:  92%|[33m█████████▏[0m| 1377/1500 [00:39<00:03, 36.08it/s]
+[1AEnv Interaction:   3%|[33m▎         [0m| 40/1500 [00:09<01:08, 21.22it/s]
+[1AEnv Interaction:  92%|[33m█████████▏[0m| 1381/1500 [00:39<00:03, 36.73it/s]
+[1AEnv Interaction:   3%|[33m▎         [0m| 43/1500 [00:09<01:05, 22.20it/s]
+[1AEnv Interaction:  92%|[33m█████████▏[0m| 1385/1500 [00:39<00:03, 37.22it/s]
+[1AEnv Interaction:  93%|[33m█████████▎[0m| 1389/1500 [00:39<00:02, 37.24it/s]
+[1AEnv Interaction:   3%|[33m▎         [0m| 46/1500 [00:09<01:02, 23.36it/s]
+[1AEnv Interaction:  93%|[33m█████████▎[0m| 1393/1500 [00:40<00:02, 37.27it/s]
+[1AEnv Interaction:   3%|[33m▎         [0m| 49/1500 [00:09<00:59, 24.26it/s]
+[1AEnv Interaction:  93%|[33m█████████▎[0m| 1397/1500 [00:40<00:02, 36.83it/s]
+[1AEnv Interaction:   3%|[33m▎         [0m| 52/1500 [00:10<01:01, 23.36it/s]
+[1AEnv Interaction:  93%|[33m█████████▎[0m| 1401/1500 [00:40<00:02, 36.47it/s]
+[1AEnv Interaction:   4%|[33m▎         [0m| 55/1500 [00:10<01:02, 22.97it/s]
+[1AEnv Interaction:  94%|[33m█████████▎[0m| 1405/1500 [00:40<00:02, 36.75it/s]
+[1AEnv Interaction:  94%|[33m█████████▍[0m| 1409/1500 [00:40<00:02, 36.84it/s]
+[1AEnv Interaction:   4%|[33m▍         [0m| 58/1500 [00:10<01:06, 21.73it/s]
+[1AEnv Interaction:  94%|[33m█████████▍[0m| 1413/1500 [00:40<00:02, 36.50it/s]
+[1AEnv Interaction:   4%|[33m▍         [0m| 61/1500 [00:10<01:08, 21.03it/s]
+[1AEnv Interaction:  94%|[33m█████████▍[0m| 1417/1500 [00:40<00:02, 37.09it/s]
+[1AEnv Interaction:   4%|[33m▍         [0m| 64/1500 [00:10<01:06, 21.73it/s]
+[1AEnv Interaction:  95%|[33m█████████▍[0m| 1421/1500 [00:40<00:02, 37.34it/s]
+[1AEnv Interaction:   4%|[33m▍         [0m| 67/1500 [00:10<01:04, 22.28it/s]
+[1AEnv Interaction:  95%|[33m█████████▌[0m| 1425/1500 [00:40<00:02, 36.80it/s]
+[1AEnv Interaction:   5%|[33m▍         [0m| 70/1500 [00:10<01:00, 23.50it/s]
+[1AEnv Interaction:  95%|[33m█████████▌[0m| 1429/1500 [00:41<00:01, 37.19it/s]
+[1AEnv Interaction:  96%|[33m█████████▌[0m| 1433/1500 [00:41<00:01, 37.13it/s]
+[1AEnv Interaction:   5%|[33m▍         [0m| 73/1500 [00:11<01:01, 23.16it/s]
+[1AEnv Interaction:  96%|[33m█████████▌[0m| 1437/1500 [00:41<00:01, 35.14it/s]
+[1AEnv Interaction:   5%|[33m▌         [0m| 76/1500 [00:11<00:59, 23.85it/s]
+[1AEnv Interaction:  96%|[33m█████████▌[0m| 1441/1500 [00:41<00:01, 35.79it/s]
+[1AEnv Interaction:  96%|[33m█████████▋[0m| 1445/1500 [00:41<00:01, 36.16it/s]
+[1AEnv Interaction:  97%|[33m█████████▋[0m| 1449/1500 [00:41<00:01, 35.99it/s]
+[1AEnv Interaction:  97%|[33m█████████▋[0m| 1453/1500 [00:41<00:01, 35.22it/s]
+[1AEnv Interaction:   5%|[33m▌         [0m| 79/1500 [00:11<01:49, 12.98it/s]
+[1AEnv Interaction:  97%|[33m█████████▋[0m| 1457/1500 [00:41<00:01, 35.70it/s]
+[1AEnv Interaction:   5%|[33m▌         [0m| 82/1500 [00:11<01:33, 15.23it/s]
+[1AEnv Interaction:  97%|[33m█████████▋[0m| 1461/1500 [00:41<00:01, 35.51it/s]
+[1AEnv Interaction:   6%|[33m▌         [0m| 85/1500 [00:11<01:22, 17.16it/s]
+[1AEnv Interaction:  98%|[33m█████████▊[0m| 1465/1500 [00:42<00:00, 36.49it/s]
+[1AEnv Interaction:   6%|[33m▌         [0m| 88/1500 [00:12<01:15, 18.78it/s]
+[1AEnv Interaction:  98%|[33m█████████▊[0m| 1469/1500 [00:42<00:00, 36.34it/s]
+[1AEnv Interaction:   6%|[33m▌         [0m| 91/1500 [00:12<01:11, 19.66it/s]
+[1AEnv Interaction:  98%|[33m█████████▊[0m| 1473/1500 [00:42<00:00, 35.80it/s]
+[1AEnv Interaction:  98%|[33m█████████▊[0m| 1477/1500 [00:42<00:00, 36.15it/s]
+[1AEnv Interaction:   6%|[33m▋         [0m| 94/1500 [00:12<01:06, 21.17it/s]
+[1AEnv Interaction:  99%|[33m█████████▊[0m| 1481/1500 [00:42<00:00, 34.88it/s]
+[1AEnv Interaction:   6%|[33m▋         [0m| 97/1500 [00:12<01:07, 20.74it/s]
+[1AEnv Interaction:  99%|[33m█████████▉[0m| 1485/1500 [00:42<00:00, 34.64it/s]
+[1AEnv Interaction:   7%|[33m▋         [0m| 100/1500 [00:12<01:06, 21.14it/s]
+[1AEnv Interaction:  99%|[33m█████████▉[0m| 1489/1500 [00:42<00:00, 34.16it/s]
+[1AEnv Interaction:   7%|[33m▋         [0m| 103/1500 [00:12<01:05, 21.42it/s]
+[1AEnv Interaction: 100%|[33m█████████▉[0m| 1493/1500 [00:42<00:00, 33.99it/s]
+[1AEnv Interaction:   7%|[33m▋         [0m| 106/1500 [00:12<01:04, 21.67it/s]
+[1AEnv Interaction: 100%|[33m█████████▉[0m| 1497/1500 [00:42<00:00, 34.56it/s]
+[1AEnv Interaction:   7%|[33m▋         [0m| 109/1500 [00:12<01:01, 22.55it/s]
+[1A                                                                    
+[1A
+[1AEnv Interaction:   7%|[33m▋         [0m| 112/1500 [00:13<01:03, 22.03it/s]
+[1AEnv Interaction:   8%|[33m▊         [0m| 115/1500 [00:13<00:59, 23.18it/s]
+[1AEnv Interaction:   8%|[33m▊         [0m| 118/1500 [00:13<00:57, 24.08it/s]
+[1AEnv Interaction:   8%|[33m▊         [0m| 121/1500 [00:13<00:58, 23.47it/s]
+[1AEnv Interaction:   8%|[33m▊         [0m| 124/1500 [00:13<00:57, 23.84it/s]
+[1AEnv Interaction:   8%|[33m▊         [0m| 127/1500 [00:13<00:56, 24.46it/s]
+[1AEnv Interaction:   9%|[33m▊         [0m| 130/1500 [00:13<00:54, 24.94it/s]
+[1AEnv Interaction:   9%|[33m▉         [0m| 133/1500 [00:13<00:54, 25.26it/s]
+[1AEnv Interaction:   9%|[33m▉         [0m| 136/1500 [00:14<00:53, 25.45it/s]
+[1AEnv Interaction:   9%|[33m▉         [0m| 139/1500 [00:14<00:53, 25.57it/s]
+[1AEnv Interaction:   9%|[33m▉         [0m| 142/1500 [00:14<00:53, 25.62it/s]
+[1AEnv Interaction:  10%|[33m▉         [0m| 145/1500 [00:14<00:52, 25.61it/s]
+[1AEnv Interaction:  10%|[33m▉         [0m| 148/1500 [00:14<00:53, 25.44it/s]
+[1AEnv Interaction:  10%|[33m█         [0m| 151/1500 [00:14<00:53, 25.11it/s]
+[1AEnv Interaction:  10%|[33m█         [0m| 154/1500 [00:14<00:53, 25.06it/s]
+[1AEnv Interaction:  10%|[33m█         [0m| 157/1500 [00:14<00:53, 25.19it/s]
+[1AEnv Interaction:  11%|[33m█         [0m| 160/1500 [00:14<00:54, 24.50it/s]
+[1AEnv Interaction:  11%|[33m█         [0m| 163/1500 [00:15<00:53, 25.16it/s]
+[1AEnv Interaction:  11%|[33m█         [0m| 166/1500 [00:15<00:52, 25.50it/s]
+[1AEnv Interaction:  11%|[33m█▏        [0m| 169/1500 [00:15<00:51, 25.85it/s]
+[1AEnv Interaction:  11%|[33m█▏        [0m| 172/1500 [00:15<00:52, 25.11it/s]
+[1AEnv Interaction:  12%|[33m█▏        [0m| 175/1500 [00:15<00:53, 24.90it/s]
+[1AEnv Interaction:  12%|[33m█▏        [0m| 178/1500 [00:15<00:54, 24.29it/s]
+[1AEnv Interaction:  12%|[33m█▏        [0m| 181/1500 [00:15<00:53, 24.55it/s]
+[1AEnv Interaction:  12%|[33m█▏        [0m| 184/1500 [00:15<00:56, 23.31it/s]
+[1AEnv Interaction:  12%|[33m█▏        [0m| 187/1500 [00:16<00:55, 23.55it/s]
+[1AEnv Interaction:  13%|[33m█▎        [0m| 190/1500 [00:16<00:53, 24.32it/s]
+[1AEnv Interaction:  13%|[33m█▎        [0m| 193/1500 [00:16<00:53, 24.63it/s]
+[1AEnv Interaction:  13%|[33m█▎        [0m| 196/1500 [00:16<00:54, 23.91it/s]
+[1AEnv Interaction:  13%|[33m█▎        [0m| 199/1500 [00:16<00:55, 23.65it/s]
+[1AEnv Interaction:  13%|[33m█▎        [0m| 202/1500 [00:16<00:55, 23.45it/s]
+[1AEnv Interaction:  14%|[33m█▎        [0m| 205/1500 [00:16<00:55, 23.42it/s]
+[1AEnv Interaction:  14%|[33m█▍        [0m| 208/1500 [00:16<00:53, 24.09it/s]
+[1AEnv Interaction:  14%|[33m█▍        [0m| 211/1500 [00:17<00:52, 24.51it/s]
+[1AEnv Interaction:  14%|[33m█▍        [0m| 214/1500 [00:17<00:51, 24.87it/s]
+[1AEnv Interaction:  14%|[33m█▍        [0m| 217/1500 [00:17<00:50, 25.19it/s]
+[1AEnv Interaction:  15%|[33m█▍        [0m| 220/1500 [00:17<00:51, 24.97it/s]
+[1AEnv Interaction:  15%|[33m█▍        [0m| 223/1500 [00:17<00:50, 25.42it/s]
+[1AEnv Interaction:  15%|[33m█▌        [0m| 226/1500 [00:17<00:50, 25.20it/s]
+[1AEnv Interaction:  15%|[33m█▌        [0m| 229/1500 [00:17<00:50, 24.96it/s]
+[1AEnv Interaction:  15%|[33m█▌        [0m| 232/1500 [00:17<00:50, 25.32it/s]
+[1Am1-scared Epoch 1 Train:   0%|[32m          [0m| 0/200 [00:00<?, ?it/s]
+[1AEnv Interaction:  16%|[33m█▌        [0m| 235/1500 [00:18<00:50, 24.87it/s]
+[1AEnv Interaction:  16%|[33m█▌        [0m| 238/1500 [00:18<00:50, 25.12it/s]
+[1AEnv Interaction:  16%|[33m█▌        [0m| 241/1500 [00:18<00:50, 24.83it/s]
+[1AEnv Interaction:  16%|[33m█▋        [0m| 244/1500 [00:18<00:50, 25.03it/s]
+[1AEnv Interaction:  16%|[33m█▋        [0m| 247/1500 [00:18<00:49, 25.41it/s]
+[1AEnv Interaction:  17%|[33m█▋        [0m| 250/1500 [00:18<00:48, 25.78it/s]
+[1AEnv Interaction:  17%|[33m█▋        [0m| 253/1500 [00:18<00:48, 25.95it/s]
+[1AEnv Interaction:  17%|[33m█▋        [0m| 256/1500 [00:18<00:47, 26.06it/s]
+[1AEnv Interaction:  17%|[33m█▋        [0m| 259/1500 [00:18<00:47, 26.13it/s]
+[1AEnv Interaction:  17%|[33m█▋        [0m| 262/1500 [00:19<00:47, 26.26it/s]
+[1AEnv Interaction:  18%|[33m█▊        [0m| 265/1500 [00:19<00:47, 26.22it/s]
+[1AEnv Interaction:  18%|[33m█▊        [0m| 268/1500 [00:19<00:47, 26.16it/s]
+[1AEnv Interaction:  18%|[33m█▊        [0m| 271/1500 [00:19<00:47, 25.88it/s]
+[1AEnv Interaction:  18%|[33m█▊        [0m| 274/1500 [00:19<00:47, 25.87it/s]
+[1AEnv Interaction:  18%|[33m█▊        [0m| 277/1500 [00:19<00:47, 25.94it/s]
+[1AEnv Interaction:  19%|[33m█▊        [0m| 280/1500 [00:19<00:47, 25.95it/s]
+[1AEnv Interaction:  19%|[33m█▉        [0m| 283/1500 [00:19<00:46, 25.96it/s]
+[1AEnv Interaction:  19%|[33m█▉        [0m| 286/1500 [00:20<00:47, 25.56it/s]
+[1AEnv Interaction:  19%|[33m█▉        [0m| 289/1500 [00:20<00:48, 24.95it/s]
+[1AEnv Interaction:  19%|[33m█▉        [0m| 292/1500 [00:20<00:48, 24.91it/s]
+[1AEnv Interaction:  20%|[33m█▉        [0m| 295/1500 [00:20<00:48, 24.62it/s]
+[1AEnv Interaction:  20%|[33m█▉        [0m| 298/1500 [00:20<00:50, 23.93it/s]
+[1AEnv Interaction:  20%|[33m██        [0m| 301/1500 [00:20<00:50, 23.63it/s]
+[1AEnv Interaction:  20%|[33m██        [0m| 304/1500 [00:20<00:49, 24.12it/s]
+[1AEnv Interaction:  20%|[33m██        [0m| 307/1500 [00:20<00:48, 24.38it/s]
+[1AEnv Interaction:  21%|[33m██        [0m| 310/1500 [00:21<00:51, 23.05it/s]
+[1AEnv Interaction:  21%|[33m██        [0m| 313/1500 [00:21<00:50, 23.42it/s]
+[1AEnv Interaction:  21%|[33m██        [0m| 316/1500 [00:21<00:49, 23.86it/s]
+[1AEnv Interaction:  21%|[33m██▏       [0m| 319/1500 [00:21<00:48, 24.18it/s]
+[1AEnv Interaction:  21%|[33m██▏       [0m| 322/1500 [00:21<00:48, 24.43it/s]
+[1AEnv Interaction:  22%|[33m██▏       [0m| 325/1500 [00:21<00:49, 23.78it/s]
+[1AEnv Interaction:  22%|[33m██▏       [0m| 328/1500 [00:21<00:48, 23.96it/s]
+[1AEnv Interaction:  22%|[33m██▏       [0m| 331/1500 [00:21<00:48, 24.01it/s]
+[1AEnv Interaction:  22%|[33m██▏       [0m| 334/1500 [00:22<00:49, 23.52it/s]
+[1AEnv Interaction:  22%|[33m██▏       [0m| 337/1500 [00:22<01:52, 10.31it/s]
+[1AEnv Interaction:  23%|[33m██▎       [0m| 340/1500 [00:22<01:34, 12.22it/s]
+[1AEnv Interaction:  23%|[33m██▎       [0m| 343/1500 [00:22<01:19, 14.50it/s]
+[1AEnv Interaction:  23%|[33m██▎       [0m| 346/1500 [00:23<01:08, 16.76it/s]
+[1AEnv Interaction:  23%|[33m██▎       [0m| 349/1500 [00:23<01:01, 18.78it/s]
+[1AEnv Interaction:  23%|[33m██▎       [0m| 352/1500 [00:23<00:57, 19.93it/s]
+[1AEnv Interaction:  24%|[33m██▎       [0m| 355/1500 [00:23<00:53, 21.50it/s]
+[1AEnv Interaction:  24%|[33m██▍       [0m| 358/1500 [00:23<00:50, 22.80it/s]
+[1AEnv Interaction:  24%|[33m██▍       [0m| 361/1500 [00:23<00:48, 23.60it/s]
+[1AEnv Interaction:  24%|[33m██▍       [0m| 364/1500 [00:23<00:48, 23.28it/s]
+[1AEnv Interaction:  24%|[33m██▍       [0m| 367/1500 [00:23<00:47, 23.76it/s]
+[1AEnv Interaction:  25%|[33m██▍       [0m| 370/1500 [00:24<00:45, 24.58it/s]
+[1AEnv Interaction:  25%|[33m██▍       [0m| 373/1500 [00:24<00:44, 25.23it/s]
+[1AEnv Interaction:  25%|[33m██▌       [0m| 376/1500 [00:24<00:43, 25.66it/s]
+[1AEnv Interaction:  25%|[33m██▌       [0m| 379/1500 [00:24<00:43, 25.99it/s]
+[1AEnv Interaction:  25%|[33m██▌       [0m| 382/1500 [00:24<00:42, 26.28it/s]
+[1AEnv Interaction:  26%|[33m██▌       [0m| 385/1500 [00:24<00:42, 26.41it/s]
+[1AEnv Interaction:  26%|[33m██▌       [0m| 388/1500 [00:24<00:41, 26.52it/s]
+[1AEnv Interaction:  26%|[33m██▌       [0m| 391/1500 [00:24<00:42, 26.37it/s]
+[1AEnv Interaction:  26%|[33m██▋       [0m| 394/1500 [00:24<00:41, 26.51it/s]
+[1AEnv Interaction:  26%|[33m██▋       [0m| 397/1500 [00:25<00:42, 25.84it/s]
+[1AEnv Interaction:  27%|[33m██▋       [0m| 400/1500 [00:25<00:44, 24.74it/s]
+[1AEnv Interaction:  27%|[33m██▋       [0m| 403/1500 [00:25<00:43, 25.21it/s]
+[1AEnv Interaction:  27%|[33m██▋       [0m| 406/1500 [00:25<00:44, 24.48it/s]
+[1AEnv Interaction:  27%|[33m██▋       [0m| 409/1500 [00:25<00:44, 24.50it/s]
+[1AEnv Interaction:  27%|[33m██▋       [0m| 412/1500 [00:25<00:44, 24.62it/s]
+[1AEnv Interaction:  28%|[33m██▊       [0m| 415/1500 [00:25<00:43, 24.91it/s]
+[1AEnv Interaction:  28%|[33m██▊       [0m| 418/1500 [00:25<00:45, 23.78it/s]
+[1AEnv Interaction:  28%|[33m██▊       [0m| 421/1500 [00:26<00:45, 23.48it/s]
+[1AEnv Interaction:  28%|[33m██▊       [0m| 424/1500 [00:26<00:46, 23.11it/s]
+[1AEnv Interaction:  28%|[33m██▊       [0m| 427/1500 [00:26<00:45, 23.48it/s]
+[1AEnv Interaction:  29%|[33m██▊       [0m| 430/1500 [00:26<00:44, 24.12it/s]
+[1AEnv Interaction:  29%|[33m██▉       [0m| 433/1500 [00:26<00:45, 23.69it/s]
+[1AEnv Interaction:  29%|[33m██▉       [0m| 436/1500 [00:26<00:45, 23.25it/s]
+[1AEnv Interaction:  29%|[33m██▉       [0m| 439/1500 [00:26<00:44, 23.70it/s]
+[1AEnv Interaction:  29%|[33m██▉       [0m| 442/1500 [00:26<00:44, 23.61it/s]
+[1AEnv Interaction:  30%|[33m██▉       [0m| 445/1500 [00:27<00:43, 24.33it/s]
+[1AEnv Interaction:  30%|[33m██▉       [0m| 448/1500 [00:27<00:42, 24.89it/s]
+[1AEnv Interaction:  30%|[33m███       [0m| 451/1500 [00:27<00:42, 24.80it/s]
+[1AEnv Interaction:  30%|[33m███       [0m| 454/1500 [00:27<00:41, 24.93it/s]
+[1AEnv Interaction:  30%|[33m███       [0m| 457/1500 [00:27<00:43, 24.00it/s]
+[1AEnv Interaction:  31%|[33m███       [0m| 460/1500 [00:27<00:42, 24.43it/s]
+[1AEnv Interaction:  31%|[33m███       [0m| 463/1500 [00:27<00:41, 24.76it/s]
+[1AEnv Interaction:  31%|[33m███       [0m| 466/1500 [00:27<00:41, 25.17it/s]
+[1AEnv Interaction:  31%|[33m███▏      [0m| 469/1500 [00:28<00:41, 24.78it/s]
+[1AEnv Interaction:  31%|[33m███▏      [0m| 472/1500 [00:28<00:42, 24.14it/s]
+[1AEnv Interaction:  32%|[33m███▏      [0m| 475/1500 [00:28<00:42, 24.30it/s]
+[1AEnv Interaction:  32%|[33m███▏      [0m| 478/1500 [00:28<00:42, 24.23it/s]
+[1AEnv Interaction:  32%|[33m███▏      [0m| 481/1500 [00:28<00:41, 24.53it/s]
+[1AEnv Interaction:  32%|[33m███▏      [0m| 484/1500 [00:28<00:40, 24.98it/s]
+[1AEnv Interaction:  32%|[33m███▏      [0m| 487/1500 [00:28<00:40, 24.75it/s]
+[1AEnv Interaction:  33%|[33m███▎      [0m| 490/1500 [00:28<00:40, 24.99it/s]
+[1AEnv Interaction:  33%|[33m███▎      [0m| 493/1500 [00:29<00:40, 25.06it/s]
+[1AEnv Interaction:  33%|[33m███▎      [0m| 496/1500 [00:29<00:41, 24.22it/s]
+[1AEnv Interaction:  33%|[33m███▎      [0m| 499/1500 [00:29<00:40, 24.75it/s]
+[1AEnv Interaction:  33%|[33m███▎      [0m| 502/1500 [00:29<00:39, 25.13it/s]
+[1AEnv Interaction:  34%|[33m███▎      [0m| 505/1500 [00:29<00:40, 24.42it/s]
+[1AEnv Interaction:  34%|[33m███▍      [0m| 508/1500 [00:29<00:41, 23.91it/s]
+[1AEnv Interaction:  34%|[33m███▍      [0m| 511/1500 [00:29<00:41, 24.00it/s]
+[1AEnv Interaction:  34%|[33m███▍      [0m| 514/1500 [00:29<00:40, 24.30it/s]
+[1AEnv Interaction:  34%|[33m███▍      [0m| 517/1500 [00:29<00:40, 24.27it/s]
+[1AEnv Interaction:  35%|[33m███▍      [0m| 520/1500 [00:30<00:41, 23.84it/s]
+[1AEnv Interaction:  35%|[33m███▍      [0m| 523/1500 [00:30<00:40, 24.16it/s]
+[1AEnv Interaction:  35%|[33m███▌      [0m| 526/1500 [00:30<00:41, 23.58it/s]
+[1AEnv Interaction:  35%|[33m███▌      [0m| 529/1500 [00:30<00:40, 24.14it/s]
+[1AEnv Interaction:  35%|[33m███▌      [0m| 532/1500 [00:30<00:39, 24.62it/s]
+[1AEnv Interaction:  36%|[33m███▌      [0m| 535/1500 [00:30<00:38, 25.00it/s]
+[1AEnv Interaction:  36%|[33m███▌      [0m| 538/1500 [00:30<00:38, 25.27it/s]
+[1AEnv Interaction:  36%|[33m███▌      [0m| 541/1500 [00:30<00:38, 24.90it/s]
+[1AEnv Interaction:  36%|[33m███▋      [0m| 544/1500 [00:31<00:38, 24.92it/s]
+[1AEnv Interaction:  36%|[33m███▋      [0m| 547/1500 [00:31<00:38, 24.93it/s]
+[1AEnv Interaction:  37%|[33m███▋      [0m| 550/1500 [00:31<00:38, 24.55it/s]
+[1AEnv Interaction:  37%|[33m███▋      [0m| 553/1500 [00:31<00:38, 24.69it/s]
+[1AEnv Interaction:  37%|[33m███▋      [0m| 556/1500 [00:31<00:37, 25.05it/s]
+[1AEnv Interaction:  37%|[33m███▋      [0m| 559/1500 [00:31<00:37, 25.30it/s]
+[1AEnv Interaction:  37%|[33m███▋      [0m| 562/1500 [00:31<00:37, 25.15it/s]
+[1AEnv Interaction:  38%|[33m███▊      [0m| 565/1500 [00:31<00:38, 24.23it/s]
+[1AEnv Interaction:  38%|[33m███▊      [0m| 568/1500 [00:32<00:39, 23.35it/s]
+[1AEnv Interaction:  38%|[33m███▊      [0m| 571/1500 [00:32<00:39, 23.54it/s]
+[1AEnv Interaction:  38%|[33m███▊      [0m| 574/1500 [00:32<00:38, 24.12it/s]
+[1AEnv Interaction:  38%|[33m███▊      [0m| 577/1500 [00:32<00:38, 24.10it/s]
+[1AEnv Interaction:  39%|[33m███▊      [0m| 580/1500 [00:32<00:40, 22.99it/s]
+[1AEnv Interaction:  39%|[33m███▉      [0m| 583/1500 [00:32<00:40, 22.91it/s]
+[1AEnv Interaction:  39%|[33m███▉      [0m| 586/1500 [00:32<00:40, 22.46it/s]
+[1AEnv Interaction:  39%|[33m███▉      [0m| 589/1500 [00:33<00:40, 22.25it/s]
+[1AEnv Interaction:  39%|[33m███▉      [0m| 592/1500 [00:33<00:40, 22.66it/s]
+[1AEnv Interaction:  40%|[33m███▉      [0m| 595/1500 [00:33<00:42, 21.50it/s]
+[1AEnv Interaction:  40%|[33m███▉      [0m| 598/1500 [00:33<00:40, 22.14it/s]
+[1AEnv Interaction:  40%|[33m████      [0m| 601/1500 [00:33<00:39, 22.54it/s]
+[1AEnv Interaction:  40%|[33m████      [0m| 604/1500 [00:33<00:38, 23.43it/s]
+[1AEnv Interaction:  40%|[33m████      [0m| 607/1500 [00:33<00:37, 24.09it/s]
+[1AEnv Interaction:  41%|[33m████      [0m| 610/1500 [00:33<00:36, 24.50it/s]
+[1AEnv Interaction:  41%|[33m████      [0m| 613/1500 [00:34<00:37, 23.57it/s]
+[1AEnv Interaction:  41%|[33m████      [0m| 616/1500 [00:34<00:36, 24.15it/s]
+[1AEnv Interaction:  41%|[33m████▏     [0m| 619/1500 [00:34<00:38, 22.63it/s]
+[1AEnv Interaction:  41%|[33m████▏     [0m| 622/1500 [00:34<00:39, 22.42it/s]
+[1AEnv Interaction:  42%|[33m████▏     [0m| 625/1500 [00:34<00:38, 23.01it/s]
+[1AEnv Interaction:  42%|[33m████▏     [0m| 628/1500 [00:34<00:38, 22.74it/s]
+[1AEnv Interaction:  42%|[33m████▏     [0m| 631/1500 [00:34<00:38, 22.60it/s]
+[1AEnv Interaction:  42%|[33m████▏     [0m| 634/1500 [00:34<00:38, 22.27it/s]
+[1AEnv Interaction:  42%|[33m████▏     [0m| 637/1500 [00:35<00:38, 22.39it/s]
+[1AEnv Interaction:  43%|[33m████▎     [0m| 640/1500 [00:35<00:37, 23.11it/s]
+[1AEnv Interaction:  43%|[33m████▎     [0m| 643/1500 [00:35<00:36, 23.56it/s]
+[1AEnv Interaction:  43%|[33m████▎     [0m| 646/1500 [00:35<00:36, 23.54it/s]
+[1AEnv Interaction:  43%|[33m████▎     [0m| 649/1500 [00:35<00:35, 24.11it/s]
+[1AEnv Interaction:  43%|[33m████▎     [0m| 652/1500 [00:35<00:35, 23.56it/s]
+[1AEnv Interaction:  44%|[33m████▎     [0m| 655/1500 [00:35<00:35, 23.61it/s]
+[1AEnv Interaction:  44%|[33m████▍     [0m| 658/1500 [00:35<00:35, 23.89it/s]
+[1AEnv Interaction:  44%|[33m████▍     [0m| 661/1500 [00:36<00:35, 23.97it/s]
+[1AEnv Interaction:  44%|[33m████▍     [0m| 664/1500 [00:36<01:00, 13.83it/s]
+[1AEnv Interaction:  44%|[33m████▍     [0m| 667/1500 [00:36<00:52, 15.75it/s]
+[1AEnv Interaction:  45%|[33m████▍     [0m| 670/1500 [00:36<00:47, 17.60it/s]
+[1AEnv Interaction:  45%|[33m████▍     [0m| 673/1500 [00:36<00:44, 18.62it/s]
+[1AEnv Interaction:  45%|[33m████▌     [0m| 676/1500 [00:37<00:41, 19.99it/s]
+[1AEnv Interaction:  45%|[33m████▌     [0m| 679/1500 [00:37<00:39, 20.86it/s]
+[1AEnv Interaction:  45%|[33m████▌     [0m| 682/1500 [00:37<00:37, 21.85it/s]
+[1AEnv Interaction:  46%|[33m████▌     [0m| 685/1500 [00:37<00:35, 22.74it/s]
+[1AEnv Interaction:  46%|[33m████▌     [0m| 688/1500 [00:37<00:34, 23.43it/s]
+[1AEnv Interaction:  46%|[33m████▌     [0m| 691/1500 [00:37<00:34, 23.78it/s]
+[1AEnv Interaction:  46%|[33m████▋     [0m| 694/1500 [00:37<00:33, 24.16it/s]
+[1AEnv Interaction:  46%|[33m████▋     [0m| 697/1500 [00:37<00:33, 24.04it/s]
+[1AEnv Interaction:  47%|[33m████▋     [0m| 700/1500 [00:38<00:33, 23.85it/s]
+[1Am1-scared Epoch 1 Train:   0%|[32m          [0m| 1/200 [00:20<1:06:27, 20.04s/it]
+[1AEnv Interaction:  47%|[33m████▋     [0m| 703/1500 [00:38<00:32, 24.16it/s]
+[1Am1-scared Epoch 1 Train:   1%|[32m          [0m| 2/200 [00:20<27:29,  8.33s/it]  
+[1AEnv Interaction:  47%|[33m████▋     [0m| 706/1500 [00:38<00:32, 24.27it/s]
+[1Am1-scared Epoch 1 Train:   2%|[32m▏         [0m| 3/200 [00:20<15:05,  4.60s/it]
+[1AEnv Interaction:  47%|[33m████▋     [0m| 709/1500 [00:38<00:32, 24.49it/s]
+[1Am1-scared Epoch 1 Train:   2%|[32m▏         [0m| 4/200 [00:20<09:18,  2.85s/it]
+[1AEnv Interaction:  47%|[33m████▋     [0m| 712/1500 [00:38<00:32, 24.52it/s]
+[1AEnv Interaction:  48%|[33m████▊     [0m| 715/1500 [00:38<00:31, 24.59it/s]
+[1Am1-scared Epoch 1 Train:   2%|[32m▎         [0m| 5/200 [00:20<06:06,  1.88s/it]
+[1AEnv Interaction:  48%|[33m████▊     [0m| 718/1500 [00:38<00:32, 23.98it/s]
+[1Am1-scared Epoch 1 Train:   3%|[32m▎         [0m| 6/200 [00:20<04:11,  1.30s/it]
+[1AEnv Interaction:  48%|[33m████▊     [0m| 721/1500 [00:38<00:32, 23.94it/s]
+[1Am1-scared Epoch 1 Train:   4%|[32m▎         [0m| 7/200 [00:20<02:58,  1.08it/s]
+[1AEnv Interaction:  48%|[33m████▊     [0m| 724/1500 [00:39<00:32, 23.59it/s]
+[1AEnv Interaction:  48%|[33m████▊     [0m| 727/1500 [00:39<00:33, 23.35it/s]
+[1Am1-scared Epoch 1 Train:   4%|[32m▍         [0m| 8/200 [00:21<02:11,  1.46it/s]
+[1AEnv Interaction:  49%|[33m████▊     [0m| 730/1500 [00:39<00:32, 23.44it/s]
+[1Am1-scared Epoch 1 Train:   4%|[32m▍         [0m| 9/200 [00:21<01:39,  1.92it/s]
+[1AEnv Interaction:  49%|[33m████▉     [0m| 733/1500 [00:39<00:33, 23.24it/s]
+[1Am1-scared Epoch 1 Train:   5%|[32m▌         [0m| 10/200 [00:21<01:18,  2.43it/s]
+[1AEnv Interaction:  49%|[33m████▉     [0m| 736/1500 [00:39<00:33, 22.78it/s]
+[1Am1-scared Epoch 1 Train:   6%|[32m▌         [0m| 11/200 [00:21<01:03,  2.97it/s]
+[1AEnv Interaction:  49%|[33m████▉     [0m| 739/1500 [00:39<00:33, 22.67it/s]
+[1AEnv Interaction:  49%|[33m████▉     [0m| 742/1500 [00:39<00:33, 22.67it/s]
+[1Am1-scared Epoch 1 Train:   6%|[32m▌         [0m| 12/200 [00:21<00:53,  3.50it/s]
+[1AEnv Interaction:  50%|[33m████▉     [0m| 745/1500 [00:39<00:32, 23.19it/s]
+[1Am1-scared Epoch 1 Train:   6%|[32m▋         [0m| 13/200 [00:21<00:46,  4.01it/s]
+[1AEnv Interaction:  50%|[33m████▉     [0m| 748/1500 [00:40<00:32, 23.05it/s]
+[1Am1-scared Epoch 1 Train:   7%|[32m▋         [0m| 14/200 [00:22<00:41,  4.48it/s]
+[1AEnv Interaction:  50%|[33m█████     [0m| 751/1500 [00:40<00:32, 22.90it/s]
+[1AEnv Interaction:  50%|[33m█████     [0m| 754/1500 [00:40<00:32, 22.64it/s]
+[1Am1-scared Epoch 1 Train:   8%|[32m▊         [0m| 15/200 [00:22<00:37,  4.88it/s]
+[1AEnv Interaction:  50%|[33m█████     [0m| 757/1500 [00:40<00:32, 23.11it/s]
+[1Am1-scared Epoch 1 Train:   8%|[32m▊         [0m| 16/200 [00:22<00:35,  5.21it/s]
+[1AEnv Interaction:  51%|[33m█████     [0m| 760/1500 [00:40<00:32, 23.04it/s]
+[1Am1-scared Epoch 1 Train:   8%|[32m▊         [0m| 17/200 [00:22<00:33,  5.42it/s]
+[1AEnv Interaction:  51%|[33m█████     [0m| 763/1500 [00:40<00:31, 23.49it/s]
+[1AEnv Interaction:  51%|[33m█████     [0m| 766/1500 [00:40<00:30, 23.74it/s]
+[1Am1-scared Epoch 1 Train:   9%|[32m▉         [0m| 18/200 [00:22<00:32,  5.60it/s]
+[1AEnv Interaction:  51%|[33m█████▏    [0m| 769/1500 [00:40<00:30, 23.60it/s]
+[1Am1-scared Epoch 1 Train:  10%|[32m▉         [0m| 19/200 [00:22<00:31,  5.73it/s]
+[1AEnv Interaction:  51%|[33m█████▏    [0m| 772/1500 [00:41<00:32, 22.63it/s]
+[1Am1-scared Epoch 1 Train:  10%|[32m█         [0m| 20/200 [00:23<00:30,  5.82it/s]
+[1AEnv Interaction:  52%|[33m█████▏    [0m| 775/1500 [00:41<00:31, 23.07it/s]
+[1Am1-scared Epoch 1 Train:  10%|[32m█         [0m| 21/200 [00:23<00:30,  5.87it/s]
+[1AEnv Interaction:  52%|[33m█████▏    [0m| 778/1500 [00:41<00:30, 23.55it/s]
+[1AEnv Interaction:  52%|[33m█████▏    [0m| 781/1500 [00:41<00:30, 23.77it/s]
+[1Am1-scared Epoch 1 Train:  11%|[32m█         [0m| 22/200 [00:23<00:30,  5.91it/s]
+[1AEnv Interaction:  52%|[33m█████▏    [0m| 784/1500 [00:41<00:30, 23.74it/s]
+[1Am1-scared Epoch 1 Train:  12%|[32m█▏        [0m| 23/200 [00:23<00:29,  5.94it/s]
+[1AEnv Interaction:  52%|[33m█████▏    [0m| 787/1500 [00:41<00:29, 23.84it/s]
+[1Am1-scared Epoch 1 Train:  12%|[32m█▏        [0m| 24/200 [00:23<00:29,  5.95it/s]
+[1AEnv Interaction:  53%|[33m█████▎    [0m| 790/1500 [00:41<00:29, 24.01it/s]
+[1AEnv Interaction:  53%|[33m█████▎    [0m| 793/1500 [00:41<00:29, 24.08it/s]
+[1Am1-scared Epoch 1 Train:  12%|[32m█▎        [0m| 25/200 [00:23<00:29,  6.01it/s]
+[1AEnv Interaction:  53%|[33m█████▎    [0m| 796/1500 [00:42<00:30, 22.96it/s]
+[1Am1-scared Epoch 1 Train:  13%|[32m█▎        [0m| 26/200 [00:24<00:28,  6.02it/s]
+[1AEnv Interaction:  53%|[33m█████▎    [0m| 799/1500 [00:42<00:30, 23.14it/s]
+[1Am1-scared Epoch 1 Train:  14%|[32m█▎        [0m| 27/200 [00:24<00:28,  6.05it/s]
+[1AEnv Interaction:  53%|[33m█████▎    [0m| 802/1500 [00:42<00:29, 23.40it/s]
+[1AEnv Interaction:  54%|[33m█████▎    [0m| 805/1500 [00:42<00:29, 23.64it/s]
+[1Am1-scared Epoch 1 Train:  14%|[32m█▍        [0m| 28/200 [00:24<00:28,  6.09it/s]
+[1AEnv Interaction:  54%|[33m█████▍    [0m| 808/1500 [00:42<00:28, 23.97it/s]
+[1Am1-scared Epoch 1 Train:  14%|[32m█▍        [0m| 29/200 [00:24<00:28,  6.10it/s]
+[1AEnv Interaction:  54%|[33m█████▍    [0m| 811/1500 [00:42<00:28, 24.00it/s]
+[1Am1-scared Epoch 1 Train:  15%|[32m█▌        [0m| 30/200 [00:24<00:28,  6.05it/s]
+[1AEnv Interaction:  54%|[33m█████▍    [0m| 814/1500 [00:42<00:29, 23.46it/s]
+[1Am1-scared Epoch 1 Train:  16%|[32m█▌        [0m| 31/200 [00:24<00:27,  6.06it/s]
+[1AEnv Interaction:  54%|[33m█████▍    [0m| 817/1500 [00:43<00:29, 23.30it/s]
+[1AEnv Interaction:  55%|[33m█████▍    [0m| 820/1500 [00:43<00:29, 22.98it/s]
+[1Am1-scared Epoch 1 Train:  16%|[32m█▌        [0m| 32/200 [00:25<00:27,  6.07it/s]
+[1AEnv Interaction:  55%|[33m█████▍    [0m| 823/1500 [00:43<00:30, 22.01it/s]
+[1Am1-scared Epoch 1 Train:  16%|[32m█▋        [0m| 33/200 [00:25<00:27,  6.06it/s]
+[1AEnv Interaction:  55%|[33m█████▌    [0m| 826/1500 [00:43<00:30, 22.25it/s]
+[1Am1-scared Epoch 1 Train:  17%|[32m█▋        [0m| 34/200 [00:25<00:27,  6.08it/s]
+[1AEnv Interaction:  55%|[33m█████▌    [0m| 829/1500 [00:43<00:29, 22.76it/s]
+[1Am1-scared Epoch 1 Train:  18%|[32m█▊        [0m| 35/200 [00:25<00:27,  6.08it/s]
+[1AEnv Interaction:  55%|[33m█████▌    [0m| 832/1500 [00:43<00:28, 23.16it/s]
+[1Am1-scared Epoch 1 Train:  18%|[32m█▊        [0m| 36/200 [00:25<00:26,  6.09it/s]
+[1AEnv Interaction:  56%|[33m█████▌    [0m| 835/1500 [00:43<00:29, 22.47it/s]
+[1AEnv Interaction:  56%|[33m█████▌    [0m| 838/1500 [00:43<00:28, 22.87it/s]
+[1Am1-scared Epoch 1 Train:  18%|[32m█▊        [0m| 37/200 [00:25<00:26,  6.09it/s]
+[1AEnv Interaction:  56%|[33m█████▌    [0m| 841/1500 [00:44<00:30, 21.79it/s]
+[1Am1-scared Epoch 1 Train:  19%|[32m█▉        [0m| 38/200 [00:26<00:26,  6.09it/s]
+[1AEnv Interaction:  56%|[33m█████▋    [0m| 844/1500 [00:44<00:29, 22.44it/s]
+[1Am1-scared Epoch 1 Train:  20%|[32m█▉        [0m| 39/200 [00:26<00:26,  6.10it/s]
+[1AEnv Interaction:  56%|[33m█████▋    [0m| 847/1500 [00:44<00:28, 23.11it/s]
+[1Am1-scared Epoch 1 Train:  20%|[32m██        [0m| 40/200 [00:26<00:26,  6.10it/s]
+[1AEnv Interaction:  57%|[33m█████▋    [0m| 850/1500 [00:44<00:29, 22.21it/s]
+[1AEnv Interaction:  57%|[33m█████▋    [0m| 853/1500 [00:44<00:28, 22.37it/s]
+[1Am1-scared Epoch 1 Train:  20%|[32m██        [0m| 41/200 [00:26<00:26,  6.09it/s]
+[1AEnv Interaction:  57%|[33m█████▋    [0m| 856/1500 [00:44<00:29, 21.93it/s]
+[1Am1-scared Epoch 1 Train:  21%|[32m██        [0m| 42/200 [00:26<00:25,  6.10it/s]
+[1AEnv Interaction:  57%|[33m█████▋    [0m| 859/1500 [00:44<00:28, 22.85it/s]
+[1Am1-scared Epoch 1 Train:  22%|[32m██▏       [0m| 43/200 [00:26<00:25,  6.11it/s]
+[1AEnv Interaction:  57%|[33m█████▋    [0m| 862/1500 [00:45<00:27, 23.51it/s]
+[1Am1-scared Epoch 1 Train:  22%|[32m██▏       [0m| 44/200 [00:27<00:25,  6.06it/s]
+[1AEnv Interaction:  58%|[33m█████▊    [0m| 865/1500 [00:45<00:27, 23.28it/s]
+[1AEnv Interaction:  58%|[33m█████▊    [0m| 868/1500 [00:45<00:27, 23.01it/s]
+[1Am1-scared Epoch 1 Train:  22%|[32m██▎       [0m| 45/200 [00:27<00:25,  6.08it/s]
+[1AEnv Interaction:  58%|[33m█████▊    [0m| 871/1500 [00:45<00:28, 22.46it/s]
+[1Am1-scared Epoch 1 Train:  23%|[32m██▎       [0m| 46/200 [00:27<00:25,  6.08it/s]
+[1AEnv Interaction:  58%|[33m█████▊    [0m| 874/1500 [00:45<00:28, 22.06it/s]
+[1Am1-scared Epoch 1 Train:  24%|[32m██▎       [0m| 47/200 [00:27<00:25,  6.07it/s]
+[1AEnv Interaction:  58%|[33m█████▊    [0m| 877/1500 [00:45<00:27, 22.78it/s]
+[1AEnv Interaction:  59%|[33m█████▊    [0m| 880/1500 [00:45<00:26, 23.30it/s]
+[1Am1-scared Epoch 1 Train:  24%|[32m██▍       [0m| 48/200 [00:27<00:25,  6.07it/s]
+[1AEnv Interaction:  59%|[33m█████▉    [0m| 883/1500 [00:45<00:27, 22.73it/s]
+[1Am1-scared Epoch 1 Train:  24%|[32m██▍       [0m| 49/200 [00:27<00:24,  6.07it/s]
+[1AEnv Interaction:  59%|[33m█████▉    [0m| 886/1500 [00:46<00:26, 23.13it/s]
+[1Am1-scared Epoch 1 Train:  25%|[32m██▌       [0m| 50/200 [00:28<00:24,  6.07it/s]
+[1AEnv Interaction:  59%|[33m█████▉    [0m| 889/1500 [00:46<00:25, 23.52it/s]
+[1Am1-scared Epoch 1 Train:  26%|[32m██▌       [0m| 51/200 [00:28<00:24,  6.07it/s]
+[1AEnv Interaction:  59%|[33m█████▉    [0m| 892/1500 [00:46<00:26, 23.25it/s]
+[1Am1-scared Epoch 1 Train:  26%|[32m██▌       [0m| 52/200 [00:28<00:24,  6.08it/s]
+[1AEnv Interaction:  60%|[33m█████▉    [0m| 895/1500 [00:46<00:26, 23.07it/s]
+[1AEnv Interaction:  60%|[33m█████▉    [0m| 898/1500 [00:46<00:26, 22.32it/s]
+[1Am1-scared Epoch 1 Train:  26%|[32m██▋       [0m| 53/200 [00:28<00:24,  6.12it/s]
+[1AEnv Interaction:  60%|[33m██████    [0m| 901/1500 [00:46<00:27, 22.15it/s]
+[1Am1-scared Epoch 1 Train:  27%|[32m██▋       [0m| 54/200 [00:28<00:23,  6.08it/s]
+[1AEnv Interaction:  60%|[33m██████    [0m| 904/1500 [00:46<00:26, 22.63it/s]
+[1Am1-scared Epoch 1 Train:  28%|[32m██▊       [0m| 55/200 [00:28<00:23,  6.12it/s]
+[1AEnv Interaction:  60%|[33m██████    [0m| 907/1500 [00:46<00:25, 23.08it/s]
+[1Am1-scared Epoch 1 Train:  28%|[32m██▊       [0m| 56/200 [00:29<00:23,  6.13it/s]
+[1AEnv Interaction:  61%|[33m██████    [0m| 910/1500 [00:47<00:26, 22.17it/s]
+[1AEnv Interaction:  61%|[33m██████    [0m| 913/1500 [00:47<00:26, 22.55it/s]
+[1Am1-scared Epoch 1 Train:  28%|[32m██▊       [0m| 57/200 [00:29<00:23,  6.11it/s]
+[1AEnv Interaction:  61%|[33m██████    [0m| 916/1500 [00:47<00:25, 23.05it/s]
+[1Am1-scared Epoch 1 Train:  29%|[32m██▉       [0m| 58/200 [00:29<00:23,  6.09it/s]
+[1AEnv Interaction:  61%|[33m██████▏   [0m| 919/1500 [00:47<00:24, 23.51it/s]
+[1Am1-scared Epoch 1 Train:  30%|[32m██▉       [0m| 59/200 [00:29<00:23,  6.10it/s]
+[1AEnv Interaction:  61%|[33m██████▏   [0m| 922/1500 [00:47<00:25, 22.73it/s]
+[1Am1-scared Epoch 1 Train:  30%|[32m███       [0m| 60/200 [00:29<00:23,  6.06it/s]
+[1AEnv Interaction:  62%|[33m██████▏   [0m| 925/1500 [00:47<00:25, 22.89it/s]
+[1AEnv Interaction:  62%|[33m██████▏   [0m| 928/1500 [00:47<00:24, 23.01it/s]
+[1AEnv Interaction:  62%|[33m██████▏   [0m| 931/1500 [00:48<00:24, 23.53it/s]
+[1AEnv Interaction:  62%|[33m██████▏   [0m| 934/1500 [00:48<00:23, 24.05it/s]
+[1AEnv Interaction:  62%|[33m██████▏   [0m| 937/1500 [00:48<00:23, 23.94it/s]
+[1Am1-scared Epoch 1 Train:  30%|[32m███       [0m| 61/200 [00:30<00:41,  3.34it/s]
+[1AEnv Interaction:  63%|[33m██████▎   [0m| 940/1500 [00:48<00:23, 23.47it/s]
+[1AEnv Interaction:  63%|[33m██████▎   [0m| 943/1500 [00:48<00:23, 23.88it/s]
+[1Am1-scared Epoch 1 Train:  31%|[32m███       [0m| 62/200 [00:30<00:35,  3.86it/s]
+[1AEnv Interaction:  63%|[33m██████▎   [0m| 946/1500 [00:48<00:22, 24.17it/s]
+[1Am1-scared Epoch 1 Train:  32%|[32m███▏      [0m| 63/200 [00:30<00:31,  4.33it/s]
+[1AEnv Interaction:  63%|[33m██████▎   [0m| 949/1500 [00:48<00:22, 24.33it/s]
+[1Am1-scared Epoch 1 Train:  32%|[32m███▏      [0m| 64/200 [00:30<00:28,  4.71it/s]
+[1AEnv Interaction:  63%|[33m██████▎   [0m| 952/1500 [00:48<00:24, 22.72it/s]
+[1Am1-scared Epoch 1 Train:  32%|[32m███▎      [0m| 65/200 [00:30<00:26,  5.05it/s]
+[1AEnv Interaction:  64%|[33m██████▎   [0m| 955/1500 [00:49<00:23, 23.18it/s]
+[1AEnv Interaction:  64%|[33m██████▍   [0m| 958/1500 [00:49<00:22, 23.67it/s]
+[1Am1-scared Epoch 1 Train:  33%|[32m███▎      [0m| 66/200 [00:31<00:25,  5.30it/s]
+[1AEnv Interaction:  64%|[33m██████▍   [0m| 961/1500 [00:49<00:22, 23.83it/s]
+[1Am1-scared Epoch 1 Train:  34%|[32m███▎      [0m| 67/200 [00:31<00:24,  5.46it/s]
+[1AEnv Interaction:  64%|[33m██████▍   [0m| 964/1500 [00:49<00:22, 23.35it/s]
+[1Am1-scared Epoch 1 Train:  34%|[32m███▍      [0m| 68/200 [00:31<00:23,  5.57it/s]
+[1AEnv Interaction:  64%|[33m██████▍   [0m| 967/1500 [00:49<00:23, 22.72it/s]
+[1Am1-scared Epoch 1 Train:  34%|[32m███▍      [0m| 69/200 [00:31<00:22,  5.71it/s]
+[1AEnv Interaction:  65%|[33m██████▍   [0m| 970/1500 [00:49<00:23, 22.09it/s]
+[1AEnv Interaction:  65%|[33m██████▍   [0m| 973/1500 [00:49<00:23, 22.55it/s]
+[1Am1-scared Epoch 1 Train:  35%|[32m███▌      [0m| 70/200 [00:31<00:22,  5.83it/s]
+[1AEnv Interaction:  65%|[33m██████▌   [0m| 976/1500 [00:49<00:22, 23.28it/s]
+[1Am1-scared Epoch 1 Train:  36%|[32m███▌      [0m| 71/200 [00:31<00:21,  5.90it/s]
+[1AEnv Interaction:  65%|[33m██████▌   [0m| 979/1500 [00:50<00:22, 23.17it/s]
+[1Am1-scared Epoch 1 Train:  36%|[32m███▌      [0m| 72/200 [00:32<00:21,  5.92it/s]
+[1AEnv Interaction:  65%|[33m██████▌   [0m| 982/1500 [00:50<00:22, 22.58it/s]
+[1AEnv Interaction:  66%|[33m██████▌   [0m| 985/1500 [00:50<00:22, 22.88it/s]
+[1Am1-scared Epoch 1 Train:  36%|[32m███▋      [0m| 73/200 [00:32<00:21,  5.96it/s]
+[1AEnv Interaction:  66%|[33m██████▌   [0m| 988/1500 [00:50<00:22, 22.56it/s]
+[1Am1-scared Epoch 1 Train:  37%|[32m███▋      [0m| 74/200 [00:32<00:21,  5.99it/s]
+[1AEnv Interaction:  66%|[33m██████▌   [0m| 991/1500 [00:50<00:22, 23.13it/s]
+[1Am1-scared Epoch 1 Train:  38%|[32m███▊      [0m| 75/200 [00:32<00:20,  6.02it/s]
+[1AEnv Interaction:  66%|[33m██████▋   [0m| 994/1500 [00:50<00:21, 23.69it/s]
+[1Am1-scared Epoch 1 Train:  38%|[32m███▊      [0m| 76/200 [00:32<00:20,  6.04it/s]
+[1AEnv Interaction:  66%|[33m██████▋   [0m| 997/1500 [00:50<00:22, 22.60it/s]
+[1AEnv Interaction:  67%|[33m██████▋   [0m| 1000/1500 [00:51<00:21, 22.79it/s]
+[1Am1-scared Epoch 1 Train:  38%|[32m███▊      [0m| 77/200 [00:32<00:20,  6.04it/s]
+[1AEnv Interaction:  67%|[33m██████▋   [0m| 1003/1500 [00:51<00:22, 22.44it/s]
+[1Am1-scared Epoch 1 Train:  39%|[32m███▉      [0m| 78/200 [00:33<00:20,  6.05it/s]
+[1AEnv Interaction:  67%|[33m██████▋   [0m| 1006/1500 [00:51<00:21, 22.92it/s]
+[1Am1-scared Epoch 1 Train:  40%|[32m███▉      [0m| 79/200 [00:33<00:19,  6.05it/s]
+[1AEnv Interaction:  67%|[33m██████▋   [0m| 1009/1500 [00:51<00:20, 23.44it/s]
+[1AEnv Interaction:  67%|[33m██████▋   [0m| 1012/1500 [00:51<00:20, 23.66it/s]
+[1Am1-scared Epoch 1 Train:  40%|[32m████      [0m| 80/200 [00:33<00:19,  6.05it/s]
+[1AEnv Interaction:  68%|[33m██████▊   [0m| 1015/1500 [00:51<00:21, 22.42it/s]
+[1Am1-scared Epoch 1 Train:  40%|[32m████      [0m| 81/200 [00:33<00:19,  6.05it/s]
+[1AEnv Interaction:  68%|[33m██████▊   [0m| 1018/1500 [00:51<00:22, 21.86it/s]
+[1Am1-scared Epoch 1 Train:  41%|[32m████      [0m| 82/200 [00:33<00:19,  6.04it/s]
+[1AEnv Interaction:  68%|[33m██████▊   [0m| 1021/1500 [00:51<00:22, 21.19it/s]
+[1Am1-scared Epoch 1 Train:  42%|[32m████▏     [0m| 83/200 [00:33<00:19,  6.05it/s]
+[1AEnv Interaction:  68%|[33m██████▊   [0m| 1024/1500 [00:52<00:21, 22.06it/s]
+[1Am1-scared Epoch 1 Train:  42%|[32m████▏     [0m| 84/200 [00:34<00:19,  6.05it/s]
+[1AEnv Interaction:  68%|[33m██████▊   [0m| 1027/1500 [00:52<00:21, 22.19it/s]
+[1AEnv Interaction:  69%|[33m██████▊   [0m| 1030/1500 [00:52<00:20, 22.74it/s]
+[1Am1-scared Epoch 1 Train:  42%|[32m████▎     [0m| 85/200 [00:34<00:18,  6.07it/s]
+[1AEnv Interaction:  69%|[33m██████▉   [0m| 1033/1500 [00:52<00:20, 22.59it/s]
+[1Am1-scared Epoch 1 Train:  43%|[32m████▎     [0m| 86/200 [00:34<00:18,  6.06it/s]
+[1AEnv Interaction:  69%|[33m██████▉   [0m| 1036/1500 [00:52<00:21, 21.92it/s]
+[1Am1-scared Epoch 1 Train:  44%|[32m████▎     [0m| 87/200 [00:34<00:18,  6.04it/s]
+[1AEnv Interaction:  69%|[33m██████▉   [0m| 1039/1500 [00:52<00:20, 22.33it/s]
+[1Am1-scared Epoch 1 Train:  44%|[32m████▍     [0m| 88/200 [00:34<00:18,  6.06it/s]
+[1Am1-scared Epoch 1 Train:  44%|[32m████▍     [0m| 89/200 [00:34<00:18,  6.10it/s]
+[1Am1-scared Epoch 1 Train:  45%|[32m████▌     [0m| 90/200 [00:35<00:18,  6.07it/s]
+[1Am1-scared Epoch 1 Train:  46%|[32m████▌     [0m| 91/200 [00:35<00:17,  6.06it/s]
+[1AEnv Interaction:  69%|[33m██████▉   [0m| 1042/1500 [00:53<00:45, 10.06it/s]
+[1Am1-scared Epoch 1 Train:  46%|[32m████▌     [0m| 92/200 [00:35<00:17,  6.05it/s]
+[1AEnv Interaction:  70%|[33m██████▉   [0m| 1045/1500 [00:53<00:37, 12.10it/s]
+[1Am1-scared Epoch 1 Train:  46%|[32m████▋     [0m| 93/200 [00:35<00:17,  6.06it/s]
+[1AEnv Interaction:  70%|[33m██████▉   [0m| 1048/1500 [00:53<00:31, 14.22it/s]
+[1Am1-scared Epoch 1 Train:  47%|[32m████▋     [0m| 94/200 [00:35<00:17,  6.07it/s]
+[1AEnv Interaction:  70%|[33m███████   [0m| 1051/1500 [00:53<00:28, 15.68it/s]
+[1AEnv Interaction:  70%|[33m███████   [0m| 1054/1500 [00:53<00:26, 17.11it/s]
+[1Am1-scared Epoch 1 Train:  48%|[32m████▊     [0m| 95/200 [00:35<00:17,  6.07it/s]
+[1AEnv Interaction:  70%|[33m███████   [0m| 1057/1500 [00:54<00:24, 17.91it/s]
+[1Am1-scared Epoch 1 Train:  48%|[32m████▊     [0m| 96/200 [00:36<00:17,  6.08it/s]
+[1AEnv Interaction:  71%|[33m███████   [0m| 1060/1500 [00:54<00:22, 19.26it/s]
+[1Am1-scared Epoch 1 Train:  48%|[32m████▊     [0m| 97/200 [00:36<00:16,  6.10it/s]
+[1AEnv Interaction:  71%|[33m███████   [0m| 1063/1500 [00:54<00:21, 20.51it/s]
+[1Am1-scared Epoch 1 Train:  49%|[32m████▉     [0m| 98/200 [00:36<00:16,  6.08it/s]
+[1AEnv Interaction:  71%|[33m███████   [0m| 1066/1500 [00:54<00:20, 21.02it/s]
+[1Am1-scared Epoch 1 Train:  50%|[32m████▉     [0m| 99/200 [00:36<00:16,  6.08it/s]
+[1AEnv Interaction:  71%|[33m███████▏  [0m| 1069/1500 [00:54<00:20, 20.73it/s]
+[1AEnv Interaction:  71%|[33m███████▏  [0m| 1072/1500 [00:54<00:19, 21.43it/s]
+[1Am1-scared Epoch 1 Train:  50%|[32m█████     [0m| 100/200 [00:36<00:16,  6.11it/s]
+[1AEnv Interaction:  72%|[33m███████▏  [0m| 1075/1500 [00:54<00:19, 22.20it/s]
+[1AEnv Interaction:  72%|[33m███████▏  [0m| 1078/1500 [00:55<00:18, 22.82it/s]
+[1Am1-scared Epoch 1 Train:  50%|[32m█████     [0m| 101/200 [00:36<00:18,  5.48it/s]
+[1AEnv Interaction:  72%|[33m███████▏  [0m| 1081/1500 [00:55<00:18, 22.96it/s]
+[1Am1-scared Epoch 1 Train:  51%|[32m█████     [0m| 102/200 [00:37<00:15,  6.18it/s]
+[1Am1-scared Epoch 1 Train:  52%|[32m█████▏    [0m| 103/200 [00:37<00:15,  6.17it/s]
+[1AEnv Interaction:  72%|[33m███████▏  [0m| 1084/1500 [00:55<00:19, 21.77it/s]
+[1AEnv Interaction:  72%|[33m███████▏  [0m| 1087/1500 [00:55<00:18, 21.77it/s]
+[1Am1-scared Epoch 1 Train:  52%|[32m█████▏    [0m| 104/200 [00:37<00:15,  6.16it/s]
+[1AEnv Interaction:  73%|[33m███████▎  [0m| 1090/1500 [00:55<00:19, 20.88it/s]
+[1Am1-scared Epoch 1 Train:  52%|[32m█████▎    [0m| 105/200 [00:37<00:15,  6.12it/s]
+[1AEnv Interaction:  73%|[33m███████▎  [0m| 1093/1500 [00:55<00:18, 21.66it/s]
+[1Am1-scared Epoch 1 Train:  53%|[32m█████▎    [0m| 106/200 [00:37<00:15,  6.12it/s]
+[1AEnv Interaction:  73%|[33m███████▎  [0m| 1096/1500 [00:55<00:18, 22.25it/s]
+[1Am1-scared Epoch 1 Train:  54%|[32m█████▎    [0m| 107/200 [00:37<00:15,  6.13it/s]
+[1AEnv Interaction:  73%|[33m███████▎  [0m| 1099/1500 [00:55<00:18, 22.07it/s]
+[1Am1-scared Epoch 1 Train:  54%|[32m█████▍    [0m| 108/200 [00:38<00:15,  6.12it/s]
+[1AEnv Interaction:  73%|[33m███████▎  [0m| 1102/1500 [00:56<00:18, 21.41it/s]
+[1AEnv Interaction:  74%|[33m███████▎  [0m| 1105/1500 [00:56<00:18, 21.67it/s]
+[1Am1-scared Epoch 1 Train:  55%|[32m█████▍    [0m| 109/200 [00:38<00:14,  6.13it/s]
+[1AEnv Interaction:  74%|[33m███████▍  [0m| 1108/1500 [00:56<00:17, 22.17it/s]
+[1Am1-scared Epoch 1 Train:  55%|[32m█████▌    [0m| 110/200 [00:38<00:14,  6.13it/s]
+[1AEnv Interaction:  74%|[33m███████▍  [0m| 1111/1500 [00:56<00:17, 22.53it/s]
+[1Am1-scared Epoch 1 Train:  56%|[32m█████▌    [0m| 111/200 [00:38<00:14,  6.11it/s]
+[1AEnv Interaction:  74%|[33m███████▍  [0m| 1114/1500 [00:56<00:16, 22.80it/s]
+[1Am1-scared Epoch 1 Train:  56%|[32m█████▌    [0m| 112/200 [00:38<00:14,  6.11it/s]
+[1AEnv Interaction:  74%|[33m███████▍  [0m| 1117/1500 [00:56<00:16, 22.57it/s]
+[1AEnv Interaction:  75%|[33m███████▍  [0m| 1120/1500 [00:56<00:16, 22.75it/s]
+[1Am1-scared Epoch 1 Train:  56%|[32m█████▋    [0m| 113/200 [00:38<00:14,  6.11it/s]
+[1AEnv Interaction:  75%|[33m███████▍  [0m| 1123/1500 [00:57<00:16, 22.44it/s]
+[1Am1-scared Epoch 1 Train:  57%|[32m█████▋    [0m| 114/200 [00:39<00:14,  6.11it/s]
+[1AEnv Interaction:  75%|[33m███████▌  [0m| 1126/1500 [00:57<00:16, 22.70it/s]
+[1Am1-scared Epoch 1 Train:  57%|[32m█████▊    [0m| 115/200 [00:39<00:13,  6.08it/s]
+[1AEnv Interaction:  75%|[33m███████▌  [0m| 1129/1500 [00:57<00:16, 22.45it/s]
+[1Am1-scared Epoch 1 Train:  58%|[32m█████▊    [0m| 116/200 [00:39<00:13,  6.04it/s]
+[1AEnv Interaction:  75%|[33m███████▌  [0m| 1132/1500 [00:57<00:16, 22.40it/s]
+[1AEnv Interaction:  76%|[33m███████▌  [0m| 1135/1500 [00:57<00:16, 22.81it/s]
+[1Am1-scared Epoch 1 Train:  58%|[32m█████▊    [0m| 117/200 [00:39<00:13,  6.03it/s]
+[1AEnv Interaction:  76%|[33m███████▌  [0m| 1138/1500 [00:57<00:15, 22.97it/s]
+[1Am1-scared Epoch 1 Train:  59%|[32m█████▉    [0m| 118/200 [00:39<00:13,  6.04it/s]
+[1AEnv Interaction:  76%|[33m███████▌  [0m| 1141/1500 [00:57<00:16, 21.30it/s]
+[1Am1-scared Epoch 1 Train:  60%|[32m█████▉    [0m| 119/200 [00:39<00:13,  6.07it/s]
+[1AEnv Interaction:  76%|[33m███████▋  [0m| 1144/1500 [00:58<00:16, 21.77it/s]
+[1Am1-scared Epoch 1 Train:  60%|[32m██████    [0m| 120/200 [00:40<00:13,  6.09it/s]
+[1AEnv Interaction:  76%|[33m███████▋  [0m| 1147/1500 [00:58<00:16, 21.86it/s]
+[1Am1-scared Epoch 1 Train:  60%|[32m██████    [0m| 121/200 [00:40<00:12,  6.09it/s]
+[1AEnv Interaction:  77%|[33m███████▋  [0m| 1150/1500 [00:58<00:15, 22.58it/s]
+[1AEnv Interaction:  77%|[33m███████▋  [0m| 1153/1500 [00:58<00:15, 22.66it/s]
+[1Am1-scared Epoch 1 Train:  61%|[32m██████    [0m| 122/200 [00:40<00:12,  6.08it/s]
+[1AEnv Interaction:  77%|[33m███████▋  [0m| 1156/1500 [00:58<00:16, 21.13it/s]
+[1Am1-scared Epoch 1 Train:  62%|[32m██████▏   [0m| 123/200 [00:40<00:12,  6.05it/s]
+[1AEnv Interaction:  77%|[33m███████▋  [0m| 1159/1500 [00:58<00:16, 21.18it/s]
+[1Am1-scared Epoch 1 Train:  62%|[32m██████▏   [0m| 124/200 [00:40<00:12,  6.09it/s]
+[1AEnv Interaction:  77%|[33m███████▋  [0m| 1162/1500 [00:58<00:15, 21.89it/s]
+[1Am1-scared Epoch 1 Train:  62%|[32m██████▎   [0m| 125/200 [00:40<00:12,  6.12it/s]
+[1AEnv Interaction:  78%|[33m███████▊  [0m| 1165/1500 [00:58<00:14, 22.59it/s]
+[1Am1-scared Epoch 1 Train:  63%|[32m██████▎   [0m| 126/200 [00:41<00:12,  6.12it/s]
+[1AEnv Interaction:  78%|[33m███████▊  [0m| 1168/1500 [00:59<00:15, 21.98it/s]
+[1AEnv Interaction:  78%|[33m███████▊  [0m| 1171/1500 [00:59<00:14, 22.41it/s]
+[1Am1-scared Epoch 1 Train:  64%|[32m██████▎   [0m| 127/200 [00:41<00:11,  6.13it/s]
+[1AEnv Interaction:  78%|[33m███████▊  [0m| 1174/1500 [00:59<00:15, 21.64it/s]
+[1Am1-scared Epoch 1 Train:  64%|[32m██████▍   [0m| 128/200 [00:41<00:11,  6.14it/s]
+[1AEnv Interaction:  78%|[33m███████▊  [0m| 1177/1500 [00:59<00:14, 21.74it/s]
+[1Am1-scared Epoch 1 Train:  64%|[32m██████▍   [0m| 129/200 [00:41<00:11,  6.13it/s]
+[1AEnv Interaction:  79%|[33m███████▊  [0m| 1180/1500 [00:59<00:14, 21.87it/s]
+[1Am1-scared Epoch 1 Train:  65%|[32m██████▌   [0m| 130/200 [00:41<00:11,  6.13it/s]
+[1AEnv Interaction:  79%|[33m███████▉  [0m| 1183/1500 [00:59<00:14, 22.47it/s]
+[1Am1-scared Epoch 1 Train:  66%|[32m██████▌   [0m| 131/200 [00:41<00:11,  6.13it/s]
+[1AEnv Interaction:  79%|[33m███████▉  [0m| 1186/1500 [00:59<00:13, 22.83it/s]
+[1AEnv Interaction:  79%|[33m███████▉  [0m| 1189/1500 [01:00<00:13, 22.23it/s]
+[1Am1-scared Epoch 1 Train:  66%|[32m██████▌   [0m| 132/200 [00:42<00:11,  6.14it/s]
+[1AEnv Interaction:  79%|[33m███████▉  [0m| 1192/1500 [01:00<00:13, 22.30it/s]
+[1Am1-scared Epoch 1 Train:  66%|[32m██████▋   [0m| 133/200 [00:42<00:10,  6.15it/s]
+[1AEnv Interaction:  80%|[33m███████▉  [0m| 1195/1500 [01:00<00:13, 22.26it/s]
+[1Am1-scared Epoch 1 Train:  67%|[32m██████▋   [0m| 134/200 [00:42<00:10,  6.16it/s]
+[1AEnv Interaction:  80%|[33m███████▉  [0m| 1198/1500 [01:00<00:13, 22.26it/s]
+[1Am1-scared Epoch 1 Train:  68%|[32m██████▊   [0m| 135/200 [00:42<00:10,  6.15it/s]
+[1AEnv Interaction:  80%|[33m████████  [0m| 1201/1500 [01:00<00:13, 22.09it/s]
+[1Am1-scared Epoch 1 Train:  68%|[32m██████▊   [0m| 136/200 [00:42<00:10,  6.14it/s]
+[1AEnv Interaction:  80%|[33m████████  [0m| 1204/1500 [01:00<00:13, 22.28it/s]
+[1AEnv Interaction:  80%|[33m████████  [0m| 1207/1500 [01:00<00:13, 21.61it/s]
+[1Am1-scared Epoch 1 Train:  68%|[32m██████▊   [0m| 137/200 [00:42<00:10,  6.16it/s]
+[1AEnv Interaction:  81%|[33m████████  [0m| 1210/1500 [01:01<00:13, 22.17it/s]
+[1Am1-scared Epoch 1 Train:  69%|[32m██████▉   [0m| 138/200 [00:43<00:10,  6.15it/s]
+[1AEnv Interaction:  81%|[33m████████  [0m| 1213/1500 [01:01<00:13, 20.82it/s]
+[1Am1-scared Epoch 1 Train:  70%|[32m██████▉   [0m| 139/200 [00:43<00:09,  6.12it/s]
+[1AEnv Interaction:  81%|[33m████████  [0m| 1216/1500 [01:01<00:13, 21.51it/s]
+[1Am1-scared Epoch 1 Train:  70%|[32m███████   [0m| 140/200 [00:43<00:09,  6.11it/s]
+[1AEnv Interaction:  81%|[33m████████▏ [0m| 1219/1500 [01:01<00:12, 22.03it/s]
+[1Am1-scared Epoch 1 Train:  70%|[32m███████   [0m| 141/200 [00:43<00:09,  6.13it/s]
+[1AEnv Interaction:  81%|[33m████████▏ [0m| 1222/1500 [01:01<00:12, 22.39it/s]
+[1AEnv Interaction:  82%|[33m████████▏ [0m| 1225/1500 [01:01<00:12, 22.39it/s]
+[1Am1-scared Epoch 1 Train:  71%|[32m███████   [0m| 142/200 [00:43<00:09,  6.13it/s]
+[1AEnv Interaction:  82%|[33m████████▏ [0m| 1228/1500 [01:01<00:11, 22.75it/s]
+[1Am1-scared Epoch 1 Train:  72%|[32m███████▏  [0m| 143/200 [00:43<00:09,  6.12it/s]
+[1AEnv Interaction:  82%|[33m████████▏ [0m| 1231/1500 [01:01<00:12, 22.27it/s]
+[1Am1-scared Epoch 1 Train:  72%|[32m███████▏  [0m| 144/200 [00:43<00:09,  6.13it/s]
+[1AEnv Interaction:  82%|[33m████████▏ [0m| 1234/1500 [01:02<00:11, 22.40it/s]
+[1Am1-scared Epoch 1 Train:  72%|[32m███████▎  [0m| 145/200 [00:44<00:08,  6.13it/s]
+[1AEnv Interaction:  82%|[33m████████▏ [0m| 1237/1500 [01:02<00:11, 22.58it/s]
+[1Am1-scared Epoch 1 Train:  73%|[32m███████▎  [0m| 146/200 [00:44<00:08,  6.14it/s]
+[1AEnv Interaction:  83%|[33m████████▎ [0m| 1240/1500 [01:02<00:11, 21.68it/s]
+[1Am1-scared Epoch 1 Train:  74%|[32m███████▎  [0m| 147/200 [00:44<00:08,  6.13it/s]
+[1AEnv Interaction:  83%|[33m████████▎ [0m| 1243/1500 [01:02<00:12, 21.30it/s]
+[1AEnv Interaction:  83%|[33m████████▎ [0m| 1246/1500 [01:02<00:11, 21.24it/s]
+[1Am1-scared Epoch 1 Train:  74%|[32m███████▍  [0m| 148/200 [00:44<00:08,  6.12it/s]
+[1AEnv Interaction:  83%|[33m████████▎ [0m| 1249/1500 [01:02<00:11, 21.32it/s]
+[1Am1-scared Epoch 1 Train:  74%|[32m███████▍  [0m| 149/200 [00:44<00:08,  6.12it/s]
+[1AEnv Interaction:  83%|[33m████████▎ [0m| 1252/1500 [01:02<00:11, 21.90it/s]
+[1Am1-scared Epoch 1 Train:  75%|[32m███████▌  [0m| 150/200 [00:44<00:08,  6.14it/s]
+[1AEnv Interaction:  84%|[33m████████▎ [0m| 1255/1500 [01:03<00:11, 21.83it/s]
+[1Am1-scared Epoch 1 Train:  76%|[32m███████▌  [0m| 151/200 [00:45<00:08,  6.12it/s]
+[1AEnv Interaction:  84%|[33m████████▍ [0m| 1258/1500 [01:03<00:11, 21.75it/s]
+[1Am1-scared Epoch 1 Train:  76%|[32m███████▌  [0m| 152/200 [00:45<00:07,  6.12it/s]
+[1AEnv Interaction:  84%|[33m████████▍ [0m| 1261/1500 [01:03<00:11, 21.01it/s]
+[1Am1-scared Epoch 1 Train:  76%|[32m███████▋  [0m| 153/200 [00:45<00:07,  6.11it/s]
+[1AEnv Interaction:  84%|[33m████████▍ [0m| 1264/1500 [01:03<00:11, 21.04it/s]
+[1AEnv Interaction:  84%|[33m████████▍ [0m| 1267/1500 [01:03<00:10, 21.74it/s]
+[1Am1-scared Epoch 1 Train:  77%|[32m███████▋  [0m| 154/200 [00:45<00:07,  6.11it/s]
+[1AEnv Interaction:  85%|[33m████████▍ [0m| 1270/1500 [01:03<00:10, 22.31it/s]
+[1Am1-scared Epoch 1 Train:  78%|[32m███████▊  [0m| 155/200 [00:45<00:07,  6.11it/s]
+[1AEnv Interaction:  85%|[33m████████▍ [0m| 1273/1500 [01:03<00:10, 22.56it/s]
+[1Am1-scared Epoch 1 Train:  78%|[32m███████▊  [0m| 156/200 [00:45<00:07,  6.12it/s]
+[1AEnv Interaction:  85%|[33m████████▌ [0m| 1276/1500 [01:04<00:09, 22.71it/s]
+[1AEnv Interaction:  85%|[33m████████▌ [0m| 1279/1500 [01:04<00:09, 22.74it/s]
+[1Am1-scared Epoch 1 Train:  78%|[32m███████▊  [0m| 157/200 [00:46<00:07,  6.11it/s]
+[1Am1-scared Epoch 1 Train:  79%|[32m███████▉  [0m| 158/200 [00:46<00:06,  6.11it/s]
+[1AEnv Interaction:  85%|[33m████████▌ [0m| 1282/1500 [01:04<00:09, 23.01it/s]
+[1AEnv Interaction:  86%|[33m████████▌ [0m| 1285/1500 [01:04<00:09, 23.26it/s]
+[1Am1-scared Epoch 1 Train:  80%|[32m███████▉  [0m| 159/200 [00:46<00:06,  6.12it/s]
+[1AEnv Interaction:  86%|[33m████████▌ [0m| 1288/1500 [01:04<00:09, 23.39it/s]
+[1Am1-scared Epoch 1 Train:  80%|[32m████████  [0m| 160/200 [00:46<00:06,  6.13it/s]
+[1AEnv Interaction:  86%|[33m████████▌ [0m| 1291/1500 [01:04<00:08, 23.38it/s]
+[1AEnv Interaction:  86%|[33m████████▋ [0m| 1294/1500 [01:04<00:08, 23.40it/s]
+[1Am1-scared Epoch 1 Train:  80%|[32m████████  [0m| 161/200 [00:46<00:06,  6.14it/s]
+[1AEnv Interaction:  86%|[33m████████▋ [0m| 1297/1500 [01:04<00:08, 23.46it/s]
+[1Am1-scared Epoch 1 Train:  81%|[32m████████  [0m| 162/200 [00:46<00:06,  6.15it/s]
+[1AEnv Interaction:  87%|[33m████████▋ [0m| 1300/1500 [01:05<00:08, 23.48it/s]
+[1Am1-scared Epoch 1 Train:  82%|[32m████████▏ [0m| 163/200 [00:47<00:06,  6.16it/s]
+[1AEnv Interaction:  87%|[33m████████▋ [0m| 1303/1500 [01:05<00:08, 22.44it/s]
+[1Am1-scared Epoch 1 Train:  82%|[32m████████▏ [0m| 164/200 [00:47<00:05,  6.17it/s]
+[1AEnv Interaction:  87%|[33m████████▋ [0m| 1306/1500 [01:05<00:08, 22.79it/s]
+[1AEnv Interaction:  87%|[33m████████▋ [0m| 1309/1500 [01:05<00:08, 23.05it/s]
+[1Am1-scared Epoch 1 Train:  82%|[32m████████▎ [0m| 165/200 [00:47<00:05,  6.15it/s]
+[1AEnv Interaction:  87%|[33m████████▋ [0m| 1312/1500 [01:05<00:08, 23.18it/s]
+[1Am1-scared Epoch 1 Train:  83%|[32m████████▎ [0m| 166/200 [00:47<00:05,  6.16it/s]
+[1AEnv Interaction:  88%|[33m████████▊ [0m| 1315/1500 [01:05<00:07, 23.32it/s]
+[1Am1-scared Epoch 1 Train:  84%|[32m████████▎ [0m| 167/200 [00:47<00:05,  6.16it/s]
+[1AEnv Interaction:  88%|[33m████████▊ [0m| 1318/1500 [01:05<00:07, 23.44it/s]
+[1Am1-scared Epoch 1 Train:  84%|[32m████████▍ [0m| 168/200 [00:47<00:05,  6.18it/s]
+[1AEnv Interaction:  88%|[33m████████▊ [0m| 1321/1500 [01:05<00:07, 23.35it/s]
+[1Am1-scared Epoch 1 Train:  84%|[32m████████▍ [0m| 169/200 [00:48<00:05,  6.11it/s]
+[1AEnv Interaction:  88%|[33m████████▊ [0m| 1324/1500 [01:06<00:07, 22.42it/s]
+[1AEnv Interaction:  88%|[33m████████▊ [0m| 1327/1500 [01:06<00:07, 22.76it/s]
+[1Am1-scared Epoch 1 Train:  85%|[32m████████▌ [0m| 170/200 [00:48<00:04,  6.11it/s]
+[1AEnv Interaction:  89%|[33m████████▊ [0m| 1330/1500 [01:06<00:07, 22.93it/s]
+[1Am1-scared Epoch 1 Train:  86%|[32m████████▌ [0m| 171/200 [00:48<00:04,  6.10it/s]
+[1AEnv Interaction:  89%|[33m████████▉ [0m| 1333/1500 [01:06<00:07, 23.15it/s]
+[1Am1-scared Epoch 1 Train:  86%|[32m████████▌ [0m| 172/200 [00:48<00:04,  6.10it/s]
+[1AEnv Interaction:  89%|[33m████████▉ [0m| 1336/1500 [01:06<00:07, 21.88it/s]
+[1Am1-scared Epoch 1 Train:  86%|[32m████████▋ [0m| 173/200 [00:48<00:04,  6.11it/s]
+[1AEnv Interaction:  89%|[33m████████▉ [0m| 1339/1500 [01:06<00:07, 21.92it/s]
+[1AEnv Interaction:  89%|[33m████████▉ [0m| 1342/1500 [01:06<00:07, 22.38it/s]
+[1Am1-scared Epoch 1 Train:  87%|[32m████████▋ [0m| 174/200 [00:48<00:04,  6.05it/s]
+[1AEnv Interaction:  90%|[33m████████▉ [0m| 1345/1500 [01:07<00:06, 22.19it/s]
+[1Am1-scared Epoch 1 Train:  88%|[32m████████▊ [0m| 175/200 [00:49<00:04,  6.11it/s]
+[1AEnv Interaction:  90%|[33m████████▉ [0m| 1348/1500 [01:07<00:06, 22.01it/s]
+[1Am1-scared Epoch 1 Train:  88%|[32m████████▊ [0m| 176/200 [00:49<00:03,  6.14it/s]
+[1AEnv Interaction:  90%|[33m█████████ [0m| 1351/1500 [01:07<00:06, 21.95it/s]
+[1Am1-scared Epoch 1 Train:  88%|[32m████████▊ [0m| 177/200 [00:49<00:03,  6.14it/s]
+[1AEnv Interaction:  90%|[33m█████████ [0m| 1354/1500 [01:07<00:07, 19.76it/s]
+[1Am1-scared Epoch 1 Train:  89%|[32m████████▉ [0m| 178/200 [00:49<00:03,  6.16it/s]
+[1AEnv Interaction:  90%|[33m█████████ [0m| 1357/1500 [01:07<00:07, 20.40it/s]
+[1Am1-scared Epoch 1 Train:  90%|[32m████████▉ [0m| 179/200 [00:49<00:03,  6.16it/s]
+[1AEnv Interaction:  91%|[33m█████████ [0m| 1360/1500 [01:07<00:06, 21.18it/s]
+[1AEnv Interaction:  91%|[33m█████████ [0m| 1363/1500 [01:07<00:06, 21.60it/s]
+[1Am1-scared Epoch 1 Train:  90%|[32m█████████ [0m| 180/200 [00:49<00:03,  6.12it/s]
+[1AEnv Interaction:  91%|[33m█████████ [0m| 1366/1500 [01:08<00:06, 22.05it/s]
+[1Am1-scared Epoch 1 Train:  90%|[32m█████████ [0m| 181/200 [00:50<00:03,  6.10it/s]
+[1AEnv Interaction:  91%|[33m█████████▏[0m| 1369/1500 [01:08<00:05, 22.35it/s]
+[1Am1-scared Epoch 1 Train:  91%|[32m█████████ [0m| 182/200 [00:50<00:02,  6.09it/s]
+[1AEnv Interaction:  91%|[33m█████████▏[0m| 1372/1500 [01:08<00:05, 22.48it/s]
+[1Am1-scared Epoch 1 Train:  92%|[32m█████████▏[0m| 183/200 [00:50<00:02,  6.07it/s]
+[1AEnv Interaction:  92%|[33m█████████▏[0m| 1375/1500 [01:08<00:05, 22.11it/s]
+[1Am1-scared Epoch 1 Train:  92%|[32m█████████▏[0m| 184/200 [00:50<00:02,  6.07it/s]
+[1AEnv Interaction:  92%|[33m█████████▏[0m| 1378/1500 [01:08<00:05, 22.27it/s]
+[1AEnv Interaction:  92%|[33m█████████▏[0m| 1381/1500 [01:08<00:05, 21.97it/s]
+[1Am1-scared Epoch 1 Train:  92%|[32m█████████▎[0m| 185/200 [00:50<00:02,  6.04it/s]
+[1AEnv Interaction:  92%|[33m█████████▏[0m| 1384/1500 [01:08<00:05, 21.33it/s]
+[1Am1-scared Epoch 1 Train:  93%|[32m█████████▎[0m| 186/200 [00:50<00:02,  6.03it/s]
+[1AEnv Interaction:  92%|[33m█████████▏[0m| 1387/1500 [01:08<00:05, 21.29it/s]
+[1Am1-scared Epoch 1 Train:  94%|[32m█████████▎[0m| 187/200 [00:51<00:02,  6.05it/s]
+[1AEnv Interaction:  93%|[33m█████████▎[0m| 1390/1500 [01:09<00:05, 21.98it/s]
+[1Am1-scared Epoch 1 Train:  94%|[32m█████████▍[0m| 188/200 [00:51<00:01,  6.07it/s]
+[1AEnv Interaction:  93%|[33m█████████▎[0m| 1393/1500 [01:09<00:04, 22.40it/s]
+[1AEnv Interaction:  93%|[33m█████████▎[0m| 1396/1500 [01:09<00:04, 22.72it/s]
+[1Am1-scared Epoch 1 Train:  94%|[32m█████████▍[0m| 189/200 [00:51<00:01,  6.11it/s]
+[1AEnv Interaction:  93%|[33m█████████▎[0m| 1399/1500 [01:09<00:04, 22.93it/s]
+[1Am1-scared Epoch 1 Train:  95%|[32m█████████▌[0m| 190/200 [00:51<00:01,  6.12it/s]
+[1AEnv Interaction:  93%|[33m█████████▎[0m| 1402/1500 [01:09<00:04, 23.03it/s]
+[1Am1-scared Epoch 1 Train:  96%|[32m█████████▌[0m| 191/200 [00:51<00:01,  6.14it/s]
+[1AEnv Interaction:  94%|[33m█████████▎[0m| 1405/1500 [01:09<00:04, 23.02it/s]
+[1Am1-scared Epoch 1 Train:  96%|[32m█████████▌[0m| 192/200 [00:51<00:01,  6.14it/s]
+[1AEnv Interaction:  94%|[33m█████████▍[0m| 1408/1500 [01:09<00:03, 23.17it/s]
+[1Am1-scared Epoch 1 Train:  96%|[32m█████████▋[0m| 193/200 [00:51<00:01,  6.14it/s]
+[1AEnv Interaction:  94%|[33m█████████▍[0m| 1411/1500 [01:10<00:04, 20.99it/s]
+[1Am1-scared Epoch 1 Train:  97%|[32m█████████▋[0m| 194/200 [00:52<00:00,  6.10it/s]
+[1AEnv Interaction:  94%|[33m█████████▍[0m| 1414/1500 [01:10<00:04, 21.15it/s]
+[1AEnv Interaction:  94%|[33m█████████▍[0m| 1417/1500 [01:10<00:03, 21.64it/s]
+[1Am1-scared Epoch 1 Train:  98%|[32m█████████▊[0m| 195/200 [00:52<00:00,  6.12it/s]
+[1AEnv Interaction:  95%|[33m█████████▍[0m| 1420/1500 [01:10<00:03, 21.67it/s]
+[1Am1-scared Epoch 1 Train:  98%|[32m█████████▊[0m| 196/200 [00:52<00:00,  6.13it/s]
+[1AEnv Interaction:  95%|[33m█████████▍[0m| 1423/1500 [01:10<00:03, 21.53it/s]
+[1Am1-scared Epoch 1 Train:  98%|[32m█████████▊[0m| 197/200 [00:52<00:00,  6.16it/s]
+[1AEnv Interaction:  95%|[33m█████████▌[0m| 1426/1500 [01:10<00:03, 21.51it/s]
+[1Am1-scared Epoch 1 Train:  99%|[32m█████████▉[0m| 198/200 [00:52<00:00,  6.18it/s]
+[1AEnv Interaction:  95%|[33m█████████▌[0m| 1429/1500 [01:10<00:03, 21.37it/s]
+[1Am1-scared Epoch 1 Train: 100%|[32m█████████▉[0m| 199/200 [00:52<00:00,  6.17it/s]
+[1AEnv Interaction:  95%|[33m█████████▌[0m| 1432/1500 [01:11<00:03, 21.67it/s]
+[1Am1-scared Epoch 1 Train: 100%|[32m██████████[0m| 200/200 [00:53<00:00,  6.90it/s]
+[1Am1-scared Epoch 1 Train: 100%|[32m██████████[0m| 200/200 [00:53<00:00,  3.77it/s]
+
+[1AEnv Interaction:  96%|[33m█████████▌[0m| 1435/1500 [01:11<00:03, 21.65it/s]
+[1AEnv Interaction:  96%|[33m█████████▌[0m| 1438/1500 [01:11<00:02, 22.05it/s]
+[1AEnv Interaction:  96%|[33m█████████▌[0m| 1441/1500 [01:11<00:02, 22.15it/s]
+[1AEnv Interaction:  96%|[33m█████████▋[0m| 1444/1500 [01:11<00:02, 21.81it/s]
+[1AEnv Interaction:  96%|[33m█████████▋[0m| 1447/1500 [01:11<00:02, 22.21it/s]
+[1AEnv Interaction:  97%|[33m█████████▋[0m| 1450/1500 [01:11<00:02, 22.34it/s]
+[1AEnv Interaction:  97%|[33m█████████▋[0m| 1453/1500 [01:11<00:02, 22.14it/s]
+[1AEnv Interaction:  97%|[33m█████████▋[0m| 1456/1500 [01:12<00:01, 22.05it/s]
+[1AEnv Interaction:  97%|[33m█████████▋[0m| 1459/1500 [01:12<00:01, 21.81it/s]
+[1AEnv Interaction:  97%|[33m█████████▋[0m| 1462/1500 [01:12<00:01, 22.13it/s]
+[1AEnv Interaction:  98%|[33m█████████▊[0m| 1465/1500 [01:12<00:01, 22.61it/s]
+[1AEnv Interaction:  98%|[33m█████████▊[0m| 1468/1500 [01:12<00:01, 22.06it/s]
+[1AEnv Interaction:  98%|[33m█████████▊[0m| 1471/1500 [01:12<00:01, 22.19it/s]
+[1AEnv Interaction:  98%|[33m█████████▊[0m| 1474/1500 [01:12<00:01, 22.57it/s]
+[1AEnv Interaction:  98%|[33m█████████▊[0m| 1477/1500 [01:13<00:01, 22.60it/s]
+[1AEnv Interaction:  99%|[33m█████████▊[0m| 1480/1500 [01:13<00:00, 22.61it/s]
+[1AEnv Interaction:  99%|[33m█████████▉[0m| 1483/1500 [01:13<00:00, 22.59it/s]
+[1AEnv Interaction:  99%|[33m█████████▉[0m| 1486/1500 [01:13<00:00, 22.60it/s]
+[1AEnv Interaction:  99%|[33m█████████▉[0m| 1489/1500 [01:13<00:00, 22.44it/s]
+[1AEnv Interaction:  99%|[33m█████████▉[0m| 1492/1500 [01:13<00:00, 22.23it/s]
+[1AEnv Interaction: 100%|[33m█████████▉[0m| 1495/1500 [01:13<00:00, 21.20it/s]
+[1AEnv Interaction: 100%|[33m█████████▉[0m| 1498/1500 [01:14<00:00, 20.62it/s]                                                                    
+Stopping app - uncaught exception raised locally: DeserializationError("Deserialization failed because the 'torch' module is not available in the local environment.").
+Runner terminated.
+[1A╭───────────────────── Traceback (most recent call last) ──────────────────────╮
+│ ~/.local/share/uv/tools/modal/lib/python3.12/site-packages/moda │
+│ l/_serialization.py:117 in deserialize                                       │
+│                                                                              │
+│   116 │   try:                                                               │
+│ ❱ 117 │   │   return Unpickler(client, io.BytesIO(s)).load()                 │
+│   118 │   except AttributeError as exc:                                      │
+╰──────────────────────────────────────────────────────────────────────────────╯
+ModuleNotFoundError: No module named 'torch'
+
+The above exception was the direct cause of the following exception:
+
+╭───────────────────── Traceback (most recent call last) ──────────────────────╮
+│ <repo>/papers/2605.25267-q-barrier-safe-i │
+│ crl/modal_app.py:164 in m1                                                   │
+│                                                                              │
+│   163 │   for method, call in calls.items():                                 │
+│ ❱ 164 │   │   r = call.get()                                                 │
+│   165 │   │   stem = out / f"m1_{tag}_{method}"                              │
+│                                                                              │
+│ ~/.local/share/uv/tools/modal/lib/python3.12/site-packages/moda │
+│ l/_object.py:49 in wrapped                                                   │
+│                                                                              │
+│    48 │   │   await self.hydrate()                                           │
+│ ❱  49 │   │   return await method(self, *args, **kwargs)                     │
+│    50                                                                        │
+│                                                                              │
+│ ~/.local/share/uv/tools/modal/lib/python3.12/site-packages/moda │
+│ l/_functions.py:2459 in get                                                  │
+│                                                                              │
+│   2458 │   │   """                                                           │
+│ ❱ 2459 │   │   return await self._invocation().poll_function(timeout=timeout │
+│   2460                                                                       │
+│                                                                              │
+│ ~/.local/share/uv/tools/modal/lib/python3.12/site-packages/moda │
+│ l/_functions.py:360 in poll_function                                         │
+│                                                                              │
+│    359 │   │                                                                 │
+│ ❱  360 │   │   return await _process_result(                                 │
+│    361 │   │   │   response.outputs[0].result, response.outputs[0].data_form │
+│                                                                              │
+│ ~/.local/share/uv/tools/modal/lib/python3.12/site-packages/moda │
+│ l/_utils/function_utils.py:577 in _process_result                            │
+│                                                                              │
+│   576 │   try:                                                               │
+│ ❱ 577 │   │   return deserialize_data_format(data, data_format, client)      │
+│   578 │   except ModuleNotFoundError as deser_exc:                           │
+│                                                                              │
+│ ~/.local/share/uv/tools/modal/lib/python3.12/site-packages/moda │
+│ l/_serialization.py:397 in deserialize_data_format                           │
+│                                                                              │
+│   396 │   if data_format == api_pb2.DATA_FORMAT_PICKLE:                      │
+│ ❱ 397 │   │   return deserialize(s, client)                                  │
+│   398 │   elif data_format == api_pb2.DATA_FORMAT_ASGI:                      │
+│                                                                              │
+│ ~/.local/share/uv/tools/modal/lib/python3.12/site-packages/moda │
+│ l/_serialization.py:134 in deserialize                                       │
+│                                                                              │
+│   133 │   except ModuleNotFoundError as exc:                                 │
+│ ❱ 134 │   │   raise DeserializationError(                                    │
+│   135 │   │   │   f"Deserialization failed because the '{exc.name}' module i │
+╰──────────────────────────────────────────────────────────────────────────────╯
+DeserializationError: Deserialization failed because the 'torch' module is not 
+available in the local environment.
