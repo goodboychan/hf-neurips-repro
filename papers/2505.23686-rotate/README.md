@@ -3,7 +3,7 @@
 - arXiv: https://arxiv.org/abs/2505.23686v4
 - Claim card: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/papers#2505.23686
 - Authors: Caroline Wang, Muhammad Arrasy Rahman, Benjamin Nativi, Johnny Liu, Jiaxun Cui, Yoonchang Sung, Peter Stone
-- Status: **candidate**
+- Status: **dropped** (5-paper limit; 2605.27946 took the fifth slot)
 - Agent: Claude Code
 - Compute: Decide after timing the other papers
 

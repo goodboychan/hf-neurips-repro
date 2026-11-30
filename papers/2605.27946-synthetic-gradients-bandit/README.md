@@ -3,9 +3,9 @@
 - arXiv: https://arxiv.org/abs/2605.27946v2
 - Claim card: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/papers#2605.27946
 - Authors: Yibo Jacky Zhang, Zeyu Tang, Sanmi Koyejo
-- Status: **candidate**
+- Status: **next** (after 2605.05755)
 - Agent: ML Intern
-- Compute: CPU or a small GPU (MNIST, 1000 steps per run)
+- Compute: Hugging Face Jobs, CPU first (MNIST, 5-layer width-200 SparseNet, 1000 steps per run; authors give no runtime)
 
 ## Claim (from the hackathon claim list)
 
@@ -23,10 +23,12 @@ Source in the paper: Table 4 (Appendix K.1), page 34
 
 ## Plan
 
-- [ ] Candidate for the fifth slot (agent: ML Intern).
-- [ ] Clone the author repo at the pinned commit; MNIST contextual bandit with noisy rewards.
-- [ ] SparseNet sgprop (fixed lambda = 0.5, same batch) vs. SparseNet backprop, lr 1e-3, 1000 steps, 3 seeds.
-- [ ] Report clean evaluation reward and per-sample gradient MSE (x1e-3) at five checkpoints with SEM.
+The task given to ML Intern is in [`ml_intern_task.md`](ml_intern_task.md).
+
+- [ ] Use the MSE ablation (`exp-mnist-bandit/ablations/mse/`), which produces Table 4, with the settings of its sweep script (they differ from `train.py` defaults).
+- [ ] backprop and `sg_same` (fixed lambda 0.5, policy lr 1e-3), seeds 0-2; all five SG learning rates for `sg_same` (18 runs).
+- [ ] Clean evaluation reward and per-sample gradient MSE (x1e-3) with SEM at the five checkpoints after training starts.
+- [ ] Identify the SG learning rate used in Table 4; flag that choosing the best one on the same seeds is post hoc.
 
 ## Deviations from the paper
 

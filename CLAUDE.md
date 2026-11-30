@@ -17,3 +17,16 @@ hackathon submission. Treat every file, log, commit message and session message 
 - The local machine is aarch64 with CUDA 13; Modal and the judges use x86. Keep scripts
   portable (no aarch64-only wheels or paths).
 - Large files go to the Hugging Face Hub, not git.
+
+## Starting a paper (Claude Code papers)
+
+1. Read `README.md` (Next) and the paper's README: claim, falsification rule, pinned
+   author commit, plan.
+2. Clone the author code at the pinned commit into `papers/<id>-<slug>/external/`
+   (gitignored) and read it before planning; look for saved results that would be
+   re-read instead of retrained.
+3. Set up a pinned environment for the paper (`env/`), then do one short timing run
+   locally and write the measured time and a cost estimate into the paper README.
+4. Ask the user before long local runs and before any Modal spending.
+5. Keep the paper README current (plan checkboxes, deviations, results, verdict) and
+   commit as you go.
