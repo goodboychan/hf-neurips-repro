@@ -17,6 +17,10 @@ hackathon submission. Treat every file, log, commit message and session message 
 - The local machine is aarch64 with CUDA 13; Modal and the judges use x86. Keep scripts
   portable (no aarch64-only wheels or paths).
 - Large files go to the Hugging Face Hub, not git.
+- The Modal CLI is installed locally as a uv tool (`modal`) and already authenticated.
+  `modal run` imports the app file in that tool's environment, so Modal app files should
+  import only `modal` and the standard library at top level; everything else goes in
+  the image and is imported inside the functions.
 
 ## Starting a paper (Claude Code papers)
 
