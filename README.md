@@ -10,7 +10,7 @@ verdict of **verified**, **falsified** or **inconclusive**, with numbers next to
 
 | Paper | Title | Agent | Status |
 |---|---|---|---|
-| [2605.05755](papers/2605.05755-icrl-transformer-theory/) | Transformers Provably Implement In-Context Reinforcement Learning with Policy Improvement | ML Intern | in progress |
+| [2605.05755](papers/2605.05755-icrl-transformer-theory/) | Transformers Provably Implement In-Context Reinforcement Learning with Policy Improvement | ML Intern | **verified** ([Space](https://huggingface.co/spaces/chans/neurips26-repro-2605.05755)) |
 | [2605.25267](papers/2605.25267-q-barrier-safe-icrl/) | Latent Q-Barrier Shielding for Safe In-Context Reinforcement Learning | Claude Code | planned (Modal entry) |
 | [2509.23209](papers/2509.23209-cv-icrl/) | Context Value Informed In-Context Reinforcement Learning | Claude Code | planned |
 | [2603.20103](papers/2603.20103-fb-spectral-alignment/) | Spectral Alignment in Forward–Backward Representations via Temporal Abstraction | Claude Code | planned |
@@ -22,7 +22,7 @@ session, and that session's trace is published with the paper.
 
 ## Next
 
-- ML Intern: 2605.05755 (running), then 2605.27946. Task texts are in each paper's
+- ML Intern: 2605.05755 done (verified); 2605.27946 next. Task texts are in each paper's
   `ml_intern_task.md`.
 - Claude Code: 2605.25267 (Q-Barrier) first, then 2509.23209 (CV-ICRL); 2603.20103 (FB)
   runs in the background on the local GPU.

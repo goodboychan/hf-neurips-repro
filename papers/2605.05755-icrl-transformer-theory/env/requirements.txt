@@ -1,0 +1,11 @@
+# Exact versions from the pip freeze of the runs that produced results/
+# (see results/environment.json). Python 3.12.16.
+numpy==2.0.2
+# On Linux install the CPU-only wheel (no CUDA build needed for this experiment):
+#   pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+torch==2.8.0
+scipy==1.13.1
+matplotlib==3.9.4
+huggingface_hub==2.5.0
+# Optional: live metrics dashboard (only used if TRACKIO_SPACE_ID is set)
+trackio==0.45.1

@@ -1,0 +1,13 @@
+{
+  "_note": "train/* are wall-clock seconds measured around each train.py subprocess; the 10 trainings ran 8-at-a-time on 8 vCPUs (AMD EPYC 7R13) with BLAS threads pinned, so these are slower than a clean single-process run. eval/* are omitted: the final pass re-used the evaluation results via --skip-train, so no eval wall time was measured (mtime reconstruction from eval.log is unreliable because it flushes at process exit). Reference: the authors report ~120 s (sarsa) and ~159 s (ac) per training to K=5000 and ~312 s per ac evaluation on an Apple M5 laptop, single-threaded.",
+  "train/sarsa/seed2": 735.9,
+  "train/sarsa/seed0": 705.3,
+  "train/sarsa/seed1": 722.6,
+  "train/sarsa/seed3": 711.6,
+  "train/sarsa/seed4": 725.3,
+  "train/ac/seed2": 886.9,
+  "train/ac/seed0": 888.0,
+  "train/ac/seed1": 865.8,
+  "train/ac/seed3": 1182.4,
+  "train/ac/seed4": 1135.7
+}

@@ -3,8 +3,10 @@
 - arXiv: https://arxiv.org/abs/2605.05755v2
 - Claim card: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/papers#2605.05755
 - Authors: Haodong Liang, Lifeng LAI
-- Status: **in progress** (agent: ML Intern)
-- Compute: CPU only, on a Hugging Face Jobs CPU flavor (authors: ~2 min per SARSA run, ~3 min per actor-critic run to K=5000)
+- Status: **done — verified** (agent: ML Intern)
+- Compute: CPU only, Hugging Face Jobs / sandbox CPU (8 vCPU); about 12 min per SARSA run and 14–20 min per actor-critic run with 8 runs in parallel (authors: ~2 min / ~3 min single-threaded on an Apple M5)
+- Submission Space: https://huggingface.co/spaces/chans/neurips26-repro-2605.05755
+- Artifacts dataset (checkpoints, plots, unrounded JSONs): https://huggingface.co/datasets/chans/transformer-icrl-table1-repro
 
 ## Claim (from the hackathon claim list)
 
@@ -24,29 +26,62 @@ Source in the paper: Table 1, page 33 (Appendix K.2)
 
 The task given to ML Intern is in [`ml_intern_task.md`](ml_intern_task.md).
 
-- [ ] Train from scratch at the pinned commit (the notebook re-reads the authors' saved `runs/2026-11-06` unless the output directory is new).
-- [ ] SARSA and actor-critic to K = 5000, seed 2 (paper) plus seeds 0, 1, 3, 4; cosine of P12 and V21 at K = 100, 500, 1000, 5000.
-- [ ] Least-squares scale factor of each learned block against the closed-form construction.
-- [ ] Held-out returns (100 test MDPs) for the K = 5000 checkpoints.
-- [ ] Compare with the paper's Table 1 and with the authors' saved `metrics.json`.
+- [x] Train from scratch at the pinned commit (the authors' saved `runs/2026-11-06` were read only for the comparison column).
+- [x] SARSA and actor-critic to K = 5000, seed 2 (paper) plus seeds 0, 1, 3, 4; cosine of P12 and V21 at K = 100, 500, 1000, 5000.
+- [x] Least-squares scale factor of each learned block against the closed-form construction.
+- [x] Held-out returns (100 test MDPs) for the K = 5000 checkpoints.
+- [x] Compare with the paper's Table 1 and with the authors' saved `metrics.json`.
 
 ## Deviations from the paper
 
-_None yet._
+- Hardware: 8-vCPU x86 cloud CPU (CPU-only torch 2.8.0) instead of an Apple M5 laptop. Author
+  `train.py` / `evaluate.py` run unchanged, one thread per process, up to 8 runs in parallel.
+- Cosines are computed in double precision; the authors' float32 `model.cosine_similarity` agrees
+  to about 1e-6 for every checkpoint.
+- Five seeds instead of the paper's single run (seed 2), to test the seed-dependence part of the
+  falsification rule.
+- Run history: the first driver attempt failed for all 10 runs (import bug); the next pass trained
+  8 of the 10 runs but its driver log was lost with the sandbox (per-run train logs survive);
+  attempt 2 trained the remaining AC seeds 3 and 4, then crashed in the report step; attempts 3–5
+  and the final pass re-ran analysis and evaluation on the saved checkpoints. Details in
+  [`logs/DRIVER_LOG_NOTE.md`](logs/DRIVER_LOG_NOTE.md).
 
 ## Results
 
-| Quantity | Paper | Ours | Notes |
-|---|---|---|---|
+Cosine similarity between learned and closed-form effective blocks at K = 5000 (full table for all
+K in [`results/results.md`](results/results.md)):
+
+| Block | Table 1 | Authors' saved run | Ours, seed 2 | Ours, min \|cos\| over 5 seeds |
+|---|---|---|---|---|
+| SARSA P12 | 1.000 | 0.9999996 | 0.9999992 | 0.9999987 |
+| SARSA V21 | 1.000 | 0.9999986 | 0.9999980 | 0.9999924 |
+| AC P12 | 1.000 | 0.9999993 | 0.9999979 | 0.9999979 |
+| AC V21 | 1.000 | 0.9999989 | 0.9999986 | 0.9999986 |
+
+- Seed 2 reproduces the authors' saved run to within 1.4e-6 at K = 5000 and 7.2e-5 at any K.
+- |cos| increases with K for every seed and block; the seed spread at K = 5000 is at most 5.6e-6.
+- 8 of the 20 K = 5000 measurements are -1.000: in 4 of the 10 runs (SARSA seed 4, AC seeds 0, 3,
+  4) both blocks converged to the negated construction. Negating the full P and V matrices of such
+  a checkpoint leaves the model output unchanged (max difference 0.0, checked for SARSA seed 4 and
+  AC seed 0), so these are members of the same construction family (scale c = -1), and their
+  held-out returns match the other seeds.
+- Held-out returns at K = 5000 (100 test MDPs, mean over 5 seeds): SARSA transformer 0.403 vs.
+  teacher 0.403 (oracle 0.512); actor-critic 0.355 vs. 0.350 (oracle 0.499).
+- Side note: Table 1 prints 0.980 for SARSA P12 at K = 500, but the authors' saved run (and our
+  seed 2) give 0.97949, which rounds to 0.979. This does not affect the claim.
 
 ## Verdict
 
-_Pending_ (verified / falsified / inconclusive, with a short reason)
+**Verified.** Retrained from scratch, all four effective blocks reach |cos| >= 0.99999 at K = 5000
+for all five seeds, increase with K, and match the authors' saved run. The only seed dependence
+is the sign of the learned blocks, which is a symmetry of the model (output unchanged), not a
+difference in the learned algorithm.
 
 ## Artifacts
 
-- Run script: _TBD_
-- Environment: _TBD_
-- Logs: `logs/`
+- Run script: [`run_all.py`](run_all.py) (`python run_all.py --workers N`; about 60–75 min on 8 vCPUs)
+- Environment: [`env/requirements.txt`](env/requirements.txt) (Python 3.12.16); [`results/environment.json`](results/environment.json)
+- Results: [`results/`](results/)
+- Logs: [`logs/`](logs/) (all driver attempts, failed ones included, and per-run train logs)
 - Agent trace: _TBD (ML Intern "Publish Trace")_
-- HF Space: _TBD_
+- HF Space: https://huggingface.co/spaces/chans/neurips26-repro-2605.05755

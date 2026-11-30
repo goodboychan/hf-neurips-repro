@@ -1,0 +1,54 @@
+Environment: {"python": "3.12.16", "torch": "2.8.0+cpu", "numpy": "2.0.2", "platform": "Linux-6.12.115-140.210.amzn2023.x86_64-x86_64-with-glibc2.41", "processor": "", "cpu_count": 64, "commit_pinned": "e9ad857a9603f89f69fa47a40bae45d4cc4757db", "parallel_workers": 8, "cpu_model": "AMD EPYC 7R13 Processor"}
+=== REUSE sarsa seed=2 (checkpoint_5000.pt exists) ====== REUSE sarsa seed=0 (checkpoint_5000.pt exists) ===
+
+=== REUSE sarsa seed=1 (checkpoint_5000.pt exists) ===
+=== REUSE sarsa seed=3 (checkpoint_5000.pt exists) ===
+=== REUSE sarsa seed=4 (checkpoint_5000.pt exists) ===
+=== REUSE ac seed=2 (checkpoint_5000.pt exists) ====== REUSE ac seed=0 (checkpoint_5000.pt exists) ===
+
+=== REUSE ac seed=1 (checkpoint_5000.pt exists) ===
+=== EVAL sarsa seed=0 (K=5000 checkpoint, 100 test MDPs) ===
+=== EVAL ac seed=0 (K=5000 checkpoint, 100 test MDPs) ===
+=== EVAL ac seed=2 (K=5000 checkpoint, 100 test MDPs) ===
+=== EVAL ac seed=1 (K=5000 checkpoint, 100 test MDPs) ===
+=== EVAL sarsa seed=3 (K=5000 checkpoint, 100 test MDPs) ===
+=== EVAL sarsa seed=1 (K=5000 checkpoint, 100 test MDPs) ===
+=== EVAL sarsa seed=2 (K=5000 checkpoint, 100 test MDPs) ===
+=== EVAL sarsa seed=4 (K=5000 checkpoint, 100 test MDPs) ===
+DONE sarsa seed=4
+=== TRAIN ac seed=3 ===
+=== TRAIN ac seed=4 ===
+Artifacts pushed to https://huggingface.co/datasets/chans/transformer-icrl-table1-repro
+DONE sarsa seed=2
+Artifacts pushed to https://huggingface.co/datasets/chans/transformer-icrl-table1-repro
+DONE sarsa seed=0
+No files have been modified since last commit. Skipping to prevent empty commit.
+Artifacts pushed to https://huggingface.co/datasets/chans/transformer-icrl-table1-repro
+DONE sarsa seed=3
+No files have been modified since last commit. Skipping to prevent empty commit.
+Artifacts pushed to https://huggingface.co/datasets/chans/transformer-icrl-table1-repro
+DONE sarsa seed=1
+No files have been modified since last commit. Skipping to prevent empty commit.
+Artifacts pushed to https://huggingface.co/datasets/chans/transformer-icrl-table1-repro
+=== EVAL ac seed=4 (K=5000 checkpoint, 100 test MDPs) ===
+=== EVAL ac seed=3 (K=5000 checkpoint, 100 test MDPs) ===
+DONE ac seed=1
+Artifacts pushed to https://huggingface.co/datasets/chans/transformer-icrl-table1-repro
+DONE ac seed=2
+Artifacts pushed to https://huggingface.co/datasets/chans/transformer-icrl-table1-repro
+DONE ac seed=0
+Artifacts pushed to https://huggingface.co/datasets/chans/transformer-icrl-table1-repro
+DONE ac seed=4
+Artifacts pushed to https://huggingface.co/datasets/chans/transformer-icrl-table1-repro
+DONE ac seed=3
+Artifacts pushed to https://huggingface.co/datasets/chans/transformer-icrl-table1-repro
+Traceback (most recent call last):
+  File "/work/run_all.py", line 465, in <module>
+    main()
+  File "/work/run_all.py", line 449, in main
+    report = build_report(saved, ours, failures, verdict)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/run_all.py", line 334, in build_report
+    series.append(entry[f"cosine_{ckey}"])
+                  ~~~~~^^^^^^^^^^^^^^^^^^
+KeyError: 'cosine_cosine_P12'
