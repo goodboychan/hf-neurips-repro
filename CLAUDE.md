@@ -22,6 +22,23 @@ hackathon submission. Treat every file, log, commit message and session message 
   import only `modal` and the standard library at top level; everything else goes in
   the image and is imported inside the functions.
 
+## Local GPU memory (read before any local GPU run)
+
+The local GPU shares one ~120 GiB memory pool with the CPU and with other work on the
+machine. A run that exhausts it makes the kernel OOM killer kill unrelated processes,
+including agent sessions in other terminals; this has already happened once.
+
+- CUDA allocations do not appear in process RSS and are **not** limited by cgroup caps
+  (`systemd-run -p MemoryMax=...` was tested: a 6 GiB CUDA allocation passes a 3 GiB cap).
+- `torch.cuda.set_per_process_memory_fraction` **does** cap them (tested: it raises
+  `torch.OutOfMemoryError` in the process). Run local GPU jobs through
+  `tools/gpu_cap.py --gb <N>` (start with N <= 40) so author code stays unmodified.
+- Launch long jobs in their own unit, not in the agent's terminal, so a kill stays inside
+  that unit: `systemd-run --user --unit=<paper>-<name> --same-dir --collect ...`.
+- Check `free -g` before and during a run; stop the run if available memory drops below
+  20 GiB. Keep DataLoader workers and parallel environment processes modest.
+- Configurations sized for 80 GB data-center GPUs belong on Modal, not on the local GPU.
+
 ## Starting a paper (Claude Code papers)
 
 1. Read `README.md` (Next) and the paper's README: claim, falsification rule, pinned
