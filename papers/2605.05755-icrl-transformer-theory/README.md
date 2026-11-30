@@ -3,8 +3,8 @@
 - arXiv: https://arxiv.org/abs/2605.05755v2
 - Claim card: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/papers#2605.05755
 - Authors: Haodong Liang, Lifeng LAI
-- Status: **planned**
-- Compute: CPU or any GPU, under 1 h (author: ~30 min on a laptop)
+- Status: **in progress** (agent: ML Intern)
+- Compute: CPU only, on a Hugging Face Jobs CPU flavor (authors: ~2 min per SARSA run, ~3 min per actor-critic run to K=5000)
 
 ## Claim (from the hackathon claim list)
 
@@ -22,9 +22,13 @@ Source in the paper: Table 1, page 33 (Appendix K.2)
 
 ## Plan
 
-- [ ] Clone the author repo at the pinned commit.
-- [ ] Train for K in {100, 500, 1000, 5000} for both SARSA and actor-critic; compute the cosine similarity of the four learned blocks to the closed-form constructions.
-- [ ] Add several seeds (the paper reports a single run per K) and check that similarity rises with K.
+The task given to ML Intern is in [`ml_intern_task.md`](ml_intern_task.md).
+
+- [ ] Train from scratch at the pinned commit (the notebook re-reads the authors' saved `runs/2026-11-06` unless the output directory is new).
+- [ ] SARSA and actor-critic to K = 5000, seed 2 (paper) plus seeds 0, 1, 3, 4; cosine of P12 and V21 at K = 100, 500, 1000, 5000.
+- [ ] Least-squares scale factor of each learned block against the closed-form construction.
+- [ ] Held-out returns (100 test MDPs) for the K = 5000 checkpoints.
+- [ ] Compare with the paper's Table 1 and with the authors' saved `metrics.json`.
 
 ## Deviations from the paper
 
@@ -44,5 +48,5 @@ _Pending_ (verified / falsified / inconclusive, with a short reason)
 - Run script: _TBD_
 - Environment: _TBD_
 - Logs: `logs/`
-- Agent trace: _TBD (Hub dataset)_
+- Agent trace: _TBD (ML Intern "Publish Trace")_
 - HF Space: _TBD_
