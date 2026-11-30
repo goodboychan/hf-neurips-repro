@@ -1,0 +1,55 @@
+# NeurIPS 2026 reproductions (RL and in-context / meta-RL)
+
+Reproductions of NeurIPS 2026 claims for the
+[ML Intern reproduction hackathon](https://huggingface.co/Neurips-2026-MLIntern-Repro)
+(Nov 30 – Dec 13, 2026). Each paper has one central claim from the
+[claim list](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/papers); the goal is a
+verdict of **verified**, **falsified** or **inconclusive**, with numbers next to the paper's.
+
+## Papers
+
+| Paper | Title | Status |
+|---|---|---|
+| [2605.05755](papers/2605.05755-icrl-transformer-theory/) | Transformers Provably Implement In-Context Reinforcement Learning with Policy Improvement | planned |
+| [2605.25267](papers/2605.25267-q-barrier-safe-icrl/) | Latent Q-Barrier Shielding for Safe In-Context Reinforcement Learning | planned |
+| [2509.23209](papers/2509.23209-cv-icrl/) | Context Value Informed In-Context Reinforcement Learning | planned |
+| [2603.20103](papers/2603.20103-fb-spectral-alignment/) | Spectral Alignment in Forward–Backward Representations via Temporal Abstraction | planned |
+| [2505.23686](papers/2505.23686-rotate/) | ROTATE: Regret-driven Open-ended Training for Ad Hoc Teamwork | candidate |
+
+The hackathon allows at most 5 papers per person.
+
+## Layout
+
+```
+papers/<arxiv-id>-<slug>/
+  README.md     claim, plan, deviations, results, verdict
+  run.sh        one script that runs the experiment end to end
+  env/          pinned environment (requirements.txt, uv.lock or Dockerfile)
+  results/      small result files (json/csv) and figures
+  logs/         full output of every run, failed runs included
+```
+
+Large files (datasets, checkpoints) go to the Hugging Face Hub, not to git.
+
+## What each submission needs
+
+Each paper is also published as a public Hugging Face Space containing:
+
+- one script that runs the experiment from start to finish;
+- the exact software versions;
+- the paper's number and ours;
+- full logs of every run, failed runs included;
+- the verdict with a short reason;
+- the agent session trace, saved to a Hub dataset.
+
+## Compute
+
+Development and timing runs happen on a local GPU workstation (aarch64, CUDA 13).
+Official runs for the Modal entry run on [Modal](https://modal.com) (x86), which is also
+closest to how judges re-run the code, so scripts must not depend on the local architecture.
+
+## Rules we follow
+
+- Everything is public: code, environment, results, logs and agent traces.
+- Be honest about scale: fewer steps, seeds or less data than the paper go under *Deviations*.
+- A falsified verdict needs a script that shows the problem and what kind of problem it is.

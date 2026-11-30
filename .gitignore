@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Secrets and local config
+.env
+.env.*
+*.toml.local
+.modal.toml
+
+# Large artifacts (publish to the Hugging Face Hub instead)
+data/
+datasets/
+checkpoints/
+*.ckpt
+*.pt
+*.pth
+*.safetensors
+*.pkl
+*.npz
+wandb/
+runs/
+outputs/
+
+# Author code checkouts (cloned by run scripts at a pinned commit)
+papers/*/external/
+
+# Local scratch
+scratch/
+local/
