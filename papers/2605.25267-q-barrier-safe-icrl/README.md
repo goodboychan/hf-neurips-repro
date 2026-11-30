@@ -4,6 +4,7 @@
 - Claim card: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/papers#2605.25267
 - Authors: Minjae Kwon, Amir Moeini, Shangtong Zhang, Lu Feng
 - Status: **planned**
+- Agent: Claude Code
 - Compute: Develop and time locally; official runs on Modal
 
 ## Claim (from the hackathon claim list)

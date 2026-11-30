@@ -4,6 +4,7 @@
 - Claim card: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/papers#2603.20103
 - Authors: Seyed Mahdi Basiri Azad, Jasper Hoffmann, Iman Nematollahi, Hao Zhu, Abhinav Valada, Joschka Boedecker
 - Status: **planned**
+- Agent: Claude Code
 - Compute: Many small runs (~1.5 GB RAM each) in parallel
 
 ## Claim (from the hackathon claim list)

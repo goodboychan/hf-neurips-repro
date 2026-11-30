@@ -4,6 +4,7 @@
 - Claim card: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/papers#2509.23209
 - Authors: Wenhao Zhang, Shao Zhang, Xihuai Wang, Yang Li, Ying Wen
 - Status: **planned**
+- Agent: Claude Code
 - Compute: Local GPU (released trajectories are ~11 GB per task)
 
 ## Claim (from the hackathon claim list)

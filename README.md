@@ -8,15 +8,18 @@ verdict of **verified**, **falsified** or **inconclusive**, with numbers next to
 
 ## Papers
 
-| Paper | Title | Status |
-|---|---|---|
-| [2605.05755](papers/2605.05755-icrl-transformer-theory/) | Transformers Provably Implement In-Context Reinforcement Learning with Policy Improvement | in progress (ML Intern) |
-| [2605.25267](papers/2605.25267-q-barrier-safe-icrl/) | Latent Q-Barrier Shielding for Safe In-Context Reinforcement Learning | planned |
-| [2509.23209](papers/2509.23209-cv-icrl/) | Context Value Informed In-Context Reinforcement Learning | planned |
-| [2603.20103](papers/2603.20103-fb-spectral-alignment/) | Spectral Alignment in Forward–Backward Representations via Temporal Abstraction | planned |
-| [2505.23686](papers/2505.23686-rotate/) | ROTATE: Regret-driven Open-ended Training for Ad Hoc Teamwork | candidate |
+| Paper | Title | Agent | Status |
+|---|---|---|---|
+| [2605.05755](papers/2605.05755-icrl-transformer-theory/) | Transformers Provably Implement In-Context Reinforcement Learning with Policy Improvement | ML Intern | in progress |
+| [2605.25267](papers/2605.25267-q-barrier-safe-icrl/) | Latent Q-Barrier Shielding for Safe In-Context Reinforcement Learning | Claude Code | planned (Modal entry) |
+| [2509.23209](papers/2509.23209-cv-icrl/) | Context Value Informed In-Context Reinforcement Learning | Claude Code | planned |
+| [2603.20103](papers/2603.20103-fb-spectral-alignment/) | Spectral Alignment in Forward–Backward Representations via Temporal Abstraction | Claude Code | planned |
+| [2605.27946](papers/2605.27946-synthetic-gradients-bandit/) | Is Backpropagation Optimal? When Synthetic Gradients Improve Sample Efficiency | ML Intern | candidate (fifth slot) |
+| [2505.23686](papers/2505.23686-rotate/) | ROTATE: Regret-driven Open-ended Training for Ad Hoc Teamwork | Claude Code | candidate (fifth slot) |
 
-The hackathon allows at most 5 papers per person.
+The hackathon allows at most 5 papers per person, so only one of the two fifth-slot
+candidates will be submitted. Each paper is worked on in its own agent session, and that
+session's trace is published with the paper.
 
 ## Layout
 
