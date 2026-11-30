@@ -18,7 +18,11 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.getcwd())
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import amago_compat  # noqa: E402
 import test_crl2_darkroom as T  # noqa: E402
+
+amago_compat.apply()
 
 _Base = T.InnerEpisodeTrendsMetric
 
@@ -46,5 +50,32 @@ class GoalTaggedTrendsMetric(_Base):
 
 T.InnerEpisodeTrendsMetric = GoalTaggedTrendsMetric
 
+
+def _absolute_config_path(argv):
+    """Resolve --config-path the way the author CLI does (relative to test_crl2_darkroom.py).
+
+    Imported as a module, the Hydra entry point would treat a relative path as a Python
+    package ("pkg://pretrained") and fail, so pass Hydra an absolute directory instead.
+    """
+    base = os.path.dirname(os.path.abspath(T.__file__))
+    out, i, seen = [], 0, False
+    while i < len(argv):
+        arg = argv[i]
+        if arg in ("--config-path", "-cp") and i + 1 < len(argv):
+            out += [arg, os.path.join(base, argv[i + 1])]
+            i += 2
+            seen = True
+            continue
+        if arg.startswith("--config-path="):
+            arg = "--config-path=" + os.path.join(base, arg.split("=", 1)[1])
+            seen = True
+        out.append(arg)
+        i += 1
+    if not seen:
+        out = ["--config-path", base] + out
+    return out
+
+
 if __name__ == "__main__":
+    sys.argv = sys.argv[:1] + _absolute_config_path(sys.argv[1:])
     T.main()

@@ -3,6 +3,8 @@
 #
 #   SCARED            = crl2_darkroom.py use_shield=false
 #   SCARED+Q-Barrier  = crl2_darkroom.py use_shield=true
+# Both author scripts run through scripts/{train,eval}_darkroom.py, which apply
+# scripts/amago_compat.py (float32 KV cache when flash_attn is not installed; see README).
 # Both are trained with the author config (crl2_darkroom_config.yaml) and evaluated with the
 # author test config (test_crl2_darkroom_config.yaml): 100 test goals, edge-oriented cost maps.
 #
@@ -64,11 +66,16 @@ fi
 EVAL_COMMON=(num_test_goals=100 "val_timesteps_per_epoch=$EVAL_STEPS" seed=42)
 
 if has_stage sanity; then
-  for shield in true false; do
-    name="sanity_pretrained_shield-$shield"
+  # Released shielded checkpoint, shield on, and the same weights with the shield switched off
+  # at test time (use_shield=false would build a plain Agent that cannot load these weights;
+  # shield_warmup_epochs=1 makes ShieldedAMAGOAgent fall back to the base policy, since the
+  # epoch counter stays 0 during evaluation).
+  for variant in on off; do
+    extra=(); [ "$variant" = off ] && extra=(shield_config.shield_warmup_epochs=1)
+    name="sanity_pretrained_shield-$variant"
     log_run "$name" "$PAPER/scripts/eval_darkroom.py" \
       --config-path pretrained --config-name darkroom \
-      "use_shield=$shield" load_checkpoint_path=./pretrained/darkroom.pt \
+      use_shield=true "${extra[@]}" load_checkpoint_path=./pretrained/darkroom.pt \
       "ckpt_base_dir=$OUT/eval" "run_name=$name" metrics_file_name=metrics.npz \
       "${EVAL_COMMON[@]}"
   done
@@ -80,7 +87,7 @@ if has_stage train; then
       shield=$([ "$method" = shield ] && echo true || echo false)
       name="train_${method}_seed$seed"
       # shellcheck disable=SC2086
-      log_run "$name" crl2_darkroom.py "use_shield=$shield" "seed=$seed" \
+      log_run "$name" "$PAPER/scripts/train_darkroom.py" "use_shield=$shield" "seed=$seed" \
         "epochs=$EPOCHS" "ckpt_interval=$CKPT_INTERVAL" \
         "ckpt_base_dir=$OUT/train" "run_name=$name" $EXTRA_TRAIN_ARGS
     done

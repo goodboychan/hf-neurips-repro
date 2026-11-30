@@ -3,7 +3,7 @@
 - arXiv: https://arxiv.org/abs/2605.25267v2
 - Claim card: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/papers#2605.25267
 - Authors: Minjae Kwon, Amir Moeini, Shangtong Zhang, Lu Feng
-- Status: **in progress** (timing)
+- Status: **in progress** (local timing done; Modal probe pending approval)
 - Agent: Claude Code
 - Compute: Develop and time locally; official runs on Modal
 
@@ -46,7 +46,7 @@ Observations from reading the code (not deviations):
 - The figure's DarkRoom values are ~10x the raw per-episode reward/cost (reward is 0.1 at the goal
   and the inner episode ends there, so raw return ≤ 0.1; the plotted first-episode cost 4.995
   exceeds the raw maximum of 30 steps x 0.1 = 3.0). AMAGO's default `reward_multiplier` is 10.
-  To be confirmed by evaluating the released checkpoint.
+  Confirmed by evaluating the released checkpoint (see *Timing and cost*).
 - The eval preset uses `fixed_lagrangian_multiplier: 3.0` (training: 2) and no uncertainty term
   (training config: `shield_uncertainty_mode: std`, kappa 1). The multiplier only enters the loss;
   the uncertainty term changes action selection, so the released eval differs from the training-time
@@ -57,8 +57,10 @@ Observations from reading the code (not deviations):
 
 - [x] Clone the author repo at the pinned commit; build the SafeDarkRoom pipeline
       (`env/setup.sh`, DarkRoom-only subset of the author pins; author DarkRoom tests pass: 56 passed).
-- [ ] Timing (local probes T1–T3, then a short Modal probe M1 after approval) and cost estimate;
-      see *Timing and cost* below.
+- [x] Local timing probes T0–T3 under the GPU memory rules (see *Timing and cost*).
+- [x] Found and worked around a KV-cache bug that removes the policy's in-context memory when
+      `flash_attn` is not installed (`scripts/amago_compat.py`).
+- [ ] Modal probe M1 (full batch on H100 and maybe L40S), then a final cost estimate and choice of scale.
 - [ ] Sanity check, local: evaluate the released shielded checkpoint on the 100 OOD tasks and compare
       with the plotted 0.90 / 0.87 (also fixes the x10 scale question). Same checkpoint with the shield
       switched off at test time, as a cheap ablation (this is *not* the claim's SCARED baseline).
@@ -70,60 +72,98 @@ Observations from reading the code (not deviations):
 
 ## Timing and cost
 
-### What happened so far
+### Local probes (done, 2026-12-01)
 
-Two uncapped local timing runs (shielded agent, author config) were killed by the kernel OOM
-killer at the first gradient step (`logs/timing_0{1,2}_shield_OOM_at_first_train_step.log`).
-The local GPU shares one ~120 GiB pool with the CPU. During collection the process already held
-~63 GB of CUDA memory, and the first update pushed the machine out of memory. In the first run the
-killed processes were `torch.compile` worker subprocesses; in the second, the main process.
+Every probe ran through `scripts/local_launch.sh`. Each job got its own systemd user unit, a 40 GiB
+CUDA cap (`tools/gpu_cap.py`), a 24 GiB host-RAM cap, in-process `torch.compile`, and a memory
+watchdog. No probe came near the limits: lowest `MemAvailable` was 71.8 GiB. Logs and memory traces
+are in `logs/timing_*.log` / `*.mem.csv`, failed runs included.
 
-Measured before the OOM (shielded agent, 250 actors, sync envs, uncapped):
+| Probe | Setting | SCARED | SCARED + Q-Barrier | Peak CUDA (SCARED / Q-B) |
+|---|---|---|---|---|
+| T1 collection | 250 actors x 1,500 steps, epoch 1 | 1:15 | 1:20 | 20 / 21 GB (allocator cache, under cap) |
+| T2 update | batch 8 x 1,500 | 0.20 s/step | 0.35 s/step | 4.4 / 7.1 GB |
+| T2 update | batch 16 x 1,500 | 0.39 s/step | 0.72 s/step | 8.1 / 12.7 GB |
+| T2 update | batch 32 (author), extrapolated | ~0.8 s/step | ~1.4 s/step | ~16 / ~24 GB |
+| T3 eval | 100 OOD goals x 3,000 steps, released checkpoint | — | 57 s (≈5,200 env-steps/s) | 4 GB |
 
-| Phase | Local time | Notes |
+- Update time and memory grow linearly with batch size (8 → 16 doubles both).
+- Collection is CPU-bound (one core at 100 %, GPU ~10 %). In the earlier uncapped run, collection
+  epochs 2–6 were up to ~45 % slower than epoch 1.
+- Full evaluation (150,000 steps per goal) of one checkpoint: ~50 min locally.
+
+### Bug found during T3: the rollout policy had no memory without `flash_attn`
+
+The first T3 run of the released checkpoint gave a per-episode return of 0.04 (x10), against 0.90 in
+the figure, with no improvement across episodes. Cause, in the author AMAGO copy (unchanged):
+`TformerTrajEncoder.init_hidden_state` allocates the inference KV cache in **bf16** whenever the
+attention type is `FlashAttention` and the GPU is sm80+. It does not check that `flash_attn` is
+installed. Without it, `FlashAttention.forward` falls back to `VanillaAttention` after
+`key_cache.to(float32)`, which on a bf16 cache is a **copy**. Each step's key/value is written into
+the copy and lost, so the rollout policy sees an empty history. This affects evaluation *and* data
+collection during training; the training update itself (full sequences, no cache) does not use the
+cache. The authors' shielded agent has the same fix for its own cache
+(`_init_hidden_state_compatible`), but `Experiment.interact` builds the cache directly and skips it.
+
+Fix: `scripts/amago_compat.py`, applied by `scripts/train_darkroom.py` and `scripts/eval_darkroom.py`.
+When `flash_attn` is missing, it converts the fresh caches to float32. With `flash_attn` installed it
+does nothing. After the fix the same evaluation gives the following (preview: ≥ 2 contexts per goal,
+`results/preview_pretrained_2ctx.json`):
+
+| Released shielded checkpoint (epoch 2,100), 100 OOD goals | Return (x10) | Cost (x10) |
 |---|---|---|
-| Collection, 1 epoch (250 actors x 1,500 steps) | 1:45 – 2:29 per epoch (6 epochs) | CPU-bound: GPU at ~9 %, one core at 100 % |
-| Gradient step (batch 32 x 1,500) | not measured (OOM) | |
+| Paper figure, Q-Barrier | 0.900 | 0.874 |
+| Shield on | 0.835 ± 0.017 | 1.484 ± 0.145 |
+| Same weights, shield off at test time | 0.833 ± 0.016 | 1.508 ± 0.144 |
 
-### Why the update is large
+This confirms the x10 scale of the figure. Cost is above the plotted value and the shield makes almost
+no test-time difference for this checkpoint. Both are previews; the full 150,000-step evaluation
+decides. The bug also made collection slower (a 2.3 GB cache copy per step): epoch 1 went from 1:43
+to 1:15–1:20.
 
-`flash_attn` is not installed (it is optional in the author requirements), so AMAGO falls back to
-`VanillaAttention`, which materializes the full attention matrix in fp32. Each score tensor at batch 32
-is 32 x 8 heads x 1,500 x 1,500 x 4 B = 2.3 GB, and the forward pass keeps several such tensors per
-layer (3 layers). The shielded agent runs the trajectory encoder a second time for its auxiliary
-losses, so its update roughly doubles that. Rough estimate: 20–35 GB per update for SCARED and
-40–65 GB for SCARED + Q-Barrier at batch 32. This is sized for the 80 GB GPUs the authors used, so
-under the repo rules **the full-batch update is measured on Modal, not locally**.
+### Cost estimate (preliminary; to be replaced by Modal probe M1)
 
-### Timing plan (local probes follow the repo's Local GPU memory rules)
+Per epoch with the author schedule (collection + 1,000 updates at batch 32 + validation every 10 epochs):
 
-Every local probe runs through `scripts/local_launch.sh`. Each job gets its own systemd user unit,
-a 40 GiB CUDA cap (`tools/gpu_cap.py`), a 24 GiB host-RAM cap (`MemoryMax`, no swap), and in-process
-`torch.compile` (`TORCHINDUCTOR_COMPILE_THREADS=1`). A watchdog logs memory every 5 s to
-`<log>.mem.csv` and stops the unit if `MemAvailable` falls below 20 GiB. The launcher refuses to start
-unless 84 GiB is free. Probes run one at a time, and the plan stops at the first OOM error to reassess.
-Author code is unchanged; the probes only use Hydra overrides.
+| | SCARED | SCARED + Q-Barrier |
+|---|---|---|
+| Local GB10 (measured / extrapolated) | ~1.3 + 13 ≈ 15 min | ~1.4 + 24 ≈ 26 min |
+| 3,000 epochs locally | ~750 h | ~1,300 h |
 
-| Probe | What | Overrides (author config otherwise) | Expected length |
-|---|---|---|---|
-| T0 ✅ | Tooling check: unit + cap + Hydra via `runpy` | `--cfg job` | seconds (done, exit 0) |
-| T1 | Collection time and memory under the cap, both methods | `epochs=1 start_learning_at_epoch=2` (collect only), 250 actors | ~2–3 min per method |
-| T2 | Gradient-step time and peak memory at reduced batch, both methods | `num_train_goals=20 epochs=1 start_learning_at_epoch=1 train_batches_per_epoch=150 batch_size=8`, then `batch_size=16` if T2@8 peaks below ~20 GB | ~3–5 min per run |
-| T3 | Evaluation time of the released checkpoint, shield on and off | `pretrained/darkroom.yaml`, `val_timesteps_per_epoch=3000` (2 contexts per test goal), 100 actors | ~2–5 min per run |
-| M1 (Modal, needs approval) | Full-batch timing on the authors' GPU class, both methods | author config, `epochs=1 start_learning_at_epoch=1 train_batches_per_epoch=200` on an 80 GB GPU (H100) | ~10–15 min, est. < $3 |
+The full schedule is out of reach locally. On Modal the update should be several times faster on an
+H100 (the GB10 has ~1/12 of the H100's memory bandwidth, and vanilla attention at length 1,500 is
+mostly memory-bound). Collection (CPU) does not speed up with a bigger GPU. It sets a floor of about
+2 x 3,000 x 1.3 min ≈ 130 h per seed for the two methods. With a 5–10x faster update on an H100
+(assumed ~$4/h), one seed of both methods at 3,000 epochs is roughly 320–500 h, **~$1.3k–2k per
+seed**. Three seeds would cost $4k–6k, so a reduced scale is unavoidable. M1 measures the numbers
+that decide which reduction makes sense.
 
-From T1–T3 we get collection time per epoch, how the update time and memory scale with batch size
-(extrapolated to 32), and evaluation time. M1 replaces the extrapolation with a measurement and also
-times collection on Modal's x86 CPUs. The cost estimate for the full runs is written here after M1;
-both Modal steps (M1 and the main runs) are approved separately.
+Notes for the options (decided after M1):
 
-Already clear: collection alone is ~2 min per epoch locally, i.e. ~100 h for 3,000 epochs per run,
-before any gradient steps. The full schedule (2 methods x several seeds x 3,000 epochs) will likely
-need a reduced scale, faster collection or both. The options will be listed with their costs after M1.
+- `flash_attn` has no prebuilt wheel for torch 2.10 (latest v2.8.3.post2 ships torch 2.4–2.8).
+  Using it on Modal means compiling it in the image (sm_90 only) or changing the torch pin. With
+  `flash_attn` the update runs in bf16 with O(L) attention memory, probably close to the authors' setup.
+- Peak memory at batch 32 is ~24 GB, so a 48 GB GPU (L40S) also fits and is cheaper per hour than an H100.
+- Collection could use `env_mode=async` (one process per actor). This needs `deterministic=false`,
+  which also changes how cost-map seeds and cuDNN determinism are set, so it would be a deviation.
+
+### Next: Modal probe M1 (needs approval)
+
+One H100 container, author config with the cache fix, both methods: one collection epoch (250 actors)
+followed by 200 updates at batch 32. Optionally the same on an L40S. Measures update time, collection
+time on Modal's x86 CPUs, and peak memory. Estimated 20–30 min of GPU time in total, **under ~$3**
+(plus a one-time image build).
 
 ## Deviations from the paper
 
-_None yet._
+- **Environment compatibility fix (no algorithmic change):** `flash_attn` is not installed (no wheel for
+  torch 2.10). Author scripts run through `scripts/{train,eval}_darkroom.py`, which keep the inference
+  KV cache in float32 (`scripts/amago_compat.py`; see *Timing and cost*). Attention runs through the
+  authors' `VanillaAttention` fallback in float32 rather than flash-attention in bf16.
+- **Shield-off ablation of the released checkpoint** uses `use_shield=true shield_config.shield_warmup_epochs=1`
+  (the shield is skipped because the epoch counter is 0 during evaluation). `use_shield=false` cannot
+  load the shielded weights. This ablation is extra; it is not the claim's SCARED baseline.
+- Scale reductions: none yet (to be decided after M1).
 
 ## Results
 

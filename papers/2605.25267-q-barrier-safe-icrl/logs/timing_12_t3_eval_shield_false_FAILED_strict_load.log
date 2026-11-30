@@ -1,0 +1,61 @@
+### start 2026-11-30T17:14:09Z
+<repo>/papers/2605.25267-q-barrier-safe-icrl/.venv/lib/python3.10/site-packages/torch/cuda/__init__.py:435: UserWarning: 
+    Found GPU0 NVIDIA GB10 which is of cuda capability 12.1.
+    Minimum and Maximum cuda capability supported by this version of PyTorch is
+    (8.0) - (12.0)
+    
+  queued_call()
+[gpu_cap] CUDA memory capped at 40 GiB (0.329 of 121.6 GiB)
+<repo>/papers/2605.25267-q-barrier-safe-icrl/external/q-barrier/amago/amago/utils.py:30: AmagoWarning: Missing FlashAttention (2.0) Install
+  warnings.warn(colored(f"{msg}", "green"), category=category)
+safety_gymnasium not found. Skipping registration of safety-gymnasium environments.
+[2026-12-01 02:14:11,630][py.warnings][WARNING] - <repo>/papers/2605.25267-q-barrier-safe-icrl/external/q-barrier/amago/amago/utils.py:30: AmagoWarning: `Experiment.parallel_actors` is 100 but `make_train_env` is a list of length 1
+  warnings.warn(colored(f"{msg}", "green"), category=category)
+
+[2026-12-01 02:14:11,671][py.warnings][WARNING] - <repo>/papers/2605.25267-q-barrier-safe-icrl/external/q-barrier/amago/amago/utils.py:30: AmagoWarning: CPU lacks AVX-512; falling back to fast-init for SigmaReparam.
+  warnings.warn(colored(f"{msg}", "green"), category=category)
+
+
+
+ 		 AMAGO v3.1
+            	 -------------------------
+            	 Agent: Agent
+            		 Max Sequence Length: 1500
+            		 TstepEncoder Type: FFTstepEncoder
+            		 TrajEncoder Type: TformerTrajEncoder
+            		 Total Parameters: 6,495,666
+            		 Offline Loss Weight: 0.1
+            		 Online Loss Weight: 1.0
+            		 Mixed Precision: NO
+            		 Checkpoint Path: ../../local/timing/t3-eval-shield-false/ckpts
+            	 Environment:
+            		 DummyAsyncVectorEnv(Gym Env)
+            		 Exploration Type: None
+            	 Dataset: DiskTrajDataset
+			        FIFO Buffer Path: ../../local/timing/t3-eval-shield-false/buffer/fifo
+			        Protected Buffer Path: ../../local/timing/t3-eval-shield-false/buffer/protected
+			        FIFO Buffer Max Size: 1000
+			        FIFO Buffer Initial Size: 0
+			        Protected Buffer Initial Size: 0
+			        Trajectory File Max Sequence Length: 1500
+			        Trajectory Padded Sampling: none
+			        
+            	 Accelerate Processes: 1 
+
+
+Loading checkpoint from <repo>/papers/2605.25267-q-barrier-safe-icrl/external/q-barrier/pretrained/darkroom.pt
+Error executing job with overrides: ['use_shield=false', 'load_checkpoint_path=./pretrained/darkroom.pt', 'val_timesteps_per_epoch=3000', 'ckpt_base_dir=../../local/timing', 'run_name=t3-eval-shield-false', 'metrics_file_name=metrics.npz']
+Traceback (most recent call last):
+  File "<repo>/papers/2605.25267-q-barrier-safe-icrl/external/q-barrier/test_crl2_darkroom.py", line 415, in main
+    load_test_checkpoint(
+  File "<repo>/papers/2605.25267-q-barrier-safe-icrl/external/q-barrier/test_crl2_darkroom.py", line 246, in load_test_checkpoint
+    experiment.load_checkpoint_from_path(checkpoint_path, is_accelerate_state=False)
+  File "<repo>/papers/2605.25267-q-barrier-safe-icrl/external/q-barrier/amago/amago/experiment.py", line 398, in load_checkpoint_from_path
+    self.policy.load_state_dict(ckpt)
+  File "<repo>/papers/2605.25267-q-barrier-safe-icrl/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 2635, in load_state_dict
+    raise RuntimeError(
+RuntimeError: Error(s) in loading state_dict for Agent:
+	Unexpected key(s) in state_dict: "eps_cal_scale_raw", "eps_cal_bias_raw", "proj_policy.weight", "proj_policy.bias", "proj_world.weight", "proj_world.bias", "proj_cbf.weight", "proj_cbf.bias", "dyn_z_w1.weight", "dyn_z_w1.bias", "dyn_z_w2.weight", "dyn_z_w2.bias", "dyn_r.weight", "dyn_r.bias", "dyn_c1.weight", "dyn_c1.bias", "dyn_c2.weight", "dyn_c2.bias", "dyn_logvar.weight", "dyn_logvar.bias", "mem_w1.weight", "mem_w1.bias", "mem_w2.weight", "mem_w2.bias", "rnd_target_w1.weight", "rnd_target_w1.bias", "rnd_target_w2.weight", "rnd_target_w2.bias", "rnd_pred_w1.weight", "rnd_pred_w1.bias", "rnd_pred_w2.weight", "rnd_pred_w2.bias". 
+
+Set the environment variable HYDRA_FULL_ERROR=1 for a complete stack trace.
+### exit 1 2026-11-30T17:14:12Z
