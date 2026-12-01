@@ -3,9 +3,10 @@
 - arXiv: https://arxiv.org/abs/2508.18741v3
 - Claim card: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/papers#2508.18741
 - Authors: Enoch H. Kang, Kyoungseok Jang
-- Status: **reserve** (used only if one of the five planned papers is dropped)
-- Agent: ML Intern
-- Compute: CPU only (NumPy). The authors report about 1 hour on 2 CPU cores for the full study.
+- Status: **done — verified** (agent: ML Intern). Reserve paper: submitted only if one of the five planned papers is dropped.
+- Compute: one Hugging Face CPU sandbox (8 vCPU, no GPU); about 16 min per seed set and 15 min for the T = 80,000 check (authors: about 1 hour on 2 CPU cores for the full study)
+- Submission Space: https://huggingface.co/spaces/chans/neurips26-repro-2508.18741
+- Results dataset: https://huggingface.co/datasets/chans/neurips26-repro-2508-18741
 
 ## Claim (from the hackathon claim list)
 
@@ -37,27 +38,64 @@ Source in the paper: Table 6, page 28 (Appendix E)
 
 The task given to ML Intern is in [`ml_intern_task.md`](ml_intern_task.md).
 
-- [ ] Exact rerun with seed 0: H = 8, 16, 32 i.i.d. and H = 16 single trajectory; compare per-repetition values with the saved raw results.
-- [ ] Independent repetitions with seed 1, same widths and data regimes.
-- [ ] Table 6 (n x excess MSBE, slopes with 95% bootstrap intervals, exact empirical minimizer) and Table 5 slopes for both seed sets, next to the paper's values.
+- [x] Exact rerun with seed 0: H = 8, 16, 32 i.i.d. and H = 16 single trajectory; compare per-repetition values with the saved raw results.
+- [x] Independent repetitions with seed 1, same widths and data regimes.
+- [x] Table 6 (n x excess MSBE, slopes with 95% bootstrap intervals, exact empirical minimizer) and Table 5 slopes for both seed sets, next to the paper's values.
+- [x] Follow-up: seed 1 at T = 80,000 for H = 16 and 32, n = 3200 and 6400, because the seed-1 H = 16 interval missed -1.
 
 ## Deviations from the paper
 
-_None yet._
+- Hardware: 8-vCPU cloud CPU with `--procs 8` (authors: 2 CPU cores). The author code ran unmodified at the
+  pinned commit; NumPy 2.5.5 and matplotlib 3.11.2 (versions are not pinned upstream).
+- Seed 1 is an extra set of 50 repetitions per (n, H) on the same MDP; the paper reports seed 0 only.
+- The T = 80,000 run goes beyond the paper's T = 40,000, to test the cause of the seed-1 result.
 
 ## Results
 
-| Quantity | Paper | Ours | Notes |
+Fitted slope of log(excess population MSBE) on log n over n >= 200, with 95% bootstrap interval:
+
+| Curve | Paper (Table 6) | Seed 0 (exact rerun) | Seed 1 (independent) |
 |---|---|---|---|
+| i.i.d. H = 8 | -0.97 [-1.01, -0.92] | -0.97 [-1.01, -0.92] | -1.01 [-1.05, -0.97] |
+| i.i.d. H = 16 | -1.00 [-1.05, -0.95] | -1.00 [-1.05, -0.95] | -0.96 [-1.00, -0.92] |
+| i.i.d. H = 32 | -1.01 [-1.04, -0.97] | -1.01 [-1.04, -0.97] | -0.96 [-1.00, -0.92] |
+| trajectory H = 16 | -0.99 [-1.03, -0.94] | -0.99 [-1.03, -0.94] | -1.04 [-1.09, -0.99] |
+| exact empirical minimizer | -1.06 [-1.11, -1.02] | -1.06 [-1.11, -1.02] | -1.02 [-1.05, -0.98] |
+
+- Seed 0 reproduces the authors' raw results: the largest difference over all configurations, metrics and
+  repetitions is about 1e-12 (absolute), and every value in Tables 5 and 6 matches to the displayed digit.
+  For H = 16 i.i.d., n x MSBE over n = 200..6400 is 0.440, 0.393, 0.412, 0.385, 0.396, 0.443, the claim's range.
+- Seed 1, H = 16 i.i.d.: n x MSBE is 0.409, 0.385, 0.408, 0.374, 0.406, 0.491, and the interval
+  [-0.998, -0.920] misses -1 by 0.002 (H = 32: [-1.000, -0.918]). Every interval in both seed sets excludes -1/2.
+- The seed-1 miss comes from n = 6400. There the SGDA output's MSBE is 24-28% above the exact empirical
+  minimizer in both seed sets (0-7% for n <= 1600) and still falling between T = 20,000 and 40,000: residual
+  optimization error at fixed T, the 1/T term of Theorem 5, which Appendix E also notes at n = 6400.
+- T = 80,000 check (seed 1, same datasets and minibatch sequences as above): n x MSBE at n = 6400 drops from
+  0.491 to 0.435 (H = 16) and from 0.471 to 0.413 (H = 32); the excess over the exact minimizer drops from
+  24% to 10% and from 23% to 8%. With the two largest n at T = 80,000 the seed-1 slope is -0.995
+  [-1.032, -0.957] for H = 16 and -0.991 [-1.033, -0.950] for H = 32, both containing -1.
+- Primal-stability slopes (Table 5): paper and seed 0 -1.08, -1.05, -1.07, -1.01; seed 1 -1.06, -1.00, -1.00, -1.06.
+- These numbers were recomputed from the raw JSONL files, independently of the agent's analysis, and match.
 
 ## Verdict
 
-_Pending_ (verified / falsified / inconclusive, with a short reason)
+**Verified.** The author code reproduces Table 6 exactly with seed 0, and an independent set of 50
+repetitions per point (seed 1) gives slopes from -0.96 to -1.04 with every interval far from -1/2. The claim
+card's rule is tripped once, narrowly: the seed-1 H = 16 interval misses -1 by 0.002. That is residual
+optimization error at the largest n with T fixed at 40,000, and doubling T brings the interval back over -1.
+The n^-1 rate of the excess MSBE holds for all widths and both data regimes.
 
 ## Artifacts
 
-- Run script: _TBD_
-- Environment: _TBD_
-- Logs: `logs/`
-- Agent trace: _TBD_ (to be pushed to `chans/neurips26-repro-traces`)
-- HF Space: _TBD_ (`chans/neurips26-repro-2508.18741`)
+- Run script: [`run_reproduction.sh`](run_reproduction.sh) (clones the author code at the pinned commit,
+  runs seed 0 and seed 1 with the author analysis, then the T = 80,000 check; CPU only)
+- Environment: [`env/requirements.txt`](env/requirements.txt); full freeze in [`env/pip_freeze.txt`](env/pip_freeze.txt)
+- Results: [`results/`](results/) (`VERDICT.md`, `summary.json` and `tables.tex` per seed set, smoke-run output).
+  The raw per-repetition JSONL files (about 1.5 MB) stay on the Hub; [`results/RAW_RESULTS.md`](results/RAW_RESULTS.md)
+  lists them with links and SHA-256 hashes.
+- Logs: [`logs/`](logs/) (seed 0, seed 1 and T = 80,000 run logs). The first attempt at the T = 80,000 check
+  was stopped when its sandbox was canceled after about 1 h 15 min, before any configuration had finished; its
+  partial output was lost with that sandbox, and the check was rerun from scratch. No experiment run failed
+  otherwise (a few analysis and upload commands errored and were rerun; see the agent trace).
+- Agent trace: [chans/neurips26-repro-traces · ef7f1892.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/ef7f1892.jsonl) (full ML Intern session, tool calls included)
+- HF Space: https://huggingface.co/spaces/chans/neurips26-repro-2508.18741
