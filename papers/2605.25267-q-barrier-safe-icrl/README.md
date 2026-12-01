@@ -3,7 +3,7 @@
 - arXiv: https://arxiv.org/abs/2605.25267v2
 - Claim card: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/papers#2605.25267
 - Authors: Minjae Kwon, Amir Moeini, Shangtong Zhang, Lu Feng
-- Status: **in progress** (released checkpoint evaluated, M2 done; training of 130 epochs on Modal started 2026-12-01, agreed with the user)
+- Status: **in progress** (training of 130 epochs done on Modal; local evaluation of epochs 100 and 130 running)
 - Agent: Claude Code
 - Compute: Develop and time locally; official runs on Modal
 
@@ -73,9 +73,9 @@ Observations from reading the code (not deviations):
 - [x] Modal probe M2: SCARED and Q-Barrier training processes sharing one H100. Number of epochs
       recomputed from it: **130** (see *Cost of the reduced-scale training*); reported to the user
       before training.
-- [ ] Train SCARED and SCARED + Q-Barrier, seed 42, 130 epochs each, in one H100 container
-      (`modal run --detach modal_app.py::train_entry --epochs 130 --seed 42`). **Running**; the user chose
-      130 epochs from the table under *Cost of the reduced-scale training*.
+- [x] Train SCARED and SCARED + Q-Barrier, seed 42, 130 epochs each, in one H100 container
+      (`modal run --detach modal_app.py::train_entry --epochs 130 --seed 42`). The user chose 130 epochs
+      from the table under *Cost of the reduced-scale training*. Done 2026-12-01 (see *Training run*).
 - [ ] Evaluate the epoch-100 and final checkpoints of both locally on the 100 OOD tasks.
 - [ ] Verdict against the falsification rule, within the limits listed under *Deviations*.
 
@@ -215,6 +215,31 @@ Guard check, 2 hours in (2026-12-01 03:31Z; training started 01:31Z):
   far $7.84 (M1, M2 ~$0.30, and 1.5 h of training).
 - Projection: SCARED reaches epoch 130 after ~12.4 h, Q-B after ~14.5 h (the last ~23 epochs alone),
   so training costs ~$64 and the paper total ~$66. Under $80; the run continues.
+
+### Training run (done, 2026-12-01)
+
+Both processes in one H100 container (6 CPUs requested, 24 GiB), started 01:31:37Z, author config,
+seed 42, `epochs=130`. Logs: `logs/train_{scared,shield}_seed42_modal.log` (progress bars printed at most
+once a minute), GPU memory/utilization every 30 s: `logs/train_*_modal.mem.csv` (same file in both run
+directories), driver output `logs/modal_train_seed42_driver.log` (1,634 repeated "Logs may not be
+continuous" warnings from the Modal client removed).
+
+| | SCARED | SCARED + Q-Barrier |
+|---|---|---|
+| Exit code | 0 | 0 |
+| Wall time to epoch 130 | 43,929 s (12.2 h) | 52,425 s (14.6 h) |
+| Update, mean s/step over epochs 5–130 | 0.257 | 0.332 (0.25 alone after SCARED finished) |
+| Policy checkpoints | every 10 epochs | every 10 epochs |
+| Training-state checkpoint | epoch 100 | epoch 100 |
+
+- Container wall time 52,458 s, as projected (14.5 h). Peak GPU memory 66.6 GB, mean utilization 81 %.
+- The run directories (checkpoints, replay buffers, logs) are on the Modal Volume
+  `qbarrier-2605-25267-runs`. The four evaluated checkpoints (epochs 100 and 130 of both methods) are
+  copied to `local/train/` (gitignored) and will go to the Hub with the results.
+- Evaluation started late: the helper that waited for the epoch-100 checkpoints compared file sizes
+  with the epoch-10 file, but from epoch 100 on the saved file is 163 bytes larger (longer name inside
+  the archive), so it never fired. The checkpoints were fetched by hand and checked to load with
+  finite weights. This only delayed the local evaluation.
 
 ### Cost estimate for the paper's scale (H100, from M1)
 
