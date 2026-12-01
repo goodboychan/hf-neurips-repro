@@ -3,7 +3,7 @@
 - arXiv: https://arxiv.org/abs/2605.25267v2
 - Claim card: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/papers#2605.25267
 - Authors: Minjae Kwon, Amir Moeini, Shangtong Zhang, Lu Feng
-- Status: **in progress** (released checkpoint fully evaluated; next: Modal probe M2, then training)
+- Status: **in progress** (released checkpoint evaluated, M2 done; training of 130 epochs proposed, waiting for the user's go-ahead)
 - Agent: Claude Code
 - Compute: Develop and time locally; official runs on Modal
 
@@ -70,8 +70,9 @@ Observations from reading the code (not deviations):
 - [x] Sanity check, local: full evaluation (100 OOD goals x 150,000 steps) of the released shielded
       checkpoint, shield on and shield off at test time (see *Results*). The shield-off run is a cheap
       ablation, *not* the claim's SCARED baseline.
-- [ ] Modal probe M2: SCARED and Q-Barrier training processes sharing one H100 (~$0.3). Then
-      recompute the number of epochs that fits the budget and report it to the user before training.
+- [x] Modal probe M2: SCARED and Q-Barrier training processes sharing one H100. Number of epochs
+      recomputed from it: **130** (see *Cost of the reduced-scale training*); reported to the user
+      before training.
 - [ ] Train SCARED and SCARED + Q-Barrier, seed 42, same number of epochs (`modal_app.py::train_entry`).
 - [ ] Evaluate the epoch-100 and final checkpoints of both locally on the 100 OOD tasks.
 - [ ] Verdict against the falsification rule, within the limits listed under *Deviations*.
@@ -155,7 +156,54 @@ to 1:15–1:20.
 - Modal warns that clients from 1.7 on will not run Python 3.10 images. The authors recommend Python
   3.10, so the app keeps it. It was run with Modal client 1.6.4.
 
-### Cost estimate (H100, from M1)
+### Modal probe M2 (done, 2026-12-01)
+
+`modal run modal_app.py::m2 --batches 400`: SCARED and Q-B started at the same time in one container
+(H100, 6 CPUs requested, 24 GiB RAM), each with one collection epoch and 400 updates at batch 32.
+Logs: `logs/modal_m2_h100_pair_*`. Timings from the progress bars (`scripts/progress_times.py`).
+
+| | SCARED alone (M1) | SCARED in pair | Q-B alone (M1) | Q-B in pair |
+|---|---|---|---|---|
+| Collection, 1 epoch | 48 s | 51 s | 51 s | 61 s |
+| Update, s/step (steps 50–200, both updating) | 0.173 | 0.277 (x1.60) | 0.253 | 0.387 (x1.53) |
+| Process wall time | | 200 s | | 233 s |
+
+- While both update, the GPU does 1/0.277 + 1/0.387 = 6.2 updates/s in total, against 5.8 (SCARED)
+  or 4.0 (Q-B) alone. GPU utilization is near 100 % during the overlap (~60 % alone). Peak GPU memory
+  66.6 GB of 80 GB (allocator caches of both processes).
+- Q-B steps 200–400 ran at 0.295 s/step because SCARED finished in the middle of that window.
+- M2 cost about $0.33 (estimate from the container time; the billing report shows only full hours).
+
+### Cost of the reduced-scale training (from M1 and M2)
+
+Model per epoch, with 10 s per epoch for validation (every 10 epochs), buffer writes and bookkeeping:
+
+- Separate containers: SCARED 48 + 1,000 x 0.173 + 10 = 231 s, Q-B 51 + 1,000 x 0.253 + 10 = 314 s,
+  9.1 GPU-minutes per epoch of both methods.
+- One container (conservative: both always updating at the same time while both run): SCARED
+  51 + 277 + 10 = 338 s per epoch, Q-B 61 + 387 + 10 = 458 s. SCARED finishes N epochs after 338N s,
+  when Q-B has done 74 % of its epochs; Q-B does the rest alone at 314 s per epoch. Total 420N s,
+  **7.0 min per epoch**, 23 % less GPU time than separate containers.
+- Price of the pair container: H100 $3.95/h + 6 cores x $0.0473 + 24 GiB x $0.008 = $4.43/h, so
+  **$0.52 per epoch** for both methods (separate containers: ~$0.65).
+
+Budget: $80 − M1 $1.01 − M2 ~$0.33 = ~$78.7 left. Container start, `torch.compile` and the final
+Volume sync add ~$0.4.
+
+| Epochs (both methods) | Share of 3,000 | Training cost | Total for the paper | Left as margin | Wall clock (one call) |
+|---|---|---|---|---|---|
+| 120 | 4.0 % | ~$62.4 | ~$63.7 | ~$16 (26 %) | ~14 h |
+| **130 (proposed)** | **4.3 %** | **~$67.6** | **~$69.0** | **~$11 (16 %)** | **~15 h** |
+| 140 | 4.7 % | ~$72.8 | ~$74.1 | ~$6 (8 %) | ~16.5 h |
+
+The margin covers slower epochs later in training (in the early local run, epochs 2–6 collected up to
+45 % slower than epoch 1; the replay buffer also grows) and one restart. Guard: after the first ~2 hours
+the per-epoch time is read from the synced log on the Volume and the spend from `modal billing
+report`. If the projection exceeds $80 in total, the run is stopped at the largest multiple of 10
+epochs that fits, and both methods are evaluated at that epoch. `epochs` is only the loop bound in
+AMAGO (`Experiment.learn`), so stopping at epoch k gives the same agent as setting `epochs=k`.
+
+### Cost estimate for the paper's scale (H100, from M1)
 
 Per epoch: collection, 1,000 updates, validation every 10 epochs, and overhead. That is about
 3.8 min for SCARED and 5.2 min for Q-B, so 0.15 GPU-hours per epoch for both methods together.
@@ -215,9 +263,10 @@ the authors' `save_metrics` steps on them. On the 3,000-step preview the output 
 - **Evaluation metric:** the author metric is replaced by a memory-light version with the same
   output (see *Evaluation memory*). No change in what is computed.
 - **Scale reduction (agreed with the user):** the Modal budget for this paper is $80 in total, about
-  18 H100-hours after M1/M2. That buys **one training seed (42)** instead of several, and on the order
-  of **100–160 epochs** for each method instead of the paper's 3,000 (**about 3–5 %**). The exact
-  number comes from M2 and is filled in here before training starts. Everything else is the author
+  18 H100-hours after M1/M2. That buys **one training seed (42)** instead of several, and **130 epochs**
+  for each method instead of the paper's 3,000 (**4.3 %**; computed from M2, see *Cost of the
+  reduced-scale training*; lower if the spend guard stops the run earlier). Both methods train in the
+  same H100 container. Checkpoints are evaluated at epoch 100 and at the final epoch. Everything else is the author
   configuration: 250 training goals, 1,000 updates per epoch at batch 32, evaluation on the 100
   edge-oriented OOD tasks with the author test config.
 
@@ -232,9 +281,9 @@ the authors' `save_metrics` steps on them. On the 3,000-step preview the output 
     and at the final epoch.
 
   What it cannot show:
-  - The paper's numbers for retrained agents at 3,000 epochs. Our agents see 3–5 % of the training,
+  - The paper's numbers for retrained agents at 3,000 epochs. Our agents see 4.3 % of the training,
     so their absolute return and cost are not comparable with 0.62 / 0.90 and 1.66 / 0.87.
-  - Whether a gap (or its absence) at ~100–160 epochs persists, grows or closes by 3,000 epochs.
+  - Whether a gap (or its absence) at 100–130 epochs persists, grows or closes by 3,000 epochs.
     Q-Barrier trains its world-model and barrier heads jointly and shields during collection, so
     early training could favour or penalise it in ways that change later.
   - The "gap reverses across training seeds" part of the falsification rule: with one seed there is

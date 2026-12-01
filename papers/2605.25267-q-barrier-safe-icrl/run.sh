@@ -19,7 +19,7 @@
 #   eval       evaluate the checkpoints in EVAL_EPOCHS of every trained run
 #   aggregate  write results/summary.json (per-task means, SEM over tasks)
 #
-# Scale used for the reported results (see README "Deviations"): SEEDS=42, EPOCHS from M2,
+# Scale used for the reported results (see README "Deviations"): SEEDS=42, EPOCHS=130 (from M2),
 # EVAL_EPOCHS="100 $EPOCHS", EVAL_STEPS=150000 (per test goal; 1,500 = one context).
 #
 # On the shared-memory local machine set GPU_CAP_GB (e.g. 10): every local GPU job then runs
