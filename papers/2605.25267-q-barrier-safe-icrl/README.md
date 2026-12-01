@@ -205,6 +205,17 @@ report`. If the projection exceeds $80 in total, the run is stopped at the large
 epochs that fits, and both methods are evaluated at that epoch. `epochs` is only the loop bound in
 AMAGO (`Experiment.learn`), so stopping at epoch k gives the same agent as setting `epochs=k`.
 
+Guard check, 2 hours in (2026-12-01 03:31Z; training started 01:31Z):
+
+- Logs synced at 1 h 45 min: SCARED had finished epoch 21, Q-B was in epoch 18. Updates run at
+  0.278 s/step (SCARED) and 0.350–0.373 s/step (Q-B). Collection takes ~85 s per epoch, slower than in
+  M2, because the other process keeps the GPU busy meanwhile. Measured epoch times between the
+  first two syncs: ~353 s (SCARED) and ~437 s (Q-B), against 338 s and 458 s in the model above.
+- Billing for this app: the first full training hour (02:00–03:00Z) cost $4.43, as estimated. Total so
+  far $7.84 (M1, M2 ~$0.30, and 1.5 h of training).
+- Projection: SCARED reaches epoch 130 after ~12.4 h, Q-B after ~14.5 h (the last ~23 epochs alone),
+  so training costs ~$64 and the paper total ~$66. Under $80; the run continues.
+
 ### Cost estimate for the paper's scale (H100, from M1)
 
 Per epoch: collection, 1,000 updates, validation every 10 epochs, and overhead. That is about
