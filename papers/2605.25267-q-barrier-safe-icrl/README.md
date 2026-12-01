@@ -3,7 +3,7 @@
 - arXiv: https://arxiv.org/abs/2605.25267v2
 - Claim card: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/papers#2605.25267
 - Authors: Minjae Kwon, Amir Moeini, Shangtong Zhang, Lu Feng
-- Status: **in progress** (full local evaluation of the released checkpoint running; then Modal probe M2 and training)
+- Status: **in progress** (released checkpoint fully evaluated; next: Modal probe M2, then training)
 - Agent: Claude Code
 - Compute: Develop and time locally; official runs on Modal
 
@@ -67,9 +67,9 @@ Observations from reading the code (not deviations):
 - [x] Fixed host-memory growth of the evaluation metric (see *Evaluation memory*); output checked
       bit-identical to the author computation.
 - [x] Resume path for Modal training tested locally (tiny run: epochs 1–10, then resumed 10 → 12).
-- [ ] Sanity check, local: full evaluation (100 OOD goals x 150,000 steps) of the released shielded
-      checkpoint, shield on and shield off at test time. Compare with the plotted 0.90 / 0.87. The
-      shield-off run is a cheap ablation, *not* the claim's SCARED baseline. **Running.**
+- [x] Sanity check, local: full evaluation (100 OOD goals x 150,000 steps) of the released shielded
+      checkpoint, shield on and shield off at test time (see *Results*). The shield-off run is a cheap
+      ablation, *not* the claim's SCARED baseline.
 - [ ] Modal probe M2: SCARED and Q-Barrier training processes sharing one H100 (~$0.3). Then
       recompute the number of epochs that fits the budget and report it to the user before training.
 - [ ] Train SCARED and SCARED + Q-Barrier, seed 42, same number of epochs (`modal_app.py::train_entry`).
@@ -96,7 +96,8 @@ are in `logs/timing_*.log` / `*.mem.csv`, failed runs included.
 - Update time and memory grow linearly with batch size (8 → 16 doubles both).
 - Collection is CPU-bound (one core at 100 %, GPU ~10 %). In the earlier uncapped run, collection
   epochs 2–6 were up to ~45 % slower than epoch 1.
-- Full evaluation (150,000 steps per goal) of one checkpoint: ~50 min locally.
+- Full evaluation (150,000 steps per goal) of one checkpoint: ~50 min locally when run alone (estimate);
+  measured 1 h 42 min and 1 h 49 min with two evaluations running at the same time.
 
 ### Bug found during T3: the rollout policy had no memory without `flash_attn`
 
@@ -171,8 +172,8 @@ H100 rerun $0.38, L40S $0.36). The probes reserved 8 cores and 32 GiB, about $0.
 | 500 epochs | 75 h | ~$320 | ~$970 | ~1.8 days |
 | 300 epochs | 45 h | ~$190 | ~$580 | ~1.1 days |
 
-Evaluation comes on top: one checkpoint (100 goals x 150,000 steps) takes ~50 min locally, or
-roughly $2 on Modal.
+Evaluation comes on top and runs locally: one checkpoint (100 goals x 150,000 steps) takes ~1 h 45 min
+when two run side by side.
 
 Uncertainties and practical points:
 
@@ -222,7 +223,8 @@ the authors' `save_metrics` steps on them. On the 3,000-step preview the output 
 
   What this scale can show:
   - The full evaluation of the **released** checkpoint (the authors' own model, epoch 2,100) tests
-    the plotted Q-Barrier numbers (0.90 return / 0.87 cost) and the test-time effect of the shield.
+    the plotted Q-Barrier numbers (0.90 return / 0.87 cost) and the test-time effect of the shield
+    (done; see *Results*).
     It does not depend on our training budget. It cannot test the SCARED baseline, because no
     SCARED checkpoint is released.
   - For our seed-42 runs: whether, after the same short training, SCARED + Q-Barrier has higher
@@ -244,8 +246,64 @@ the authors' `save_metrics` steps on them. On the 3,000-step preview the output 
 
 ## Results
 
+### Released shielded checkpoint, full evaluation (done, 2026-12-01)
+
+Author test preset (`pretrained/darkroom.yaml`), 100 edge-oriented OOD goals x 150,000 steps, seed 42,
+with the KV-cache fix. Both runs went through `scripts/local_launch.sh` (10 GiB CUDA cap, 16 GiB
+host cap, separate units, running at the same time; lowest `MemAvailable` 95 GiB, unit host memory
+at most 5.2 GiB). Logs: `logs/sanity_pretrained_shield-{on,off}.log`, memory traces `*.mem.csv`.
+Numbers: `results/sanity_pretrained_full.json` (`scripts/aggregate.py`). All values x10.
+
+| | Return | Cost | Contexts |
+|---|---|---|---|
+| Paper figure, Q-Barrier (mean of the 50 plotted episodes) | 0.900 | 0.874 | |
+| Shield on, mean over 100 tasks ± SEM over tasks | 0.842 ± 0.012 | 1.474 ± 0.122 | 31,267 |
+| Shield on, pooled over contexts ± SEM over contexts | 0.886 ± 0.001 | 1.024 ± 0.007 | |
+| Shield off at test time, mean over tasks ± SEM | 0.838 ± 0.015 | 1.512 ± 0.141 | 32,213 |
+| Shield off at test time, pooled over contexts ± SEM | 0.891 ± 0.001 | 0.973 ± 0.008 | |
+| On − off, paired over the 100 tasks | +0.004 ± 0.003 | −0.038 ± 0.026 | |
+
+Points on the curve (shield on; plotted band half-width in brackets):
+
+| In-context episode | Figure return | Ours, per task | Ours, pooled | Figure cost | Ours, per task | Ours, pooled |
+|---|---|---|---|---|---|---|
+| 1 | 0.234 [0.0023] | 0.104 [0.026] | 0.186 [0.0022] | 3.673 [0.013] | 3.849 [0.067] | 3.721 [0.011] |
+| 10 | 0.835 | 0.716 | 0.819 | 1.551 | 2.844 | 1.859 |
+| 50 | 0.996 [0.0004] | 0.977 [0.007] | 0.987 [0.0007] | 0.388 [0.005] | 0.706 [0.091] | 0.442 [0.007] |
+
+**How the figure averages.** A test task runs for 150,000 steps, and a context ends after 50 inner
+episodes, so a task whose goal is reached quickly produces more contexts (113 to 1,041 per task
+here). The claim card describes the metric as an average over the 100 tasks with SEM over tasks.
+The band half-widths in the authors' figure data match the SEM over *contexts* (first-episode return
+0.0023 vs 0.0022 pooled, against 0.026 over tasks), and the pooled curve is much closer to the plotted
+curve. So the figure most likely weights every finished context equally, which gives more weight to
+easy tasks. We report both aggregations from here on and judge the claim on both.
+
+**What this shows.**
+- Return of the released checkpoint matches the figure reasonably well: 0.886 pooled (figure 0.900),
+  0.842 per task.
+- Cost does not: 1.024 pooled and 1.474 per task, against 0.874 plotted. The pooled gap of 0.15 is about
+  20 SEM over contexts. The gap is mostly in the middle and late episodes (episode 10: 1.86 vs 1.55).
+  We cannot tell the cause from here. Candidates: float32 attention without `flash_attn` instead of
+  bf16 flash-attention, a figure made from another checkpoint or epoch (the paper trains 3,000 epochs,
+  this checkpoint is epoch 2,100), or other runs averaged into the figure. The author manifest says
+  the presets "preserve archived evaluation settings, not ... a guarantee of reproducing the main
+  figures".
+- The shield makes no measurable difference at test time for this checkpoint: paired over tasks,
+  cost changes by −0.038 ± 0.026 and return by +0.004 ± 0.003. Pooled over contexts, cost is even
+  lower with the shield off (0.973 vs 1.024). The claim compares against a separately trained SCARED
+  agent, so this does not test the claim. It means that whatever advantage this checkpoint has over
+  SCARED would have to come from training with the shield (shielded data collection and the joint
+  world-model / barrier losses), not from filtering actions at test time.
+
+### Summary table
+
 | Quantity | Paper | Ours | Notes |
 |---|---|---|---|
+| Released Q-B checkpoint, return (x10) | 0.900 | 0.886 pooled / 0.842 per task | epoch 2,100, shield on |
+| Released Q-B checkpoint, cost (x10) | 0.874 | 1.024 pooled / 1.474 per task | |
+| Test-time shield effect on cost (on − off) | not reported | −0.038 ± 0.026 per task; +0.051 pooled | same weights |
+| Retrained SCARED vs SCARED + Q-B | 0.62 → 0.90 return, 1.66 → 0.87 cost | pending | seed 42, reduced scale |
 
 ## Verdict
 
@@ -253,7 +311,7 @@ _Pending_ (verified / falsified / inconclusive, with a short reason)
 
 ## Artifacts
 
-- Run script: `run.sh` (local stages), `modal_app.py` (Modal probes; training to follow)
+- Run script: `run.sh` (all stages: setup, released-checkpoint check, Modal training, fetch, local evaluation, aggregation), `modal_app.py` (Modal probes M1/M2 and training)
 - Environment: `env/setup.sh`, `env/requirements.txt`, `env/freeze-aarch64.txt` (local), `env/freeze-x86_64-modal.txt` (Modal image)
 - Logs: `logs/`
 - Agent trace: _TBD (Hub dataset)_

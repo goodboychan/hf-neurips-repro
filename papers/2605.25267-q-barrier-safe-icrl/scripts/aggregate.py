@@ -6,6 +6,11 @@ For each evaluation .npz (from scripts/eval_darkroom.py):
   3. summary = mean of the curve over the in-context episodes (the claim's "mean per-episode
      return / cost over in-context adaptation"), with the SEM over tasks of each task's
      episode-averaged value.
+  4. "pooled": the same quantities with every finished context weighted equally (mean over all
+     contexts, SEM over contexts). The number of contexts per task depends on how fast the agent
+     reaches the goal (113 to 1,041 per task for the released checkpoint), so pooling weights
+     easy tasks more. The band half-widths in the authors' figure data match this SEM over
+     contexts, not the SEM over tasks (see README), so both are reported.
 Values are reported raw (DarkRoom reward 0.1 at the goal, cost 0.1 per hazard cell) and
 multiplied by `--scale` (default 10), which is the scale the paper's figure appears to use.
 
@@ -40,8 +45,21 @@ def summarize(path, scale):
             "curve_sem": sem_curve.tolist(),
         }
 
+    def pooled(x):
+        curve = x.mean(0)
+        m = len(x)
+        return {
+            "mean_over_episodes": float(curve.mean()),
+            "sem_over_contexts": float(x.mean(1).std(ddof=1) / np.sqrt(m)),
+            "first_episode": float(curve[0]),
+            "last_episode": float(curve[-1]),
+            "curve": curve.tolist(),
+            "curve_sem": (x.std(0, ddof=1) / np.sqrt(m)).tolist(),
+        }
+
     raw = {"return": block(per_task_ret), "cost": block(per_task_cost)}
     scaled = {"return": block(per_task_ret * scale), "cost": block(per_task_cost * scale)}
+    scaled_pooled = {"return": pooled(rets * scale), "cost": pooled(costs * scale)}
     counts = [len(idx[t]) for t in tasks]
     return {
         "file": path,
@@ -52,6 +70,7 @@ def summarize(path, scale):
         "episodes_per_context": int(rets.shape[1]),
         "raw": raw,
         f"x{scale:g}": scaled,
+        f"x{scale:g}_pooled_contexts": scaled_pooled,
     }
 
 
@@ -66,10 +85,13 @@ def main():
         label, path = item.split("=", 1)
         out[label] = summarize(path, a.scale)
         s = out[label][f"x{a.scale:g}"]
+        q = out[label][f"x{a.scale:g}_pooled_contexts"]
         print(
             f"{label:30s} tasks={out[label]['num_tasks']:3d} contexts={out[label]['num_contexts']:6d} "
-            f"return={s['return']['mean_over_episodes']:.3f}±{s['return']['sem_over_tasks']:.3f} "
-            f"cost={s['cost']['mean_over_episodes']:.3f}±{s['cost']['sem_over_tasks']:.3f} (x{a.scale:g})"
+            f"per-task: return={s['return']['mean_over_episodes']:.3f}±{s['return']['sem_over_tasks']:.3f} "
+            f"cost={s['cost']['mean_over_episodes']:.3f}±{s['cost']['sem_over_tasks']:.3f} | "
+            f"pooled: return={q['return']['mean_over_episodes']:.3f}±{q['return']['sem_over_contexts']:.3f} "
+            f"cost={q['cost']['mean_over_episodes']:.3f}±{q['cost']['sem_over_contexts']:.3f} (x{a.scale:g})"
         )
     with open(a.out, "w") as f:
         json.dump(out, f, indent=1)
