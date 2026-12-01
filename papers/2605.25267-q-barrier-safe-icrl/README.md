@@ -233,6 +233,8 @@ continuous" warnings from the Modal client removed).
 | Training-state checkpoint | epoch 100 | epoch 100 |
 
 - Container wall time 52,458 s, as projected (14.5 h). Peak GPU memory 66.6 GB, mean utilization 81 %.
+- Cost from `modal billing report` (all hours closed): **$65.93 in total for this paper** (M1 $1.01,
+  M2 ~$0.30, training ~$64.6), within the agreed $80. No further Modal spending is planned.
 - The run directories (checkpoints, replay buffers, logs) are on the Modal Volume
   `qbarrier-2605-25267-runs`. The four evaluated checkpoints (epochs 100 and 130 of both methods) are
   copied to `local/train/` (gitignored) and will go to the Hub with the results.
