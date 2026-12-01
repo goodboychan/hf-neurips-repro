@@ -1,0 +1,9 @@
+# GPU (CUDA 12.1) builds of torch/torchvision — install them first:
+#   pip install torch==2.5.1+cu121 torchvision==0.20.1+cu121 --index-url https://download.pytorch.org/whl/cu121
+# Exact freeze of the environment the reported sweep ran in: results/environment.txt
+pandas==3.1.2
+numpy==2.5.4
+matplotlib==3.11.2
+tqdm==4.70.1
+certifi==2026.11.20
+huggingface_hub==2.5.0
