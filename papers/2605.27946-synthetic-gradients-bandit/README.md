@@ -35,6 +35,9 @@ The task given to ML Intern is in [`ml_intern_task.md`](ml_intern_task.md).
   choosing on the same three seeds is post hoc and favours the claim.
 - [x] Follow-up (21 runs): entropy coefficient 0.0 instead of the sweep's 0.01 (the paper does not state it), and
   seeds 3-5 at the sweep settings, because our backprop row first came out above the paper's.
+- [ ] Second follow-up on Modal (agent: Claude Code): the full Table 4 sweep rerun on Modal, seeds 3-39 for
+  backprop and sg_same at all five SG learning rates, a gap test fixed before the new seeds are seen, and a
+  short script that shows the problem. Task: [`modal_task.md`](modal_task.md).
 
 ## Deviations from the paper
 

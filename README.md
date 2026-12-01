@@ -25,6 +25,8 @@ session, and that session's trace is published with the paper.
 
 - ML Intern: 2605.05755 done (verified); 2605.27946 done (falsified: reward part; the
   gradient-MSE part replicates). Task texts are in each paper's `ml_intern_task.md`.
+- 2605.27946 second follow-up (Claude Code, Modal): rerun the Table 4 sweep on Modal and extend the reward
+  comparison to 40 seeds; task in `papers/2605.27946-synthetic-gradients-bandit/modal_task.md`.
 - Reserve: 2508.18741 done (verified, ML Intern, CPU only); submitted only if one of the five
   planned papers is dropped (the hackathon allows 5 papers per person).
 - Claude Code: 2605.25267 (Q-Barrier) done (inconclusive: 130 of 3,000 epochs, one seed; $65.93 of
