@@ -127,6 +127,8 @@ if has_stage fetch && [ "$TRAIN_ON" = modal ]; then
 fi
 
 if has_stage eval; then
+  # Same preset as the released-checkpoint check (pretrained/darkroom.yaml). It agrees with the
+  # default test_crl2_darkroom_config.yaml in every setting that affects DarkRoom evaluation.
   for seed in $SEEDS; do
     for method in scared shield; do
       shield=$([ "$method" = shield ] && echo true || echo false)
@@ -134,6 +136,7 @@ if has_stage eval; then
         ckpt="$OUT/train/train_${method}_seed$seed/ckpts/policy_weights/policy_epoch_$ep.pt"
         name="eval_${method}_seed${seed}_epoch$ep"
         log_run "$name" "$PAPER/scripts/eval_darkroom.py" \
+          --config-path pretrained --config-name darkroom \
           "use_shield=$shield" "load_checkpoint_path=$ckpt" \
           "ckpt_base_dir=$OUT/eval" "run_name=$name" "${EVAL_COMMON[@]}"
       done
