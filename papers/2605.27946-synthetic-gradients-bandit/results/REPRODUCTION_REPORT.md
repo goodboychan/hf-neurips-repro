@@ -19,7 +19,27 @@ pinned commit `fb5c6e6dd6909bb61529f6e5f830e03a9f16f91c` — settings: policy-lr
 seeds 0-2, SG learning rates {1e-5, 3e-5, 1e-4, 3e-4, 1e-3}. All 48 runs (4 methods x 3 seeds x [5 SG
 LRs, or 1 for backprop]) completed; the author's summarizer, rerun on the complete sweep, excluded 0 runs.
 
-### Panel A — clean evaluation reward (mean ± SEM over 3 seeds)
+### Panel A — clean evaluation reward
+
+**Primary evidence: 6 pooled seeds** (entropy 0.01, the sweep's settings; seeds 0–2 from the Table-4 sweep,
+3–5 from the follow-up diagnostics; paired per-seed gaps):
+
+| method | step 200 | step 400 | step 600 | step 800 | step 1000 |
+|---|---|---|---|---|---|
+| backprop — ours, 6 seeds | 0.184±0.014 | 0.312±0.037 | 0.404±0.040 | 0.500±0.031 | 0.571±0.025 |
+| backprop — paper | 0.186±0.0043 | 0.252±0.011 | 0.363±0.0091 | 0.438±0.012 | 0.521±0.02 |
+| sg_same, lr 1e-5 — ours, 6 seeds | 0.216±0.022 | 0.302±0.033 | 0.370±0.035 | 0.470±0.036 | 0.522±0.028 |
+| sgprop — paper | 0.223±0.015 | 0.361±0.0075 | 0.474±0.0065 | 0.532±0.013 | 0.602±0.027 |
+| sg_same, lr 3e-5 — ours, 6 seeds | 0.206±0.009 | 0.347±0.018 | 0.415±0.021 | 0.475±0.027 | 0.523±0.031 |
+
+**Reward verdict:** no reward advantage of same-batch sgprop over backprop is detected at any checkpoint
+400-1000: sgprop is never higher than backprop by more than the combined SEMs — the claim's own
+falsification rule. The sg_same − backprop gap over the 6 pooled seeds is +0.035, +0.011, −0.026, −0.048
+(lr 3e-5) and −0.011, −0.034, −0.030, −0.050 (lr 1e-5) at steps 400-1000 — within noise everywhere. The
+paper's gaps (+0.109, +0.111, +0.094, +0.081) lie 1.5-2.7 standard errors of the difference from our
+6-seed estimate (paired per-seed gaps; z = 1.49, 1.96, 2.62, 2.23 at lr 3e-5; up to 2.71 at lr 1e-5).
+
+### Panel A′ — 3-seed sweep, same protocol as Table 4 (seeds 0-2, sweep 20261201-062920)
 
 Paper Table 4 rows interleaved with ours. "sg_same" is the claim's variant; paper's "sgprop-5"/"sgprop-10"
 are the fresh-predictor variants (our `sg_fresh5`/`sg_fresh10`, headline LR 1e-5).
@@ -36,12 +56,10 @@ are the fresh-predictor variants (our `sg_fresh5`/`sg_fresh10`, headline LR 1e-5
 | sgprop-10 — paper | 0.503±0.025 | 0.693±0.012 | 0.753±0.0028 | 0.796±0.0058 | 0.822±0.0062 |
 | sg_fresh10, lr 1e-5 — ours | 0.506±0.021 | 0.706±0.008 | 0.774±0.009 | 0.821±0.007 | 0.838±0.008 |
 
-**Reward verdict:** same-batch sgprop is **lower** than backprop at every checkpoint 400-1000 — the
-opposite of the claim. For the headline row (lr 3e-5), the sg_same − backprop gap is −0.063 at step 400
-(combined SEM 0.060), −0.095 at 600 (0.067), −0.096 at 800 (0.070), −0.101 at 1000 (0.058): not higher
-anywhere, and beyond the combined SEMs at steps 600-1000. For lr 1e-5 the gaps are −0.102 (400),
-−0.166 (600), −0.132 (800), −0.092 (1000). **No sg_same learning rate beats backprop at any checkpoint
-400-1000**, so the conclusion does not depend on the LR selection rule.
+In this 3-seed sweep sgprop was lower than backprop at every checkpoint 400-1000, beyond the combined
+SEMs at 600-1000 (gaps −0.063/−0.095/−0.096/−0.101 at lr 3e-5; −0.102/−0.166/−0.132/−0.092 at lr 1e-5).
+The pooled 6-seed result above supersedes this as the primary evidence; under neither protocol does any
+sg_same learning rate beat backprop, so the conclusion does not depend on the LR selection rule.
 
 ### Panel B — per-sample gradient-estimation MSE, x10^-3 (mean ± SEM over 3 seeds)
 
@@ -57,8 +75,9 @@ anywhere, and beyond the combined SEMs at steps 600-1000. For lr 1e-5 the gaps a
 | sgprop-10 — paper | 6.04±0.061 | 5.15±0.51 | 5.00±0.52 | 4.79±0.31 | 5.37±0.78 |
 | sg_fresh10, lr 1e-5 — ours | 5.6±0.4 | 6.0±0.4 | 5.6±0.3 | 4.5±0.5 | 5.4±0.5 |
 
-**MSE verdict:** backprop / sg_same ratio at step 1000 = **19.5x (ours) vs ~18x (paper)** — the
-gradient-estimation part of the claim replicates clearly. Same-batch SG predictors do estimate the batch
+**MSE verdict:** backprop / sg_same ratio at step 1000 = **19.5x (ours) vs ~18x (paper)** in the 3-seed
+sweep; over the 6 pooled seeds **44x (lr 1e-5) / 18.6x (lr 3e-5)** — the gradient-estimation part of the
+claim replicates clearly. Same-batch SG predictors do estimate the batch
 gradient an order of magnitude more accurately than backprop's per-sample noise floor; that accuracy
 gain simply does not translate into the claimed reward advantage for this variant.
 
@@ -66,14 +85,17 @@ gain simply does not translate into the claimed reward advantage for this varian
 
 With the same script and settings, the two rows that use *fresh* predictors reproduce the paper to
 within 0.025 reward at every step (sg_fresh5 vs sgprop-5: |Δ| ≤ 0.022; sg_fresh10 vs sgprop-10:
-|Δ| ≤ 0.025; both at LR 1e-5), and their MSEs agree to well under 1.5 x10^-3. The mismatch is specific
-to the backprop and same-batch rows: our backprop runs consistently **above** the paper's backprop
-(0.377 vs 0.252 at step 400, 0.479 vs 0.363 at 600, 0.603 vs 0.521 at 1000), while our sg_same runs
-**below** the paper's sgprop (0.315 vs 0.361 at 400, 0.384 vs 0.474 at 600, 0.502 vs 0.602 at 1000).
-Under our rerun the paper's ordering collapses: the paper's sgprop-at-step-1000 level (0.602) is where
-our *backprop* lands (0.603). Note this is a 3-seed, 1-sweep comparison — the backprop row carries the
-largest seed variance (SEM 0.041-0.046), and we cannot rule out that the paper's backprop row is a
-low-side draw; but under the paper's own protocol the claim's direction does not appear.
+|Δ| ≤ 0.025; both at LR 1e-5), and their MSEs agree to well under 1.5 x10^-3. For the backprop row, the
+follow-up diagnostics show the first 3 seeds ran high by chance: backprop over seeds 3-5 alone gives
+0.247, 0.329, 0.444, 0.540 at steps 400-1000, matching the paper's 0.252, 0.363, 0.438, 0.521. Over the
+6 pooled seeds, backprop and sg_same are statistically indistinguishable (gaps within noise at
+400-1000), so the paper's separation of these two rows (+0.08 to +0.11) does not appear, while its
+sgprop row sits 0.05-0.08 above our 6-seed estimate.
+
+The code's seed-to-seed spread is much larger than the paper's error bars: at step 600 the backprop SD
+over 6 seeds is 0.098 (3-seed SEM ≈ 0.056) and sg_same's 0.052-0.086 (3-seed SEM ≈ 0.030-0.050), versus
+the paper's 0.0091 and 0.0065. With that variance, 3 seeds cannot establish a gap of about 0.1 — and 6
+seeds show none. We state this as an observation and do not speculate about the cause.
 
 ### SG learning-rate selection (stated explicitly)
 
@@ -148,3 +170,72 @@ same-batch sgprop, ranks *last* in reward despite the lowest-tier MSE.
   per-run long CSV, per-LR appendix, analysis pip freeze).
 - Scripts as they ran: `push_extra/` (`run_all.sh`, `setup.sh` equivalent steps, `pusher.py`,
   `aggregate.py`, `environment.txt`, `sweep_full.log`).
+
+## Follow-up diagnostics (added 2026-12-01)
+
+Two questions were left open by the report: (1) can the sweep's `--policy-entropy-coef 0.01`
+(train.py's default is 0.0; the paper does not state the coefficient) explain our backprop row running
+above the paper's; (2) could the paper's backprop row be a low-side 3-seed draw. We ran 21 further
+runs with train.py invoked directly with exactly the sweep's other arguments (gradient-validation-size
+256, reward-eval-size 4000, policy-lr 1e-3, same-batch-sg-steps 2, fixed theta = 0.5, 1000 steps),
+into a new results folder `results/diag_20261201-090908/` in this dataset. One t4-small sandbox,
+MAX_RUNS=6, incremental pushes; 21/21 runs completed, 0 failed. The 20261201-062920 sweep and its
+results were not touched (used read-only for pooling). Provenance: `push_extra/environment_diag.txt`,
+`push_extra/diag_root.txt`; analysis: `ablations/mse/analysis_diag/`.
+
+### A. Entropy 0.0 (train.py default), seeds 0-2 (12 runs)
+
+**Clean evaluation reward (mean ± SEM over 3 seeds)**
+
+| method | step 200 | step 400 | step 600 | step 800 | step 1000 |
+|---|---|---|---|---|---|
+| backprop, entropy 0.0 — ours | 0.142±0.021 | 0.240±0.085 | 0.271±0.119 | 0.287±0.109 | 0.289±0.114 |
+| backprop — paper Table 4 | 0.186±0.0043 | 0.252±0.011 | 0.363±0.0091 | 0.438±0.012 | 0.521±0.02 |
+| sg_same, lr 1e-5 — ours | 0.149±0.025 | 0.178±0.038 | 0.205±0.053 | 0.255±0.080 | 0.298±0.097 |
+| sgprop — paper Table 4 | 0.223±0.015 | 0.361±0.0075 | 0.474±0.0065 | 0.532±0.013 | 0.602±0.027 |
+| sg_same, lr 3e-5 — ours | 0.217±0.026 | 0.332±0.015 | 0.274±0.033 | 0.383±0.049 | 0.424±0.042 |
+| sgprop — paper Table 4 | (same row) | | | | |
+| sg_same, lr 5e-3 — ours | 0.104±0.001 | 0.108±0.001 | 0.113±0.001 | 0.117±0.001 | 0.123±0.002 |
+
+**Gradient MSE, x10^-3 (mean ± SEM over 3 seeds)**
+
+| method | step 200 | step 400 | step 600 | step 800 | step 1000 |
+|---|---|---|---|---|---|
+| backprop, entropy 0.0 — ours | 91.0±52.9 | 149.2±84.5 | 150.0±96.5 | 173.9±87.0 | 210.6±110.8 |
+| backprop — paper Table 4 | 196±9.6 | 222±20 | 290±15 | 335±28 | 380±15 |
+| sg_same, lr 1e-5 — ours | 1.9±1.0 | 3.1±1.5 | 3.3±1.7 | 5.0±2.7 | 3.6±1.8 |
+| sgprop — paper Table 4 | 11.5±1.9 | 13.6±1.5 | 17.2±1.9 | 17.4±0.81 | 21.0±0.73 |
+| sg_same, lr 3e-5 — ours | 11.9±1.6 | 16.3±2.9 | 13.5±3.6 | 18.4±4.5 | 15.9±2.7 |
+| sgprop — paper Table 4 | (same row) | | | | |
+| sg_same, lr 5e-3 — ours | 7.5e5 | 4.0e6 | 1.7e6 | 3.8e6 | 2.5e6 (all ± >1e4, divergent) |
+
+Findings: (1) **entropy is not the explanation** — with entropy 0.0 backprop drops to 0.289±0.114 at
+step 1000, far below both our entropy-0.01 backprop (0.603±0.012) and the paper's 0.521; the sweep's
+entropy term helps backprop, so its presence cannot explain our above-paper backprop row. (2) sg_same
+at 3e-5: reward 0.424±0.042 (below its entropy-0.01 value 0.502±0.046 and the paper's 0.602), MSE
+15.9±2.7 (paper 21.0±0.73); at 1e-5: reward 0.298±0.097, MSE 3.6±1.8. (3) sg_same at 5e-3
+(train.py's default and the paper's Table 1 SG lr) collapses to chance-level reward (~0.12 vs 0.10
+chance) with divergent MSE — catastrophic instability in the Table-4 regime; nothing near it
+reproduces the paper row.
+
+### B. Entropy 0.01 (sweep settings unchanged), seeds 3-5 (9 runs), pooled 6 seeds (0-5)
+
+Seeds 0-2 come from the completed 20261201-062920 sweep (read-only); seeds 3-5 from these runs.
+
+- backprop, 6 seeds: reward 0.184±0.014 / 0.312±0.037 / 0.404±0.040 / 0.500±0.031 / 0.571±0.025
+  (steps 200-1000); MSE 160.5 / 247.8 / 337.1 / 372.0 / 339.9 (x10^-3).
+- sg_same, 6 seeds, lr 1e-5: reward 0.522±0.028 at step 1000 (400-1000: 0.302/0.370/0.470/0.522);
+  MSE 7.7±0.3 at 1000. lr 3e-5: reward 0.523±0.031 at 1000; MSE 18.3±0.8.
+- Pooled gap sg_same − backprop at steps 400-1000: 1e-5: −0.011 / −0.034 / −0.030 / −0.050;
+  3e-5: +0.035 / +0.011 / −0.026 / −0.048 — **never above backprop by more than the combined SEMs**.
+- Pooled MSE ratio (step 1000): backprop/sg_same = 44x (1e-5) and 18.6x (3e-5) — the gradient-accuracy
+  part of the claim replicates robustly.
+- Our backprop is still above the paper's at every checkpoint, but the gap narrows vs the 3-seed draw
+  (step 1000: 0.571 vs 0.521, +0.050 ≈ 1 combined SEM) — consistent with the paper's backprop row
+  being a low-side 3-seed draw rather than a systematically different setup.
+
+### Verdict impact: none
+
+The entropy hypothesis is rejected (entropy 0.0 moves backprop the wrong way), and with 6 pooled
+seeds the claim's direction still does not appear at any checkpoint 400-1000; the MSE part replicates.
+The FALSIFIED verdict stands.

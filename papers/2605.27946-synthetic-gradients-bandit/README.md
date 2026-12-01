@@ -4,7 +4,7 @@
 - Claim card: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/papers#2605.27946
 - Authors: Yibo Jacky Zhang, Zeyu Tang, Sanmi Koyejo
 - Status: **done — falsified** (reward part; the gradient-MSE part replicates) (agent: ML Intern)
-- Compute: one Hugging Face t4-small GPU sandbox; the full 48-run sweep took 1 h 51 min with 8 runs in parallel (authors give no runtime)
+- Compute: one Hugging Face t4-small GPU sandbox; the full 48-run sweep took 1 h 51 min with 8 runs in parallel, the 21 follow-up runs about 25 min with 6 in parallel (authors give no runtime)
 - Submission Space: https://huggingface.co/spaces/chans/neurips26-repro-2605.27946
 - Results dataset (per-run evaluations and logs, author summarizer outputs): https://huggingface.co/datasets/chans/sgprop-mnist-bandit-repro
 
@@ -33,6 +33,8 @@ The task given to ML Intern is in [`ml_intern_task.md`](ml_intern_task.md).
 - [x] Clean evaluation reward and per-sample gradient MSE (x1e-3) with SEM at the five checkpoints after training starts.
 - [x] SG learning rate of Table 4: the paper does not state it. Both candidate rules are reported (see Results);
   choosing on the same three seeds is post hoc and favours the claim.
+- [x] Follow-up (21 runs): entropy coefficient 0.0 instead of the sweep's 0.01 (the paper does not state it), and
+  seeds 3-5 at the sweep settings, because our backprop row first came out above the paper's.
 
 ## Deviations from the paper
 
@@ -52,13 +54,41 @@ The task given to ML Intern is in [`ml_intern_task.md`](ml_intern_task.md).
   at its idle timeout mid-sweep, no results) left no logs; they were lost with their sandboxes. Attempt 3 is
   the reported sweep (48/48 runs, exit 0). A later sandbox started to rerun 6 runs that were already complete
   was canceled before it changed anything. Details in [`logs/DRIVER_LOG_NOTE.md`](logs/DRIVER_LOG_NOTE.md).
+- Follow-up runs call the author `train.py` directly ([`diag_run.sh`](diag_run.sh)) with the sweep's arguments,
+  because the sweep script hard-codes seeds 0-2. Seeds 3-5 go beyond the paper's 3 seeds.
 
 ## Results
 
-Mean ± SEM over seeds 0–2. Paper rows are Table 4; "sgprop" in the paper is our `sg_same`, "sgprop-5/-10"
-are `sg_fresh5/10`. The headline `sg_same` row uses SG lr 3e-5 (best mean reward over steps 400–1000; its MSE
-is also closest to the paper's); the author summarizer's rule (best final reward) picks 1e-5. All five SG
-learning rates per method are in [`results/table4_comparison.md`](results/table4_comparison.md).
+"sgprop" in the paper is our `sg_same`; "sgprop-5/-10" are `sg_fresh5/10`. Paper rows are Table 4. Mean ± SEM.
+
+### Reward, 6 seeds (primary evidence)
+
+Seeds 0-2 from the Table 4 sweep and seeds 3-5 from the follow-up, all at the sweep settings (entropy 0.01):
+
+| Method | Step 200 | Step 400 | Step 600 | Step 800 | Step 1000 |
+|---|---|---|---|---|---|
+| backprop, paper (3 seeds) | 0.186 ± 0.0043 | 0.252 ± 0.011 | 0.363 ± 0.0091 | 0.438 ± 0.012 | 0.521 ± 0.02 |
+| backprop, ours | 0.184 ± 0.014 | 0.312 ± 0.037 | 0.404 ± 0.040 | 0.500 ± 0.031 | 0.571 ± 0.025 |
+| sgprop, paper (3 seeds) | 0.223 ± 0.015 | 0.361 ± 0.0075 | 0.474 ± 0.0065 | 0.532 ± 0.013 | 0.602 ± 0.027 |
+| sg_same lr 3e-5, ours | 0.206 ± 0.009 | 0.347 ± 0.018 | 0.415 ± 0.021 | 0.475 ± 0.027 | 0.523 ± 0.031 |
+| sg_same lr 1e-5, ours | 0.216 ± 0.022 | 0.302 ± 0.033 | 0.370 ± 0.035 | 0.470 ± 0.036 | 0.522 ± 0.028 |
+
+- sg_same minus backprop, steps 400-1000: +0.035, +0.011, -0.026, -0.048 (lr 3e-5) and -0.011, -0.034, -0.030,
+  -0.050 (lr 1e-5). sgprop is never higher by more than the combined SEMs, and the sign changes, so no reward
+  advantage is detected. The paper's gaps (+0.109, +0.111, +0.094, +0.081) are 1.5-2.6 standard errors from our
+  estimate (paired per-seed gaps, paper SEMs included; up to 2.7 for lr 1e-5).
+- Backprop: seeds 3-5 alone give 0.247, 0.329, 0.444, 0.540 at steps 400-1000, matching the paper's row; our
+  seeds 0-2 ran high.
+- Seed spread: at step 600 the backprop standard deviation over 6 seeds is 0.098, which means a 3-seed SEM of
+  about 0.056, against 0.0091 in the paper (sg_same: about 0.030-0.050 against 0.0065). With this spread,
+  3 seeds cannot establish a gap of about 0.1, and 6 seeds show none. We report this as an observation; the
+  cause is not known.
+
+### Table 4 protocol (3 seeds, the authors' sweep)
+
+The headline `sg_same` row uses SG lr 3e-5 (best mean reward over steps 400–1000; its MSE is also closest to
+the paper's); the author summarizer's rule (best final reward) picks 1e-5. All five SG learning rates per
+method are in [`results/table4_comparison.md`](results/table4_comparison.md).
 
 Clean evaluation reward:
 
@@ -88,36 +118,43 @@ Per-sample gradient-estimation MSE (x10^-3):
 | sgprop-10, paper | 6.04 ± 0.061 | 5.15 ± 0.51 | 5.00 ± 0.52 | 4.79 ± 0.31 | 5.37 ± 0.78 |
 | sg_fresh10 lr 1e-5, ours | 5.6 ± 0.4 | 6.0 ± 0.4 | 5.6 ± 0.3 | 4.5 ± 0.5 | 5.4 ± 0.5 |
 
-- Reward: `sg_same` is below backprop at every checkpoint from step 400 to 1000, for all five SG learning rates.
-  For the headline row the gap is -0.063 at step 400 (sum of SEMs 0.060), -0.095 at 600 (0.067), -0.096 at 800
-  (0.070) and -0.101 at 1000 (0.058). For lr 1e-5 it is -0.102, -0.166, -0.132 and -0.092.
+- Reward, 3 seeds: `sg_same` is below backprop at every checkpoint from step 400 to 1000, for all five SG
+  learning rates (headline row: -0.063, -0.095, -0.096, -0.101). With 6 seeds this gap is within noise (see
+  above): seeds 0-2 gave a high backprop row.
 - MSE: `sg_same` estimates the gradient about 19.5x more accurately than backprop at step 1000 (paper: about
-  18x).
+  18x); over 6 seeds 18.6x for lr 3e-5 (18.3 ± 0.8 vs 339.9 ± 28.0) and 44x for lr 1e-5.
 - The two fresh-predictor rows match the paper to within 0.025 reward at every step, under the same script and
-  settings. The mismatch is in the backprop row (ours is higher: 0.479 vs 0.363 at step 600) and the
-  same-batch row (ours is lower: 0.384 vs 0.474 at step 600).
+  settings.
+- Entropy coefficient 0.0 (follow-up, seeds 0-2) does not explain anything: backprop drops to 0.289 ± 0.114 at
+  step 1000 and sg_same (3e-5) to 0.424 ± 0.042, further from the paper. SG lr 5e-3 (the `train.py` default and
+  the main experiments' value) diverges (reward 0.12). Tables in [`results/diag_report.md`](results/diag_report.md).
 - The tables were recomputed from the per-run `evaluations.csv` files in the results dataset, independently of
   the agent's `aggregate.py`. All values match, except one last-digit rounding difference (sg_fresh5 lr 1e-3, step 1000 MSE: 36946.0 vs 36946.1).
 
 ## Verdict
 
 **Falsified** (the reward part). With the authors' own Table 4 sweep script at the pinned commit, same-batch
-sgprop does not reach a higher clean evaluation reward than backprop: it is lower at every checkpoint from step
-400 to 1000 for every SG learning rate, by more than the summed SEMs at steps 600–1000. The gradient-MSE part
-replicates (about 19.5x lower). The same run reproduces the paper's sgprop-5 and sgprop-10 rows closely, so the
-problem is specific to the backprop and same-batch rows. We could not find a setting in the paper that explains
-it; the SG learning rate behind Table 4 is not stated.
+sgprop is never higher than backprop by more than the combined SEMs at steps 400-1000 (the claim's
+falsification rule), over 3 seeds or 6. Over 6 seeds the two are indistinguishable, and the paper's gap of
+about 0.1 is 1.5-2.6 standard errors away from ours. The gradient-MSE part replicates (about 19x lower), and
+the sgprop-5 and sgprop-10 rows reproduce closely. What we can show: the code's seed-to-seed spread is several
+times larger than the paper's error bars, so 3 seeds cannot support the claimed separation. This does not show
+that the authors' numbers are wrong; neither the entropy coefficient nor the SG learning rate explains the gap,
+and the SG learning rate behind Table 4 is not stated.
 
 ## Artifacts
 
 - Run script: [`setup.sh`](setup.sh) then [`run_all.sh`](run_all.sh) (clones the author code at the pinned commit,
   installs the pinned environment, runs the 48-run sweep, the author summarizer and [`aggregate.py`](aggregate.py);
-  [`pusher.py`](pusher.py) uploads results to the Hub while the sweep runs). Needs one CUDA GPU.
+  [`pusher.py`](pusher.py) uploads results to the Hub while the sweep runs). Needs one CUDA GPU. Follow-up:
+  [`diag_run.sh`](diag_run.sh) (21 runs) and [`diag_aggregate.py`](diag_aggregate.py).
 - Environment: [`env/requirements.txt`](env/requirements.txt); full freeze in
   [`results/environment.txt`](results/environment.txt); [`results/torch_versions.txt`](results/torch_versions.txt),
   [`results/nvidia_smi.txt`](results/nvidia_smi.txt)
 - Results: [`results/`](results/) (report, Table 4 comparison with all SG learning rates, per-run long CSV,
-  author summarizer outputs)
+  author summarizer outputs, follow-up tables `diag_report.md` and `diag_runs_long.csv`; follow-up environment
+  in `environment_diag.txt`). The 21 follow-up runs (evaluations and logs) are in the results dataset under
+  `results/diag_20261201-090908/`.
 - Logs: [`logs/sweep_full.log`](logs/sweep_full.log) (driver log), [`logs/DRIVER_LOG_NOTE.md`](logs/DRIVER_LOG_NOTE.md)
   (run history). The 48 per-run logs (about 10 MB) stay on the Hub; [`logs/RUN_LOGS.md`](logs/RUN_LOGS.md) lists
   them with links and SHA-256 hashes.
