@@ -11,7 +11,9 @@ Compute the authors report: about 1 hour on 2 CPU cores for the full study (NumP
 Notes from reading the author code (please verify them yourself):
 - The README lists the exact commands. brm_stability.py runs one (width, n) job per process; --procs sets the number of processes, so 8 vCPUs make the full study much faster. This is pure NumPy: use a CPU sandbox or job, not a GPU.
 - --seed only shifts the per-repetition seeds (data, initialization, minibatch indices, replaced index): each job uses seed + 1000*H + n. The MDP itself is always built with seed 0. So --seed 0 should reproduce the authors' raw results_iid.jsonl / results_traj.jsonl almost exactly, and --seed 1 gives an independent set of 50 repetitions per n on the same MDP.
-- analyze.py writes summary.json and the figure into the current directory. Run it in a separate output directory so the authors' saved summary.json and figures stay untouched for the comparison.
+- analyze.py writes summary.json, tables.tex and the figure into the current directory (it needs matplotlib). Run it in a separate output directory so the authors' saved summary.json and figures stay untouched for the comparison.
+- brm_stability.py opens --out in append mode and the summaries keep the last row per (width, n), so always write to a new, empty output file.
+- For paper-faithful tables use make_appendix.py: its Table 6 oracle column is the H = 16 exact empirical minimizer, while analyze.py's tables.tex puts the first width (H = 8) there.
 - n = 100 is excluded from the fits in the paper (some datasets miss a state-action pair); the claim's range is n >= 200.
 - The claim also says every width and data regime has a slope interval that excludes -1/2, so it needs H = 8 and 32 (i.i.d.) and the H = 16 single-trajectory run, not only H = 16 i.i.d.
 - requirements are not pinned in the repo: record the exact Python and NumPy versions (pip freeze).
