@@ -3,7 +3,7 @@
 - arXiv: https://arxiv.org/abs/2605.25267v2
 - Claim card: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/papers#2605.25267
 - Authors: Minjae Kwon, Amir Moeini, Shangtong Zhang, Lu Feng
-- Status: **in progress** (released checkpoint evaluated, M2 done; training of 130 epochs proposed, waiting for the user's go-ahead)
+- Status: **in progress** (released checkpoint evaluated, M2 done; training of 130 epochs on Modal started 2026-12-01, agreed with the user)
 - Agent: Claude Code
 - Compute: Develop and time locally; official runs on Modal
 
@@ -73,7 +73,9 @@ Observations from reading the code (not deviations):
 - [x] Modal probe M2: SCARED and Q-Barrier training processes sharing one H100. Number of epochs
       recomputed from it: **130** (see *Cost of the reduced-scale training*); reported to the user
       before training.
-- [ ] Train SCARED and SCARED + Q-Barrier, seed 42, same number of epochs (`modal_app.py::train_entry`).
+- [ ] Train SCARED and SCARED + Q-Barrier, seed 42, 130 epochs each, in one H100 container
+      (`modal run --detach modal_app.py::train_entry --epochs 130 --seed 42`). **Running**; the user chose
+      130 epochs from the table under *Cost of the reduced-scale training*.
 - [ ] Evaluate the epoch-100 and final checkpoints of both locally on the 100 OOD tasks.
 - [ ] Verdict against the falsification rule, within the limits listed under *Deviations*.
 
