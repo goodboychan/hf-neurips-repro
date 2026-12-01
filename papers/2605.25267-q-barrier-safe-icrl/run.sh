@@ -17,7 +17,9 @@
 #               directories on the Modal Volume; TRAIN_ON=local: author schedule locally)
 #   fetch      (modal) download the policy checkpoints in EVAL_EPOCHS from the Volume
 #   eval       evaluate the checkpoints in EVAL_EPOCHS of every trained run
-#   aggregate  write results/summary.json (per-task means, SEM over tasks)
+#   aggregate  results/summary.json (per-task and pooled means, scripts/aggregate.py),
+#              results/summary_paired.json (Q-Barrier minus SCARED per task, scripts/paired_diff.py),
+#              results/summary_goal_maps.txt (goals each agent reaches, scripts/goal_map.py)
 #
 # Scale used for the reported results (see README "Deviations"): SEEDS=42, EPOCHS=130 (from M2),
 # EVAL_EPOCHS="100 $EPOCHS", EVAL_STEPS=150000 (per test goal; 1,500 = one context).
@@ -151,4 +153,20 @@ if has_stage aggregate; then
   done
   "$PY" "$PAPER/scripts/aggregate.py" "${args[@]}" --scale 10 --out "$PAPER/results/summary.json"
   sed -i "s#$OUT#<out>#g" "$PAPER/results/summary.json"
+  # Paired differences (SCARED + Q-Barrier minus SCARED) on the same 100 test tasks, and goal maps.
+  pairs=(); maps=()
+  for seed in $SEEDS; do
+    for ep in $EVAL_EPOCHS; do
+      a="$OUT/eval/eval_scared_seed${seed}_epoch$ep/metrics.npz"
+      b="$OUT/eval/eval_shield_seed${seed}_epoch$ep/metrics.npz"
+      if [ -f "$a" ] && [ -f "$b" ]; then
+        pairs+=("seed${seed}_epoch$ep=$a:$b")
+        maps+=("SCARED s$seed e$ep=$a" "Q-B s$seed e$ep=$b")
+      fi
+    done
+  done
+  if [ ${#pairs[@]} -gt 0 ]; then
+    "$PY" "$PAPER/scripts/paired_diff.py" "${pairs[@]}" --scale 10 --out "$PAPER/results/summary_paired.json"
+    "$PY" "$PAPER/scripts/goal_map.py" "${maps[@]}" > "$PAPER/results/summary_goal_maps.txt"
+  fi
 fi

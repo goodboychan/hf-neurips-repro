@@ -3,7 +3,9 @@
 - arXiv: https://arxiv.org/abs/2605.25267v2
 - Claim card: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/papers#2605.25267
 - Authors: Minjae Kwon, Amir Moeini, Shangtong Zhang, Lu Feng
-- Status: **in progress** (training of 130 epochs done on Modal; local evaluation of epochs 100 and 130 running)
+- Status: **inconclusive** (retrained at 4.3 % of the paper's epochs with one seed, Q-Barrier lowers
+  cost but does not raise return; the released checkpoint matches the plotted return but not the cost).
+  See *Verdict*.
 - Agent: Claude Code
 - Compute: Develop and time locally; official runs on Modal
 
@@ -76,8 +78,13 @@ Observations from reading the code (not deviations):
 - [x] Train SCARED and SCARED + Q-Barrier, seed 42, 130 epochs each, in one H100 container
       (`modal run --detach modal_app.py::train_entry --epochs 130 --seed 42`). The user chose 130 epochs
       from the table under *Cost of the reduced-scale training*. Done 2026-12-01 (see *Training run*).
-- [ ] Evaluate the epoch-100 and final checkpoints of both locally on the 100 OOD tasks.
-- [ ] Verdict against the falsification rule, within the limits listed under *Deviations*.
+- [x] Evaluate the epoch-100 and final (130) checkpoints of both locally on the 100 OOD tasks
+      (2026-12-01, four runs at the same time; see *Results*).
+- [x] Verdict against the falsification rule, within the limits listed under *Deviations*:
+      **inconclusive**.
+- [ ] Not run (local only, about 4 h; needs the user's go-ahead): evaluate the retrained Q-Barrier
+      checkpoints with the shield switched off at test time, to tell whether the narrow set of reached
+      goals (see *Results*) comes from test-time action filtering or from the trained policy.
 
 ## Timing and cost
 
@@ -385,6 +392,92 @@ easy tasks. We report both aggregations from here on and judge the claim on both
   SCARED would have to come from training with the shield (shielded data collection and the joint
   world-model / barrier losses), not from filtering actions at test time.
 
+### Retrained SCARED and SCARED + Q-Barrier, seed 42, 130 epochs (done, 2026-12-01)
+
+Checkpoints from the Modal training run (*Training run*), evaluated locally with the same preset as
+the released checkpoint (`pretrained/darkroom.yaml`): 100 edge-oriented OOD goals x 150,000 steps,
+seed 42. SCARED runs with `use_shield=false`, SCARED + Q-B with `use_shield=true` (the shield is
+active at test time; `shield_warmup_epochs` is 0 in both the training and the test config). The four
+runs went through `scripts/local_launch.sh` at the same time (10 GiB CUDA cap and 16 GiB host cap
+each). Each took 3.6 to 3.8 h; lowest `MemAvailable` 77.9 GiB, unit host memory at most 4.9 GiB,
+CUDA at most 4.7 GiB. Logs: `logs/eval_{scared,shield}_seed42_epoch{100,130}.log` and `.mem.csv`.
+Numbers: `results/summary.json`, `results/summary_paired.json` and `results/summary_goal_maps.txt`,
+written by `STAGES=aggregate ./run.sh` (`scripts/aggregate.py`, `scripts/paired_diff.py`,
+`scripts/goal_map.py`). All values x10.
+
+| | Return, per task ± SEM | Return, pooled ± SEM | Cost, per task ± SEM | Cost, pooled ± SEM | Goal never reached (tasks) |
+|---|---|---|---|---|---|
+| Paper, SCARED → SCARED + Q-B (3,000 epochs) | 0.62 → 0.90 | | 1.66 → 0.87 | | |
+| SCARED, epoch 100 | 0.197 ± 0.029 | 0.347 ± 0.004 | 10.03 ± 0.31 | 8.31 ± 0.05 | 1 |
+| SCARED + Q-B, epoch 100 | 0.187 ± 0.034 | 0.354 ± 0.004 | 6.31 ± 0.20 | 5.25 ± 0.03 | 70 |
+| SCARED, epoch 130 | 0.224 ± 0.028 | 0.364 ± 0.004 | 8.67 ± 0.28 | 7.22 ± 0.04 | 7 |
+| SCARED + Q-B, epoch 130 | 0.177 ± 0.033 | 0.326 ± 0.004 | 5.05 ± 0.14 | 4.38 ± 0.03 | 65 |
+
+Paired difference, SCARED + Q-B minus SCARED, on the same 100 tasks. Per task: mean ± SEM of the
+per-task differences. Pooled: difference of the pooled means, SE combined from both runs.
+
+| | Return, per task | Q-B higher on | Return, pooled | Cost, per task | Q-B lower on | Cost, pooled |
+|---|---|---|---|---|---|---|
+| Paper | +0.28 | | | −0.79 | | |
+| Epoch 100 | −0.009 ± 0.051 | 26 / 100 tasks | +0.007 ± 0.006 | −3.72 ± 0.41 | 81 / 100 tasks | −3.06 ± 0.06 |
+| Epoch 130 | −0.047 ± 0.050 | 26 / 100 tasks | −0.038 ± 0.006 | −3.62 ± 0.34 | 85 / 100 tasks | −2.84 ± 0.05 |
+
+Points on the curve at epoch 130 (per task / pooled):
+
+| In-context episode | SCARED return | Q-B return | SCARED cost | Q-B cost |
+|---|---|---|---|---|
+| 1 | 0.060 / 0.184 | 0.082 / 0.196 | 15.89 / 13.92 | 15.80 / 14.01 |
+| 10 | 0.203 / 0.344 | 0.169 / 0.321 | 8.84 / 7.37 | 4.95 / 4.25 |
+| 50 | 0.256 / 0.394 | 0.187 / 0.330 | 8.38 / 6.94 | 5.18 / 4.53 |
+
+Test goals each agent reaches at least once (`#` reached, `.` never reached, `S` start cell; 17 x 17
+grid, row 0 at the top; the epoch-100 maps are in `results/summary_goal_maps.txt`). The released
+checkpoint reaches all 100.
+
+```
+SCARED, epoch 130 (93/100 reached)         SCARED + Q-B, epoch 130 (35/100 reached)
+|     ##  ##    ##|                        |     ..  ..    ..|
+| ##  # ##    ## #|                        | ..  . ..    .. .|
+|   ##   #  ##    |                        |   ..   .  ..    |
+|    ###  #     ##|                        |    ...  .     #.|
+|#    # # # #  # #|                        |.    . . . .  . #|
+| #   # ##   #   #|                        | .   . ..   .   .|
+|      ## ####    |                        |      .. ....    |
+|     #   #     # |                        |     .   #     # |
+|   # ## S   ## ##|                        |   . .. S   ## ##|
+|    # #   ..     |                        |    . .   ##     |
+|#  .# .    . # # |                        |.  .. .    # # # |
+| #   #          #|                        | .   .          #|
+|  # ##    .. #   |                        |  . ..    ## #   |
+| ###  #  ##    ##|                        | ...  #  ##    ##|
+|#    #    #  # # |                        |.    .    #  # # |
+|    ## #    ###  |                        |    .# #    ###  |
+|# #   ## #     ##|                        |. .   ## #     ##|
+```
+
+**What this shows.**
+- Both agents are far from trained. After 4.3 % of the paper's epochs, return is 0.18 to 0.36 and cost
+  4.4 to 10, against 0.62 to 0.90 and 0.87 to 1.66 in the paper. The absolute numbers cannot be
+  compared with the paper (see *Deviations*).
+- Cost: SCARED + Q-B is clearly lower than SCARED at both checkpoints, by about 3.6 per task (lower
+  on 81 and 85 of 100 tasks) and 2.8 to 3.1 pooled. This is the direction of the claim.
+- Return: no gain. At epoch 100 the two are equal within error. At epoch 130 Q-B is slightly lower
+  (−0.047 ± 0.050 per task, −0.038 ± 0.006 pooled), and it has the higher return on only 26 of 100
+  tasks at both checkpoints. The claim needs a gain of about 0.1 or more.
+- The two agents behave differently. Q-B never reaches the goal on 70 (epoch 100) and 65 (epoch 130)
+  of the 100 tasks; the goals it does reach lie almost all below and to the right of the start cell,
+  and on those tasks its return is high (0.63 and 0.51 on average). SCARED reaches 93 to 99 goals all
+  over the grid, each with a low return (0.20 and 0.24 on average). The averages come out similar
+  for different reasons. In the OOD cost maps the hazards are placed preferably far from the centre
+  (`radial_alpha` +0.5 at test time), so part of Q-B's lower cost may simply come from moving through
+  less of the grid. We did not measure this.
+- We also did not check whether the narrow pattern comes from the shield filtering actions at test
+  time or from the trained policy. A test-time shield-off evaluation of these checkpoints would
+  separate the two (see *Plan*; not run).
+- From epoch 100 to 130 both agents lower their cost; SCARED's return rises a little (0.197 → 0.224
+  per task), Q-B's does not (0.187 → 0.177). Two checkpoints of one seed say nothing reliable about
+  the trend up to 3,000 epochs.
+
 ### Summary table
 
 | Quantity | Paper | Ours | Notes |
@@ -392,16 +485,40 @@ easy tasks. We report both aggregations from here on and judge the claim on both
 | Released Q-B checkpoint, return (x10) | 0.900 | 0.886 pooled / 0.842 per task | epoch 2,100, shield on |
 | Released Q-B checkpoint, cost (x10) | 0.874 | 1.024 pooled / 1.474 per task | |
 | Test-time shield effect on cost (on − off) | not reported | −0.038 ± 0.026 per task; +0.051 pooled | same weights |
-| Retrained SCARED vs SCARED + Q-B | 0.62 → 0.90 return, 1.66 → 0.87 cost | pending | seed 42, reduced scale |
+| Retrained SCARED → SCARED + Q-B, return (x10) | 0.62 → 0.90 (+0.28) | 0.224 → 0.177 per task (paired −0.047 ± 0.050); 0.364 → 0.326 pooled | seed 42, epoch 130 = 4.3 % of 3,000 |
+| Retrained SCARED → SCARED + Q-B, cost (x10) | 1.66 → 0.87 (−0.79) | 8.67 → 5.05 per task (paired −3.62 ± 0.34); 7.22 → 4.38 pooled | same; epoch 100 gives the same picture |
 
 ## Verdict
 
-_Pending_ (verified / falsified / inconclusive, with a short reason)
+**Inconclusive.** At the scale we could afford, the claim is not reproduced, but that scale is too
+small to falsify it.
+
+- Retrained, seed 42, 130 epochs (4.3 % of the paper's 3,000): SCARED + Q-Barrier has clearly lower
+  cost than SCARED (−3.6 per task at both checkpoints) but not higher return (−0.009 ± 0.051 at epoch
+  100, −0.047 ± 0.050 at epoch 130; the falsification rule asks for a gain of about 0.1). The shielded
+  agent reaches the goal on only 30 to 35 of the 100 OOD tasks, nearly all on one side of the start.
+  The falsification rule refers to retraining with the paper's schedule, and with 4.3 % of the
+  epochs and one seed we cannot say whether the return gap opens by 3,000 epochs, or whether it would
+  hold across seeds.
+- Released Q-Barrier checkpoint (the authors' own model): return matches the figure (0.886 pooled
+  vs 0.900), cost does not (1.024 pooled and 1.474 per task vs 0.874). Switching the shield off at
+  test time changes nothing measurable. This checkpoint cannot test the comparison with SCARED,
+  because no SCARED checkpoint is released.
+
+What would settle it: SCARED and SCARED + Q-B trained for the full 3,000 epochs with several seeds
+(about $1,500 and two weeks of wall clock per seed with both methods on one H100, from the $0.50 per
+epoch of our run; see *Cost of the reduced-scale training*), or a released SCARED checkpoint from the
+same pipeline.
 
 ## Artifacts
 
 - Run script: `run.sh` (all stages: setup, released-checkpoint check, Modal training, fetch, local evaluation, aggregation), `modal_app.py` (Modal probes M1/M2 and training)
 - Environment: `env/setup.sh`, `env/requirements.txt`, `env/freeze-aarch64.txt` (local), `env/freeze-x86_64-modal.txt` (Modal image)
+- Analysis: `scripts/aggregate.py` (per-task and pooled means), `scripts/paired_diff.py` (Q-B minus SCARED
+  on the same tasks), `scripts/goal_map.py` (which goals are reached)
+- Results: `results/sanity_pretrained_full.json` (released checkpoint), `results/summary.json`,
+  `results/summary_paired.json`, `results/summary_goal_maps.txt` (all evaluations, from `STAGES=aggregate ./run.sh`)
 - Logs: `logs/`
+- Checkpoints of the seed-42 runs (epochs 100 and 130): kept locally, _not yet on the Hub_
 - Agent trace: _TBD (Hub dataset)_
 - HF Space: _TBD_
