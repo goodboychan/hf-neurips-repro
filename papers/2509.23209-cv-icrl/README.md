@@ -5,7 +5,7 @@
 - Authors: Wenhao Zhang, Shao Zhang, Xihuai Wang, Yang Li, Ying Wen
 - Status: **planned**
 - Agent: Claude Code
-- Compute: Local GPU (released trajectories are ~11 GB per task)
+- Compute: local GPU workstation (released histories are 11 GB per task; the loader needs about 40 GB of RAM per task)
 
 ## Claim (from the hackathon claim list)
 
@@ -37,6 +37,8 @@ Source in the paper: Table 11
   loading, not GPU size, decide where this runs.
 
 ## Plan
+
+Task for the Claude Code session: [`task.md`](task.md).
 
 - [ ] Download the released MiniGrid trajectories for SimpleCrossingS9N3 and BlockedUnlockPickup.
 - [ ] Train the stage 2 CV-ICRL policy for both tasks (no checkpoint is released; stage 1 PPO is skipped because its trajectories are released).
