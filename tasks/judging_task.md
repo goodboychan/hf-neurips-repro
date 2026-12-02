@@ -48,6 +48,20 @@ entries:
 4. **2605.27946, re-run level a.** Make `scripts/recompute_from_csv.py` print, at the end, the claim's own check
    and the joint 0-of-9,880 statistic. The no-Modal path then shows the falsification in one command. Change
    only this summary print; the analysis scripts stay as they are.
-5. **Spaces.** Stage each paper's Space with its staging script, or copy the changed files for 2605.25267.
+5. **2605.25267 figure.** The Space page has no figure. Draw one from committed results only: return and cost,
+   paper vs our retrained run (epochs 100 and 130) vs the released checkpoint, with the paired differences and
+   their intervals. Write it with a script in `scripts/` to PNG and SVG in `results/figures/`, check that every
+   plotted number equals the README tables, and put it next to the verdict on the Space page.
+6. **2605.27946 page layout.** The page is about 9 screens on a desktop and 21 on a phone, and the session
+   history ("Verdicts as written after each session", the first T4 run) comes before the result tables.
+   - Add a short table of contents under the summary box.
+   - Move the history sections into one collapsed `<details>` block near the end.
+   - Move text without rewording it, and keep every number.
+7. **Page conventions (since 3 Dec).** Every Space page has `<base target="_blank">`: inside the Hugging Face
+   frame, links that do not open in a new tab show a blank page. In-page `#` links therefore need
+   `target="_self"`. Keep the shared footer (`<!-- repro-nav -->`) and the card fields (`emoji`, `colorFrom`,
+   `colorTo`, `short_description`) in the staging scripts. Check every edited page at 390 px width: the page
+   must not scroll sideways.
+8. **Spaces.** Stage each paper's Space with its staging script, or copy the changed files for 2605.25267.
    Show the user the file differences against the live Space, upload after the user agrees, check the live
    pages, and ask before pushing.

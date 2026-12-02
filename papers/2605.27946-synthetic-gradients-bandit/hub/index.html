@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<base target="_blank">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Repro: sgprop MNIST-bandit Table 4 (arXiv 2605.27946)</title>
@@ -38,6 +39,8 @@
   pre{background:#edf2f7;border-radius:6px;padding:10px 14px;overflow-x:auto;font-size:.86em}
   table.files td{white-space:normal;vertical-align:top}
   table.files td:first-child{white-space:nowrap}
+
+@media (max-width: 760px) { table { display: block; overflow-x: auto; } }
 </style>
 </head>
 <body>
@@ -65,7 +68,7 @@ learning rate, the entropy coefficient nor the device explains it, and we found 
 problem: the paper's Table 4 does not match what its released code produces at the stated settings, and our runs do not
 show where the paper's numbers came from.</p>
 <div class="rerun">
-<p><b>Re-run</b> (details in <a href="#rerun">Re-run on Modal</a>):</p>
+<p><b>Re-run</b> (details in <a target="_self" href="#rerun">Re-run on Modal</a>):</p>
 <p>a. <code>python scripts/recompute_from_csv.py</code>: no Modal, CPU, about a second; recomputes the tables and the figure from
 the committed CSV files and ends with <code>9 of 9 outputs match the committed files</code>.</p>
 <p>b. <code>bash falsify.sh</code>: Modal, 20 CPU containers, about 9 min, $0.13 at list price ($0.22 billed for the client
@@ -183,7 +186,7 @@ advantage (+0.059, +0.037, +0.047, +0.035 at steps 400–1000) are all below the
 advantage of the reported size is excluded. A small early advantage (about +0.03 at steps 200–400) is real and gone by step 600.
 None of the 9,880 three-seed subsets of the 40 seeds gives the paper's gap at every step 400–1000, and the paper's error bars are
 1.2–4.6× smaller than the median three-seed SEM of this code. The Modal rerun of the Table 4 sweep is byte-identical to the earlier
-T4 sweep. Details: <a href="#modal">Modal rerun and 40 seeds</a>.
+T4 sweep. Details: <a target="_self" href="#modal">Modal rerun and 40 seeds</a>.
 </div>
 
 <div class="verdict">
@@ -210,7 +213,7 @@ format, so the author summarizer runs on it unchanged. No automatic retries; eve
 <code>run_meta.json</code> (command, wall time, hardware, exit status). The analysis plan for the 40 seeds was committed, with its
 script, before any new seed was run.</p>
 
-<p><b>How to run:</b> see <a href="#rerun">Re-run on Modal</a> at the top of this page.</p>
+<p><b>How to run:</b> see <a target="_self" href="#rerun">Re-run on Modal</a> at the top of this page.</p>
 
 <p><b>Run A, Table 4 on Modal T4:</b> 48/48 runs finished. All 48 <code>evaluations.csv</code> files are <b>byte-identical</b> to the
 earlier T4 sweep (largest difference 0 in reward and MSE), so the 3-seed tables below are exactly what Modal produces. Backprop seeds
@@ -416,5 +419,10 @@ disclosures): <a href="https://huggingface.co/datasets/chans/sgprop-mnist-bandit
 <p style="margin-top:2em"><a href="https://hf.co/chat?mode=ml-intern"><img
 src="https://hf.co/datasets/huggingface/badges/resolve/main/built-with-ml-intern-lg.svg" alt="Built with ML Intern"></a></p>
 
+<!-- repro-nav -->
+<footer style="margin-top:3em;padding-top:1em;border-top:1px solid rgba(127,127,127,.35);font-size:0.9em">
+<p><strong>Our NeurIPS 2026 reproductions</strong>: <a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.05755">2605.05755</a> (verified) · <strong>2605.27946</strong> (falsified, this page) · <a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.25267">2605.25267</a> (inconclusive) · <a href="https://huggingface.co/spaces/chans/neurips26-repro-2509.23209">2509.23209</a> (verified for our checkpoint) · <a href="https://huggingface.co/spaces/chans/neurips26-repro-2508.18741">2508.18741</a> (verified) · <a href="https://huggingface.co/spaces/chans/cvicrl-explainer">explainer for 2509.23209</a><br>
+Code and task files: <a href="https://github.com/goodboychan/hf-neurips-repro">github.com/goodboychan/hf-neurips-repro</a> · agent traces: <a href="https://huggingface.co/datasets/chans/neurips26-repro-traces">chans/neurips26-repro-traces</a></p>
+</footer>
 </body>
 </html>
