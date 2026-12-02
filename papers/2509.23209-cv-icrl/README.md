@@ -322,5 +322,6 @@ as expected for a 20-batch model. The fix leaves `results/seed0/summary.json` by
   [datasets/chans/cvicrl-minigrid-table11-repro](https://huggingface.co/datasets/chans/cvicrl-minigrid-table11-repro); epochs 1–14 kept locally only
 - Space and Hub dataset staging: `scripts/stage_hub.sh SPACE DATASET` assembles both folders in `local/hub/`
   (Space page `hub/index.html`, dataset card `hub/dataset_card.md`) and fails if a private string remains
-- Agent trace: _TBD (Hub dataset)_
+- Agent trace: [chans/neurips26-repro-traces · 6fd7de92.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/6fd7de92.jsonl) (the full Claude Code
+  session, tool calls included; home path, username, machine name and account metadata removed)
 - HF Space: https://huggingface.co/spaces/chans/neurips26-repro-2509.23209

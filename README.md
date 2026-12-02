@@ -31,9 +31,12 @@ session, and that session's trace is published with the paper.
 - Reserve: 2508.18741 done (verified, ML Intern, CPU only); submitted only if one of the five
   planned papers is dropped (the hackathon allows 5 papers per person).
 - Claude Code: 2605.25267 (Q-Barrier) done (inconclusive: 130 of 3,000 epochs, one seed; $65.93 of
-  Modal); Space and Hub dataset published; agent trace published (`e20849ef.jsonl`). Then 2509.23209 (CV-ICRL, task in `papers/2509.23209-cv-icrl/task.md`);
-  2603.20103 (FB) runs on the local GPU after it (task in
-  `papers/2603.20103-fb-spectral-alignment/task.md`).
+  Modal); Space and Hub dataset published; agent trace published (`e20849ef.jsonl`).
+- Claude Code: 2509.23209 (CV-ICRL) done (verified for our own seed-0 checkpoint: zero and frozen value tokens
+  drop AER by 0.65-0.89 on both tasks, close to Table 11; no author checkpoint is released; local GPU, about
+  10 h); Space and Hub dataset published; agent trace published (`6fd7de92.jsonl`).
+- Claude Code: 2603.20103 (FB) next on the local GPU: timing of several runs side by side (MPS) decides
+  between local runs and a rented node (task in `papers/2603.20103-fb-spectral-alignment/task.md`).
 
 ## Layout
 
