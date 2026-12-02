@@ -45,6 +45,8 @@ session, and that session's trace is published with the paper.
   checkpoints ([chans/cvicrl-minigrid-seed0](https://huggingface.co/chans/cvicrl-minigrid-seed0)) and an explainer
   Space ([chans/cvicrl-explainer](https://huggingface.co/spaces/chans/cvicrl-explainer)); agent trace published
   (`dd6129c0.jsonl`; task in `papers/2509.23209-cv-icrl/award_task.md`).
+- Best RL environment (Claude Code, CPU): a Harbor task built on the 2605.05755 reproduction (task in
+  `papers/2605.05755-icrl-transformer-theory/harbor_task.md`).
 
 ## Layout
 
