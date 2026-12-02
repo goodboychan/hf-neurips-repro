@@ -90,8 +90,11 @@ tutorial, which still shows `version = "1.0"`. A close example is the Replicatio
 6. **Docs and publishing.**
    - **README** in `harbor/`: what the task tests, how to run it (exact `harbor` commands), the scoring and
      tolerance table, where the reference came from, measured times, and the limits.
-   - **Hub dataset.** After asking, publish the task as a public Hub dataset (for example
-     `chans/harbor-icrl-table1`) with `tasks/` and `registry.json`. Then check that
+   - **Hub dataset.** After asking, publish the task as a public Hub dataset with `tasks/` and `registry.json`.
+     Use the hackathon org and the organisers' naming, for example
+     `Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755`. Read the organisers' examples first
+     (`neurips26-rl-env-flashkmeans-2603.09229` and `neurips26-rl-env-faq-2601.20251`, with their `-outputs`
+     datasets and the `neurips26-rl-env-flashkmeans-rl-trackio` Space) and follow their layout where it fits. Then check that
      `harbor run --repo https://huggingface.co/datasets/... -p ...` works from a clean folder (exact syntax
      per the docs).
    - **Harbor Hub** (`harbor publish`) only if the user wants it.
