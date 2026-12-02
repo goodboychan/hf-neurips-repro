@@ -94,7 +94,7 @@ def main():
             proj.append((d.name, mon.get("n", len(runs)), max(set_hours), mon.get("other")))
     # Projection: P runs side by side all the time, each taking the set's slowest per-run time
     md += ["", "Projected wall time with P runs side by side (waves = ceil(runs / P), each as long as the slowest run "
-           "of the set; 'other GPU processes' = 1 means only an idle resident process shared the GPU):", "",
+           "of the set; 'other GPU processes' counts processes that are not our runs: in the _mps sets the 1 is our own MPS server (61 MiB); in n1_k10 it was an idle resident process):", "",
            "| Set | P | h per run | runs per hour | Group A (10) | Group B (10) | Group C (15) | All 35 | Other GPU processes (max) |",
            "|---|---|---|---|---|---|---|---|---|"]
     for name, p, h, other in proj:

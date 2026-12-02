@@ -28,8 +28,8 @@ Task for the Claude Code session: [`task.md`](task.md).
 - [x] Clone the author repo at the pinned commit (submodule `third_party/ogbench` at `e87266e`); read the training,
       evaluation and plotting code (notes below).
 - [x] Pinned environment from the authors' `uv.lock` ([`env/`](env/)).
-- [x] Timing runs, 1 and 4 runs side by side ([Timing and cost](#timing-and-cost)); other GPU jobs shared the
-      GPU for most of them, so a clean k = 1 timing and the MPS timing are still open.
+- [x] Timing runs ([Timing and cost](#timing-and-cost)): one run alone (k = 1 and k = 10) and 4 and 8 runs side
+      by side under MPS on a free GPU; the first k = 1 and 4-run sets (no MPS) shared the GPU with other jobs.
 - [ ] Group A, core: k = 1 and k = 10 at γ = 0.95, d = 100, 5 seeds each (10 runs).
 - [ ] Falsification rule on group A, reported before B and C start.
 - [ ] Group B: k = 1, d ∈ {25, 400}, γ = 0.95, 5 seeds each (10 runs).
@@ -115,6 +115,9 @@ A projected 1M-step run is 100 × (10k steps + one validation).
 | Set | Runs side by side | k | s / step | Validation (s) | Projected 1M-step run | GPU shared with |
 |---|---|---|---|---|---|---|
 | `n1_k10` | 1 | 10 | 11.9 ms | 2 | **3.4 h** | nothing (clean) |
+| `n1_k1_r2` | 1 | 1 | 16.4 ms | 9–10 | **4.8 h** | nothing (clean) |
+| `n4_mps` | 4, as MPS clients | 1 and 10 | 19.2–19.8 ms each | 10–11 (k=1), 2 (k=10) | **5.6 h** each | only our MPS server |
+| `n8_mps` | 8, as MPS clients | 1 and 10 | 33.5–33.8 ms each | 10–13 (k=1), 3 (k=10) | **9.5–9.7 h** each | only our MPS server |
 | `n1_k1` | 1 | 1 | 43.1 ms | 10 | 12.3 h | 2 other GPU jobs for the second half |
 | `n4` | 4 | 1 and 10 | 87–88 ms each | 22–24 (k=1), 3–4 (k=10) | ~25 h each | another GPU job for most of the window |
 | `n8` | 8 | 1 and 10 | — | — | — | stopped by us after 1 min: another long GPU job started |
@@ -123,33 +126,48 @@ What the numbers say:
 
 - **A run is launch- and sync-bound, not compute-bound.** Each run holds one CPU core at 96–100%, about
   1.8 GiB RSS and 0.4 GiB GPU memory, while the GPU is about half busy. The training step syncs with the GPU
-  many times (one `.item()` per parameter in `grad_norm`, eleven logged losses), so a step costs about 12 ms
+  many times (one `.item()` per parameter in `grad_norm`, eleven logged losses), so a step alone costs 12 ms
+  (k = 10) to 16 ms (k = 1)
   regardless of the small batch.
 - **Sharing the GPU without MPS costs throughput instead of adding it.** The k = 1 run slowed from the
   k = 10-like rate to 43 ms per step once two other processes shared the GPU, and four runs side by side ran at
   87 ms per step each (22 ms per step in aggregate, against 12 ms for one run alone). Most of that window was
   also shared with another GPU job, so these are not clean numbers, but neither shows any gain from parallel runs:
-  without MPS, the GPU time-slices between CUDA contexts. `run.sh` now has an opt-in private NVIDIA MPS server
-  (`./run.sh mps-start`, `MPS=1`; only our processes connect to it), which lets kernels of several runs share
-  the GPU; it is not measured yet (`scripts/timing.sh n1_k1 n4_mps n8_mps`, about 30 min on a free GPU).
-- RAM is not a constraint: 1.8 GiB per run, so 8 runs need about 15 GiB.
+  without MPS, the GPU time-slices between CUDA contexts. `run.sh` therefore has an opt-in private NVIDIA MPS
+  server (`./run.sh mps-start`, `MPS=1`; only our processes connect to it), which lets kernels of several runs
+  share the GPU.
+- **With MPS (measured on a free GPU, 3 Dec), 4 runs side by side stay close to the single-run speed; 8 do
+  not.** Four runs as MPS clients take 19–20 ms per step each, against 16.4 ms for k = 1 and 11.9 ms for k = 10
+  alone: a k = 1 run is 17 % slower, a k = 10 run 66 % slower, and the GPU does 3.4 times the work of one
+  run (0.71 against 0.21 runs per hour, GPU 90 % busy). Eight runs take 34 ms per step each, twice the single
+  k = 1 run, with the GPU 96 % busy: it is saturated, and eight runs finish only 17 % more runs per hour than
+  four (0.83 against 0.71).
+- RAM and CPU are not constraints: 1.8 GiB and one core per run, so 8 runs need about 15 GiB and 8 of the 20
+  cores.
 
-Projected wall time, assuming k = 1 alone runs like k = 10 alone (same network and batch; fewer physics
-steps per agent step but a 10 s instead of 2 s validation, so about 3.6 h):
+Projected wall time from the measured per-run times, groups run one after the other, P runs side by side
+(a group of 10 at P = 8 is a wave of 8 at 9.7 h, then 2 runs at about single-run speed). The per-run times
+are upper bounds (see above). The 70 tests (50 episodes each) come on top; a 20-episode validation takes
+10 s for k = 1, so they should take well under 1 h.
 
 | Plan | Group A (10 runs) | Group B (10 runs) | Group C (15 runs) | All 35 |
 |---|---|---|---|---|
-| Local GPU, one run at a time, GPU otherwise free | ~35 h | ~36 h | ~54 h | **~125 h (5.2 days)** |
-| Local GPU, one at a time, sharing it with another GPU job (43 ms per step measured) | ~5 days | ~5 days | ~8 days | ~18 days |
-| Local GPU with MPS, if 4 runs side by side keep the single-run speed (not measured) | ~10 h | ~10 h | ~15 h | ~1.5 days |
-| 8-GPU node, one run per GPU, if one run per GPU takes ~3.5 h (not measured on x86) | ~7 h (2 waves) | — | — | ~18 h (5 waves) |
-| 8-GPU node with MPS, 4–5 runs per GPU (not measured) | — | — | — | ~4–5 h (1 wave) |
+| Local GPU, one run at a time (4.8 h for k = 1, 3.4 h for k = 10) | ~41 h | ~48 h | ~72 h | ~161 h (6.7 days) |
+| Local GPU, MPS, 4 side by side (5.6 h per run) | ~16 h | ~16 h | ~22 h | ~54 h (2.3 days) |
+| Local GPU, MPS, 8 side by side (9.7 h per run) | ~15 h | ~15 h | ~19 h | **~49 h (2 days)** |
+| Local GPU, MPS, a whole group at once (10, 10, 15 runs; not measured: assumes the 8-run throughput, 0.83 runs per hour; 15 runs use 15 of 20 cores) | ~12 h | ~12 h | ~18 h | ~42 h |
+| 8-GPU node, one run per GPU, no MPS, if a run there is as fast as here (not measured) | ~10 h (2 waves) | — | — | ~24 h (5 waves) |
+| 8-GPU node, MPS, 4–5 runs per GPU, if a GPU there does what this one does (not measured) | — | — | — | ~6–7 h (1 wave) |
+
+All local plans assume the GPU stays otherwise free: another GPU job on it time-slices against our MPS server
+and slows both.
 
 `./run.sh queue -j N --gpus 0,1,...,7 $(./run.sh runs A B C)` starts any subset of runs with GPUs assigned
 round-robin (or per run as `K:GAMMA:ZDIM:SEED@GPU`), as `systemd-run` units or, where systemd is not available,
 background jobs (`LAUNCH=bg`). No paid compute has been used.
 
-**Decision (user):** run the sweep on a rented 8-GPU node rather than on the shared local GPU.
+**Decisions (user):** first, run the sweep on a rented 8-GPU node; then (2 Dec) put the node on hold until the
+MPS timing on the free local GPU was done (3 Dec, above). Which plan runs the sweep is open.
 
 ### Running on a rented multi-GPU node
 
