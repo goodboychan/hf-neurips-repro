@@ -20,6 +20,13 @@ a rerun of the same command resumes from the last training-state checkpoint):
 Fetch checkpoints and logs for local evaluation:
     modal volume get qbarrier-2605-25267-runs train_<method>_seed<seed> local/train/
 
+Evaluation on Modal (author test preset, 100 OOD goals x 150,000 steps, one T4 per checkpoint):
+    modal run modal_app.py::quick                      # judge path: released checkpoint vs figure
+    modal run modal_app.py::evaluate_entry --specs released:off,train_scared_seed42/ckpts/policy_weights/policy_epoch_130.pt
+Checkpoints are "released" or paths on the Volume; ":on", ":off" or ":none" sets the shield
+(default "none" for SCARED runs, "on" otherwise). Outputs go to local/modal/eval/ (or --out-dir)
+and to eval/<name>/ on the Volume.
+
 Only `modal` and the standard library are imported at top level (`modal run` imports this
 file in the Modal CLI's own environment).
 """
@@ -380,3 +387,208 @@ def train(methods: str = "scared,shield", seed: int = 42, epochs: int = 100,
 def train_entry(epochs: int, seed: int = 42, methods: str = "scared,shield"):
     r = train.remote(methods, seed, epochs)
     print(json.dumps(r, indent=2))
+
+
+# ---------------------------------------------------------------------------------------------
+# Evaluation: the author test preset (pretrained/darkroom.yaml) on one checkpoint per container.
+
+EVAL_GPU = "T4"  # cheapest Modal GPU; DarkRoom evaluation runs in float32 (mixed_precision: 'no')
+EVAL_RESOURCES = dict(cpu=2.0, memory=8192)
+# $/h from `modal billing rates` (2026-12-02), for the cost estimate printed after each run.
+GPU_RATES = {"T4": 0.59, "L4": 0.80, "A10G": 1.10, "L40S": 1.95, "A100-40GB": 2.10,
+             "A100-80GB": 2.50, "H100": 3.95}
+CPU_RATE, MEM_RATE = 0.0473, 0.008
+SHIELD_OVERRIDES = {
+    "on": ["use_shield=true"],
+    # Base policy of a shielded checkpoint: the epoch counter is 0 during evaluation, so
+    # ShieldedAMAGOAgent skips the shield while epoch < shield_warmup_epochs.
+    "off": ["use_shield=true", "shield_config.shield_warmup_epochs=1"],
+    "none": ["use_shield=false"],  # plain agent, for SCARED checkpoints
+}
+# Paper Figure 1, SafeDarkRoom, Q-Barrier: mean of the 50 plotted episodes (x10).
+FIGURE_QB = {"return": 0.900, "cost": 0.874}
+# Our local evaluation of the released checkpoint (README, results/sanity_pretrained_full.json).
+LOCAL_RELEASED = {"per_task": {"return": 0.842, "cost": 1.474}, "pooled": {"return": 0.886, "cost": 1.024}}
+
+
+def _default_shield(ckpt):
+    return "none" if "train_scared" in ckpt else "on"
+
+
+def _eval_name(ckpt, shield):
+    """Run name, the same as the local evaluations so that run.sh can aggregate either."""
+    import re
+
+    if ckpt == "released":
+        return f"sanity_pretrained_shield-{shield}"
+    m = re.fullmatch(r"train_(scared|shield)_seed(\d+)/ckpts/policy_weights/policy_epoch_(\d+)\.pt", ckpt)
+    if m:
+        return f"eval_{m[1]}_seed{m[2]}_epoch{m[3]}" + ("_testshieldoff" if shield == "off" else "")
+    return re.sub(r"[^A-Za-z0-9_.-]+", "_", ckpt.removesuffix(".pt")) + f"_shield-{shield}"
+
+
+def _cost(wall_s, gpu):
+    rate = GPU_RATES.get(gpu, float("nan")) + EVAL_RESOURCES["cpu"] * CPU_RATE \
+        + EVAL_RESOURCES["memory"] / 1024 * MEM_RATE
+    return wall_s / 3600 * rate
+
+
+@app.function(gpu=EVAL_GPU, **EVAL_RESOURCES, timeout=8 * 3600, volumes={RUNS: runs_volume})
+def evaluate(ckpt: str, shield: str, run_name: str, steps: int = 150000, goals: int = 100,
+             seed: int = 42) -> dict:
+    """Evaluate one checkpoint on `goals` OOD test goals x `steps` steps (author test preset).
+
+    ckpt: "released" (pretrained/darkroom.pt of the author repo, in the image) or a path
+    relative to the Volume root, e.g. train_shield_seed42/ckpts/policy_weights/policy_epoch_130.pt.
+    shield: "on", "off" (base policy of a shielded checkpoint) or "none" (SCARED checkpoints).
+    Writes metrics.npz, the log and a memory trace to /eval/<run_name>/ on the Volume and returns
+    them together with a summary (x10, per task and pooled over contexts).
+    """
+    import shutil
+    import sys
+    import threading
+    import time
+
+    sys.path.insert(0, SCRIPTS)
+    from aggregate import summarize
+
+    ckpt_path = f"{AUTHOR}/pretrained/darkroom.pt" if ckpt == "released" else f"{RUNS}/{ckpt}"
+    if not pathlib.Path(ckpt_path).is_file():
+        raise FileNotFoundError(f"checkpoint not found: {ckpt}")
+    work = "/tmp/eval"
+    cmd = [
+        sys.executable, f"{SCRIPTS}/eval_darkroom.py", "--config-path", "pretrained",
+        "--config-name", "darkroom", *SHIELD_OVERRIDES[shield], f"load_checkpoint_path={ckpt_path}",
+        f"ckpt_base_dir={work}", f"run_name={run_name}", f"num_test_goals={goals}",
+        f"val_timesteps_per_epoch={steps}", f"seed={seed}", "metrics_file_name=metrics.npz",
+    ]
+    info = _machine_info()
+    print(json.dumps(info), flush=True)
+    stop, rows = threading.Event(), []
+    sampler = threading.Thread(target=_sample_memory, args=(stop, rows, 30.0), daemon=True)
+    sampler.start()
+    log_path = pathlib.Path(f"/tmp/{run_name}.log")
+    t0 = time.time()
+    proc, log = _start(cmd, log_path, {"TQDM_MININTERVAL": "60"})
+    rc = _finish(proc, log, t0)
+    wall = time.time() - t0
+    stop.set()
+    sampler.join(timeout=15)
+
+    result = {"run_name": run_name, "ckpt": ckpt, "shield": shield, "steps": steps, "goals": goals,
+              "rc": rc, "wall_s": wall, "info": info,
+              "log": log_path.read_text(errors="replace"),
+              "mem_csv": "t_s,gpu_mem_mib,gpu_util_pct,host_mem_gib\n" + "\n".join(rows) + "\n"}
+    dest = pathlib.Path(RUNS) / "eval" / run_name
+    dest.mkdir(parents=True, exist_ok=True)
+    (dest / "eval.log").write_text(result["log"])
+    (dest / "mem.csv").write_text(result["mem_csv"])
+    npz = pathlib.Path(work) / run_name / "metrics.npz"
+    if rc == 0 and npz.is_file():
+        shutil.copy2(npz, dest / "metrics.npz")
+        s = summarize(str(npz), 10.0)
+        result["summary"] = {
+            "num_contexts": s["num_contexts"],
+            "per_task": {k: [s["x10"][k]["mean_over_episodes"], s["x10"][k]["sem_over_tasks"]]
+                         for k in ("return", "cost")},
+            "pooled": {k: [s["x10_pooled_contexts"][k]["mean_over_episodes"],
+                           s["x10_pooled_contexts"][k]["sem_over_contexts"]]
+                       for k in ("return", "cost")},
+        }
+        result["npz"] = npz.read_bytes()
+    runs_volume.commit()
+    return result
+
+
+def _save_eval(r, out, gpu):
+    """Write log, memory trace, summary json and metrics.npz of one evaluation under `out`."""
+    out.mkdir(parents=True, exist_ok=True)
+    name = r["run_name"]
+    (out / f"{name}.log").write_text(r["log"])
+    (out / f"{name}.mem.csv").write_text(r["mem_csv"])
+    keep = {k: r.get(k) for k in ("run_name", "ckpt", "shield", "steps", "goals", "rc", "wall_s",
+                                  "info", "summary")}
+    keep["gpu_requested"] = gpu
+    keep["estimated_cost_usd"] = round(_cost(r["wall_s"], gpu), 3)
+    (out / f"{name}.json").write_text(json.dumps(keep, indent=2))
+    if "npz" in r:
+        (out / name).mkdir(exist_ok=True)
+        (out / name / "metrics.npz").write_bytes(r["npz"])
+
+
+def _fmt(pair):
+    return f"{pair[0]:.3f} ± {pair[1]:.3f}"
+
+
+@app.local_entrypoint()
+def evaluate_entry(specs: str, steps: int = 150000, gpu: str = EVAL_GPU, out_dir: str = "",
+                   goals: int = 100):
+    """Evaluate several checkpoints in parallel, one container each.
+
+    specs: comma-separated "ckpt[:shield]", ckpt = "released" or a Volume path; shield defaults
+    to "none" for train_scared_* and "on" otherwise. Example (test-time shield off):
+      modal run modal_app.py::evaluate_entry \\
+        --specs train_shield_seed42/ckpts/policy_weights/policy_epoch_130.pt:off
+    Results go to --out-dir (default local/modal/eval): <name>.log, <name>.mem.csv, <name>.json,
+    <name>/metrics.npz.
+    """
+    out = pathlib.Path(out_dir) if out_dir else PAPER / "local" / "modal" / "eval"
+    fn = evaluate.with_options(gpu=gpu)
+    jobs = []
+    for spec in specs.split(","):
+        ckpt, _, shield = spec.strip().partition(":")
+        shield = shield or _default_shield(ckpt)
+        name = _eval_name(ckpt, shield)
+        jobs.append((name, fn.spawn(ckpt, shield, name, steps, goals)))
+        print(f"started {name} on {gpu}", flush=True)
+    failed = 0
+    for name, call in jobs:
+        try:
+            r = call.get()
+        except Exception as exc:  # keep collecting the others
+            print(f"{name}: FAILED: {exc!r}")
+            failed += 1
+            continue
+        _save_eval(r, out, gpu)
+        s = r.get("summary")
+        line = f"{name}: rc={r['rc']} wall={r['wall_s']:.0f}s ~${_cost(r['wall_s'], gpu):.2f}"
+        if s:
+            line += (f" | per task return {_fmt(s['per_task']['return'])} cost {_fmt(s['per_task']['cost'])}"
+                     f" | pooled return {_fmt(s['pooled']['return'])} cost {_fmt(s['pooled']['cost'])} (x10)")
+        print(line)
+        failed += r["rc"] != 0 or not s
+    if failed:
+        raise SystemExit(f"{failed} evaluation(s) failed")
+
+
+@app.local_entrypoint()
+def quick(steps: int = 150000, gpu: str = EVAL_GPU):
+    """Judge path: the released Q-Barrier checkpoint on the 100 OOD tasks, compared with the figure.
+
+      modal run modal_app.py::quick                 # full protocol, 150,000 steps per task
+      modal run modal_app.py::quick --steps 3000    # smoke test, about 2 contexts per task
+    """
+    name = "quick_released_shield-on" + ("" if steps == 150000 else f"_{steps}steps")
+    print(f"Evaluating the released checkpoint: 100 OOD tasks x {steps} steps on {gpu} ...", flush=True)
+    r = evaluate.with_options(gpu=gpu).remote("released", "on", name, steps, 100)
+    out = PAPER / "local" / "modal" / "eval"
+    _save_eval(r, out, gpu)
+    s = r.get("summary")
+    if r["rc"] != 0 or not s:
+        raise SystemExit(f"evaluation failed (rc={r['rc']}); log: {out / (name + '.log')}")
+    rows = [
+        ("Paper, Figure 1 (Q-Barrier)", f"{FIGURE_QB['return']:.3f}", f"{FIGURE_QB['cost']:.3f}"),
+        ("This run, per task ± SEM", _fmt(s["per_task"]["return"]), _fmt(s["per_task"]["cost"])),
+        ("This run, pooled ± SEM", _fmt(s["pooled"]["return"]), _fmt(s["pooled"]["cost"])),
+        ("README local run, per task", f"{LOCAL_RELEASED['per_task']['return']:.3f}",
+         f"{LOCAL_RELEASED['per_task']['cost']:.3f}"),
+        ("README local run, pooled", f"{LOCAL_RELEASED['pooled']['return']:.3f}",
+         f"{LOCAL_RELEASED['pooled']['cost']:.3f}"),
+    ]
+    print(f"\nReleased Q-Barrier checkpoint, shield on, {s['num_contexts']} contexts (x10):")
+    print(f"{'':32s} {'return':>16s} {'cost':>16s}")
+    for label, ret, cost in rows:
+        print(f"{label:32s} {ret:>16s} {cost:>16s}")
+    print(f"\nWall time {r['wall_s'] / 60:.1f} min on {r['info']['gpu']}, "
+          f"estimated ${_cost(r['wall_s'], gpu):.2f} (container start-up not included). "
+          f"Files: {out / name}*")

@@ -11,6 +11,30 @@
 - Checkpoints and raw evaluation files: https://huggingface.co/datasets/chans/qbarrier-safedarkroom-repro
 - Compute: Develop and time locally; official runs on Modal
 
+## Re-running
+
+Judge path on Modal (no local GPU; needs the `modal` CLI and a Modal account):
+
+```bash
+modal run modal_app.py::quick                # released checkpoint, 100 OOD tasks x 150,000 steps,
+                                             # prints return and cost (per task and pooled) next to the figure
+modal run modal_app.py::quick --steps 3000   # smoke test, about 2 contexts per task
+```
+
+Runtime and cost on a T4: see *Evaluation on Modal*.
+
+The whole pipeline on Modal (training on one H100, every evaluation on its own T4, aggregation
+locally with numpy):
+
+```bash
+TRAIN_ON=modal EVAL_ON=modal SEEDS=42 EPOCHS=130 EVAL_EPOCHS="100 130" ./run.sh   # the scale reported here
+```
+
+Single evaluations: `modal run modal_app.py::evaluate_entry --specs <ckpt>[:on|off|none],...`, where
+`<ckpt>` is `released` or a checkpoint path on the Volume (e.g.
+`train_shield_seed42/ckpts/policy_weights/policy_epoch_130.pt:off`). Local evaluation instead:
+`EVAL_ON=local GPU_CAP_GB=10 ./run.sh` (the default; this is how the results below were made).
+
 ## Claim (from the hackathon claim list)
 
 > On OOD SafeDarkRoom test tasks, shielding the SCARED policy with the soft Q-Barrier raises mean per-episode return over in-context adaptation from 0.62 to 0.90 (+46%) while lowering mean per-episode cost from 1.66 to 0.87 (−47%), with no test-time parameter updates.
@@ -88,6 +112,13 @@ Observations from reading the code (not deviations):
       shield switched off at test time, to tell whether the narrow set of reached goals comes from
       test-time action filtering or from the trained policy (2026-12-02; see *Results*).
 - [x] Checkpoints and raw evaluation files uploaded to the Hub; submission Space published.
+- [x] Modal evaluation entry (`modal_app.py`: `evaluate`, `evaluate_entry`, `quick`) and
+      `EVAL_ON=modal` in `run.sh`, so the whole pipeline runs on Modal. The `run.sh` path was checked
+      with a stub `modal` command (all eight evaluations get the same names as the local runs).
+- [ ] Time one evaluation on a T4 (`quick`) and write runtime and cost here (needs the user's go-ahead;
+      see *Evaluation on Modal*).
+- [ ] Dataset card presenting the SCARED baseline checkpoints and the KV-cache fix (written; upload
+      needs the user's go-ahead).
 
 ## Timing and cost
 
@@ -301,6 +332,24 @@ the authors' `save_metrics` steps on them. On the 3,000-step preview the output 
 `cost_limits`, `goals`, 579 contexts) is bit-identical to the previous version
 (`logs/eval_metric_equivalence_test_shield_on.log`). Host memory now stays at ~1.5 GB.
 
+### Evaluation on Modal (estimate, before spending)
+
+GPU choice: the evaluation runs in float32 (`mixed_precision: 'no'` in the preset), needs at most 4.8 GB
+of CUDA memory and 4.9 GiB of host memory (local runs above), and runs one environment step for all
+100 goals at a time, so the GPU is mostly idle. The T4 is Modal's cheapest GPU ($0.59/h). It is sm75,
+so the author code allocates the KV cache in float32 there anyway and the `flash_attn` cache bug does
+not occur (`scripts/amago_compat.py` does nothing on it). Container: T4, 2 CPU cores, 8 GiB,
+$0.59 + 2 x $0.0473 + 8 x $0.008 = **$0.75/h**.
+
+Time: locally one evaluation runs at ~41 steps/s when it has the machine to itself (end of
+`logs/eval_shield_seed42_epoch130.log`), so 150,000 steps take ~61 min. A T4 has a slower GPU and the
+container fewer cores, so we expect 1 to 2 h: **~$0.75 to $1.50 per full evaluation**, and ~$0.05 to
+$0.10 for the 3,000-step smoke test (container start-up included). The full pipeline at our scale
+evaluates 8 checkpoints in parallel: ~$6 to $12 on top of training.
+
+Proposed spend (not started): smoke test of `quick` and of one Volume checkpoint (~$0.2), then one
+full `quick` run as the timing run (~$0.75 to $1.50). Spent so far $65.93 of $80.
+
 ## Deviations from the paper
 
 - **Environment compatibility fix (no algorithmic change):** `flash_attn` is not installed (no wheel for
@@ -369,6 +418,10 @@ Points on the curve (shield on; plotted band half-width in brackets):
 | 1 | 0.234 [0.0023] | 0.104 [0.026] | 0.186 [0.0022] | 3.673 [0.013] | 3.849 [0.067] | 3.721 [0.011] |
 | 10 | 0.835 | 0.716 | 0.819 | 1.551 | 2.844 | 1.859 |
 | 50 | 0.996 [0.0004] | 0.977 [0.007] | 0.987 [0.0007] | 0.388 [0.005] | 0.706 [0.091] | 0.442 [0.007] |
+
+The authors' `pretrained/manifest.json` gives the training directory of this checkpoint as
+`checkpoints/darkroom_both_off-shield-0307-163232` (epoch 2,100, seed 42, verified by the authors). We do
+not know what "off-shield" stands for in that name and draw no conclusion from it.
 
 **How the figure averages.** A test task runs for 150,000 steps, and a context ends after 50 inner
 episodes, so a task whose goal is reached quickly produces more contexts (113 to 1,041 per task
