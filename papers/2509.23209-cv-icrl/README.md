@@ -336,6 +336,7 @@ as expected for a 20-batch model. The fix leaves `results/seed0/summary.json` by
   (Space page `hub/index.html`, dataset card `hub/dataset_card.md`) and fails if a private string remains
 - Agent trace: [chans/neurips26-repro-traces · 6fd7de92.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/6fd7de92.jsonl) (the full Claude Code
   session, tool calls included; home path, username, machine name and account metadata removed)
+- Agent trace of the award entries (model repo and explainer Space): [chans/neurips26-repro-traces · dd6129c0.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/dd6129c0.jsonl)
 - HF Space: https://huggingface.co/spaces/chans/neurips26-repro-2509.23209
 - Open checkpoints (model repo, CC BY 4.0): [chans/cvicrl-minigrid-seed0](https://huggingface.co/chans/cvicrl-minigrid-seed0),
   the two epoch-15 checkpoints (same SHA-256 as in the dataset) with a model card generated from the result files

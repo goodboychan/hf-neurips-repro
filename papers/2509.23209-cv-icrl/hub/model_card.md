@@ -32,6 +32,7 @@ give returns close to the paper's Table 11 under all three value-token arms (bel
 - Explainer for a general audience: https://huggingface.co/spaces/__EXPLAINER__
 - The same checkpoints with every evaluation trace: [datasets/__DATASET__](https://huggingface.co/datasets/__DATASET__)
 - Code, run script and logs: [GitHub, papers/2509.23209-cv-icrl](__GITHUB__)
+- Agent trace of the Claude Code session that built this model repo and the explainer: [chans/neurips26-repro-traces · dd6129c0.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/dd6129c0.jsonl)
 
 ## What the model does
 
