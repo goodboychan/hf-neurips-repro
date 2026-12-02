@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# The authors' launcher (scripts/run_experiments.sh) runs `python main.py ...` from PATH.
+# run.sh puts this directory first on PATH, so that call runs the pinned venv's Python through
+# tools/gpu_cap.py (a hard CUDA memory cap per process; the local GPU shares memory with the CPU).
+# FB_EXTRA_ARGS appends Hydra overrides (e.g. hydra.run.dir, saved_models_dir) without editing
+# author code.
+set -euo pipefail
+: "${FB_VENV_PYTHON:?set by run.sh}" "${FB_GPU_CAP_TOOL:?set by run.sh}"
+# shellcheck disable=SC2086  # FB_EXTRA_ARGS is a space-separated list of key=value overrides
+exec "$FB_VENV_PYTHON" "$FB_GPU_CAP_TOOL" --gb "${FB_GPU_CAP_GB:-6}" "$@" ${FB_EXTRA_ARGS:-}
