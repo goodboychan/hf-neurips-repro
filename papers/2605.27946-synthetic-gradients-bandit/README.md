@@ -134,6 +134,85 @@ Per-sample gradient-estimation MSE (x10^-3):
 - The tables were recomputed from the per-run `evaluations.csv` files in the results dataset, independently of
   the agent's `aggregate.py`. All values match, except one last-digit rounding difference (sg_fresh5 lr 1e-3, step 1000 MSE: 36946.0 vs 36946.1).
 
+## Modal rerun and 40 seeds (agent: Claude Code)
+
+Second follow-up, task in [`modal_task.md`](modal_task.md). The earlier results above are kept as they were.
+
+### Setup
+
+- [`modal_app.py`](modal_app.py): one Modal function call runs the authors' `ablations/mse/train.py` once, with the
+  exact arguments of their `sweep_sg_lr.sh`, in its own container. Image: Python 3.12, torch 2.5.1+cu121,
+  torchvision 0.20.1+cu121, the pins in [`env/requirements.txt`](env/requirements.txt) (scipy from
+  [`env/requirements-analysis.txt`](env/requirements-analysis.txt) for the analysis only), the author repo at
+  `fb5c6e6`, and MNIST downloaded at image build time. Output directories go to the Modal Volume
+  `sgprop-2605-27946-runs` in the authors' layout (`<sweep>/<variant>/seed_<s>/sg_lr_<lr>/`), with a
+  `manifest.jsonl` in the authors' format, so `summarize_sweep.py` and [`aggregate.py`](aggregate.py) run on it
+  unchanged. Every run keeps its `run.log` and a `run_meta.json` (command, wall time, hardware, exit status).
+  No automatic retries; a failed or timed-out run is logged and reported, and a rerun of the same entry point
+  skips complete runs and keeps earlier logs as `run.log.attempt<k>`.
+- Entry points: `probe`, `table4` (48 runs, seeds 0-2), `seeds` (backprop and sg_same at the five SG learning
+  rates), `aggregate` (author summarizer, `aggregate.py`, [`compare_hf.py`](compare_hf.py),
+  [`analysis_seeds.py`](analysis_seeds.py); outputs to `results/modal/`), and `quick` (the falsification check).
+- Local timing: [`local_timing.sh`](local_timing.sh) in a CPU-only venv (torch 2.5.1 CPU wheel; the cu121 wheels
+  do not exist for aarch64). Logs in [`logs/local_timing/`](logs/local_timing/).
+
+### Analysis plan for the 40 seeds (fixed before run B)
+
+Written and committed, with [`analysis_seeds.py`](analysis_seeds.py), before any seed 3-39 run was started.
+Settings: backprop and sg_same at all five SG learning rates, seeds 0-39, the sweep's arguments unchanged, all
+runs on one hardware type. Reward and MSE as in the authors' summarizer (step 200-1000 checkpoints).
+
+1. For each SG lr and each step 200-1000: mean reward ± SEM over 40 seeds, and the paired gap (sg_same minus
+   backprop, same seed) with a 95% t-interval and a percentile bootstrap interval (10,000 resamples of seeds).
+2. **Primary test**, chosen to favour the claim: select the SG lr on seeds 0-9 with the author summarizer's rule
+   (best mean reward at step 1000), then estimate the gap on seeds 10-39 only, with two-sided 95% t-intervals,
+   one per step (no correction for the four steps; the bootstrap interval is reported next to it).
+   - Upper bound below the paper's gap (+0.109, +0.111, +0.094, +0.081 at steps 400-1000) at every step: the
+     paper's advantage is excluded; the falsification stands and is stronger than before.
+   - Lower bound above 0 at every step 400-1000: sgprop does help; the verdict changes. If the paper's gap is
+     also excluded, the README says that sgprop helps but by less than reported.
+   - Otherwise: the interval is reported as is ("a smaller advantage cannot be ruled out").
+3. Explanation of the problem: all 9,880 3-seed subsets of the 40 seeds (same seeds for both methods, as in the
+   authors' sweep). How often a subset shows sgprop ahead of backprop by more than the combined SEMs at every
+   step 400-1000, at the selected lr and with the lr picked on the same 3 seeds (the authors' pipeline); how
+   the 3-seed SEMs compare with the paper's; and where the paper's backprop and sgprop rows fall within the
+   range of 3-seed subset means.
+4. Gradient-estimation MSE: the same 40-seed table (the part of the claim that replicates).
+
+### Local timing and cost projection
+
+Local runs (aarch64 CPU, torch 2.5.1 CPU wheel, seed 0, sweep arguments, one process per run):
+
+| run | 1 thread | 2 threads | HF T4, 8 runs sharing 4 vCPU |
+|---|---|---|---|
+| backprop | 150 s | 110 s | 174 s |
+| sg_same (lr 3e-5) | 473 s | 321 s | 705 s |
+| sg_fresh5 (lr 1e-5) | not timed | not timed | 1,069 s |
+| sg_fresh10 (lr 1e-5) | about 1,900 s | not timed | 1,648 s |
+
+- One and two threads give the same rewards and MSEs to 5 decimals; only the last bits differ.
+- The local CPU run of backprop seed 0 gives the same reward at every checkpoint (to 4 decimals) as the CPU run
+  of another entrant (`ayodejiades/neurips2026-repro-2605.27946`, Apple silicon). Context sampling uses the
+  CPU generator, but actions and reward noise use the device generator, so GPU and CPU runs of the same seed
+  follow different trajectories. Every run in a comparison must therefore use one device type.
+
+Modal list prices (December 2026): T4 $0.000150/s, CPU $0.0000131 per physical core per second (2 vCPU),
+memory $0.00000222 per GiB per second. Containers: T4 with 1 core and 3 GiB ($0.61/h); CPU with 0.5 core
+(1 vCPU), 1 thread and 1.5 GiB ($0.036/h).
+
+| step | runs | assumption | projected cost |
+|---|---|---|---|
+| probe | 4 on T4, 4 on CPU (1 thread), 2 on CPU (2 threads) | T4 runs as slow as the shared HF runs | $0.50 |
+| run A: Table 4 on T4 | 48 (seeds 0-2) | 0.5x to 1x the shared HF run times | $4.40 to $8.80 |
+| run B: 40 seeds on CPU | 240 (seeds 0-39, six settings) | 1x to 1.5x the local 1-thread times | $1.00 to $1.50 |
+| run B on T4 instead (for comparison) | 222 (seeds 3-39) | 0.5x to 1x the shared HF run times | $11.60 to $23.20 |
+| quick (CPU) | 20 | as run B | $0.10 |
+| total (probe, A, B on CPU, quick) | | plus about 10% for container start-up | $6.60 to $12.00 |
+
+Run B goes on CPU: it costs about a tenth of the T4 option, which alone could exceed the $20 budget. Seeds
+0-2 of the six run B settings are rerun on CPU, so that all 40 seeds of the comparison share one device type;
+run A stays on T4 for parity with the HF runs.
+
 ## Verdict
 
 **Falsified** (the reward part). With the authors' own Table 4 sweep script at the pinned commit, same-batch
