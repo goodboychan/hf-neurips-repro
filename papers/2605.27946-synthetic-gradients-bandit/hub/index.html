@@ -58,8 +58,9 @@ lower at step 1000 (21.0 ± 0.73 vs. 380 ± 15, ×10^-3).” (3 seeds)</p>
 <p><b>What we find.</b> Over 40 seeds of the official code at the Table 4 settings, same-batch sgprop at the best SG
 learning rate is ahead of backprop by about 0.03 at steps 200–400 and level with it at steps 600–1000; the paper's gaps
 (+0.08 to +0.11 at steps 400–1000) lie above every 95% upper bound of a test fixed before the runs. Seed choice does not
-explain the difference: none of the 9,880 three-seed subsets of the 40 seeds gives a gap as large as the paper's at every
-step 400–1000, and the paper's error bars are 1.2–4.6× smaller than the median three-seed SEM of this code. Neither the SG
+explain the difference: at one step alone the paper's gap lies inside the spread of three-seed subsets (gray in the figure),
+but <b>no three-seed subset of the 40 seeds reaches it at all four steps 400–1000 together (0 of 9,880)</b>, and the paper's
+error bars are 1.2–4.6× smaller than the median three-seed SEM of this code. Neither the SG
 learning rate, the entropy coefficient nor the device explains it, and we found no bug in the code that would. The kind of
 problem: the paper's Table 4 does not match what its released code produces at the stated settings, and our runs do not
 show where the paper's numbers came from.</p>
@@ -67,17 +68,20 @@ show where the paper's numbers came from.</p>
 <p><b>Re-run</b> (details in <a href="#rerun">Re-run on Modal</a>):</p>
 <p>a. <code>python scripts/recompute_from_csv.py</code>: no Modal, CPU, about a second; recomputes the tables and the figure from
 the committed CSV files and ends with <code>9 of 9 outputs match the committed files</code>.</p>
-<p>b. <code>bash falsify.sh</code>: Modal, 20 CPU containers, 8 min 29 s, $0.13 at list price; prints the gap table of seeds 0–9 and
+<p>b. <code>bash falsify.sh</code>: Modal, 20 CPU containers, about 9 min, $0.13 at list price ($0.22 billed for the client
+1.7.0 rerun); prints the gap table of seeds 0–9 and
 <code>Claim's rule (higher at every step 400-1000): does not hold</code>.</p>
 <p>c. <code>modal run modal_app.py::table4</code>, <code>::seeds</code>, <code>::aggregate</code>: the full reproduction, about 17 min wall
-time; all Modal work for this paper cost $5.34.</p>
+time; the whole Modal follow-up cost $5.34.</p>
 </div>
 </div>
 <div>
 <figure>
 <a href="results/figures/gap_vs_paper.svg"><img src="results/figures/gap_vs_paper.svg" alt="Per training step 200 to 1000: the paper's reward gap (sgprop minus backprop) as orange diamonds, our gap on the held-out seeds 10-39 as blue dots with 95% t-intervals, and the gap of all 9,880 three-seed subsets of seeds 0-39 as gray violins. At steps 400-1000 the paper's gap is above our intervals and near the top of the subset distribution."></a>
 <figcaption>Orange: the paper's gap. Blue: our gap on the held-out seeds 10–39 with its 95% t-interval. Gray: the gap of every
-three-seed subset of seeds 0–39 at the same SG lr (9,880 subsets). Drawn by
+three-seed subset of seeds 0–39 at the same SG lr (9,880 subsets), one step at a time. At a single step 400–1000 the paper's
+gap sits inside this spread (1–5% of subsets reach it), so the overlap of one violin is not “within noise”: <b>no subset
+reaches the paper's gap at all four steps 400–1000 together (0 of 9,880)</b>. Drawn by
 <a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/scripts/plot_gap.py">scripts/plot_gap.py</a> from
 <a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/tree/main/results/modal/seeds_cpu2/analysis">results/modal/seeds_cpu2/analysis/</a>; values in
 <a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/results/figures/gap_vs_paper.csv">results/figures/gap_vs_paper.csv</a>; key numbers in the table below.</figcaption>
@@ -114,7 +118,7 @@ every output with the committed file and ends with <code>9 of 9 outputs match th
 <h3>b. <code>bash falsify.sh</code>: the short Modal check</h3>
 <p>20 CPU containers (1 core, 2 threads each): backprop and sg_same at SG lr 3e-5, seeds 0–9, then the gap table and the
 claim's own check. Measured: 8 min 29 s and $0.13 at list price for the run time (client 1.6.4, 2026-12-02);
-with client 1.7.0 (2026-12-02, 16:29 UTC): 8 min 54 s for the whole script, 507 s for the runs, and $0.13 at list price for the run time. It prints (<a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/results/modal/quick_cpu2_report.md">results/modal/quick_cpu2_report.md</a>):</p>
+with client 1.7.0 (2026-12-02, 16:29 UTC): 8 min 54 s for the whole script, 507 s for the runs, and $0.13 at list price for the run time, billed $0.22 (CPU $0.16, memory $0.06). It prints (<a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/results/modal/quick_cpu2_report.md">results/modal/quick_cpu2_report.md</a>):</p>
 <table>
 <tr><th>step</th><th>backprop</th><th>sg_same lr 3e-5</th><th>gap</th><th>95% t-interval</th><th>paper gap</th></tr>
 <tr><td>400</td><td>0.294 ± 0.013</td><td>0.330 ± 0.014</td><td>+0.036</td><td>[−0.013, +0.085]</td><td>+0.109</td></tr>
@@ -136,9 +140,10 @@ modal run modal_app.py::aggregate   # author summarizer, Table 4 tables, HF pari
 <tr><td><code>seeds</code></td><td>240</td><td>CPU, 1 core, 2 threads</td><td>10 min</td><td>96,085 s</td><td>$2.12</td></tr>
 <tr><td><code>aggregate</code></td><td>1</td><td>CPU, 2 cores</td><td>about 2 min</td><td></td><td></td></tr>
 </table>
-<p>The two sweeps can run at the same time (about 17 min wall time in all). Billed cost of all Modal work for this paper on
+<p>The two sweeps can run at the same time (about 17 min wall time in all). Billed cost of the Modal follow-up on
 2026-12-02 (probe, both sweeps, <code>quick</code>, two aggregations): <b>$5.34</b> by <code>modal billing report</code> (T4 $1.36,
-CPU $2.94, memory $1.04); CPU was billed at about twice the requested core-seconds.</p>
+CPU $2.94, memory $1.04); CPU was billed at about twice the requested core-seconds. With the client 1.7.0 rerun of
+<code>falsify.sh</code> ($0.22), all Modal work for this paper cost $5.56.</p>
 
 <h2>Independent re-runs</h2>
 <ul>
@@ -259,7 +264,7 @@ choice does not explain it (no three-seed subset reproduces the gap), nor does t
 than three seeds of this code usually give. Our experiments do not show where the paper's numbers came from; we found no bug in the
 code that would explain them.</p>
 
-<p><b>Cost and hardware.</b> All Modal work for this paper (probe, both sweeps, quick check, aggregation) cost <b>$5.34</b> by <code>modal billing report</code> (T4 $1.36, CPU $2.94, memory $1.04), within a $20 budget. Run A: 48 T4 containers, 16 min wall time. Run B: 240 CPU containers on three clouds, 10 min wall time. The 20 runs of the quick check, rerun on other containers, agree with run B to within 1e-7 in reward.</p>
+<p><b>Cost and hardware.</b> The Modal follow-up (probe, both sweeps, quick check, aggregation) cost <b>$5.34</b> by <code>modal billing report</code> (T4 $1.36, CPU $2.94, memory $1.04), within a $20 budget. Run A: 48 T4 containers, 16 min wall time. Run B: 240 CPU containers on three clouds, 10 min wall time. The 20 runs of the quick check, rerun on other containers, agree with run B to within 1e-7 in reward.</p>
 
 <p class="note">Files: <a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/modal_app.py">modal_app.py</a> ·
 <a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/falsify.sh">falsify.sh</a> ·

@@ -13,9 +13,9 @@ code ([jackyzyb/sgprop](https://github.com/jackyzyb/sgprop) at `fb5c6e6`), rerun
 > **What we find.** Over 40 seeds of the official code at the Table 4 settings, same-batch sgprop at the best SG
 > learning rate is ahead of backprop by about 0.03 at steps 200-400 and level with it at steps 600-1000; the paper's
 > gaps (+0.08 to +0.11 at steps 400-1000) lie above every 95% upper bound of a test fixed before the runs. Seed choice
-> does not explain the difference: none of the 9,880 3-seed subsets of the 40 seeds gives a gap as large as the
-> paper's at every step 400-1000, and the paper's error bars are 1.2-4.6 times smaller than the median 3-seed SEM of
-> this code. Neither the SG learning rate, the entropy coefficient nor the device explains it, and we found no bug in
+> does not explain the difference: at one step alone the paper's gap lies inside the spread of 3-seed subsets (gray in
+> the figure), but no 3-seed subset of the 40 seeds reaches it at all four steps 400-1000 together (0 of 9,880), and
+> the paper's error bars are 1.2-4.6 times smaller than the median 3-seed SEM of this code. Neither the SG learning rate, the entropy coefficient nor the device explains it, and we found no bug in
 > the code that would. The kind of problem: the paper's Table 4 does not match what its released code produces at the
 > stated settings, and our runs do not show where the paper's numbers came from.
 
@@ -36,15 +36,17 @@ lower (paper: 380 ± 15 and 21.0 ± 0.73, about 18 times).
 
 - a. `python scripts/recompute_from_csv.py`: no Modal, about a second; recomputes the tables and the figure from the
   committed CSV files.
-- b. `bash falsify.sh`: Modal, 20 CPU containers, 8 min 29 s, $0.13 at list price; prints the gap table of seeds 0-9
-  and the claim's own check.
-- c. `modal run modal_app.py::table4`, `::seeds`, `::aggregate`: the full reproduction, about 17 min wall time (all
-  Modal work for this paper cost $5.34).
+- b. `bash falsify.sh`: Modal, 20 CPU containers, about 9 min, $0.13 at list price ($0.22 billed for the client 1.7.0
+  rerun); prints the gap table of seeds 0-9 and the claim's own check.
+- c. `modal run modal_app.py::table4`, `::seeds`, `::aggregate`: the full reproduction, about 17 min wall time (the
+  whole Modal follow-up cost $5.34).
 
 ![Per training step, the paper's reward gap (sgprop minus backprop) next to ours with its 95% interval, over the distribution of the gap in all 3-seed subsets](results/figures/gap_vs_paper.png)
 
 Orange: the paper's gap. Blue: our gap on the held-out seeds 10-39 with its 95% t-interval. Gray: the gap of every
-3-seed subset of seeds 0-39 at the same SG lr (9,880 subsets). Drawn by [`scripts/plot_gap.py`](scripts/plot_gap.py)
+3-seed subset of seeds 0-39 at the same SG lr (9,880 subsets), one step at a time. At a single step 400-1000 the
+paper's gap sits inside this spread (1-5% of subsets reach it), so the overlap of one violin is not "within noise": no
+subset reaches the paper's gap at all four steps 400-1000 together (0 of 9,880). Drawn by [`scripts/plot_gap.py`](scripts/plot_gap.py)
 from [`results/modal/seeds_cpu2/analysis/`](results/modal/seeds_cpu2/analysis/); values in
 [`results/figures/gap_vs_paper.csv`](results/figures/gap_vs_paper.csv).
 
@@ -69,7 +71,7 @@ last bit of a float, when run on an ARM CPU). Measured: 0.9 s on a local aarch64
 
 **b. `bash falsify.sh`: the short Modal check** (20 CPU containers, 1 core and 2 threads each): backprop and sg_same
 at SG lr 3e-5, seeds 0-9, then the gap table and the claim's own check. Measured: 8 min 29 s and $0.13 at list price
-for the run time (client 1.6.4, 2026-12-02); with client 1.7.0 (2026-12-02, 16:29 UTC): 8 min 54 s for the whole script, 507 s for the runs, and $0.13 at list price for the run time. It prints
+for the run time (client 1.6.4, 2026-12-02); with client 1.7.0 (2026-12-02, 16:29 UTC): 8 min 54 s for the whole script, 507 s for the runs, and $0.13 at list price for the run time, billed $0.22 (CPU $0.16, memory $0.06). It prints
 ([`results/modal/quick_cpu2_report.md`](results/modal/quick_cpu2_report.md)):
 
 | Step | backprop | sg_same lr 3e-5 | gap | 95% t-interval | paper gap |
@@ -98,9 +100,10 @@ modal run modal_app.py::aggregate   # needs both sweeps on the Volume
 | `seeds` | 240 | CPU, 1 core, 2 threads | 10 min | 96,085 s | $2.12 |
 | `aggregate` | 1 | CPU, 2 cores | about 2 min | | |
 
-The two sweeps can run at the same time (about 17 min wall time in all). Billed cost of all Modal work for this paper
-on 2026-12-02 (probe, both sweeps, `quick`, two aggregations): $5.34 by `modal billing report` (T4 $1.36, CPU $2.94,
-memory $1.04); CPU was billed at about twice the requested core-seconds (*Cost* below).
+The two sweeps can run at the same time (about 17 min wall time in all). Billed cost of the Modal follow-up on
+2026-12-02 (probe, both sweeps, `quick`, two aggregations): $5.34 by `modal billing report` (T4 $1.36, CPU $2.94,
+memory $1.04); CPU was billed at about twice the requested core-seconds (*Cost* below). With the client 1.7.0 rerun
+of `falsify.sh` ($0.22), all Modal work for this paper cost $5.56.
 
 ## Independent re-runs
 
@@ -139,7 +142,7 @@ memory $1.04); CPU was billed at about twice the requested core-seconds (*Cost* 
 - Claim card: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/papers#2605.27946
 - Authors: Yibo Jacky Zhang, Zeyu Tang, Sanmi Koyejo
 - Status: **done — falsified** (reward part; the gradient-MSE part replicates) (agents: ML Intern, then Claude Code for the Modal rerun and 40 seeds)
-- Compute: one Hugging Face t4-small GPU sandbox; the full 48-run sweep took 1 h 51 min with 8 runs in parallel, the 21 follow-up runs about 25 min with 6 in parallel (authors give no runtime). Modal follow-up: 318 runs (probe, Table 4 on T4, 40 seeds on CPU, quick check), $5.34 of Modal by `modal billing report` (budget $20)
+- Compute: one Hugging Face t4-small GPU sandbox; the full 48-run sweep took 1 h 51 min with 8 runs in parallel, the 21 follow-up runs about 25 min with 6 in parallel (authors give no runtime). Modal follow-up: 318 runs (probe, Table 4 on T4, 40 seeds on CPU, quick check), $5.34 of Modal by `modal billing report` (budget $20); award task: one rerun of `falsify.sh` with Modal client 1.7.0, $0.22 (total $5.56)
 - Modal entry: `modal run modal_app.py::table4`, `::seeds`, `::aggregate`; short check `bash falsify.sh` (see *Modal rerun and 40 seeds*)
 - Submission Space: https://huggingface.co/spaces/chans/neurips26-repro-2605.27946
 - Results dataset (per-run evaluations and logs, author summarizer outputs): https://huggingface.co/datasets/chans/sgprop-mnist-bandit-repro (Modal runs under `modal/`)
@@ -545,7 +548,7 @@ sgprop is higher at 1 of 4 steps (400), and the paper's gap is above the 95% upp
 
 Rerun with the Modal client 1.7.0 (2026-12-02, 16:29 UTC; award task): `bash falsify.sh --sweep quick_cpu2_modal170`
 (a new sweep name, because `quick` skips runs already complete on the Volume) took 8 min 54 s, 507 s of it for the runs
-(estimate at list price $0.13), and printed a report byte-identical to the one above
+($0.13 at list price for the run time, $0.22 billed), and printed a report byte-identical to the one above
 ([`results/modal/quick_cpu2_modal170_report.md`](results/modal/quick_cpu2_modal170_report.md); driver log in
 [`logs/modal/`](logs/modal/), per-run summary in
 [`results/modal/quick_cpu2_modal170_runs.jsonl`](results/modal/quick_cpu2_modal170_runs.jsonl)). Per run, rewards agree
@@ -557,8 +560,8 @@ Full reproduction: `modal run modal_app.py::table4`, `modal run modal_app.py::se
 
 ### Cost
 
-Measured with `modal billing report` for the app `sgprop-2605-27946` (all Modal work for this paper, probe to
-final aggregate, 2026-12-02): **$5.34** of the $20 budget. By resource: T4 $1.36, CPU $2.94, memory $1.04,
+Measured with `modal billing report` for the app `sgprop-2605-27946` (the Modal follow-up, probe to final
+aggregate, 2026-12-02): **$5.34** of the $20 budget. By resource: T4 $1.36, CPU $2.94, memory $1.04,
 network egress under $0.01. The report is per app and hour, so a split by step is not available; run time per
 step (sum over runs):
 
@@ -574,6 +577,9 @@ step (sum over runs):
   twice the requested core-seconds (about $1.50 at the requested core): Modal bills the larger of request and
   use, so the CPU containers used more than the one core they requested. We did not measure per-container CPU
   use.
+- Award task (2026-12-02, 16:29 UTC): one rerun of `falsify.sh` with Modal client 1.7.0 (sweep
+  `quick_cpu2_modal170`, 20 runs, 5,950 s of run time): $0.22 by `modal billing report` (CPU $0.16, memory $0.06),
+  against $0.13 at list price for the run time. All Modal work for this paper: $5.56 of the $20 budget.
 - T4 containers were billed about 11 s each beyond their run time after the idle window was cut to 5 s (about
   80 s in the probe).
 
