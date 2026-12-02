@@ -37,6 +37,9 @@ session, and that session's trace is published with the paper.
   10 h); Space and Hub dataset published; agent trace published (`6fd7de92.jsonl`).
 - Claude Code: 2603.20103 (FB) next on the local GPU: timing of several runs side by side (MPS) decides
   between local runs and a rented node (task in `papers/2603.20103-fb-spectral-alignment/task.md`).
+- Award entries (Claude Code, no GPU): 2605.27946 for Best Reproduction on Modal and Best falsification
+  (`papers/2605.27946-synthetic-gradients-bandit/award_task.md`); 2509.23209 open checkpoints and an
+  explainer Space (`papers/2509.23209-cv-icrl/award_task.md`).
 
 ## Layout
 
