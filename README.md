@@ -38,8 +38,10 @@ session, and that session's trace is published with the paper.
 - Claude Code: 2603.20103 (FB) running on the local GPU: MPS timing (8 runs side by side saturate the GPU)
   puts all 35 runs at about 2 days locally, so no rented node; group A (10 runs) started 3 Dec, and its
   falsification rule is checked before B and C (task in `papers/2603.20103-fb-spectral-alignment/task.md`).
-- Award entries (Claude Code, no GPU): 2605.27946 for Best Reproduction on Modal and Best falsification, in
-  progress (`papers/2605.27946-synthetic-gradients-bandit/tasks/award_task.md`); 2509.23209 done: open
+- Award entries (Claude Code, no GPU): 2605.27946 for Best Reproduction on Modal and Best falsification done
+  (summary, gap figure and three re-run levels on the Space; `falsify.sh` rerun with Modal client 1.7.0 gives a
+  byte-identical report; trace `9b21aab5.jsonl`; task in
+  `papers/2605.27946-synthetic-gradients-bandit/tasks/award_task.md`); 2509.23209 done: open
   checkpoints ([chans/cvicrl-minigrid-seed0](https://huggingface.co/chans/cvicrl-minigrid-seed0)) and an explainer
   Space ([chans/cvicrl-explainer](https://huggingface.co/spaces/chans/cvicrl-explainer)); agent trace published
   (`dd6129c0.jsonl`; task in `papers/2509.23209-cv-icrl/award_task.md`).
