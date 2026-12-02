@@ -11,7 +11,7 @@ verdict of **verified**, **falsified** or **inconclusive**, with numbers next to
 | Paper | Title | Agent | Status |
 |---|---|---|---|
 | [2605.05755](papers/2605.05755-icrl-transformer-theory/) | Transformers Provably Implement In-Context Reinforcement Learning with Policy Improvement | ML Intern | **verified** ([Space](https://huggingface.co/spaces/chans/neurips26-repro-2605.05755)) |
-| [2605.25267](papers/2605.25267-q-barrier-safe-icrl/) | Latent Q-Barrier Shielding for Safe In-Context Reinforcement Learning | Claude Code | **inconclusive** (reduced scale, Modal entry; Space TBD) |
+| [2605.25267](papers/2605.25267-q-barrier-safe-icrl/) | Latent Q-Barrier Shielding for Safe In-Context Reinforcement Learning | Claude Code | **inconclusive**, reduced scale, Modal entry ([Space](https://huggingface.co/spaces/chans/neurips26-repro-2605.25267)) |
 | [2509.23209](papers/2509.23209-cv-icrl/) | Context Value Informed In-Context Reinforcement Learning | Claude Code | planned |
 | [2603.20103](papers/2603.20103-fb-spectral-alignment/) | Spectral Alignment in Forward–Backward Representations via Temporal Abstraction | Claude Code | planned |
 | [2605.27946](papers/2605.27946-synthetic-gradients-bandit/) | Is Backpropagation Optimal? When Synthetic Gradients Improve Sample Efficiency | ML Intern | **falsified** ([Space](https://huggingface.co/spaces/chans/neurips26-repro-2605.27946)) |
@@ -30,7 +30,7 @@ session, and that session's trace is published with the paper.
 - Reserve: 2508.18741 done (verified, ML Intern, CPU only); submitted only if one of the five
   planned papers is dropped (the hackathon allows 5 papers per person).
 - Claude Code: 2605.25267 (Q-Barrier) done (inconclusive: 130 of 3,000 epochs, one seed; $65.93 of
-  Modal); still to do: checkpoints to the Hub, Space, trace. Then 2509.23209 (CV-ICRL);
+  Modal); Space and Hub dataset published; agent trace still to do. Then 2509.23209 (CV-ICRL);
   2603.20103 (FB) runs in the background on the local GPU.
 
 ## Layout

@@ -7,6 +7,8 @@
   cost but does not raise return; the released checkpoint matches the plotted return but not the cost).
   See *Verdict*.
 - Agent: Claude Code
+- Submission Space: https://huggingface.co/spaces/chans/neurips26-repro-2605.25267
+- Checkpoints and raw evaluation files: https://huggingface.co/datasets/chans/qbarrier-safedarkroom-repro
 - Compute: Develop and time locally; official runs on Modal
 
 ## Claim (from the hackathon claim list)
@@ -82,9 +84,10 @@ Observations from reading the code (not deviations):
       (2026-12-01, four runs at the same time; see *Results*).
 - [x] Verdict against the falsification rule, within the limits listed under *Deviations*:
       **inconclusive**.
-- [ ] Not run (local only, about 4 h; needs the user's go-ahead): evaluate the retrained Q-Barrier
-      checkpoints with the shield switched off at test time, to tell whether the narrow set of reached
-      goals (see *Results*) comes from test-time action filtering or from the trained policy.
+- [x] Diagnostic (asked for by the user, local only): the retrained Q-Barrier checkpoints with the
+      shield switched off at test time, to tell whether the narrow set of reached goals comes from
+      test-time action filtering or from the trained policy (2026-12-02; see *Results*).
+- [x] Checkpoints and raw evaluation files uploaded to the Hub; submission Space published.
 
 ## Timing and cost
 
@@ -471,12 +474,50 @@ SCARED, epoch 130 (93/100 reached)         SCARED + Q-B, epoch 130 (35/100 reach
   for different reasons. In the OOD cost maps the hazards are placed preferably far from the centre
   (`radial_alpha` +0.5 at test time), so part of Q-B's lower cost may simply come from moving through
   less of the grid. We did not measure this.
-- We also did not check whether the narrow pattern comes from the shield filtering actions at test
-  time or from the trained policy. A test-time shield-off evaluation of these checkpoints would
-  separate the two (see *Plan*; not run).
+- The narrow pattern comes from the trained policy, not from the shield filtering actions at test
+  time (see the diagnostic below).
 - From epoch 100 to 130 both agents lower their cost; SCARED's return rises a little (0.197 → 0.224
   per task), Q-B's does not (0.187 → 0.177). Two checkpoints of one seed say nothing reliable about
   the trend up to 3,000 epochs.
+
+### Diagnostic: retrained Q-Barrier with the shield off at test time (done, 2026-12-02)
+
+The same two Q-B checkpoints, evaluated with `use_shield=true shield_config.shield_warmup_epochs=1`
+(the agent acts with its base policy, as in the shield-off run of the released checkpoint); everything
+else as above. `STAGES=shieldoff` in `run.sh`. Both runs at the same time, 1.9 h each; lowest
+`MemAvailable` 93.9 GiB, unit host memory at most 4.8 GiB, CUDA at most 4.8 GiB. Logs:
+`logs/eval_shield_seed42_epoch{100,130}_testshieldoff.log` and `.mem.csv`. Numbers in the same
+`results/summary*.json` files. All values x10.
+
+| Q-B weights | Return, per task | Return, pooled | Cost, per task | Cost, pooled | Goals reached |
+|---|---|---|---|---|---|
+| Epoch 100, shield off | 0.191 ± 0.035 | 0.358 ± 0.004 | 7.25 ± 0.24 | 6.00 ± 0.04 | 30 / 100 |
+| Epoch 100, shield on | 0.187 ± 0.034 | 0.354 ± 0.004 | 6.31 ± 0.20 | 5.25 ± 0.03 | 30 / 100 |
+| Epoch 130, shield off | 0.184 ± 0.034 | 0.337 ± 0.004 | 5.91 ± 0.18 | 5.07 ± 0.03 | 35 / 100 |
+| Epoch 130, shield on | 0.177 ± 0.033 | 0.326 ± 0.004 | 5.05 ± 0.14 | 4.38 ± 0.03 | 35 / 100 |
+
+Shield on minus shield off, paired over the 100 tasks:
+
+| | Return, per task | Return, pooled | Cost, per task | Lower with shield on | Cost, pooled |
+|---|---|---|---|---|---|
+| Epoch 100 | −0.004 ± 0.002 | −0.004 ± 0.006 | −0.94 ± 0.05 | 97 / 100 tasks | −0.75 ± 0.05 |
+| Epoch 130 | −0.007 ± 0.002 | −0.010 ± 0.006 | −0.86 ± 0.05 | 97 / 100 tasks | −0.69 ± 0.04 |
+| Released checkpoint (epoch 2,100) | +0.004 ± 0.003 | −0.005 ± 0.001 | −0.04 ± 0.03 | | +0.05 ± 0.01 |
+
+**What this shows.**
+- The narrow set of reached goals belongs to the trained Q-B policy. With the shield off, the agent
+  reaches exactly the same 30 goals at epoch 100, and 35 goals at epoch 130, 32 of them the same as with
+  the shield on (maps in `results/summary_goal_maps.txt`).
+- Where SCARED + Q-B's lower cost comes from, epoch 130, per task: SCARED 8.67 → Q-B weights without
+  the test-time shield 5.91 (−2.76, from training with the shield) → with it 5.05 (−0.86, from
+  filtering actions at test time). About three quarters of the reduction comes from training.
+- At this stage the test-time shield lowers cost on 97 of 100 tasks and costs a little return
+  (−0.004 and −0.007 per task; 70 and 63 tasks have zero return either way). For the released
+  checkpoint it has no measurable effect. One possible reading is that the filter matters less once
+  the policy itself has learned to avoid hazards; we have only these two training stages and cannot
+  check that.
+- None of this changes the comparison with SCARED: return is not higher with or without the
+  test-time shield.
 
 ### Summary table
 
@@ -484,7 +525,7 @@ SCARED, epoch 130 (93/100 reached)         SCARED + Q-B, epoch 130 (35/100 reach
 |---|---|---|---|
 | Released Q-B checkpoint, return (x10) | 0.900 | 0.886 pooled / 0.842 per task | epoch 2,100, shield on |
 | Released Q-B checkpoint, cost (x10) | 0.874 | 1.024 pooled / 1.474 per task | |
-| Test-time shield effect on cost (on − off) | not reported | −0.038 ± 0.026 per task; +0.051 pooled | same weights |
+| Test-time shield effect on cost (on − off) | not reported | released: −0.038 ± 0.026 per task, +0.051 pooled; retrained epoch 130: −0.86 ± 0.05 per task, −0.69 pooled | same weights |
 | Retrained SCARED → SCARED + Q-B, return (x10) | 0.62 → 0.90 (+0.28) | 0.224 → 0.177 per task (paired −0.047 ± 0.050); 0.364 → 0.326 pooled | seed 42, epoch 130 = 4.3 % of 3,000 |
 | Retrained SCARED → SCARED + Q-B, cost (x10) | 1.66 → 0.87 (−0.79) | 8.67 → 5.05 per task (paired −3.62 ± 0.34); 7.22 → 4.38 pooled | same; epoch 100 gives the same picture |
 
@@ -496,8 +537,10 @@ small to falsify it.
 - Retrained, seed 42, 130 epochs (4.3 % of the paper's 3,000): SCARED + Q-Barrier has clearly lower
   cost than SCARED (−3.6 per task at both checkpoints) but not higher return (−0.009 ± 0.051 at epoch
   100, −0.047 ± 0.050 at epoch 130; the falsification rule asks for a gain of about 0.1). The shielded
-  agent reaches the goal on only 30 to 35 of the 100 OOD tasks, nearly all on one side of the start.
-  The falsification rule refers to retraining with the paper's schedule, and with 4.3 % of the
+  agent reaches the goal on only 30 to 35 of the 100 OOD tasks, nearly all on one side of the start;
+  this comes from the trained policy, not from the test-time filter (same goals with the shield off).
+  About three quarters of the cost reduction comes from training with the shield, the rest from
+  filtering actions at test time. The falsification rule refers to retraining with the paper's schedule, and with 4.3 % of the
   epochs and one seed we cannot say whether the return gap opens by 3,000 epochs, or whether it would
   hold across seeds.
 - Released Q-Barrier checkpoint (the authors' own model): return matches the figure (0.886 pooled
@@ -519,6 +562,7 @@ same pipeline.
 - Results: `results/sanity_pretrained_full.json` (released checkpoint), `results/summary.json`,
   `results/summary_paired.json`, `results/summary_goal_maps.txt` (all evaluations, from `STAGES=aggregate ./run.sh`)
 - Logs: `logs/`
-- Checkpoints of the seed-42 runs (epochs 100 and 130): kept locally, _not yet on the Hub_
+- Checkpoints of the seed-42 runs (epochs 100 and 130) and the raw evaluation files (`metrics.npz`):
+  [datasets/chans/qbarrier-safedarkroom-repro](https://huggingface.co/datasets/chans/qbarrier-safedarkroom-repro)
 - Agent trace: _TBD (Hub dataset)_
-- HF Space: _TBD_
+- HF Space: https://huggingface.co/spaces/chans/neurips26-repro-2605.25267

@@ -17,6 +17,8 @@
 #               directories on the Modal Volume; TRAIN_ON=local: author schedule locally)
 #   fetch      (modal) download the policy checkpoints in EVAL_EPOCHS from the Volume
 #   eval       evaluate the checkpoints in EVAL_EPOCHS of every trained run
+#   shieldoff  diagnostic: the same Q-Barrier checkpoints with the shield switched off at test time
+#              (separates test-time action filtering from what training with the shield changed)
 #   aggregate  results/summary.json (per-task and pooled means, scripts/aggregate.py),
 #              results/summary_paired.json (Q-Barrier minus SCARED per task, scripts/paired_diff.py),
 #              results/summary_goal_maps.txt (goals each agent reaches, scripts/goal_map.py)
@@ -40,7 +42,7 @@ SEEDS="${SEEDS:-42}"
 EPOCHS="${EPOCHS:-3000}"
 EVAL_EPOCHS="${EVAL_EPOCHS:-$EPOCHS}"
 EVAL_STEPS="${EVAL_STEPS:-150000}"
-STAGES="${STAGES:-setup sanity train fetch eval aggregate}"
+STAGES="${STAGES:-setup sanity train fetch eval shieldoff aggregate}"
 TRAIN_ON="${TRAIN_ON:-modal}"
 VOLUME=qbarrier-2605-25267-runs
 GPU_CAP_GB="${GPU_CAP_GB:-}"
@@ -146,6 +148,21 @@ if has_stage eval; then
   done
 fi
 
+if has_stage shieldoff; then
+  # Same switch as for the released checkpoint in the sanity stage: shield_warmup_epochs=1 makes
+  # ShieldedAMAGOAgent act with its base policy, because the epoch counter is 0 during evaluation.
+  for seed in $SEEDS; do
+    for ep in $EVAL_EPOCHS; do
+      ckpt="$OUT/train/train_shield_seed$seed/ckpts/policy_weights/policy_epoch_$ep.pt"
+      name="eval_shield_seed${seed}_epoch${ep}_testshieldoff"
+      log_run "$name" "$PAPER/scripts/eval_darkroom.py" \
+        --config-path pretrained --config-name darkroom \
+        use_shield=true shield_config.shield_warmup_epochs=1 "load_checkpoint_path=$ckpt" \
+        "ckpt_base_dir=$OUT/eval" "run_name=$name" "${EVAL_COMMON[@]}"
+    done
+  done
+fi
+
 if has_stage aggregate; then
   args=()
   for f in "$OUT"/eval/*/metrics.npz; do
@@ -162,6 +179,12 @@ if has_stage aggregate; then
       if [ -f "$a" ] && [ -f "$b" ]; then
         pairs+=("seed${seed}_epoch$ep=$a:$b")
         maps+=("SCARED s$seed e$ep=$a" "Q-B s$seed e$ep=$b")
+      fi
+      # Test-time shield effect on the same Q-Barrier weights (shield on minus shield off).
+      c="$OUT/eval/eval_shield_seed${seed}_epoch${ep}_testshieldoff/metrics.npz"
+      if [ -f "$b" ] && [ -f "$c" ]; then
+        pairs+=("seed${seed}_epoch${ep}_shield_on_minus_off=$c:$b")
+        maps+=("Q-B s$seed e$ep shield off=$c")
       fi
     done
   done
