@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Assemble the Hugging Face Space folder for this paper (no upload).
+# Usage: bash scripts/stage_space.sh [OUT_DIR]        (default: local/space)
+# The Space (chans/neurips26-repro-2605.27946, static) gets: README.md (front matter + this folder's
+# README.md), index.html (from hub/), the entry points (modal_app.py, falsify.sh, setup.sh,
+# run_all.sh), env/, scripts/, tasks/, hub/, results/ and logs/. The 48 per-run logs of the HF sweep
+# (logs/<variant>_seed<s>_<lr>.log) are only on the Space and are kept there by the upload.
+# Fails if a private string (user name, host name, home path) is found in a staged file.
+set -euo pipefail
+PAPER="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+OUT="${1:-$PAPER/local/space}"
+rm -rf "$OUT"; mkdir -p "$OUT"
+
+{ printf -- '---\ntitle: "Repro: sgprop MNIST-bandit Table 4 (arXiv 2605.27946)"\nsdk: static\n---\n\n'
+  cat "$PAPER/README.md"
+} > "$OUT/README.md"
+cp "$PAPER/hub/index.html" "$OUT/index.html"
+cp "$PAPER/modal_app.py" "$PAPER/falsify.sh" "$PAPER/setup.sh" "$PAPER/run_all.sh" "$OUT/"
+cp -r "$PAPER/env" "$PAPER/scripts" "$PAPER/tasks" "$PAPER/hub" "$PAPER/results" "$PAPER/logs" "$OUT/"
+find "$OUT" -name __pycache__ -prune -exec rm -rf {} +
+
+pat="$(id -un)|$(hostname)|$(dirname "$HOME")/"
+if grep -rlaE "$pat" "$OUT"; then echo "private string found in the files above" >&2; exit 1; fi
+echo "staged: ${OUT#"$PAPER"/} ($(find "$OUT" -type f | wc -l) files, $(du -sh "$OUT" | cut -f1))"

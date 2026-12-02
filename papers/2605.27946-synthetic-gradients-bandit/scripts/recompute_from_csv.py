@@ -1,0 +1,135 @@
+"""Re-run level a (no Modal, CPU, seconds): recompute the tables and the figure from committed CSVs.
+
+Inputs (committed, one row per run and evaluation step, reward and gradient MSE):
+  results/modal/seeds_cpu2/analysis/runs_long.csv          the 240 runs of the 40-seed sweep
+  results/modal/table4_t4/ours/results/analysis/all_runs_long.csv   the 48 Table 4 runs (T4)
+
+What it runs, unchanged, on those rows instead of on the per-run evaluations.csv files:
+  1. scripts/analysis_seeds.py (full analysis): 40-seed tables, primary test, 3-seed subsets, MSE;
+  2. scripts/analysis_seeds.py --quick 3e-5 on seeds 0-9 (the table falsify.sh prints);
+  3. scripts/aggregate.py: the Table 4 comparison of the 48 T4 runs;
+  4. scripts/plot_gap.py: the figure, drawn from the recomputed files of step 1.
+Every output is compared with the committed copy: text files byte for byte, CSV files value by
+value (equal text columns, numbers within 1e-12: x86 and ARM builds of numpy can differ in the
+last bit of a float). The script exits 1 if an output does not match.
+
+Usage (from the paper folder):
+  pip install -r env/requirements.txt -r env/requirements-analysis.txt   # no torch needed
+  python scripts/recompute_from_csv.py [--out local/recompute]
+"""
+import argparse
+import contextlib
+import filecmp
+import io
+import os
+import sys
+from pathlib import Path
+
+import pandas as pd
+
+HERE = Path(__file__).resolve().parent
+PAPER = HERE.parent
+sys.path.insert(0, str(HERE))
+import aggregate  # noqa: E402
+import analysis_seeds  # noqa: E402
+import plot_gap  # noqa: E402
+
+SEEDS_DIR = PAPER / "results/modal/seeds_cpu2/analysis"
+T4_DIR = PAPER / "results/modal/table4_t4/ours/results/analysis"
+QUICK_REPORT = PAPER / "results/modal/quick_cpu2_report.md"
+FIGURE_CSV = PAPER / "results/figures/gap_vs_paper.csv"
+
+
+TOL = 1e-12
+
+
+def same(new, ref, results):
+    """Byte comparison; a CSV file that differs still matches if its text columns are equal
+    and its numbers agree within TOL."""
+    ok = filecmp.cmp(new, ref, shallow=False)
+    note = "identical" if ok else "DIFFERS"
+    if not ok and new.suffix == ".csv":
+        a, b = pd.read_csv(new), pd.read_csv(ref)
+        if a.shape == b.shape and list(a.columns) == list(b.columns):
+            num = a.select_dtypes("number").columns
+            txt = a.columns.difference(num)
+            diff = float((a[num] - b[num]).abs().max().max())
+            if a[txt].equals(b[txt]) and diff <= TOL:
+                ok, note = True, f"matches (numbers within {diff:.1e})"
+            else:
+                note += f" (largest numeric difference {diff:.2e})"
+    results.append((ok, f"{note:<10} {new.name} vs {ref.relative_to(PAPER)}"))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default=str(PAPER / "local" / "recompute"))
+    out = Path(ap.parse_args().out).resolve()
+    results = []
+
+    # 1. 40-seed analysis, as analysis_seeds.main() runs it, from the committed rows.
+    seeds = pd.read_csv(SEEDS_DIR / "runs_long.csv", dtype={"sg_lr": str})
+    a1 = out / "seeds_cpu2_analysis"
+    a1.mkdir(parents=True, exist_ok=True)
+    seeds.to_csv(a1 / "runs_long.csv", index=False)
+    with contextlib.redirect_stdout(io.StringIO()):
+        analysis_seeds.full(seeds, [], a1)
+    for name in ("runs_long.csv", "gaps_all_seeds.csv", "primary_test.csv", "subsets.json",
+                 "report.md"):
+        same(a1 / name, SEEDS_DIR / name, results)
+
+    # 2. The falsify.sh table (backprop and sg_same at SG lr 3e-5, seeds 0-9). The committed
+    #    report comes from the quick sweep (the same 20 runs, rerun on other containers).
+    q = seeds[seeds["seed"].between(0, 9) & seeds["sg_lr"].isin(["none", "3e-5"])]
+    a2 = out / "quick"
+    a2.mkdir(parents=True, exist_ok=True)
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        analysis_seeds.quick(q, "3e-5", a2)
+    same(a2 / "quick_report.md", QUICK_REPORT, results)
+
+    # 3. Table 4 comparison of the 48 T4 runs: aggregate.main() with its collect() step
+    #    replaced by the committed rows (aggregate.py writes them to the same CSV).
+    t4 = pd.read_csv(T4_DIR / "all_runs_long.csv", dtype={"sg_lr": str})
+    a3 = out / "table4_t4"
+    a3.mkdir(parents=True, exist_ok=True)
+    aggregate.collect = lambda _sweep_dir: t4.copy()
+    cwd, argv = os.getcwd(), sys.argv
+    try:
+        os.chdir(a3)
+        sys.argv = ["aggregate.py", "(committed all_runs_long.csv)"]
+        with contextlib.redirect_stdout(io.StringIO()):
+            aggregate.main()
+    finally:
+        os.chdir(cwd)
+        sys.argv = argv
+    for name in ("all_runs_long.csv", "table4_comparison.md"):
+        same(a3 / "results/analysis" / name, T4_DIR / name, results)
+
+    # 4. The figure, from the recomputed analysis files.
+    sys.argv = ["plot_gap.py", "--analysis-dir", str(a1), "--out", str(out / "figures")]
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            plot_gap.main()
+    finally:
+        sys.argv = argv
+    same(out / "figures" / "gap_vs_paper.csv", FIGURE_CSV, results)
+
+    print(buf.getvalue())
+    primary = pd.read_csv(a1 / "primary_test.csv", dtype={"sg_lr": str})
+    print(f"Primary test (SG lr {primary['sg_lr'].iloc[0]} chosen on seeds 0-9; gap sg_same minus "
+          f"backprop on seeds 10-39, n = {primary['n'].iloc[0]}):")
+    for r in primary.itertuples():
+        print(f"  step {r.step:>4}: gap {r.gap:+.3f}, 95% t-interval [{r.t_lo:+.3f}, {r.t_hi:+.3f}], "
+              f"paper {r.paper_gap:+.3f}")
+    shown = out.relative_to(PAPER) if out.is_relative_to(PAPER) else out
+    print(f"\nRecomputed files in {shown}/; comparison with the committed files:")
+    for ok, line in results:
+        print(f"  {line}")
+    bad = sum(not ok for ok, _ in results)
+    print(f"\n{len(results) - bad} of {len(results)} outputs match the committed files.")
+    sys.exit(1 if bad else 0)
+
+
+if __name__ == "__main__":
+    main()
