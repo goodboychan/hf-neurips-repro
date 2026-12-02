@@ -668,5 +668,7 @@ same pipeline.
 - Logs: `logs/`
 - Checkpoints of the seed-42 runs (epochs 100 and 130) and the raw evaluation files (`metrics.npz`):
   [datasets/chans/qbarrier-safedarkroom-repro](https://huggingface.co/datasets/chans/qbarrier-safedarkroom-repro)
-- Agent trace: _TBD (Hub dataset)_
+- Agent trace: [chans/neurips26-repro-traces · e20849ef.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/e20849ef.jsonl) (the full Claude Code
+  session, tool calls included; held in Korean and kept in the original language; home path, username,
+  email, account metadata, unrelated processes and a tracking link removed)
 - HF Space: https://huggingface.co/spaces/chans/neurips26-repro-2605.25267

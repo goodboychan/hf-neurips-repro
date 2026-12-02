@@ -31,7 +31,7 @@ session, and that session's trace is published with the paper.
 - Reserve: 2508.18741 done (verified, ML Intern, CPU only); submitted only if one of the five
   planned papers is dropped (the hackathon allows 5 papers per person).
 - Claude Code: 2605.25267 (Q-Barrier) done (inconclusive: 130 of 3,000 epochs, one seed; $65.93 of
-  Modal); Space and Hub dataset published; agent trace still to do. Then 2509.23209 (CV-ICRL);
+  Modal); Space and Hub dataset published; agent trace published (`e20849ef.jsonl`). Then 2509.23209 (CV-ICRL);
   2603.20103 (FB) runs in the background on the local GPU.
 
 ## Layout
