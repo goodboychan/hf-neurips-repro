@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Assemble the Hugging Face Space and Hub dataset folders for this paper (no upload).
 # Usage: scripts/stage_hub.sh SPACE_REPO DATASET_REPO [OUT_DIR]
-#   e.g. scripts/stage_hub.sh chans/neurips26-repro-2509.23209 chans/cvicrl-minigrid-table11-repro
+#   e.g. scripts/stage_hub.sh Neurips-2026-MLIntern-Repro/neurips26-repro-2509.23209 chans/cvicrl-minigrid-table11-repro
 # Writes OUT_DIR/space (static Space: README.md with front matter, index.html, run.sh, env/, scripts/,
 # results/, logs/, task.md) and OUT_DIR/dataset (epoch-15 checkpoints, SHA256SUMS, training metrics,
 # evaluator JSON and trace .npz). Text files come from the committed, scrubbed copies in results/ and logs/;

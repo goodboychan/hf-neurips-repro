@@ -144,7 +144,7 @@ of `falsify.sh` ($0.22), all Modal work for this paper cost $5.56.
 - Status: **done — falsified** (reward part; the gradient-MSE part replicates) (agents: ML Intern, then Claude Code for the Modal rerun and 40 seeds)
 - Compute: one Hugging Face t4-small GPU sandbox; the full 48-run sweep took 1 h 51 min with 8 runs in parallel, the 21 follow-up runs about 25 min with 6 in parallel (authors give no runtime). Modal follow-up: 318 runs (probe, Table 4 on T4, 40 seeds on CPU, quick check), $5.34 of Modal by `modal billing report` (budget $20); award task: one rerun of `falsify.sh` with Modal client 1.7.0, $0.22 (total $5.56)
 - Modal entry: `modal run modal_app.py::table4`, `::seeds`, `::aggregate`; short check `bash falsify.sh` (see *Modal rerun and 40 seeds*)
-- Submission Space: https://huggingface.co/spaces/chans/neurips26-repro-2605.27946
+- Submission Space: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946
 - Results dataset (per-run evaluations and logs, author summarizer outputs): https://huggingface.co/datasets/chans/sgprop-mnist-bandit-repro (Modal runs under `modal/`)
 
 ## Claim (from the hackathon claim list)
@@ -655,4 +655,4 @@ and the SG learning rate behind Table 4 is not stated.
     the Modal pricing page)
   - [9b21aab5.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/9b21aab5.jsonl): the Claude Code session that prepared this folder for judging (layout, re-run
     levels, the client 1.7.0 rerun, the gap figure), tool calls included
-- HF Space: https://huggingface.co/spaces/chans/neurips26-repro-2605.27946
+- HF Space: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946

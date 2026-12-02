@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Assemble the Hugging Face Space folder for this paper (no upload).
 # Usage: bash scripts/stage_space.sh [OUT_DIR]        (default: local/space)
-# The Space (chans/neurips26-repro-2605.27946, static) gets: README.md (front matter + this folder's
+# The Space (Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946, static) gets: README.md (front matter + this folder's
 # README.md), index.html (from hub/), the entry points (modal_app.py, falsify.sh, setup.sh,
 # run_all.sh), env/, scripts/, tasks/, hub/, results/ and logs/. The 48 per-run logs of the HF sweep
 # (logs/<variant>_seed<s>_<lr>.log) are only on the Space and are kept there by the upload.

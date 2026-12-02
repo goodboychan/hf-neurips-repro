@@ -18,9 +18,8 @@ entries:
 - **Leave out** `papers/2603.20103-fb-spectral-alignment/`. Its session is running and edits that folder.
 - **Ask the user before** uploading to any Space and before pushing to GitHub. Commit as you go, one paper at a
   time.
-- **Space ids.** The Spaces are being moved from `chans/` to the hackathon org `Neurips-2026-MLIntern-Repro`.
-  Before uploading, check with `HfApi().repo_exists` which id exists and use that one. Upload with
-  `HfApi().upload_folder`; `hf upload` fails with 402 on Spaces.
+- **Space ids.** The Spaces now live in the hackathon org: `Neurips-2026-MLIntern-Repro/<name>` (moved from
+  `chans/` on 3 Dec). Upload with `HfApi().upload_folder`; `hf upload` fails with 402 on Spaces.
 - **Do not publish this session's trace** and do not build tools to export or rewrite it.
 
 ## Steps

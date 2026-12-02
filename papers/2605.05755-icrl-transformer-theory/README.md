@@ -5,7 +5,7 @@
 - Authors: Haodong Liang, Lifeng LAI
 - Status: **done — verified** (agent: ML Intern)
 - Compute: CPU only, Hugging Face Jobs / sandbox CPU (8 vCPU); about 12 min per SARSA run and 14–20 min per actor-critic run with 8 runs in parallel (authors: ~2 min / ~3 min single-threaded on an Apple M5)
-- Submission Space: https://huggingface.co/spaces/chans/neurips26-repro-2605.05755
+- Submission Space: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.05755
 - Artifacts dataset (checkpoints, plots, unrounded JSONs): https://huggingface.co/datasets/chans/transformer-icrl-table1-repro
 
 ## Claim (from the hackathon claim list)
@@ -84,4 +84,4 @@ difference in the learned algorithm.
 - Results: [`results/`](results/)
 - Logs: [`logs/`](logs/) (all driver attempts, failed ones included, and per-run train logs)
 - Agent trace: [chans/neurips26-repro-traces · f5a3b010.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/f5a3b010.jsonl) (full ML Intern session, tool calls included)
-- HF Space: https://huggingface.co/spaces/chans/neurips26-repro-2605.05755
+- HF Space: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.05755

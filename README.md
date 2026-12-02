@@ -10,12 +10,12 @@ verdict of **verified**, **falsified** or **inconclusive**, with numbers next to
 
 | Paper | Title | Agent | Status |
 |---|---|---|---|
-| [2605.05755](papers/2605.05755-icrl-transformer-theory/) | Transformers Provably Implement In-Context Reinforcement Learning with Policy Improvement | ML Intern | **verified** ([Space](https://huggingface.co/spaces/chans/neurips26-repro-2605.05755)) |
-| [2605.25267](papers/2605.25267-q-barrier-safe-icrl/) | Latent Q-Barrier Shielding for Safe In-Context Reinforcement Learning | Claude Code | **inconclusive**, reduced scale, Modal entry ([Space](https://huggingface.co/spaces/chans/neurips26-repro-2605.25267)) |
-| [2509.23209](papers/2509.23209-cv-icrl/) | Context Value Informed In-Context Reinforcement Learning | Claude Code | **verified** for our own checkpoint ([Space](https://huggingface.co/spaces/chans/neurips26-repro-2509.23209)); open checkpoints ([model](https://huggingface.co/chans/cvicrl-minigrid-seed0)) and an [explainer](https://huggingface.co/spaces/chans/cvicrl-explainer) |
+| [2605.05755](papers/2605.05755-icrl-transformer-theory/) | Transformers Provably Implement In-Context Reinforcement Learning with Policy Improvement | ML Intern | **verified** ([Space](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.05755)) |
+| [2605.25267](papers/2605.25267-q-barrier-safe-icrl/) | Latent Q-Barrier Shielding for Safe In-Context Reinforcement Learning | Claude Code | **inconclusive**, reduced scale, Modal entry ([Space](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.25267)) |
+| [2509.23209](papers/2509.23209-cv-icrl/) | Context Value Informed In-Context Reinforcement Learning | Claude Code | **verified** for our own checkpoint ([Space](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2509.23209)); open checkpoints ([model](https://huggingface.co/chans/cvicrl-minigrid-seed0)) and an [explainer](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/cvicrl-explainer) |
 | [2603.20103](papers/2603.20103-fb-spectral-alignment/) | Spectral Alignment in Forward–Backward Representations via Temporal Abstraction | Claude Code | running: 35 runs on the local GPU (MPS), group A first |
-| [2605.27946](papers/2605.27946-synthetic-gradients-bandit/) | Is Backpropagation Optimal? When Synthetic Gradients Improve Sample Efficiency | ML Intern, then Claude Code | **falsified**, 40 seeds on Modal, Modal entry ([Space](https://huggingface.co/spaces/chans/neurips26-repro-2605.27946)) |
-| [2508.18741](papers/2508.18741-soft-brm-statistical-complexity/) | Statistical Complexity of Soft Bellman Residual Minimization | ML Intern | **verified**, reserve ([Space](https://huggingface.co/spaces/chans/neurips26-repro-2508.18741)) |
+| [2605.27946](papers/2605.27946-synthetic-gradients-bandit/) | Is Backpropagation Optimal? When Synthetic Gradients Improve Sample Efficiency | ML Intern, then Claude Code | **falsified**, 40 seeds on Modal, Modal entry ([Space](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946)) |
+| [2508.18741](papers/2508.18741-soft-brm-statistical-complexity/) | Statistical Complexity of Soft Bellman Residual Minimization | ML Intern | **verified**, reserve ([Space](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2508.18741)) |
 | [2505.23686](papers/2505.23686-rotate/) | ROTATE: Regret-driven Open-ended Training for Ad Hoc Teamwork | Claude Code | dropped (5-paper limit) |
 
 The hackathon allows at most 5 papers per person. Each paper is worked on in its own agent
@@ -43,7 +43,7 @@ session, and that session's trace is published with the paper.
   byte-identical report; trace `9b21aab5.jsonl`; task in
   `papers/2605.27946-synthetic-gradients-bandit/tasks/award_task.md`); 2509.23209 done: open
   checkpoints ([chans/cvicrl-minigrid-seed0](https://huggingface.co/chans/cvicrl-minigrid-seed0)) and an explainer
-  Space ([chans/cvicrl-explainer](https://huggingface.co/spaces/chans/cvicrl-explainer)); agent trace published
+  Space ([Neurips-2026-MLIntern-Repro/cvicrl-explainer](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/cvicrl-explainer)); agent trace published
   (`dd6129c0.jsonl`; task in `papers/2509.23209-cv-icrl/award_task.md`).
 - Best RL environment (Claude Code, CPU): a Harbor task built on the 2605.05755 reproduction (task in
   `papers/2605.05755-icrl-transformer-theory/harbor_task.md`).

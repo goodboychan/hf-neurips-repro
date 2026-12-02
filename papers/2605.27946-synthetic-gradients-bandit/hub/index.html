@@ -85,9 +85,9 @@ time; the whole Modal follow-up cost $5.34.</p>
 three-seed subset of seeds 0–39 at the same SG lr (9,880 subsets), one step at a time. At a single step 400–1000 the paper's
 gap sits inside this spread (1–5% of subsets reach it), so the overlap of one violin is not “within noise”: <b>no subset
 reaches the paper's gap at all four steps 400–1000 together (0 of 9,880)</b>. Drawn by
-<a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/scripts/plot_gap.py">scripts/plot_gap.py</a> from
-<a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/tree/main/results/modal/seeds_cpu2/analysis">results/modal/seeds_cpu2/analysis/</a>; values in
-<a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/results/figures/gap_vs_paper.csv">results/figures/gap_vs_paper.csv</a>; key numbers in the table below.</figcaption>
+<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/scripts/plot_gap.py">scripts/plot_gap.py</a> from
+<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/tree/main/results/modal/seeds_cpu2/analysis">results/modal/seeds_cpu2/analysis/</a>; values in
+<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/results/figures/gap_vs_paper.csv">results/figures/gap_vs_paper.csv</a>; key numbers in the table below.</figcaption>
 </figure>
 <p class="note">Reward gap sgprop − backprop. Ours: sg_same at SG lr 3e-5 (chosen on seeds 0–9 by the author summarizer's
 rule), paired by seed on the held-out seeds 10–39.</p>
@@ -107,12 +107,12 @@ rule), paired by seed on the held-out seeds 10–39.</p>
 <h2 id="rerun">Re-run on Modal</h2>
 <p>Tested with the Modal client 1.7.0, the current release (<code>pip install modal &amp;&amp; modal setup</code>), on 2026-12-02
 (level b, 16:29 UTC); the original runs used client 1.6.4. The image is Python 3.12 (Modal 1.7.0 refuses Python 3.10 images),
-torch 2.5.1, the author code at <code>fb5c6e6</code> and MNIST, built from <a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/modal_app.py">modal_app.py</a>.</p>
+torch 2.5.1, the author code at <code>fb5c6e6</code> and MNIST, built from <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/modal_app.py">modal_app.py</a>.</p>
 
 <h3>a. No Modal: recompute the tables and the figure from the committed CSV files (CPU, about a second)</h3>
 <pre>pip install -r env/requirements.txt -r env/requirements-analysis.txt   # pandas, numpy, scipy, matplotlib; no torch
 python scripts/recompute_from_csv.py</pre>
-<p><a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/scripts/recompute_from_csv.py">scripts/recompute_from_csv.py</a> runs the committed analysis scripts,
+<p><a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/scripts/recompute_from_csv.py">scripts/recompute_from_csv.py</a> runs the committed analysis scripts,
 unchanged, on the per-run rows of the 240 runs of the 40-seed sweep and of the 48 Table 4 runs: the 40-seed tables, the
 primary test, the three-seed subsets, the table of <code>falsify.sh</code>, the Table 4 comparison and the figure. It compares
 every output with the committed file and ends with <code>9 of 9 outputs match the committed files</code> (two CSV files match to
@@ -121,7 +121,7 @@ every output with the committed file and ends with <code>9 of 9 outputs match th
 <h3>b. <code>bash falsify.sh</code>: the short Modal check</h3>
 <p>20 CPU containers (1 core, 2 threads each): backprop and sg_same at SG lr 3e-5, seeds 0–9, then the gap table and the
 claim's own check. Measured: 8 min 29 s and $0.13 at list price for the run time (client 1.6.4, 2026-12-02);
-with client 1.7.0 (2026-12-02, 16:29 UTC): 8 min 54 s for the whole script, 507 s for the runs, and $0.13 at list price for the run time, billed $0.22 (CPU $0.16, memory $0.06). It prints (<a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/results/modal/quick_cpu2_report.md">results/modal/quick_cpu2_report.md</a>):</p>
+with client 1.7.0 (2026-12-02, 16:29 UTC): 8 min 54 s for the whole script, 507 s for the runs, and $0.13 at list price for the run time, billed $0.22 (CPU $0.16, memory $0.06). It prints (<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/results/modal/quick_cpu2_report.md">results/modal/quick_cpu2_report.md</a>):</p>
 <table>
 <tr><th>step</th><th>backprop</th><th>sg_same lr 3e-5</th><th>gap</th><th>95% t-interval</th><th>paper gap</th></tr>
 <tr><td>400</td><td>0.294 ± 0.013</td><td>0.330 ± 0.014</td><td>+0.036</td><td>[−0.013, +0.085]</td><td>+0.109</td></tr>
@@ -152,11 +152,11 @@ CPU $2.94, memory $1.04); CPU was billed at about twice the requested core-secon
 <ul>
 <li>HF T4 sandbox (ML Intern, <code>run_all.sh</code>) against Modal T4 (<code>table4</code>): all 48 <code>evaluations.csv</code> files are
 <b>byte-identical</b>; the largest difference is 0 in reward and in MSE
-(<a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/results/modal/table4_t4/parity/parity_hf.md">parity_hf.md</a>).</li>
+(<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/results/modal/table4_t4/parity/parity_hf.md">parity_hf.md</a>).</li>
 <li>Modal CPU containers: <code>quick</code> reran 20 of the 240 runs of <code>seeds</code> (seeds 0–9 at lr 3e-5) on other containers;
 rewards agree to within 1e-7 and MSEs to a relative 4e-7. The 240 runs ran on three clouds and on AMD and Intel CPUs, with and
 without AVX-512.</li>
-<li>Modal client 1.7.0 (2026-12-02, 16:29 UTC): <code>bash falsify.sh --sweep quick_cpu2_modal170</code> ran the 20 <code>quick</code> runs again on new containers (17 AMD, 3 Intel with AVX-512). The printed report is <b>byte-identical</b> to the committed one (<a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/results/modal/quick_cpu2_modal170_report.md">quick_cpu2_modal170_report.md</a>); per run, rewards agree with the earlier runs to within 6.1e-8 and MSEs to a relative 6.8e-7 (<a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/results/modal/quick_cpu2_modal170_vs_earlier.md">comparison</a>).</li>
+<li>Modal client 1.7.0 (2026-12-02, 16:29 UTC): <code>bash falsify.sh --sweep quick_cpu2_modal170</code> ran the 20 <code>quick</code> runs again on new containers (17 AMD, 3 Intel with AVX-512). The printed report is <b>byte-identical</b> to the committed one (<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/results/modal/quick_cpu2_modal170_report.md">quick_cpu2_modal170_report.md</a>); per run, rewards agree with the earlier runs to within 6.1e-8 and MSEs to a relative 6.8e-7 (<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/results/modal/quick_cpu2_modal170_vs_earlier.md">comparison</a>).</li>
 <li>Other entrants: another Space (drestaputra/sgprop-mnist-table4-repro) reports backprop 0.603 ± 0.012 at step 1000 for seeds
 0–2, the same as our T4 runs, and our local CPU run of backprop seed 0 gives the same reward at every checkpoint (to 4 decimals)
 as the CPU run of ayodejiades/neurips2026-repro-2605.27946.</li>
@@ -164,16 +164,16 @@ as the CPU run of ayodejiades/neurips2026-repro-2605.27946.</li>
 
 <h2>Files</h2>
 <table class="files">
-<tr><td><a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/modal_app.py">modal_app.py</a></td><td>Modal app; entry points <code>probe</code>, <code>table4</code>, <code>seeds</code>, <code>aggregate</code>, <code>quick</code></td></tr>
-<tr><td><a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/falsify.sh">falsify.sh</a></td><td>the short Modal check (<code>quick</code>)</td></tr>
-<tr><td><a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/setup.sh">setup.sh</a>, <a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/run_all.sh">run_all.sh</a></td><td>the first run: the authors' 48-run sweep on one GPU (HF T4 sandbox, ML Intern)</td></tr>
-<tr><td><a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/tree/main/env">env/</a></td><td>pinned requirements</td></tr>
-<tr><td><a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/tree/main/scripts">scripts/</a></td><td>analysis and helpers: <code>analysis_seeds.py</code> (40-seed analysis, committed before the runs), <code>aggregate.py</code>, <code>compare_hf.py</code>, <code>recompute_from_csv.py</code> (level a), <code>plot_gap.py</code> (figure), <code>compare_reruns.py</code> (rerun parity), <code>stage_space.sh</code> (this Space's files); HF follow-up <code>diag_run.sh</code>, <code>diag_aggregate.py</code>, <code>pusher.py</code>; <code>index_modal_logs.py</code>, <code>local_timing.sh</code></td></tr>
-<tr><td><a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/tree/main/results">results/</a></td><td>tables and run summaries; Modal outputs in <a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/tree/main/results/modal">results/modal/</a>, the figure in <a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/tree/main/results/figures">results/figures/</a></td></tr>
-<tr><td><a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/tree/main/logs">logs/</a></td><td>driver logs of every Modal launch (<a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/tree/main/logs/modal">logs/modal/</a>), indexes of the per-run logs with SHA-256, the 48 per-run logs of the HF sweep, local timing</td></tr>
-<tr><td><a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/tree/main/tasks">tasks/</a></td><td>the task briefs given to the agents</td></tr>
-<tr><td><a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/tree/main/hub">hub/</a></td><td>this page (<code>index.html</code>) and the earlier Space card</td></tr>
-<tr><td><a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/README.md">README.md</a></td><td>the full write-up: plan, deviations, all tables, cost, verdict</td></tr>
+<tr><td><a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/modal_app.py">modal_app.py</a></td><td>Modal app; entry points <code>probe</code>, <code>table4</code>, <code>seeds</code>, <code>aggregate</code>, <code>quick</code></td></tr>
+<tr><td><a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/falsify.sh">falsify.sh</a></td><td>the short Modal check (<code>quick</code>)</td></tr>
+<tr><td><a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/setup.sh">setup.sh</a>, <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/run_all.sh">run_all.sh</a></td><td>the first run: the authors' 48-run sweep on one GPU (HF T4 sandbox, ML Intern)</td></tr>
+<tr><td><a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/tree/main/env">env/</a></td><td>pinned requirements</td></tr>
+<tr><td><a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/tree/main/scripts">scripts/</a></td><td>analysis and helpers: <code>analysis_seeds.py</code> (40-seed analysis, committed before the runs), <code>aggregate.py</code>, <code>compare_hf.py</code>, <code>recompute_from_csv.py</code> (level a), <code>plot_gap.py</code> (figure), <code>compare_reruns.py</code> (rerun parity), <code>stage_space.sh</code> (this Space's files); HF follow-up <code>diag_run.sh</code>, <code>diag_aggregate.py</code>, <code>pusher.py</code>; <code>index_modal_logs.py</code>, <code>local_timing.sh</code></td></tr>
+<tr><td><a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/tree/main/results">results/</a></td><td>tables and run summaries; Modal outputs in <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/tree/main/results/modal">results/modal/</a>, the figure in <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/tree/main/results/figures">results/figures/</a></td></tr>
+<tr><td><a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/tree/main/logs">logs/</a></td><td>driver logs of every Modal launch (<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/tree/main/logs/modal">logs/modal/</a>), indexes of the per-run logs with SHA-256, the 48 per-run logs of the HF sweep, local timing</td></tr>
+<tr><td><a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/tree/main/tasks">tasks/</a></td><td>the task briefs given to the agents</td></tr>
+<tr><td><a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/tree/main/hub">hub/</a></td><td>this page (<code>index.html</code>) and the earlier Space card</td></tr>
+<tr><td><a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/README.md">README.md</a></td><td>the full write-up: plan, deviations, all tables, cost, verdict</td></tr>
 </table>
 
 <h2>Verdicts as written after each session</h2>
@@ -206,7 +206,7 @@ at step 1000 = <b>44× (lr 1e-5) / 18.6× (lr 3e-5)</b>, against the paper's ~18
 </div>
 
 <h2 id="modal">Modal rerun and 40 seeds (Claude Code)</h2>
-<p>Second follow-up (task: <a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/tasks/modal_task.md">tasks/modal_task.md</a>).
+<p>Second follow-up (task: <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/tasks/modal_task.md">tasks/modal_task.md</a>).
 Every Modal function call runs the authors' <code>ablations/mse/train.py</code> once, with the exact arguments of their
 <code>sweep_sg_lr.sh</code>, in its own container, and writes the run directory to a Modal Volume in the authors' layout and manifest
 format, so the author summarizer runs on it unchanged. No automatic retries; every run keeps its <code>run.log</code> and a
@@ -269,19 +269,19 @@ code that would explain them.</p>
 
 <p><b>Cost and hardware.</b> The Modal follow-up (probe, both sweeps, quick check, aggregation) cost <b>$5.34</b> by <code>modal billing report</code> (T4 $1.36, CPU $2.94, memory $1.04), within a $20 budget. Run A: 48 T4 containers, 16 min wall time. Run B: 240 CPU containers on three clouds, 10 min wall time. The 20 runs of the quick check, rerun on other containers, agree with run B to within 1e-7 in reward.</p>
 
-<p class="note">Files: <a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/modal_app.py">modal_app.py</a> ·
-<a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/falsify.sh">falsify.sh</a> ·
-<a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/scripts/analysis_seeds.py">analysis_seeds.py</a> ·
-<a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/scripts/compare_hf.py">compare_hf.py</a> ·
-<a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/tree/main/results/modal">results/modal/</a> ·
-<a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/tree/main/logs/modal">logs/modal/</a> (driver logs and an
+<p class="note">Files: <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/modal_app.py">modal_app.py</a> ·
+<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/falsify.sh">falsify.sh</a> ·
+<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/scripts/analysis_seeds.py">analysis_seeds.py</a> ·
+<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/scripts/compare_hf.py">compare_hf.py</a> ·
+<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/tree/main/results/modal">results/modal/</a> ·
+<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/tree/main/logs/modal">logs/modal/</a> (driver logs and an
 index of all 338 per-run logs with SHA-256, the 20 of the client 1.7.0 rerun included) · per-run directories in the dataset under
 <a href="https://huggingface.co/datasets/chans/sgprop-mnist-bandit-repro/tree/main/modal">modal/</a> ·
-full write-up in <a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/README.md">README.md</a>.</p>
+full write-up in <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/README.md">README.md</a>.</p>
 
 <h2>How to run (Hugging Face T4 sandbox, the first run)</h2>
 <p><code>bash setup.sh &amp;&amp; bash run_all.sh</code> — clones the author code at the pinned commit, installs the pinned environment
-(<a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/env/requirements.txt">env/requirements.txt</a>; torch cu121
+(<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/env/requirements.txt">env/requirements.txt</a>; torch cu121
 wheels need <code>--index-url https://download.pytorch.org/whl/cu121</code>), pre-downloads MNIST into the repo <code>data/</code> dir
 (the attempt-1 race fix), then runs the author's full 48-run sweep, the author summarizer, our per-checkpoint aggregation
 (<code>aggregate.py</code>) and an incremental results pusher (<code>pusher.py</code>; set <code>PUSH_REPO</code> and <code>HF_TOKEN</code>).
@@ -328,7 +328,7 @@ for all 48 runs: <b>1 h 51 min</b> with <code>MAX_RUNS=8</code> on a t4-small; w
 <tr><td><b>sg_fresh10, lr 1e-5 — ours</b></td><td>5.6±0.4</td><td>6.0±0.4</td><td>5.6±0.3</td><td>4.5±0.5</td><td>5.4±0.5</td></tr>
 </table>
 <p class="note">The paper does not state which SG learning rate Table 4 uses. All five LRs per variant are in
-<a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/results/table4_comparison.md">results/table4_comparison.md</a>;
+<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/results/table4_comparison.md">results/table4_comparison.md</a>;
 the author summarizer's reward-best (final reward) LR for sg_same is 1e-5 (0.511±0.056 at step 1000), and our headline 3e-5 is the
 mean-over-steps-400–1000 winner whose MSE (18.0) is closest to the paper's 21.0. Selection on the same three seeds is a post-hoc
 choice that favors the claim — and the claim still fails under either rule.</p>
@@ -351,7 +351,7 @@ coefficient), and our backprop row ran above the paper's — so we ran <b>21 fur
 exactly the sweep's other arguments (gradient-validation-size 256, reward-eval-size 4000, policy-lr 1e-3,
 same-batch-sg-steps 2, fixed θ = 0.5, 1000 steps), into a new results folder (<code>results/diag_20261201-090908/</code>
 in the dataset); 21/21 completed, 0 failed; the 062920 sweep was not touched (used read-only for pooling). Full tables:
-<a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/results/diag_report.md">results/diag_report.md</a>.</p>
+<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/results/diag_report.md">results/diag_report.md</a>.</p>
 <ul>
 <li><b>A — entropy 0.0, seeds 0–2 (12 runs):</b> backprop drops to 0.289±0.114 at step 1000 (vs 0.603±0.012 with entropy
 0.01; paper 0.521) — <b>entropy is not the explanation</b>; removing it moves backprop further from the paper. sg_same
@@ -381,10 +381,10 @@ author's <code>summarize_sweep.py</code> (eval_reward at checkpoint steps; MSE =
 <code>overall</code> over the 5 hidden layers; estimator <code>backprop</code> rows for backprop and <code>sgprop</code> rows for SG
 variants; SEM ddof=1 over seeds).</li>
 <li>Attempt history (see
-<a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/logs/DRIVER_LOG_NOTE.md">logs/DRIVER_LOG_NOTE.md</a>):
+<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/logs/DRIVER_LOG_NOTE.md">logs/DRIVER_LOG_NOTE.md</a>):
 attempt 1 hit an MNIST download race in 3 runs and was canceled; attempt 2 was lost to a sandbox idle timeout mid-sweep with no
 results; <b>the logs of attempts 1–2 were lost with their sandboxes and are not in the dataset</b>. Attempt 3 is the reported sweep,
-48/48 runs, exit 0 (<a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/logs/sweep_full.log">logs/sweep_full.log</a>).</li>
+48/48 runs, exit 0 (<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/logs/sweep_full.log">logs/sweep_full.log</a>).</li>
 </ul>
 
 <h2>Hardware and run time (measured)</h2>
@@ -404,16 +404,16 @@ results; <b>the logs of attempts 1–2 were lost with their sandboxes and are no
 <li>Full artifacts (per-run evaluations, author summarizer outputs, per-LR appendix, pip freeze, failed-attempt
 disclosures): <a href="https://huggingface.co/datasets/chans/sgprop-mnist-bandit-repro">chans/sgprop-mnist-bandit-repro</a>
 — the 48 per-run <code>run.log</code> files are mirrored under
-<a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/tree/main/logs">logs/</a> in this Space</li>
+<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/tree/main/logs">logs/</a> in this Space</li>
 <li>Agent traces (Hub dataset chans/neurips26-repro-traces, tool calls included): <a href="https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/d031a62d.jsonl">d031a62d.jsonl</a> (ML Intern: Table 4 sweep and follow-up) · <a href="https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/881662ec.jsonl">881662ec.jsonl</a> (Claude Code: Modal rerun and 40 seeds; home path, username and email replaced, account metadata removed) · <a href="https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/9b21aab5.jsonl">9b21aab5.jsonl</a> (Claude Code: layout, re-run levels, client 1.7.0 rerun, gap figure)</li>
-<li>In this Space: <a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/run_all.sh">run_all.sh</a> ·
-<a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/setup.sh">setup.sh</a> ·
-<a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/scripts/aggregate.py">scripts/aggregate.py</a> ·
-<a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/scripts/pusher.py">scripts/pusher.py</a> ·
-<a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/tree/main/results">results/</a> ·
-<a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/tree/main/logs">logs/</a></li>
+<li>In this Space: <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/run_all.sh">run_all.sh</a> ·
+<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/setup.sh">setup.sh</a> ·
+<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/scripts/aggregate.py">scripts/aggregate.py</a> ·
+<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/scripts/pusher.py">scripts/pusher.py</a> ·
+<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/tree/main/results">results/</a> ·
+<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/tree/main/logs">logs/</a></li>
 <li>Our other reproduction in this hackathon (a different paper, arXiv 2605.05755):
-<a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.05755">chans/neurips26-repro-2605.05755</a></li>
+<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.05755">Neurips-2026-MLIntern-Repro/neurips26-repro-2605.05755</a></li>
 </ul>
 
 <p style="margin-top:2em"><a href="https://hf.co/chat?mode=ml-intern"><img
@@ -421,7 +421,7 @@ src="https://hf.co/datasets/huggingface/badges/resolve/main/built-with-ml-intern
 
 <!-- repro-nav -->
 <footer style="margin-top:3em;padding-top:1em;border-top:1px solid rgba(127,127,127,.35);font-size:0.9em">
-<p><strong>Our NeurIPS 2026 reproductions</strong>: <a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.05755">2605.05755</a> (verified) · <strong>2605.27946</strong> (falsified, this page) · <a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.25267">2605.25267</a> (inconclusive) · <a href="https://huggingface.co/spaces/chans/neurips26-repro-2509.23209">2509.23209</a> (verified for our checkpoint) · <a href="https://huggingface.co/spaces/chans/neurips26-repro-2508.18741">2508.18741</a> (verified) · <a href="https://huggingface.co/spaces/chans/cvicrl-explainer">explainer for 2509.23209</a><br>
+<p><strong>Our NeurIPS 2026 reproductions</strong>: <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.05755">2605.05755</a> (verified) · <strong>2605.27946</strong> (falsified, this page) · <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.25267">2605.25267</a> (inconclusive) · <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2509.23209">2509.23209</a> (verified for our checkpoint) · <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2508.18741">2508.18741</a> (verified) · <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/cvicrl-explainer">explainer for 2509.23209</a><br>
 Code and task files: <a href="https://github.com/goodboychan/hf-neurips-repro">github.com/goodboychan/hf-neurips-repro</a> · agent traces: <a href="https://huggingface.co/datasets/chans/neurips26-repro-traces">chans/neurips26-repro-traces</a></p>
 </footer>
 </body>

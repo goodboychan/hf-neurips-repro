@@ -7,7 +7,7 @@
   not the authors' checkpoint: none is released, so seed 0 was trained by us with the release trainer.
   Seed 0 was trained and all evaluation arms were run on both tasks; a second training seed was not run.
 - Agent: Claude Code
-- Submission Space: https://huggingface.co/spaces/chans/neurips26-repro-2509.23209
+- Submission Space: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2509.23209
 - Checkpoints and trace files: https://huggingface.co/datasets/chans/cvicrl-minigrid-table11-repro
 - Compute: local GPU workstation (NVIDIA GB10, aarch64); no Modal
 
@@ -337,13 +337,13 @@ as expected for a 20-batch model. The fix leaves `results/seed0/summary.json` by
 - Agent trace: [chans/neurips26-repro-traces · 6fd7de92.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/6fd7de92.jsonl) (the full Claude Code
   session, tool calls included; home path, username, machine name and account metadata removed)
 - Agent trace of the award entries (model repo and explainer Space): [chans/neurips26-repro-traces · dd6129c0.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/dd6129c0.jsonl)
-- HF Space: https://huggingface.co/spaces/chans/neurips26-repro-2509.23209
+- HF Space: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2509.23209
 - Open checkpoints (model repo, CC BY 4.0): [chans/cvicrl-minigrid-seed0](https://huggingface.co/chans/cvicrl-minigrid-seed0),
   the two epoch-15 checkpoints (same SHA-256 as in the dataset) with a model card generated from the result files
   (`hub/model_card.md`, `scripts/make_model_card.py`, staged by `scripts/stage_model_repo.sh`). The card's commands
   were run word for word in a fresh folder, before the upload with a local copy and after it with the Hub download
   (`scripts/test_model_card.py`; `results/model_card_test*.json`, `logs/card_test/`).
-- Explainer Space for a general audience: [spaces/chans/cvicrl-explainer](https://huggingface.co/spaces/chans/cvicrl-explainer)
+- Explainer Space for a general audience: [spaces/Neurips-2026-MLIntern-Repro/cvicrl-explainer](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/cvicrl-explainer)
   (static page in `explainer/`; `scripts/build_explainer.py` builds it from the result files and traces,
   `scripts/check_explainer.py` re-derives every value; the clips are an illustrative CPU rollout,
   `scripts/render_episodes.py`)

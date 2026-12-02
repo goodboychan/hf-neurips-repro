@@ -136,11 +136,11 @@ a t4-small; with the default of 1 the same sweep is a sequential ≈15 h by the 
   copied from the author's `summarize_sweep.py` (eval_reward at checkpoint steps; MSE =
   `mean_squared_l2_error` at scope `overall` over the 5 hidden layers; estimator `backprop` rows for
   backprop and `sgprop` rows for SG variants; SEM ddof=1 over seeds).
-- Attempt history (see [`logs/DRIVER_LOG_NOTE.md`](https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/logs/DRIVER_LOG_NOTE.md)):
+- Attempt history (see [`logs/DRIVER_LOG_NOTE.md`](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/logs/DRIVER_LOG_NOTE.md)):
   attempt 1 hit an MNIST download race in 3 runs and was canceled; attempt 2 was lost to a sandbox idle
   timeout mid-sweep with no results; **the logs of attempts 1–2 were lost with their sandboxes and are
   not in the dataset**. Attempt 3 is the reported sweep, 48/48 runs, exit 0
-  ([`logs/sweep_full.log`](https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/logs/sweep_full.log)).
+  ([`logs/sweep_full.log`](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/logs/sweep_full.log)).
 
 ## Follow-up diagnostics (entropy coefficient and extra seeds)
 
@@ -149,7 +149,7 @@ coefficient), and our backprop row ran above the paper's — so we ran **21 furt
 directly, exactly the sweep's other arguments (gradient-validation-size 256, reward-eval-size 4000,
 policy-lr 1e-3, same-batch-sg-steps 2, fixed θ = 0.5, 1000 steps), into a new results folder
 (`results/diag_20261201-090908/` in the dataset); 21/21 completed, 0 failed; the 062920 sweep was not
-touched (used read-only for pooling). Full tables: [`results/diag_report.md`](https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/results/diag_report.md).
+touched (used read-only for pooling). Full tables: [`results/diag_report.md`](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/results/diag_report.md).
 
 - **A — entropy 0.0, seeds 0–2 (12 runs):** backprop drops to 0.289±0.114 at step 1000 (vs 0.603±0.012
   with entropy 0.01; paper 0.521) — **entropy is not the explanation**; removing it moves backprop
@@ -170,18 +170,18 @@ touched (used read-only for pooling). Full tables: [`results/diag_report.md`](ht
   [github.com/jackyzyb/sgprop](https://github.com/jackyzyb/sgprop)
 - Full artifacts (per-run evaluations, author summarizer outputs, per-LR appendix, pip freeze,
   failed-attempt disclosures): [chans/sgprop-mnist-bandit-repro](https://huggingface.co/datasets/chans/sgprop-mnist-bandit-repro)
-  — the 48 per-run `run.log` files are mirrored under [`logs/`](https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/tree/main/logs) in this Space.
+  — the 48 per-run `run.log` files are mirrored under [`logs/`](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/tree/main/logs) in this Space.
 - Agent traces (Hub dataset `chans/neurips26-repro-traces`, tool calls included):
   [d031a62d.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/d031a62d.jsonl) (ML Intern: Table 4 sweep and follow-up) ·
   [881662ec.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/881662ec.jsonl) (Claude Code: Modal rerun and 40 seeds; home path, username and email
   replaced, account metadata removed)
-- In this Space: [`run_all.sh`](https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/run_all.sh) ·
-  [`setup.sh`](https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/setup.sh) ·
-  [`aggregate.py`](https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/aggregate.py) ·
-  [`pusher.py`](https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/pusher.py) ·
-  [`results/`](https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/tree/main/results) ·
-  [`logs/`](https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/tree/main/logs)
+- In this Space: [`run_all.sh`](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/run_all.sh) ·
+  [`setup.sh`](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/setup.sh) ·
+  [`aggregate.py`](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/aggregate.py) ·
+  [`pusher.py`](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/pusher.py) ·
+  [`results/`](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/tree/main/results) ·
+  [`logs/`](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/tree/main/logs)
 - Our other reproduction in this hackathon (a different paper, arXiv 2605.05755):
-  [chans/neurips26-repro-2605.05755](https://huggingface.co/spaces/chans/neurips26-repro-2605.05755)
+  [Neurips-2026-MLIntern-Repro/neurips26-repro-2605.05755](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.05755)
 
 <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 2em"><a href="https://hf.co/chat?mode=ml-intern"><img src="https://hf.co/datasets/huggingface/badges/resolve/main/built-with-ml-intern-lg.svg" alt="Built with ML Intern" style="margin:0"></a><a href="https://hf.co/chat?mode=ml-intern&prompt=Re-run%20the%20Table-4%20sgprop%20reproduction%20with%20more%20seeds" style="display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border:1.5px solid #eee;border-radius:16px;background:#f9fbfc;color:#c2410c;font-weight:600;font-size:14px;text-decoration:none">Re-run with more seeds ›</a></div>

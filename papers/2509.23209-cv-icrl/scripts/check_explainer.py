@@ -44,7 +44,7 @@ def main():
     ap.add_argument("--traces", default=str(PAPER_DIR / "local/eval/seed0"))
     ap.add_argument("--model", default="chans/cvicrl-minigrid-seed0")      # the same defaults as build_explainer.py
     ap.add_argument("--dataset", default="chans/cvicrl-minigrid-table11-repro")
-    ap.add_argument("--space", default="chans/neurips26-repro-2509.23209")
+    ap.add_argument("--space", default="Neurips-2026-MLIntern-Repro/neurips26-repro-2509.23209")
     ap.add_argument("--github", default="https://github.com/goodboychan/hf-neurips-repro/tree/main/papers/2509.23209-cv-icrl")
     a = ap.parse_args()
     site = Path(a.site)

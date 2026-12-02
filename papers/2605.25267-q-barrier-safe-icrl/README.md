@@ -7,7 +7,7 @@
   cost but does not raise return; the released checkpoint matches the plotted return but not the cost).
   See *Verdict*.
 - Agent: Claude Code
-- Submission Space: https://huggingface.co/spaces/chans/neurips26-repro-2605.25267
+- Submission Space: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.25267
 - Checkpoints and raw evaluation files: https://huggingface.co/datasets/chans/qbarrier-safedarkroom-repro
 - Compute: Develop and time locally; official runs on Modal
 
@@ -671,4 +671,4 @@ same pipeline.
 - Agent trace: [chans/neurips26-repro-traces · e20849ef.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/e20849ef.jsonl) (the full Claude Code
   session, tool calls included; held in Korean and kept in the original language; home path, username,
   email, account metadata, unrelated processes and a tracking link removed)
-- HF Space: https://huggingface.co/spaces/chans/neurips26-repro-2605.25267
+- HF Space: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.25267

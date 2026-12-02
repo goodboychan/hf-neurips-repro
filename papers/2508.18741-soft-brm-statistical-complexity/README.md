@@ -5,7 +5,7 @@
 - Authors: Enoch H. Kang, Kyoungseok Jang
 - Status: **done — verified** (agent: ML Intern). Reserve paper: submitted only if one of the five planned papers is dropped.
 - Compute: one Hugging Face CPU sandbox (8 vCPU, no GPU); about 16 min per seed set and 15 min for the T = 80,000 check (authors: about 1 hour on 2 CPU cores for the full study)
-- Submission Space: https://huggingface.co/spaces/chans/neurips26-repro-2508.18741
+- Submission Space: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2508.18741
 - Results dataset: https://huggingface.co/datasets/chans/neurips26-repro-2508-18741
 
 ## Claim (from the hackathon claim list)
@@ -98,4 +98,4 @@ The n^-1 rate of the excess MSBE holds for all widths and both data regimes.
   partial output was lost with that sandbox, and the check was rerun from scratch. No experiment run failed
   otherwise (a few analysis and upload commands errored and were rerun; see the agent trace).
 - Agent trace: [chans/neurips26-repro-traces · ef7f1892.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/ef7f1892.jsonl) (full ML Intern session, tool calls included)
-- HF Space: https://huggingface.co/spaces/chans/neurips26-repro-2508.18741
+- HF Space: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2508.18741

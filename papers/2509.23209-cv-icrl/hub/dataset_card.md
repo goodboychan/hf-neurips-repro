@@ -21,7 +21,7 @@ released histories ([datasets/bluixe/CV-ICRL](https://huggingface.co/datasets/bl
 - Submission Space with the verdict and tables: https://huggingface.co/spaces/__SPACE__
 - The same two checkpoints as a model repo, with a model card (loading, evaluation commands, results, limits):
   https://huggingface.co/chans/cvicrl-minigrid-seed0
-- Explainer of the experiment for a general audience: https://huggingface.co/spaces/chans/cvicrl-explainer
+- Explainer of the experiment for a general audience: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/cvicrl-explainer
 - Code, run script and logs: https://github.com/goodboychan/hf-neurips-repro/tree/main/papers/2509.23209-cv-icrl
 
 ## Checkpoints

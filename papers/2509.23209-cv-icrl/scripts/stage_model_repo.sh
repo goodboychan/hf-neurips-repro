@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Assemble the checkpoint model repo for this paper (no upload).
 # Usage: scripts/stage_model_repo.sh MODEL_REPO SPACE_REPO DATASET_REPO [EXPLAINER_SPACE] [OUT_DIR]
-#   e.g. scripts/stage_model_repo.sh chans/cvicrl-minigrid-seed0 chans/neurips26-repro-2509.23209 \
-#          chans/cvicrl-minigrid-table11-repro chans/cvicrl-explainer
+#   e.g. scripts/stage_model_repo.sh chans/cvicrl-minigrid-seed0 Neurips-2026-MLIntern-Repro/neurips26-repro-2509.23209 \
+#          chans/cvicrl-minigrid-table11-repro Neurips-2026-MLIntern-Repro/cvicrl-explainer
 # Writes OUT_DIR (default local/hub/model): <task>/epoch_15.pt for both tasks, SHA256SUMS and README.md (the
 # model card, rendered by scripts/make_model_card.py from the committed result files). Fails if a
 # checkpoint's SHA-256 differs from the one every evaluation arm used (results/eval/seed0/*.json) or

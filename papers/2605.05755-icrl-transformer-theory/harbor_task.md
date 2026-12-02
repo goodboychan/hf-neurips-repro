@@ -95,5 +95,5 @@ tutorial, which still shows `version = "1.0"`. A close example is the Replicatio
      `harbor run --repo https://huggingface.co/datasets/... -p ...` works from a clean folder (exact syntax
      per the docs).
    - **Harbor Hub** (`harbor publish`) only if the user wants it.
-   - **Links.** Link the task from this paper's README and from its Space (`chans/neurips26-repro-2605.05755`).
+   - **Links.** Link the task from this paper's README and from its Space (`Neurips-2026-MLIntern-Repro/neurips26-repro-2605.05755`).
      Add a section and keep the existing content.
