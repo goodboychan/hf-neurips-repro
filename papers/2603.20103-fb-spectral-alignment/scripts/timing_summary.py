@@ -72,21 +72,35 @@ def main():
     args = ap.parse_args()
     md = ["| Set | Runs side by side | k | s / grad step (upper bound) | Validation s (step 0 / 10k) | Projected 1M-step run (h) | GPU util % | CPU cores / run | RSS GiB / run (max) | GPU MiB / run (max) | Min available RAM GiB | Other GPU processes (max) |",
           "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    proj = []  # (set, runs side by side, hours per run = slowest k, other GPU processes)
     for d in sorted(Path(args.timing_dir).iterdir(), key=lambda p: (len(p.name), p.name)):
         if not d.is_dir():
             continue
         mon = parse_monitor(d / "monitor.tsv")
         runs = [r for r in (parse_run(p) for p in sorted(d.glob("*.log"))) if r]
+        set_hours = []
         for k in sorted({r["k"] for r in runs}):
             rk = [r for r in runs if r["k"] == k]
             sps = st.mean(r["s_per_step"] for r in rk)
             v0 = st.mean(r["val0"] for r in rk)
             v10 = st.mean(r["val10k"] for r in rk if r["val10k"] is not None)
             hours = (100 * (10000 * sps + v0) + v0) / 3600
+            set_hours.append(hours)
             fmt = lambda x, nd=1: "n/a" if x is None else f"{x:.{nd}f}"
             md.append(f"| {d.name} | {mon.get('n', len(runs))} | {k} | {sps * 1000:.1f} ms | {v0:.0f} / {v10:.0f} | {hours:.1f} | "
                       f"{fmt(mon.get('gpu_util'), 0)} | {fmt(mon.get('cores'), 2)} | {fmt(mon.get('rss'), 2)} | "
                       f"{fmt(mon.get('gpu_mib'), 0)} | {fmt(mon.get('min_avail'), 0)} | {mon.get('other', 'not recorded')} |")
+        if set_hours:
+            proj.append((d.name, mon.get("n", len(runs)), max(set_hours), mon.get("other")))
+    # Projection: P runs side by side all the time, each taking the set's slowest per-run time
+    md += ["", "Projected wall time with P runs side by side (waves = ceil(runs / P), each as long as the slowest run "
+           "of the set; 'other GPU processes' = 1 means only an idle resident process shared the GPU):", "",
+           "| Set | P | h per run | runs per hour | Group A (10) | Group B (10) | Group C (15) | All 35 | Other GPU processes (max) |",
+           "|---|---|---|---|---|---|---|---|---|"]
+    for name, p, h, other in proj:
+        w = lambda n: f"{-(-n // p) * h:.0f} h"
+        md.append(f"| {name} | {p} | {h:.1f} | {p / h:.2f} | {w(10)} | {w(10)} | {w(15)} | {w(35)} | "
+                  f"{other if other is not None else 'not recorded'} |")
     text = "\n".join(md)
     print(text)
     if args.out:
