@@ -1,0 +1,7 @@
+[2026-12-02T01:04:14Z] probe: sweep=probe_t4 hw=t4 {"gpu": "T4", "cpu": 1.0, "memory": 3072, "threads": 1} runs=4 skip_done=False
+[2026-12-02T01:04:59Z]   1/4 backprop_repeat seed=0  sg_lr=none  ok       wall=36.9s Tesla T4, 620.70.06
+[2026-12-02T01:05:02Z]   2/4 backprop   seed=0  sg_lr=none  ok       wall=37.3s Tesla T4, 620.70.06
+[2026-12-02T01:06:20Z]   3/4 sg_same    seed=0  sg_lr=3e-5  ok       wall=115.1s Tesla T4, 620.70.06
+[2026-12-02T01:08:47Z]   4/4 sg_fresh10 seed=0  sg_lr=1e-5  ok       wall=263.3s Tesla T4, 620.70.06
+[2026-12-02T01:08:47Z] probe finished in 273s: {'ok': 4}; missing=0 raised=0
+run wall time: min 36.9s median 115.1s max 263.3s; estimated cost of these runs at list price $0.08 (container start-up not included; see `modal billing report`)

@@ -1,0 +1,5 @@
+[2026-12-02T01:04:17Z] probe: sweep=probe_cpu2 hw=cpu2 {"gpu": null, "cpu": 1.0, "memory": 1536, "threads": 2} runs=2 skip_done=False
+[2026-12-02T01:06:41Z]   1/2 backprop   seed=0  sg_lr=none  ok       wall=137.9s unknown
+[2026-12-02T01:11:40Z]   2/2 sg_same    seed=0  sg_lr=3e-5  ok       wall=438.2s unknown
+[2026-12-02T01:11:40Z] probe finished in 443s: {'ok': 2}; missing=0 raised=0
+run wall time: min 137.9s median 438.2s max 438.2s; estimated cost of these runs at list price $0.01 (container start-up not included; see `modal billing report`)

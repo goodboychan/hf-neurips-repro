@@ -213,6 +213,37 @@ Run B goes on CPU: it costs about a tenth of the T4 option, which alone could ex
 0-2 of the six run B settings are rerun on CPU, so that all 40 seeds of the comparison share one device type;
 run A stays on T4 for parity with the HF runs.
 
+### Modal probe
+
+`modal run modal_app.py::probe` (driver logs in [`logs/modal/`](logs/modal/), per-run summaries in
+`results/modal/probe_*_runs.jsonl`). Seed 0, sweep arguments, one run per container:
+
+| run | T4 (1 core, 1 thread) | CPU, 0.5 core, 1 thread | CPU, 1 core, 2 threads |
+|---|---|---|---|
+| backprop | 37.3 s, repeat 36.9 s | 257 s, repeat 183 s | 138 s |
+| sg_same (lr 3e-5) | 115 s | 807 s | 438 s |
+| sg_fresh10 (lr 1e-5) | 263 s | (see below) | not run |
+
+- **Determinism.** On T4 the repeated backprop run gives a bitwise identical `evaluations.csv`, and all three
+  T4 probe runs give exactly the values (reward and MSE in every row) of the HF T4 runs with the same seed,
+  variant and SG lr. On CPU the repeat and the 2-thread run agree with each other to 5 decimals at every
+  checkpoint, but not bitwise.
+- **x86 vs ARM CPU.** Modal's x86 CPU runs of backprop seed 0 differ from the local ARM CPU run from step 1 on
+  (gradient MSE at step 1: 0.115 vs 0.094), although rewards at step 1 agree. A likely cause is that the x86
+  build of torch draws `bernoulli_` samples through MKL; we did not check this further. It does not affect the
+  comparison, because all runs in it share one device type.
+- T4 is about 3 to 4 times faster than the HF runs, which shared one T4 and 4 vCPUs between 8 runs.
+- Peak RSS is about 3.7 GiB on CPU and 4.1 GiB on T4, not about 0.75 GiB as locally, because the CUDA build of
+  torch is loaded on CPU containers too. Memory requests were raised to 4 GiB (CPU) and 4.5 GiB (T4).
+- Probe cost by `modal billing report`: about $0.21 while the slow 1-thread CPU sg_fresh10 run was still
+  going (final figure in the cost section below). T4 containers were billed for about 80 s more than their run
+  time (start-up and the default 60 s idle window); the idle window is now 5 s.
+
+Updated projection (user approved CPU for run B after the probe): run A on T4, 48 runs, about $2.20 including
+container overhead; run B on CPU with 1 core and 2 threads (cheaper per run than 0.5 core with 1 thread:
+$0.0096 vs $0.0125 per sg_same run), 240 runs, about $2.40; `quick` about $0.20. Total about $5 with the
+probe.
+
 ## Verdict
 
 **Falsified** (the reward part). With the authors' own Table 4 sweep script at the pinned commit, same-batch

@@ -49,15 +49,17 @@ COMMON = ["--device", "auto", "--gradient-validation-size", "256", "--reward-eva
           "--policy-entropy-coef", "0.01"]
 
 # Hardware types. One function call = one run = one container; threads = OMP/MKL threads.
+# Memory requests follow the probe's peak RSS (about 3.7 GiB on CPU and 4.1 GiB on T4: the CUDA
+# build of torch is loaded on CPU containers too); Modal bills max(request, use).
 HARDWARE = {
-    "t4": dict(gpu="T4", cpu=1.0, memory=3072, threads=1),
-    "cpu": dict(gpu=None, cpu=0.5, memory=1536, threads=1),   # 1 vCPU
-    "cpu2": dict(gpu=None, cpu=1.0, memory=1536, threads=2),  # 2 vCPU (probe comparison)
+    "t4": dict(gpu="T4", cpu=1.0, memory=4608, threads=1),
+    "cpu": dict(gpu=None, cpu=0.5, memory=4096, threads=1),   # 1 vCPU
+    "cpu2": dict(gpu=None, cpu=1.0, memory=4096, threads=2),  # 2 vCPU
 }
-SEEDS_HW = "cpu"  # hardware of the 40-seed sweep and of `quick` (chosen after the probe)
+SEEDS_HW = "cpu2"  # hardware of the 40-seed sweep and of `quick` (chosen after the probe)
 QUICK_SG_LR = "3e-5"  # SG lr of `quick`; set to the lr selected on seeds 0-9 (README)
-# Modal list prices (modal.com/pricing, 2026-12): USD per second; CPU per physical core.
-PRICE = {"T4": 0.000150, "core": 0.0000131, "gib": 0.00000222}
+# Modal rates from `modal billing rates` (2026-12): USD per second; CPU per physical core.
+PRICE = {"T4": 0.59 / 3600, "core": 0.0473 / 3600, "gib": 0.008 / 3600}
 
 image = (
     modal.Image.debian_slim(python_version="3.12")
@@ -140,11 +142,14 @@ def _machine_info():
     import subprocess
     from importlib.metadata import version
 
-    cpu = "unknown"
+    fields = {}
     for line in pathlib.Path("/proc/cpuinfo").read_text().splitlines():
-        if line.startswith("model name"):
-            cpu = line.split(":", 1)[1].strip()
-            break
+        key, _, val = line.partition(":")
+        fields.setdefault(key.strip(), val.strip())
+    cpu = fields.get("model name") or (
+        f"{fields.get('vendor_id', '?')} family {fields.get('cpu family', '?')} "
+        f"model {fields.get('model', '?')}")
+    cpu += " avx512" if "avx512f" in fields.get("flags", "").split() else ""
     gpu = subprocess.run(["nvidia-smi", "--query-gpu=name,driver_version", "--format=csv,noheader"],
                          capture_output=True, text=True).stdout.strip() if _has_nvidia_smi() else ""
     return {"gpu": gpu, "cpu_model": cpu, "cpus_visible": len(os.sched_getaffinity(0)),
@@ -184,7 +189,7 @@ def train_run(spec: dict, skip_done: bool = True) -> dict:
         old = json.loads(meta.read_text()) if meta.exists() else {}
         return {**key, "rel": spec["rel"], "status": "skipped", "wall_s": old.get("wall_s"),
                 "info": old.get("info", {}),
-                "evaluations_csv": (out / "evaluations.csv").read_text()}
+                "evaluations_csv": (out / "evaluations.csv").read_bytes()}
     # Keep the log of every earlier attempt (failed run, or an input Modal rescheduled).
     attempt = 1
     while (out / f"run.log.attempt{attempt}").exists():
@@ -220,7 +225,7 @@ def train_run(spec: dict, skip_done: bool = True) -> dict:
     (out / "run_meta.json").write_text(json.dumps(meta, indent=2) + "\n")
     runs_volume.commit()
     evals = out / "evaluations.csv"
-    return {**meta, "evaluations_csv": evals.read_text() if evals.exists() else None}
+    return {**meta, "evaluations_csv": evals.read_bytes() if evals.exists() else None}
 
 
 @app.function(cpu=0.25, memory=512, timeout=300, volumes={RUNS: runs_volume})
@@ -315,7 +320,9 @@ def _launch(sweep, hw, specs, kind, skip_done=True):
     if hw not in HARDWARE:
         raise SystemExit(f"unknown hardware {hw!r}; choose from {sorted(HARDWARE)}")
     hwc = HARDWARE[hw]
-    opts = dict(cpu=hwc["cpu"], memory=hwc["memory"], volumes={RUNS: runs_volume})
+    # Short idle window: a finished container is not billed for the default idle minute.
+    opts = dict(cpu=hwc["cpu"], memory=hwc["memory"], volumes={RUNS: runs_volume},
+                scaledown_window=5)
     fn = train_run.with_options(**opts, **({"gpu": hwc["gpu"]} if hwc["gpu"] else {}))
     logdir = PAPER / "logs" / "modal"
     local = PAPER / "local" / "modal" / sweep
@@ -346,7 +353,7 @@ def _launch(sweep, hw, specs, kind, skip_done=True):
         if r.get("evaluations_csv"):
             p = local / r["rel"] / "evaluations.csv"
             p.parent.mkdir(parents=True, exist_ok=True)
-            p.write_text(r["evaluations_csv"])
+            p.write_bytes(r["evaluations_csv"])
         info = r.get("info") or {}
         say(f"[{_utc()}] {len(results):3d}/{len(specs)} {r['variant']:<10} seed={r['seed']:<2} "
             f"sg_lr={r['sg_lr']:<5} {r['status']:<8} wall={r.get('wall_s')}s "
