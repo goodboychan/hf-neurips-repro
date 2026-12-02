@@ -1,0 +1,57 @@
+{
+  "source": "train_traj-relabel.pkl",
+  "source_sha256": "d47c5aa70b975db43119ae011423723bebd05558d9d1266a7fff7025db95ef39",
+  "source_rows": 170000,
+  "rows_taken": "last 1000 (rows 169000..169999)",
+  "in_sample": true,
+  "arrays": {
+    "observations": {
+      "dtype": "uint8",
+      "shape": [
+        170000,
+        400,
+        3,
+        7,
+        7
+      ]
+    },
+    "actions": {
+      "dtype": "int64",
+      "shape": [
+        170000,
+        400
+      ]
+    },
+    "rewards": {
+      "dtype": "float64",
+      "shape": [
+        170000,
+        400
+      ]
+    },
+    "dones": {
+      "dtype": "bool",
+      "shape": [
+        170000,
+        400
+      ]
+    }
+  },
+  "out_sha256": "6a2974defc343fbb5fb91e1f079b431cab087687a1234baa44102cf943c07061",
+  "summary_full_file": {
+    "value_token_min": 0.08989898826588284,
+    "value_token_max": 0.9534260814397055,
+    "value_token_mean": 0.7176423398094584,
+    "value_token_unique_count": 27,
+    "episode_ends_per_row_mean": 8.511429411764706,
+    "action_counts": [
+      8083460,
+      10268065,
+      21778429,
+      6844414,
+      8335312,
+      6610370,
+      6079950
+    ]
+  }
+}

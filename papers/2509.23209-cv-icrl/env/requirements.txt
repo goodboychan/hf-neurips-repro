@@ -1,0 +1,26 @@
+# Author pins from external/CV-ICRL/requirements.txt + requirements-test.txt (commit 8b3b44e),
+# Python 3.9.15. torch is installed separately by env/setup.sh so the CUDA build can match the
+# machine (author: torch==2.6.0). The vendored Minigrid, stable-baselines3 and
+# stable-baselines3-contrib are installed editable from the author checkout by env/setup.sh.
+transformers==4.50.3
+numpy==1.23.5
+scipy==1.9.3
+scikit-image==0.21.0
+ipython==8.6.0
+tqdm==4.64.1
+gym==0.23.1
+gymnasium==1.1.1
+opencv-python==4.7.0.72
+matplotlib==3.6.2
+packaging>=21.3
+loguru==0.7.3
+wandb==0.19.9
+pygame==2.6.1
+tensorboard==2.19.0
+pytest==8.3.5
+# Added by us: dependencies of the vendored stable-baselines3 (installed with --no-deps), which the
+# author requirements leave out.
+pandas==2.2.3
+cloudpickle==3.1.1
+# Added by us: the authors' download_data.py needs huggingface_hub>=0.36 (README).
+huggingface_hub==0.36.0

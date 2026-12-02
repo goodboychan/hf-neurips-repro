@@ -1,0 +1,47 @@
+RUN <repo>/papers/2509.23209-cv-icrl/external/CV-ICRL/../../.venv/bin/python train_cv_minigrid.py --help
+PASS train_cv_minigrid.py
+RUN <repo>/papers/2509.23209-cv-icrl/external/CV-ICRL/../../.venv/bin/python eval_cv_minigrid.py --help
+PASS eval_cv_minigrid.py
+RUN <repo>/papers/2509.23209-cv-icrl/external/CV-ICRL/../../.venv/bin/python build_ppo_state_targets.py --help
+PASS build_ppo_state_targets.py
+RUN <repo>/papers/2509.23209-cv-icrl/external/CV-ICRL/../../.venv/bin/python train_reinformer_minigrid.py --help
+PASS train_reinformer_minigrid.py
+RUN <repo>/papers/2509.23209-cv-icrl/external/CV-ICRL/../../.venv/bin/python eval_reinformer_minigrid.py --help
+PASS eval_reinformer_minigrid.py
+RUN <repo>/papers/2509.23209-cv-icrl/external/CV-ICRL/../../.venv/bin/python train_ic_cql_minigrid.py --help
+PASS train_ic_cql_minigrid.py
+RUN <repo>/papers/2509.23209-cv-icrl/external/CV-ICRL/../../.venv/bin/python eval_ic_cql_minigrid.py --help
+PASS eval_ic_cql_minigrid.py
+RUN <repo>/papers/2509.23209-cv-icrl/external/CV-ICRL/../../.venv/bin/python train_icl_minigrid.py --help
+PASS train_icl_minigrid.py
+RUN <repo>/papers/2509.23209-cv-icrl/external/CV-ICRL/../../.venv/bin/python eval_icl_minigrid.py --help
+PASS eval_icl_minigrid.py
+RUN <repo>/papers/2509.23209-cv-icrl/external/CV-ICRL/../../.venv/bin/python train_icl_darkroom.py --help
+PASS train_icl_darkroom.py
+RUN <repo>/papers/2509.23209-cv-icrl/external/CV-ICRL/../../.venv/bin/python eval_icl_darkroom.py --help
+PASS eval_icl_darkroom.py
+RUN <repo>/papers/2509.23209-cv-icrl/external/CV-ICRL/../../.venv/bin/python collect_minigrid_data.py --help
+PASS collect_minigrid_data.py
+RUN <repo>/papers/2509.23209-cv-icrl/external/CV-ICRL/../../.venv/bin/python collect_darkroom_data.py --help
+PASS collect_darkroom_data.py
+RUN <repo>/papers/2509.23209-cv-icrl/external/CV-ICRL/../../.venv/bin/python train_cv_minigrid.py --env MiniGrid-SimpleCrossingS9N3-v0 --train-data <repo>/papers/2509.23209-cv-icrl/local/smoke/train.pkl --val-data <repo>/papers/2509.23209-cv-icrl/local/smoke/val.pkl --output-dir <repo>/papers/2509.23209-cv-icrl/local/smoke/cv --method cv --H 8 --embd 16 --layer 1 --head 1 --num-epochs 1 --batch-size 2 --max-batches 1 --device cpu
+PASS train_cv_minigrid.py
+RUN <repo>/papers/2509.23209-cv-icrl/external/CV-ICRL/../../.venv/bin/python eval_cv_minigrid.py --checkpoint <repo>/papers/2509.23209-cv-icrl/local/smoke/cv/epoch_1.pt --eval-env MiniGrid-SimpleCrossingS9N3-v0 --output-json <repo>/papers/2509.23209-cv-icrl/local/smoke/cv_normal.json --method cv --condition normal --num-envs 1 --num-steps 12 --device cpu
+PASS eval_cv_minigrid.py
+RUN <repo>/papers/2509.23209-cv-icrl/external/CV-ICRL/../../.venv/bin/python eval_cv_minigrid.py --checkpoint <repo>/papers/2509.23209-cv-icrl/local/smoke/cv/epoch_1.pt --eval-env MiniGrid-SimpleCrossingS9N3-v0 --output-json <repo>/papers/2509.23209-cv-icrl/local/smoke/cv_zero.json --method cv --condition zero --num-envs 1 --num-steps 12 --device cpu
+PASS eval_cv_minigrid.py
+RUN <repo>/papers/2509.23209-cv-icrl/external/CV-ICRL/../../.venv/bin/python eval_cv_minigrid.py --checkpoint <repo>/papers/2509.23209-cv-icrl/local/smoke/cv/epoch_1.pt --eval-env MiniGrid-SimpleCrossingS9N3-v0 --output-json <repo>/papers/2509.23209-cv-icrl/local/smoke/cv_frozen.json --method cv --condition frozen --num-envs 1 --num-steps 12 --device cpu
+PASS eval_cv_minigrid.py
+RUN <repo>/papers/2509.23209-cv-icrl/external/CV-ICRL/../../.venv/bin/python train_cv_minigrid.py --env MiniGrid-SimpleCrossingS9N3-v0 --train-data <repo>/papers/2509.23209-cv-icrl/local/smoke/train.pkl --val-data <repo>/papers/2509.23209-cv-icrl/local/smoke/val.pkl --output-dir <repo>/papers/2509.23209-cv-icrl/local/smoke/ad --method ad --H 8 --embd 16 --layer 1 --head 1 --num-epochs 1 --batch-size 2 --max-batches 1 --device cpu
+PASS train_cv_minigrid.py
+RUN <repo>/papers/2509.23209-cv-icrl/external/CV-ICRL/../../.venv/bin/python eval_cv_minigrid.py --checkpoint <repo>/papers/2509.23209-cv-icrl/local/smoke/ad/epoch_1.pt --eval-env MiniGrid-SimpleCrossingS9N3-v0 --output-json <repo>/papers/2509.23209-cv-icrl/local/smoke/ad_normal.json --method ad --condition normal --num-envs 1 --num-steps 12 --device cpu
+PASS eval_cv_minigrid.py
+RUN <repo>/papers/2509.23209-cv-icrl/external/CV-ICRL/../../.venv/bin/python train_reinformer_minigrid.py --env MiniGrid-SimpleCrossingS9N3-v0 --train-data <repo>/papers/2509.23209-cv-icrl/local/smoke/train.pkl --val-data <repo>/papers/2509.23209-cv-icrl/local/smoke/val.pkl --output-dir <repo>/papers/2509.23209-cv-icrl/local/smoke/reinformer --train-histories-per-stream 1 --val-histories-per-stream 1 --H 8 --embd 16 --layer 1 --head 1 --num-epochs 1 --batch-size 2 --grad-accum-steps 1 --num-workers 0 --max-train-batches 1 --max-val-batches 1 --device cpu --amp-dtype none --warmup-updates 1
+PASS train_reinformer_minigrid.py
+RUN <repo>/papers/2509.23209-cv-icrl/external/CV-ICRL/../../.venv/bin/python eval_reinformer_minigrid.py --checkpoint <repo>/papers/2509.23209-cv-icrl/local/smoke/reinformer/epoch_1.pt --eval-env MiniGrid-SimpleCrossingS9N3-v0 --output-json <repo>/papers/2509.23209-cv-icrl/local/smoke/reinformer_eval.json --num-envs 1 --num-steps 12 --device cpu
+PASS eval_reinformer_minigrid.py
+RUN <repo>/papers/2509.23209-cv-icrl/external/CV-ICRL/../../.venv/bin/python train_ic_cql_minigrid.py --env MiniGrid-SimpleCrossingS9N3-v0 --train-data <repo>/papers/2509.23209-cv-icrl/local/smoke/train.pkl --val-data <repo>/papers/2509.23209-cv-icrl/local/smoke/val.pkl --output-dir <repo>/papers/2509.23209-cv-icrl/local/smoke/ic_cql --train-histories-per-stream 1 --val-histories-per-stream 1 --H 8 --embd 16 --layer 1 --head 1 --num-epochs 1 --batch-size 2 --grad-accum-steps 1 --num-workers 0 --max-train-batches 1 --max-val-batches 1 --device cpu
+PASS train_ic_cql_minigrid.py
+RUN <repo>/papers/2509.23209-cv-icrl/external/CV-ICRL/../../.venv/bin/python eval_ic_cql_minigrid.py --checkpoint <repo>/papers/2509.23209-cv-icrl/local/smoke/ic_cql/epoch_1.pt --eval-env MiniGrid-SimpleCrossingS9N3-v0 --output-json <repo>/papers/2509.23209-cv-icrl/local/smoke/ic_cql_eval.json --num-envs 1 --num-steps 12 --device cpu
+PASS eval_ic_cql_minigrid.py
+All 23 commands passed. Synthetic scores are not paper results.
