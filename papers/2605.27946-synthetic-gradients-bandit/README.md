@@ -7,7 +7,7 @@
 - Compute: one Hugging Face t4-small GPU sandbox; the full 48-run sweep took 1 h 51 min with 8 runs in parallel, the 21 follow-up runs about 25 min with 6 in parallel (authors give no runtime). Modal follow-up: 318 runs (probe, Table 4 on T4, 40 seeds on CPU, quick check), $5.34 of Modal by `modal billing report` (budget $20)
 - Modal entry: `modal run modal_app.py::table4`, `::seeds`, `::aggregate`; short check `bash falsify.sh` (see *Modal rerun and 40 seeds*)
 - Submission Space: https://huggingface.co/spaces/chans/neurips26-repro-2605.27946
-- Results dataset (per-run evaluations and logs, author summarizer outputs): https://huggingface.co/datasets/chans/sgprop-mnist-bandit-repro
+- Results dataset (per-run evaluations and logs, author summarizer outputs): https://huggingface.co/datasets/chans/sgprop-mnist-bandit-repro (Modal runs under `modal/`)
 
 ## Claim (from the hackathon claim list)
 
