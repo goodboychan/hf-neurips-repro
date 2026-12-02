@@ -178,11 +178,12 @@ Task for the Claude Code session: [`task.md`](task.md).
 - [ ] Optional (user's call): a second training seed per task. Not run (the user chose to stop at seed 0).
 - [x] Write-up (results, token-state checks, verdict).
 - [x] Space and Hub dataset (created and uploaded with the user's approval).
-- [ ] Award entry A, open checkpoints ([`award_task.md`](award_task.md)): model repo with the two epoch-15 checkpoints and a
+- [x] Award entry A, open checkpoints (task: `award_task.md`; the files named in this item and the next are in the
+  GitHub folder): model repo with the two epoch-15 checkpoints and a
   model card generated from the result files (`hub/model_card.md`, `scripts/make_model_card.py`,
   `scripts/stage_model_repo.sh`). The card's commands were run word for word in a fresh folder
   (`scripts/test_model_card.py`, `results/model_card_test.json`, `logs/card_test/`).
-- [ ] Award entry B, explainer Space for a general audience: static page in `explainer/`, data built from the result files
+- [x] Award entry B, explainer Space for a general audience: static page in `explainer/`, data built from the result files
   and traces by `scripts/build_explainer.py` and re-derived by `scripts/check_explainer.py`; illustrative clips by
   `scripts/render_episodes.py` (`logs/explainer/`).
 
@@ -336,3 +337,12 @@ as expected for a 20-batch model. The fix leaves `results/seed0/summary.json` by
 - Agent trace: [chans/neurips26-repro-traces · 6fd7de92.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/6fd7de92.jsonl) (the full Claude Code
   session, tool calls included; home path, username, machine name and account metadata removed)
 - HF Space: https://huggingface.co/spaces/chans/neurips26-repro-2509.23209
+- Open checkpoints (model repo, CC BY 4.0): [chans/cvicrl-minigrid-seed0](https://huggingface.co/chans/cvicrl-minigrid-seed0),
+  the two epoch-15 checkpoints (same SHA-256 as in the dataset) with a model card generated from the result files
+  (`hub/model_card.md`, `scripts/make_model_card.py`, staged by `scripts/stage_model_repo.sh`). The card's commands
+  were run word for word in a fresh folder, before the upload with a local copy and after it with the Hub download
+  (`scripts/test_model_card.py`; `results/model_card_test*.json`, `logs/card_test/`).
+- Explainer Space for a general audience: [spaces/chans/cvicrl-explainer](https://huggingface.co/spaces/chans/cvicrl-explainer)
+  (static page in `explainer/`; `scripts/build_explainer.py` builds it from the result files and traces,
+  `scripts/check_explainer.py` re-derives every value; the clips are an illustrative CPU rollout,
+  `scripts/render_episodes.py`)

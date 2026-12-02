@@ -157,10 +157,11 @@ OMP_NUM_THREADS=4 .venv/bin/python eval_cv_minigrid.py \
   --output-json short/normal.json --trace-npz short/normal.npz
 ```
 
-We ran every command above, word for word, in a fresh folder (only the download step was replaced by a copy of
-these files before they were uploaded). The short evaluation took **@@card_test_eval_seconds@@ s** on @@card_test_threads@@ threads of an
-@@card_test_arch@@ CPU with torch @@card_test_torch@@, start-up included; loading and the forward pass took
-@@card_test_load_seconds@@ s.
+We ran every command above, word for word, in a fresh folder: first with a local copy of these files in place of the
+download, before they were uploaded, then again after the upload, with the download from the Hub. The short evaluation
+took **@@card_test_eval_seconds@@ s** on @@card_test_threads@@ threads of an @@card_test_arch@@ CPU with torch @@card_test_torch@@, start-up included
+(@@card_test_hub_eval_seconds@@ s in the second run, while other jobs were using the machine's CPU); loading and the forward
+pass took @@card_test_load_seconds@@ s.
 
 The Table 11 setting is @@n_streams@@ streams × @@n_steps@@ steps per arm. Run it on a GPU: it took 7 to 14 minutes per arm and task on
 ours. Different hardware samples different actions, so expect AER close to, not identical with, the table above.

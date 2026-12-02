@@ -1,0 +1,38 @@
+{
+  "what": "model card commands run word for word in a fresh folder (scripts/test_model_card.py)",
+  "download": "from the Hub",
+  "block_seconds": {
+    "setup": 4.03,
+    "download": 9.33,
+    "load": 6.49,
+    "eval": 11.59
+  },
+  "eval_seconds": 11.59,
+  "load_seconds": 6.49,
+  "threads": 4,
+  "arch": "aarch64",
+  "torch": "2.6.0+cpu",
+  "num_envs": 2,
+  "num_steps": 200,
+  "short_eval_aggregate": {
+    "aer_mean": 0.7791666636864345,
+    "aer_std": 0.04027777413527173,
+    "aer_valid_streams": 2,
+    "ler_mean": 0.8166666626930237,
+    "ler_std": 0.08055555820465088,
+    "ler_valid_streams": 2,
+    "if_mean": 0.0,
+    "if_std": 0.0,
+    "if_valid_streams": 2,
+    "success_rate_mean": 1.0,
+    "success_rate_std": 0.0,
+    "success_rate_valid_streams": 2,
+    "episodes_mean": 2.5,
+    "episodes_std": 0.5,
+    "no_completed_episode_streams": 0,
+    "if_percent_mean": 0.0,
+    "if_percent_std": 0.0
+  },
+  "checkpoint_sha256": "130bb86455ad5f4bbd03f9595e715e4c560593b890a485db934359459f8195c7",
+  "date": "2026-12-02"
+}

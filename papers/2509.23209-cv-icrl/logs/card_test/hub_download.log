@@ -1,0 +1,220 @@
+### block setup start 1796230264.555426732
+### commands:
+    git clone https://github.com/Bluixe/CV-ICRL.git
+    cd CV-ICRL
+    git checkout 8b3b44e85ef652678691dba3c4c0a5912b8f1207
+    uv venv --python 3.9.15 .venv
+    uv pip install --python .venv/bin/python --index-url https://download.pytorch.org/whl/cpu torch==2.6.0
+    uv pip install --python .venv/bin/python -r requirements.txt pandas==2.2.3 cloudpickle==3.1.1 huggingface_hub==0.36.0
+    uv pip install --python .venv/bin/python --no-deps -e ./Minigrid -e ./stable-baselines3 -e ./stable-baselines3-contrib
+Cloning into 'CV-ICRL'...
+Note: switching to '8b3b44e85ef652678691dba3c4c0a5912b8f1207'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 8b3b44e Document published CV-ICRL training data and versioned downloads
+Using CPython 3.9.15
+Creating virtual environment at: .venv
+Activate with: source .venv/bin/activate
+Resolved 9 packages in 858ms
+Installed 9 packages in 126ms
+ + filelock==3.19.1
+ + fsspec==2025.10.0
+ + jinja2==3.1.6
+ + markupsafe==3.0.2
+ + mpmath==1.3.0
+ + networkx==3.2.1
+ + sympy==1.13.1
+ + torch==2.6.0+cpu
+ + typing-extensions==4.16.0
+Resolved 88 packages in 335ms
+Installed 83 packages in 76ms
+ + absl-py==2.3.1
+ + annotated-types==0.7.0
+ + asttokens==3.0.2
+ + backcall==0.2.0
+ + certifi==2026.11.20
+ + charset-normalizer==3.5.3
+ + click==8.1.8
+ + cloudpickle==3.1.1
+ + contourpy==1.3.0
+ + cycler==0.12.1
+ + decorator==5.3.2
+ + docker-pycreds==0.4.0
+ + eval-type-backport==0.4.0
+ + executing==2.3.0
+ + farama-notifications==0.0.6
+ + fonttools==4.60.2
+ + gitdb==4.0.12
+ + gitpython==3.2.1
+ + grpcio==1.80.1
+ + gym==0.23.1
+ + gym-notices==0.1.0
+ + gymnasium==1.1.1
+ + hf-xet==1.8.0
+ + huggingface-hub==0.36.0
+ + idna==3.20
+ + imageio==2.37.2
+ + importlib-metadata==8.7.1
+ + ipython==8.6.0
+ + jedi==0.19.2
+ + kiwisolver==1.4.7
+ + lazy-loader==0.6
+ + loguru==0.7.3
+ + markdown==3.9
+ + matplotlib==3.6.2
+ + matplotlib-inline==0.2.2
+ + numpy==1.23.5
+ + opencv-python==4.7.0.72
+ + packaging==26.3
+ + pandas==2.2.3
+ + parso==0.8.7
+ + pexpect==4.9.0
+ + pickleshare==0.7.5
+ + pillow==11.3.0
+ + platformdirs==4.4.0
+ + prompt-toolkit==3.0.52
+ + protobuf==5.29.6
+ + psutil==7.2.2
+ + ptyprocess==0.7.0
+ + pure-eval==0.2.4
+ + pydantic==2.13.5
+ + pydantic-core==2.46.5
+ + pygame==2.6.1
+ + pygments==2.21.0
+ + pyparsing==3.3.3
+ + python-dateutil==3.0.0
+ + pytz==2026.6
+ + pywavelets==1.6.0
+ + pyyaml==6.0.3
+ + regex==2026.1.15
+ + requests==2.32.5
+ + safetensors==0.7.0
+ + scikit-image==0.21.0
+ + scipy==1.9.3
+ + sentry-sdk==3.0.2
+ + setproctitle==1.3.8
+ + setuptools==82.0.1
+ + six==1.17.0
+ + smmap==5.0.3
+ + stack-data==0.6.3
+ + tensorboard==2.19.0
+ + tensorboard-data-server==0.7.2
+ + tifffile==2024.8.30
+ + tokenizers==0.21.4
+ + tqdm==4.64.1
+ + traitlets==5.15.1
+ + transformers==4.50.3
+ + typing-inspection==0.4.2
+ + tzdata==2026.6
+ + urllib3==2.6.3
+ + wandb==0.19.9
+ + wcwidth==0.9.5
+ + werkzeug==3.1.9
+ + zipp==3.23.1
+Resolved 3 packages in 863ms
+   Building stable-baselines3 @ file://<workdir>/CV-ICRL/stable-baselines3
+   Building sb3-contrib @ file://<workdir>/CV-ICRL/stable-baselines3-contrib
+   Building minigrid @ file://<workdir>/CV-ICRL/Minigrid
+      Built sb3-contrib @ file://<workdir>/CV-ICRL/stable-baselines3-contrib
+      Built minigrid @ file://<workdir>/CV-ICRL/Minigrid
+      Built stable-baselines3 @ file://<workdir>/CV-ICRL/stable-baselines3
+Prepared 3 packages in 189ms
+Installed 3 packages in 1ms
+ + minigrid==2.5.0 (from file://<workdir>/CV-ICRL/Minigrid)
+ + sb3-contrib==2.6.0 (from file://<workdir>/CV-ICRL/stable-baselines3-contrib)
+ + stable-baselines3==2.6.1a0 (from file://<workdir>/CV-ICRL/stable-baselines3)
+### block setup end 1796230268.584530150
+### block download start 1796230268.585884903
+### commands:
+    .venv/bin/hf download chans/cvicrl-minigrid-seed0 --local-dir cvicrl-ckpt
+    (cd cvicrl-ckpt && sha256sum -c SHA256SUMS)
+
+Fetching 5 files:   0%|          | 0/5 [00:00<?, ?it/s]Downloading 'MiniGrid-SimpleCrossingS9N3-v0/epoch_15.pt' to 'cvicrl-ckpt/.cache/huggingface/download/MiniGrid-SimpleCrossingS9N3-v0/XfJv1uypkU0GErKn02m_4geksG0=.130bb86455ad5f4bbd03f9595e715e4c560593b890a485db934359459f8195c7.incomplete'
+Downloading 'MiniGrid-BlockedUnlockPickup-v0/epoch_15.pt' to 'cvicrl-ckpt/.cache/huggingface/download/MiniGrid-BlockedUnlockPickup-v0/XfJv1uypkU0GErKn02m_4geksG0=.39926706d35dfa22d7a646ec600a24e7c0e63d70c135d3e8a5c344524de27271.incomplete'
+Downloading 'README.md' to 'cvicrl-ckpt/.cache/huggingface/download/Xn7B-BWUGOee2Y6hCZtEhtFu4BE=.9f9d9d0c0212c808c3a596ef5b19140d06fa89b8.incomplete'
+Download complete. Moving file to cvicrl-ckpt/README.md
+Downloading 'SHA256SUMS' to 'cvicrl-ckpt/.cache/huggingface/download/1exq5iI2ovxZ4MZuk-IcowuEINA=.72260620848d1e6a6f5f14c79dbfec8766fe0d20.incomplete'
+Downloading '.gitattributes' to 'cvicrl-ckpt/.cache/huggingface/download/wPaCkH-WbT7GsmxMKKrNZTV4nSM=.a6344aac8c09253b3b630fb776ae94478aa0275b.incomplete'
+Download complete. Moving file to cvicrl-ckpt/SHA256SUMS
+Download complete. Moving file to cvicrl-ckpt/.gitattributes
+
+Fetching 5 files:  20%|██        | 1/5 [00:00<00:03,  1.19it/s]Download complete. Moving file to cvicrl-ckpt/MiniGrid-SimpleCrossingS9N3-v0/epoch_15.pt
+Download complete. Moving file to cvicrl-ckpt/MiniGrid-BlockedUnlockPickup-v0/epoch_15.pt
+
+Fetching 5 files:  40%|████      | 2/5 [00:08<00:14,  4.93s/it]
+Fetching 5 files: 100%|██████████| 5/5 [00:08<00:00,  1.73s/it]
+<workdir>/CV-ICRL/cvicrl-ckpt
+MiniGrid-BlockedUnlockPickup-v0/epoch_15.pt: OK
+MiniGrid-SimpleCrossingS9N3-v0/epoch_15.pt: OK
+### block download end 1796230277.912696617
+### block load start 1796230277.914784747
+### commands:
+    .venv/bin/python - <<'EOF'
+    import torch
+    from nets.net import MinigridMultiheadTransformer
+    
+    ckpt = torch.load("cvicrl-ckpt/MiniGrid-SimpleCrossingS9N3-v0/epoch_15.pt", map_location="cpu", weights_only=True)
+    model = MinigridMultiheadTransformer(ckpt["model_config"])
+    model.load_state_dict(ckpt["model_state_dict"], strict=True)
+    model.eval()
+    print(ckpt["method"], "epoch", ckpt["epoch"], f"{sum(p.numel() for p in model.parameters()):,} parameters")
+    
+    # context of one step: observation [batch, steps, 3, 7, 7], action ids [batch, steps], value tokens [batch, steps, 1]
+    x = {"context_states": torch.zeros(1, 1, 3, 7, 7),
+         "context_actions": torch.zeros(1, 1, dtype=torch.long),
+         "context_rewards": torch.zeros(1, 1, 1)}
+    with torch.no_grad():
+        logits, value = model(x)
+    print("action logits", tuple(logits.shape), "value", tuple(value.shape))
+    EOF
+cv epoch 15 16,202,008 parameters
+action logits (1, 1, 7) value (1, 1, 1)
+### block load end 1796230284.402003458
+### block eval start 1796230284.403904772
+### commands:
+    OMP_NUM_THREADS=4 .venv/bin/python eval_cv_minigrid.py \
+      --checkpoint cvicrl-ckpt/MiniGrid-SimpleCrossingS9N3-v0/epoch_15.pt --eval-env MiniGrid-SimpleCrossingS9N3-v0 \
+      --condition normal --num-envs 2 --num-steps 200 --seed-start 0 --torch-seed 0 \
+      --H 400 --embd 256 --layer 4 --head 4 --device cpu \
+      --output-json short/normal.json --trace-npz short/normal.npz
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+env reset
+{
+  "aer_mean": 0.7791666636864345,
+  "aer_std": 0.04027777413527173,
+  "aer_valid_streams": 2,
+  "ler_mean": 0.8166666626930237,
+  "ler_std": 0.08055555820465088,
+  "ler_valid_streams": 2,
+  "if_mean": 0.0,
+  "if_std": 0.0,
+  "if_valid_streams": 2,
+  "success_rate_mean": 1.0,
+  "success_rate_std": 0.0,
+  "success_rate_valid_streams": 2,
+  "episodes_mean": 2.5,
+  "episodes_std": 0.5,
+  "no_completed_episode_streams": 0,
+  "if_percent_mean": 0.0,
+  "if_percent_std": 0.0
+}
+### block eval end 1796230295.997409972
+### torch 2.6.0+cpu
+
+### exit 0, total 32.6 s

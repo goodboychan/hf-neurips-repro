@@ -9,7 +9,8 @@ as the reward formula). So every number shown comes from:
   results/train/seed0/<task>/*.json      training settings and final losses
   results/loader_parity.json             uint8 loader parity and peak RSS
   scripts/aggregate.py (PAPER)           the paper's Table 11 values
-  results/model_card_test.json           CPU timing of the model card test (written by test_model_card.sh)
+  results/model_card_test.json           CPU timing of the model card test (scripts/test_model_card.py, local copy)
+  results/model_card_test_hub.json       the same test after the upload, with the download from the Hub
 Usage: python scripts/hub_facts.py   (prints the facts)
 """
 import json
@@ -133,6 +134,11 @@ def facts():
         f["card_test_torch"] = c["torch"]
         f["card_test_streams"] = str(c["num_envs"])
         f["card_test_steps"] = str(c["num_steps"])
+    ch = PAPER_DIR / "results/model_card_test_hub.json"
+    if ch.exists():
+        c = json.loads(ch.read_text())
+        assert c["download"] == "from the Hub"
+        f["card_test_hub_eval_seconds"] = fmt(c["eval_seconds"], 1)
     return f
 
 
