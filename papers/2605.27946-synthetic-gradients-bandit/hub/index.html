@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repro: sgprop MNIST-bandit Table 4 (arXiv 2605.27946)</title>
+<style>
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       max-width:1080px;margin:0 auto;padding:24px 20px 60px;color:#1a202c;line-height:1.55}
+  h1{font-size:1.6em;line-height:1.25} h2{font-size:1.25em;margin-top:2em;border-bottom:1px solid #e2e8f0;padding-bottom:.2em}
+  .quote{border-left:4px solid #cbd5e0;background:#f7fafc;padding:10px 16px;margin:12px 0;color:#2d3748}
+  .verdict{background:#fff5f5;border:1px solid #feb2b2;border-radius:8px;padding:14px 18px;margin:16px 0}
+  .verdict b{color:#822727}
+  table{border-collapse:collapse;width:100%;font-size:.86em;margin:12px 0}
+  th,td{border:1px solid #e2e8f0;padding:4px 8px;text-align:left;white-space:nowrap}
+  th{background:#edf2f7} tr:nth-child(even){background:#f8fafc}
+  code{background:#edf2f7;border-radius:3px;padding:1px 5px;font-size:.9em}
+  ul{padding-left:1.3em} li{margin:.3em 0}
+  .note{color:#4a5568;font-size:.9em}
+  a{color:#2b6cb0}
+</style>
+</head>
+<body>
+
+<h1>Reproduction of the Table 4 claim — <i>Is Backpropagation Optimal? When Synthetic Gradients Improve Sample Efficiency</i></h1>
+<p><a href="https://arxiv.org/abs/2605.27946">arXiv:2605.27946</a> · Section 6, Appendix I.3 and K.1, Table 4 (p. 34) · author code pinned at
+<code>fb5c6e6dd6909bb61529f6e5f830e03a9f16f91c</code> on
+<a href="https://github.com/jackyzyb/sgprop">github.com/jackyzyb/sgprop</a></p>
+
+<h2>Claim under test</h2>
+<div class="quote">“On the MNIST contextual bandit with noisy rewards, a SparseNet trained with synthetic gradient propagation
+(fixed λ = 0.5, same samples and learning rate as backprop) reaches a higher clean evaluation reward than the same SparseNet
+trained with backpropagation at every checkpoint: 0.474 ± 0.0065 vs. 0.363 ± 0.0091 at step 600 and 0.602 ± 0.027 vs. 0.521 ± 0.02
+at step 1000. Its per-sample gradient-estimation MSE is about 18x lower at step 1000 (21.0 ± 0.73 vs. 380 ± 15, ×10^-3).”</div>
+
+<div class="verdict" style="background:#f0fff4;border-color:#9ae6b4">
+<b>Updated verdict (Modal rerun and 40 seeds, Claude Code): FALSIFIED (reward part) — the gradient-MSE part replicates.</b>
+With the official code at the Table 4 settings, same-batch sgprop at the best SG learning rate (3e-5, chosen on seeds 0–9 by the
+author summarizer's rule) is level with backprop at steps 600–1000. On the 30 held-out seeds (10–39) the 95% upper bounds of its
+advantage (+0.059, +0.037, +0.047, +0.035 at steps 400–1000) are all below the paper's gaps (+0.109, +0.111, +0.094, +0.081): an
+advantage of the reported size is excluded. A small early advantage (about +0.03 at steps 200–400) is real and gone by step 600.
+None of the 9,880 three-seed subsets of the 40 seeds gives the paper's gap at every step 400–1000, and the paper's error bars are
+1.2–4.6× smaller than the median three-seed SEM of this code. The Modal rerun of the Table 4 sweep is byte-identical to the earlier
+T4 sweep. Details: <a href="#modal">Modal rerun and 40 seeds</a>.
+</div>
+
+<div class="verdict">
+<b>Earlier verdict (ML Intern, 3 and 6 seeds): FALSIFIED (reward part) — the gradient-MSE part replicates.</b>
+Rerunning the authors' own sweep script unmodified — all 48 runs (backprop, same-batch sgprop <code>sg_same</code>, and the two
+fresh-predictor variants × 3 seeds × {5 SG learning rates, or 1 for backprop}), author settings (policy-lr 1e-3, entropy-coef 0.01,
+gradient-validation 256, reward-eval 4000, same-batch-sg-steps 2, fixed θ = 0.5, 1000 steps) at pinned commit
+<code>fb5c6e6dd6909bb61529f6e5f830e03a9f16f91c</code> — 48/48 completed, the author's summarizer excludes 0 runs.
+Primary reward evidence: <b>6 pooled seeds</b> at the sweep's settings (entropy 0.01; seeds 0–2 from the Table-4 sweep,
+3–5 from the follow-up diagnostics): no reward advantage of same-batch sgprop over backprop is detected at any checkpoint
+400–1000 — sgprop is never higher than backprop by more than the combined SEMs, the claim's own falsification rule. The
+sg_same − backprop gap over 6 seeds is +0.035, +0.011, −0.026, −0.048 (lr 3e-5) and −0.011, −0.034, −0.030, −0.050 (lr 1e-5)
+— within noise everywhere. The paper's gaps (+0.109, +0.111, +0.094, +0.081) lie 1.5–2.7 standard errors of the difference
+from our 6-seed estimate (paired per-seed gaps). In the 3-seed Table-4 sweep (same protocol) sgprop was lower than backprop at
+every checkpoint 400–1000, beyond the combined SEMs at 600–1000. The MSE part replicates: pooled 6-seed backprop/sg_same ratio
+at step 1000 = <b>44× (lr 1e-5) / 18.6× (lr 3e-5)</b>, against the paper's ~18× (21.0 vs 380, ×10⁻³); 3-seed sweep: 19.5×.
+</div>
+
+<h2 id="modal">Modal rerun and 40 seeds (Claude Code)</h2>
+<p>Second follow-up (task: <a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/modal_task.md">modal_task.md</a>).
+Every Modal function call runs the authors' <code>ablations/mse/train.py</code> once, with the exact arguments of their
+<code>sweep_sg_lr.sh</code>, in its own container, and writes the run directory to a Modal Volume in the authors' layout and manifest
+format, so the author summarizer runs on it unchanged. No automatic retries; every run keeps its <code>run.log</code> and a
+<code>run_meta.json</code> (command, wall time, hardware, exit status). The analysis plan for the 40 seeds was committed, with its
+script, before any new seed was run.</p>
+
+<p><b>How to run</b> (Modal CLI, authenticated):</p>
+<ul>
+<li><code>bash falsify.sh</code>: short check (backprop and sg_same at SG lr 3e-5, seeds 0–9, 20 CPU containers); prints the gap
+table and the claim's own check. Measured: 8.5 min, about $0.13.</li>
+<li>Full reproduction: <code>modal run modal_app.py::table4</code> (48 runs, T4, 16 min), <code>modal run modal_app.py::seeds</code>
+(240 runs, CPU, 10 min), then <code>modal run modal_app.py::aggregate</code> (author summarizer, per-checkpoint tables, parity with
+the earlier T4 runs, 40-seed analysis; outputs to <code>results/modal/</code>).</li>
+</ul>
+
+<p><b>Run A, Table 4 on Modal T4:</b> 48/48 runs finished. All 48 <code>evaluations.csv</code> files are <b>byte-identical</b> to the
+earlier T4 sweep (largest difference 0 in reward and MSE), so the 3-seed tables below are exactly what Modal produces. Backprop seeds
+0–2 at step 1000: 0.603 ± 0.012, the same as another entrant's Space (drestaputra/sgprop-mnist-table4-repro).</p>
+
+<p><b>Run B, 40 seeds on CPU</b> (backprop and sg_same at the five SG learning rates, seeds 0–39, sweep settings; CPU containers with
+1 core and 2 threads, chosen because they cost about a third of a T4 per run; CPU and GPU runs of one seed follow different
+trajectories, so no comparison mixes devices). 240/240 runs finished. Reward, mean ± SEM over 40 seeds:</p>
+<table>
+<tr><th>method</th><th>step 200</th><th>step 400</th><th>step 600</th><th>step 800</th><th>step 1000</th></tr>
+<tr><td>backprop — paper (3 seeds)</td><td>0.186±0.0043</td><td>0.252±0.011</td><td>0.363±0.0091</td><td>0.438±0.012</td><td>0.521±0.02</td></tr>
+<tr><td><b>backprop — 40 seeds</b></td><td>0.184±0.006</td><td>0.304±0.008</td><td>0.418±0.009</td><td>0.491±0.010</td><td>0.547±0.010</td></tr>
+<tr><td>sgprop — paper (3 seeds)</td><td>0.223±0.015</td><td>0.361±0.0075</td><td>0.474±0.0065</td><td>0.532±0.013</td><td>0.602±0.027</td></tr>
+<tr><td><b>sg_same lr 1e-5 — 40 seeds</b></td><td>0.220±0.007</td><td>0.304±0.011</td><td>0.371±0.012</td><td>0.434±0.014</td><td>0.479±0.012</td></tr>
+<tr><td><b>sg_same lr 3e-5 — 40 seeds</b></td><td>0.207±0.006</td><td>0.338±0.009</td><td>0.427±0.009</td><td>0.499±0.010</td><td>0.546±0.010</td></tr>
+<tr><td><b>sg_same lr 1e-4 — 40 seeds</b></td><td>0.136±0.002</td><td>0.243±0.005</td><td>0.360±0.007</td><td>0.458±0.006</td><td>0.527±0.005</td></tr>
+</table>
+<p class="note">SG lr 3e-4 and 1e-3 stay near chance (0.29 and 0.13 at step 1000).</p>
+
+<p><b>Primary test</b> (fixed before run B, chosen to favour the claim): the author summarizer's rule on seeds 0–9 selects SG lr 3e-5;
+gap sg_same − backprop on seeds 10–39 (30 seeds, paired by seed):</p>
+<table>
+<tr><th></th><th>step 200</th><th>step 400</th><th>step 600</th><th>step 800</th><th>step 1000</th></tr>
+<tr><td>gap</td><td>+0.023</td><td>+0.032</td><td>+0.003</td><td>+0.012</td><td>+0.003</td></tr>
+<tr><td>95% t-interval</td><td>[+0.002, +0.043]</td><td>[+0.005, +0.059]</td><td>[−0.030, +0.037]</td><td>[−0.024, +0.047]</td><td>[−0.029, +0.035]</td></tr>
+<tr><td>bootstrap 95%</td><td>[+0.002, +0.042]</td><td>[+0.006, +0.057]</td><td>[−0.028, +0.035]</td><td>[−0.021, +0.044]</td><td>[−0.027, +0.033]</td></tr>
+<tr><td>paper gap</td><td>+0.037</td><td>+0.109</td><td>+0.111</td><td>+0.094</td><td>+0.081</td></tr>
+</table>
+<p>The upper 95% bound is below the paper's gap at every step 400–1000: <b>the paper's advantage is excluded</b>. The lower bound is
+above 0 only at steps 200 and 400 (a small early advantage that is gone by step 600). At SG lr 1e-5 (the summarizer's pick on the
+first three T4 seeds) sgprop is significantly <i>worse</i> than backprop at steps 600–1000 over 40 seeds.</p>
+
+<p><b>What 3 seeds of this code can show</b> (all 9,880 three-seed subsets of the 40 seeds, same seeds for both methods):</p>
+<ul>
+<li>sgprop ahead of backprop by more than the combined SEMs at every step 400–1000 (the claim's own check): 2.7% of subsets, with the
+SG lr fixed at 3e-5 or picked on the same three seeds.</li>
+<li><b>No subset</b> (0 of 9,880) gives a gap as large as the paper's at every step 400–1000.</li>
+<li>Each paper row alone lies inside the range of three-seed means, at opposite ends: backprop at the 4th, 3rd, 8th and 23rd percentile
+(steps 400–1000), sgprop at the 78th, 94th, 82nd and 96th.</li>
+<li>The median three-seed SEM is 1.2–4.6× the paper's SEM; at step 600 only 7.0% (backprop) and 4.1% (sgprop) of subsets have an SEM
+as small as the paper's.</li>
+</ul>
+
+<p><b>Gradient-estimation MSE</b> (×10⁻³, 40 seeds, step 1000): backprop 359.3 ± 11.9 (paper 380 ± 15), sg_same lr 3e-5 18.3 ± 0.5
+(paper 21.0 ± 0.73): ratio 19.6×, paper about 18×. The MSE part replicates; the ratio depends on the SG lr (52× at 1e-5, 1.5× at
+1e-4, below 1 at 3e-4 and 1e-3).</p>
+
+<p><b>The kind of problem.</b> The paper's Table 4 does not match what its released code produces at the stated settings. Seed
+choice does not explain it (no three-seed subset reproduces the gap), nor does the SG learning rate (none gives an advantage at steps
+600–1000), the entropy coefficient (earlier follow-up) or the device (T4 and CPU runs agree). The paper's error bars are also smaller
+than three seeds of this code usually give. Our experiments do not show where the paper's numbers came from; we found no bug in the
+code that would explain them.</p>
+
+<p><b>Cost and hardware.</b> All Modal work for this paper (probe, both sweeps, quick check, aggregation) cost <b>$5.34</b> by <code>modal billing report</code> (T4 $1.36, CPU $2.94, memory $1.04), within a $20 budget. Run A: 48 T4 containers, 16 min wall time. Run B: 240 CPU containers on three clouds, 10 min wall time. The 20 runs of the quick check, rerun on other containers, agree with run B to within 1e-7 in reward.</p>
+
+<p class="note">Files: <a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/modal_app.py">modal_app.py</a> ·
+<a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/falsify.sh">falsify.sh</a> ·
+<a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/analysis_seeds.py">analysis_seeds.py</a> ·
+<a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/compare_hf.py">compare_hf.py</a> ·
+<a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/tree/main/results/modal">results/modal/</a> ·
+<a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/tree/main/logs/modal">logs/modal/</a> (driver logs and an
+index of all 318 per-run logs with SHA-256) · per-run directories in the dataset under
+<a href="https://huggingface.co/datasets/chans/sgprop-mnist-bandit-repro/tree/main/modal">modal/</a> ·
+full write-up in <a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/README_repo.md">README_repo.md</a>.</p>
+
+<h2>How to run (Hugging Face T4 sandbox, the first run)</h2>
+<p><code>bash setup.sh &amp;&amp; bash run_all.sh</code> — clones the author code at the pinned commit, installs the pinned environment
+(<a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/requirements.txt">requirements.txt</a>; torch cu121
+wheels need <code>--index-url https://download.pytorch.org/whl/cu121</code>), pre-downloads MNIST into the repo <code>data/</code> dir
+(the attempt-1 race fix), then runs the author's full 48-run sweep, the author summarizer, our per-checkpoint aggregation
+(<code>aggregate.py</code>) and an incremental results pusher (<code>pusher.py</code>; set <code>PUSH_REPO</code> and <code>HF_TOKEN</code>).
+The sweep script's own default is <code>MAX_RUNS=1</code>; we exported 8. Needs one CUDA GPU (t4-class or better). Measured wall time
+for all 48 runs: <b>1 h 51 min</b> with <code>MAX_RUNS=8</code> on a t4-small; with the default of 1 the same sweep is a sequential
+≈15 h by the same arithmetic.</p>
+
+<h2>Reward evidence (mean ± SEM over seeds)</h2>
+<p class="note">Primary: <b>6 pooled seeds</b> (entropy 0.01, sweep settings; seeds 0–2 from the Table-4 sweep, 3–5 from the diagnostics).</p>
+<table>
+<tr><th>method</th><th>step 200</th><th>step 400</th><th>step 600</th><th>step 800</th><th>step 1000</th></tr>
+<tr><td><b>backprop — ours, 6 seeds</b></td><td>0.184±0.014</td><td>0.312±0.037</td><td>0.404±0.040</td><td>0.500±0.031</td><td>0.571±0.025</td></tr>
+<tr><td>backprop — paper</td><td>0.186±0.0043</td><td>0.252±0.011</td><td>0.363±0.0091</td><td>0.438±0.012</td><td>0.521±0.02</td></tr>
+<tr><td><b>sg_same, lr 1e-5 — ours, 6 seeds</b></td><td>0.216±0.022</td><td>0.302±0.033</td><td>0.370±0.035</td><td>0.470±0.036</td><td>0.522±0.028</td></tr>
+<tr><td>sgprop — paper</td><td>0.223±0.015</td><td>0.361±0.0075</td><td>0.474±0.0065</td><td>0.532±0.013</td><td>0.602±0.027</td></tr>
+<tr><td><b>sg_same, lr 3e-5 — ours, 6 seeds</b></td><td>0.206±0.009</td><td>0.347±0.018</td><td>0.415±0.021</td><td>0.475±0.027</td><td>0.523±0.031</td></tr>
+</table>
+<p class="note">3-seed sweep — <b>same protocol as Table 4</b> (seeds 0–2, one sweep; "sg_same" is the claim's variant; the paper's
+"sgprop-5"/"sgprop-10" are the fresh-predictor variants):</p>
+<table>
+<tr><th>method</th><th>step 200</th><th>step 400</th><th>step 600</th><th>step 800</th><th>step 1000</th></tr>
+<tr><td>backprop — paper</td><td>0.186±0.0043</td><td>0.252±0.011</td><td>0.363±0.0091</td><td>0.438±0.012</td><td>0.521±0.02</td></tr>
+<tr><td><b>backprop — ours</b></td><td>0.194±0.005</td><td>0.377±0.043</td><td>0.479±0.041</td><td>0.557±0.024</td><td>0.603±0.012</td></tr>
+<tr><td>sgprop / sg_same — paper</td><td>0.223±0.015</td><td>0.361±0.0075</td><td>0.474±0.0065</td><td>0.532±0.013</td><td>0.602±0.027</td></tr>
+<tr><td><b>sg_same, lr 1e-5 — ours</b></td><td>0.238±0.034</td><td>0.275±0.024</td><td>0.313±0.040</td><td>0.425±0.063</td><td>0.511±0.056</td></tr>
+<tr><td><b>sg_same, lr 3e-5 — ours (headline)</b></td><td>0.215±0.017</td><td>0.315±0.017</td><td>0.384±0.026</td><td>0.462±0.046</td><td>0.502±0.046</td></tr>
+<tr><td>sgprop-5 — paper</td><td>0.453±0.035</td><td>0.634±0.017</td><td>0.730±0.015</td><td>0.773±0.01</td><td>0.800±0.018</td></tr>
+<tr><td><b>sg_fresh5, lr 1e-5 — ours</b></td><td>0.431±0.019</td><td>0.654±0.006</td><td>0.733±0.009</td><td>0.785±0.006</td><td>0.814±0.005</td></tr>
+<tr><td>sgprop-10 — paper</td><td>0.503±0.025</td><td>0.693±0.012</td><td>0.753±0.0028</td><td>0.796±0.0058</td><td>0.822±0.0062</td></tr>
+<tr><td><b>sg_fresh10, lr 1e-5 — ours</b></td><td>0.506±0.021</td><td>0.706±0.008</td><td>0.774±0.009</td><td>0.821±0.007</td><td>0.838±0.008</td></tr>
+</table>
+
+<h2>Per-sample gradient-estimation MSE, ×10⁻³ (mean ± SEM over 3 seeds)</h2>
+<table>
+<tr><th>method</th><th>step 200</th><th>step 400</th><th>step 600</th><th>step 800</th><th>step 1000</th></tr>
+<tr><td>backprop — paper</td><td>196±9.6</td><td>222±20</td><td>290±15</td><td>335±28</td><td>380±15</td></tr>
+<tr><td><b>backprop — ours</b></td><td>167.0±7.8</td><td>285.3±18.4</td><td>352.8±31.7</td><td>424.8±34.5</td><td>350.6±47.0</td></tr>
+<tr><td>sgprop / sg_same — paper</td><td>11.5±1.9</td><td>13.6±1.5</td><td>17.2±1.9</td><td>17.4±0.81</td><td>21.0±0.73</td></tr>
+<tr><td><b>sg_same, lr 1e-5 — ours</b></td><td>5.2±0.4</td><td>6.4±1.0</td><td>8.4±0.5</td><td>8.2±0.2</td><td>8.2±0.2</td></tr>
+<tr><td><b>sg_same, lr 3e-5 — ours (headline)</b></td><td>22.6±10.8</td><td>15.1±3.7</td><td>17.2±2.6</td><td>16.6±1.8</td><td>18.0±1.1</td></tr>
+<tr><td>sgprop-5 — paper</td><td>6.86±0.46</td><td>6.30±0.43</td><td>5.80±0.64</td><td>6.04±0.45</td><td>6.31±0.27</td></tr>
+<tr><td><b>sg_fresh5, lr 1e-5 — ours</b></td><td>5.9±0.3</td><td>6.6±0.1</td><td>5.8±0.7</td><td>5.8±0.6</td><td>5.8±0.3</td></tr>
+<tr><td>sgprop-10 — paper</td><td>6.04±0.061</td><td>5.15±0.51</td><td>5.00±0.52</td><td>4.79±0.31</td><td>5.37±0.78</td></tr>
+<tr><td><b>sg_fresh10, lr 1e-5 — ours</b></td><td>5.6±0.4</td><td>6.0±0.4</td><td>5.6±0.3</td><td>4.5±0.5</td><td>5.4±0.5</td></tr>
+</table>
+<p class="note">The paper does not state which SG learning rate Table 4 uses. All five LRs per variant are in
+<a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/results/table4_comparison.md">results/table4_comparison.md</a>;
+the author summarizer's reward-best (final reward) LR for sg_same is 1e-5 (0.511±0.056 at step 1000), and our headline 3e-5 is the
+mean-over-steps-400–1000 winner whose MSE (18.0) is closest to the paper's 21.0. Selection on the same three seeds is a post-hoc
+choice that favors the claim — and the claim still fails under either rule.</p>
+
+<h2>Key observation: where the reproduction matches and where it diverges</h2>
+<p>With the same script and settings, the two rows that use <i>fresh</i> predictors reproduce the paper to within 0.025 reward at
+every step (sg_fresh5 vs sgprop-5: |Δ| ≤ 0.022; sg_fresh10 vs sgprop-10: |Δ| ≤ 0.025; both at LR 1e-5), and their MSEs agree to well
+under 1.5 ×10⁻³. For the backprop row, the follow-up diagnostics show the first 3 seeds ran high by chance: backprop over seeds 3–5
+alone gives 0.247, 0.329, 0.444, 0.540 at steps 400–1000, matching the paper's 0.252, 0.363, 0.438, 0.521. Over the 6 pooled seeds,
+backprop and sg_same are statistically indistinguishable (gaps within noise at 400–1000), so the paper's separation of these two rows
+(+0.08 to +0.11) does not appear, while its sgprop row sits 0.05–0.08 above our 6-seed estimate.</p>
+<p>The code's seed-to-seed spread is much larger than the paper's error bars: at step 600 the backprop SD over 6 seeds is 0.098
+(3-seed SEM ≈ 0.056) and sg_same's 0.052–0.086 (3-seed SEM ≈ 0.030–0.050), versus the paper's 0.0091 and 0.0065. With that variance,
+3 seeds cannot establish a gap of about 0.1 — and 6 seeds show none. We state this as an observation and do not speculate about
+the cause.</p>
+
+<h2>Follow-up diagnostics (entropy coefficient and extra seeds)</h2>
+<p>The sweep sets <code>--policy-entropy-coef 0.01</code> while train.py defaults to 0.0 (the paper does not state the
+coefficient), and our backprop row ran above the paper's — so we ran <b>21 further runs</b> with train.py directly,
+exactly the sweep's other arguments (gradient-validation-size 256, reward-eval-size 4000, policy-lr 1e-3,
+same-batch-sg-steps 2, fixed θ = 0.5, 1000 steps), into a new results folder (<code>results/diag_20261201-090908/</code>
+in the dataset); 21/21 completed, 0 failed; the 062920 sweep was not touched (used read-only for pooling). Full tables:
+<a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/results/diag_report.md">results/diag_report.md</a>.</p>
+<ul>
+<li><b>A — entropy 0.0, seeds 0–2 (12 runs):</b> backprop drops to 0.289±0.114 at step 1000 (vs 0.603±0.012 with entropy
+0.01; paper 0.521) — <b>entropy is not the explanation</b>; removing it moves backprop further from the paper. sg_same
+3e-5: 0.424±0.042, MSE 15.9±2.7 (paper 21.0). sg_same at 5e-3 (train.py's default, the paper's Table 1 lr) <b>diverges
+catastrophically</b>: chance-level reward (~0.12) and MSE ~10⁶ ×10⁻³.</li>
+<li><b>B — entropy 0.01, seeds 3–5 (9 runs), pooled 6 seeds (0–5):</b> backprop 0.571±0.025 at step 1000 — still above
+the paper's 0.521 but the gap narrows to ≈1 combined SEM; seeds 3–5 alone match the paper's backprop row, and
+our seeds 0–2 ran high. sg_same 0.522±0.028 (1e-5) / 0.523±0.031 (3e-5); pooled gaps sg_same − backprop at 400–1000 are negative
+or within noise — <b>never above backprop by more than the combined SEMs</b>. Pooled MSE ratio 44× (1e-5) / 18.6× (3e-5)
+— the MSE part replicates.</li>
+<li><b>Verdict impact: none.</b> The FALSIFIED reward verdict stands; the gradient-MSE part replicates.</li>
+</ul>
+
+<h2>Deviations from the authors' setup</h2>
+<ul>
+<li>Hardware: single t4-small GPU; the authors' compute is not stated (the author sweep script passes <code>--device auto</code>;
+the network is 5 layers × width 200).</li>
+<li>Author <code>requirements.txt</code> is unpinned; we pinned the exact environment recorded in
+<code>results/environment.txt</code> (torch 2.5.1+cu121, torchvision 0.20.1+cu121, numpy 2.5.4, pandas 3.1.2, matplotlib 3.11.2,
+huggingface_hub 2.5.0).</li>
+<li><code>MAX_RUNS=8</code> vs the script default of 1 — throughput only; run contents, seeds and hyperparameters unchanged.
+<code>sweep_sg_lr.sh</code> itself is unmodified at the pinned commit.</li>
+<li>MNIST pre-download is our wrapper step (<code>setup.sh</code>), added after attempt 1's download race; it is outside the author
+script.</li>
+<li>Per-checkpoint tables and claim-check arithmetic are ours (<code>aggregate.py</code>), with metric semantics copied from the
+author's <code>summarize_sweep.py</code> (eval_reward at checkpoint steps; MSE = <code>mean_squared_l2_error</code> at scope
+<code>overall</code> over the 5 hidden layers; estimator <code>backprop</code> rows for backprop and <code>sgprop</code> rows for SG
+variants; SEM ddof=1 over seeds).</li>
+<li>Attempt history (see
+<a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/logs/DRIVER_LOG_NOTE.md">logs/DRIVER_LOG_NOTE.md</a>):
+attempt 1 hit an MNIST download race in 3 runs and was canceled; attempt 2 was lost to a sandbox idle timeout mid-sweep with no
+results; <b>the logs of attempts 1–2 were lost with their sandboxes and are not in the dataset</b>. Attempt 3 is the reported sweep,
+48/48 runs, exit 0 (<a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/logs/sweep_full.log">logs/sweep_full.log</a>).</li>
+</ul>
+
+<h2>Hardware and run time (measured)</h2>
+<ul>
+<li>Experiment machine: single t4-small GPU (NVIDIA T4), <code>MAX_RUNS=8</code> concurrent runs, one process per run.</li>
+<li>Full 48-run sweep: <b>1 h 51 min</b> wall (06:29:20–08:20:07 UTC, 2026-12-01, exit 0 —
+<code>logs/sweep_full.log</code>).</li>
+<li>With the author script's default <code>MAX_RUNS=1</code>, the same sweep is a sequential ≈15 h by the same arithmetic
+(estimate).</li>
+</ul>
+
+<h2>Links</h2>
+<ul>
+<li>Paper: <a href="https://arxiv.org/abs/2605.27946">arXiv:2605.27946</a></li>
+<li>Author code at pin <code>fb5c6e6dd6909bb61529f6e5f830e03a9f16f91c</code>:
+<a href="https://github.com/jackyzyb/sgprop">github.com/jackyzyb/sgprop</a></li>
+<li>Full artifacts (per-run evaluations, author summarizer outputs, per-LR appendix, pip freeze, failed-attempt
+disclosures): <a href="https://huggingface.co/datasets/chans/sgprop-mnist-bandit-repro">chans/sgprop-mnist-bandit-repro</a>
+— the 48 per-run <code>run.log</code> files are mirrored under
+<a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/tree/main/logs">logs/</a> in this Space</li>
+<li>Agent traces (Hub dataset chans/neurips26-repro-traces, tool calls included): <a href="https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/d031a62d.jsonl">d031a62d.jsonl</a> (ML Intern: Table 4 sweep and follow-up) · <a href="https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/881662ec.jsonl">881662ec.jsonl</a> (Claude Code: Modal rerun and 40 seeds; home path, username and email replaced, account metadata removed)</li>
+<li>In this Space: <a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/run_all.sh">run_all.sh</a> ·
+<a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/setup.sh">setup.sh</a> ·
+<a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/aggregate.py">aggregate.py</a> ·
+<a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/blob/main/pusher.py">pusher.py</a> ·
+<a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/tree/main/results">results/</a> ·
+<a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.27946/tree/main/logs">logs/</a></li>
+<li>Our other reproduction in this hackathon (a different paper, arXiv 2605.05755):
+<a href="https://huggingface.co/spaces/chans/neurips26-repro-2605.05755">chans/neurips26-repro-2605.05755</a></li>
+</ul>
+
+<p style="margin-top:2em"><a href="https://hf.co/chat?mode=ml-intern"><img
+src="https://hf.co/datasets/huggingface/badges/resolve/main/built-with-ml-intern-lg.svg" alt="Built with ML Intern"></a></p>
+
+</body>
+</html>

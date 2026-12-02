@@ -25,7 +25,7 @@ Source in the paper: Table 4 (Appendix K.1), page 34
 
 ## Plan
 
-The task given to ML Intern is in [`ml_intern_task.md`](ml_intern_task.md).
+The task given to ML Intern is in [`ml_intern_task.md`](tasks/ml_intern_task.md).
 
 - [x] Use the MSE ablation (`exp-mnist-bandit/ablations/mse/`), which produces Table 4, with the settings of its sweep script (they differ from `train.py` defaults).
 - [x] backprop and `sg_same` (fixed lambda 0.5, policy lr 1e-3), seeds 0-2, all five SG learning rates. The run
@@ -38,7 +38,7 @@ The task given to ML Intern is in [`ml_intern_task.md`](ml_intern_task.md).
   seeds 3-5 at the sweep settings, because our backprop row first came out above the paper's.
 - [x] Second follow-up on Modal (agent: Claude Code): the full Table 4 sweep rerun on Modal, seeds 3-39 for
   backprop and sg_same at all five SG learning rates, a gap test fixed before the new seeds are seen, and a
-  short script that shows the problem. Task: [`modal_task.md`](modal_task.md). Run B used seeds 0-39 on CPU
+  short script that shows the problem. Task: [`modal_task.md`](tasks/modal_task.md). Run B used seeds 0-39 on CPU
   instead of seeds 3-39 on T4 (cheaper; see *Modal rerun and 40 seeds*).
 
 ## Deviations from the paper
@@ -51,7 +51,7 @@ The task given to ML Intern is in [`ml_intern_task.md`](ml_intern_task.md).
   [`results/environment.txt`](results/environment.txt).
 - MNIST is downloaded once by [`setup.sh`](setup.sh) before the sweep, because parallel downloads raced in the
   first attempt. This is a wrapper step outside the author code.
-- The per-checkpoint tables come from our [`aggregate.py`](aggregate.py), which uses the author
+- The per-checkpoint tables come from our [`aggregate.py`](scripts/aggregate.py), which uses the author
   `summarize_sweep.py` definitions: MSE is `mean_squared_l2_error` summed over the five hidden layers (action
   layer excluded), the `backprop` estimator rows for backprop and the `sgprop` rows for the SG variants; SEM
   with ddof = 1 over 3 seeds. The author summarizer's own outputs are in `results/author_summarizer_*`.
@@ -59,7 +59,7 @@ The task given to ML Intern is in [`ml_intern_task.md`](ml_intern_task.md).
   at its idle timeout mid-sweep, no results) left no logs; they were lost with their sandboxes. Attempt 3 is
   the reported sweep (48/48 runs, exit 0). A later sandbox started to rerun 6 runs that were already complete
   was canceled before it changed anything. Details in [`logs/DRIVER_LOG_NOTE.md`](logs/DRIVER_LOG_NOTE.md).
-- Follow-up runs call the author `train.py` directly ([`diag_run.sh`](diag_run.sh)) with the sweep's arguments,
+- Follow-up runs call the author `train.py` directly ([`diag_run.sh`](scripts/diag_run.sh)) with the sweep's arguments,
   because the sweep script hard-codes seeds 0-2. Seeds 3-5 go beyond the paper's 3 seeds.
 - Modal follow-up ([`modal_app.py`](modal_app.py)):
   - Seeds: 40 seeds (0-39) for backprop and sg_same at the five SG learning rates, beyond the paper's 3.
@@ -150,7 +150,7 @@ Per-sample gradient-estimation MSE (x10^-3):
 
 ## Modal rerun and 40 seeds (agent: Claude Code)
 
-Second follow-up, task in [`modal_task.md`](modal_task.md). The earlier results above are kept as they were.
+Second follow-up, task in [`modal_task.md`](tasks/modal_task.md). The earlier results above are kept as they were.
 
 ### Setup
 
@@ -160,19 +160,19 @@ Second follow-up, task in [`modal_task.md`](modal_task.md). The earlier results 
   [`env/requirements-analysis.txt`](env/requirements-analysis.txt) for the analysis only), the author repo at
   `fb5c6e6`, and MNIST downloaded at image build time. Output directories go to the Modal Volume
   `sgprop-2605-27946-runs` in the authors' layout (`<sweep>/<variant>/seed_<s>/sg_lr_<lr>/`), with a
-  `manifest.jsonl` in the authors' format, so `summarize_sweep.py` and [`aggregate.py`](aggregate.py) run on it
+  `manifest.jsonl` in the authors' format, so `summarize_sweep.py` and [`aggregate.py`](scripts/aggregate.py) run on it
   unchanged. Every run keeps its `run.log` and a `run_meta.json` (command, wall time, hardware, exit status).
   No automatic retries; a failed or timed-out run is logged and reported, and a rerun of the same entry point
   skips complete runs and keeps earlier logs as `run.log.attempt<k>`.
 - Entry points: `probe`, `table4` (48 runs, seeds 0-2), `seeds` (backprop and sg_same at the five SG learning
-  rates), `aggregate` (author summarizer, `aggregate.py`, [`compare_hf.py`](compare_hf.py),
-  [`analysis_seeds.py`](analysis_seeds.py); outputs to `results/modal/`), and `quick` (the falsification check).
-- Local timing: [`local_timing.sh`](local_timing.sh) in a CPU-only venv (torch 2.5.1 CPU wheel; the cu121 wheels
+  rates), `aggregate` (author summarizer, `aggregate.py`, [`compare_hf.py`](scripts/compare_hf.py),
+  [`analysis_seeds.py`](scripts/analysis_seeds.py); outputs to `results/modal/`), and `quick` (the falsification check).
+- Local timing: [`local_timing.sh`](scripts/local_timing.sh) in a CPU-only venv (torch 2.5.1 CPU wheel; the cu121 wheels
   do not exist for aarch64). Logs in [`logs/local_timing/`](logs/local_timing/).
 
 ### Analysis plan for the 40 seeds (fixed before run B)
 
-Written and committed, with [`analysis_seeds.py`](analysis_seeds.py), before any seed 3-39 run was started
+Written and committed, with [`analysis_seeds.py`](scripts/analysis_seeds.py), before any seed 3-39 run was started
 (commit `d7f61f5` at 01:01 UTC on 2026-12-02; run B started at 01:19 UTC). The only later change to the script
 adds a one-line verdict to the output of the `quick` mode; the full analysis is unchanged.
 Settings: backprop and sg_same at all five SG learning rates, seeds 0-39, the sweep's arguments unchanged, all
@@ -272,7 +272,7 @@ T4 containers; single runs took 34 s (backprop) to 312 s (sg_fresh10), 7,258 s i
   all 48 `evaluations.csv` files are byte-identical to those of the HF T4 sweep (same seed, variant and SG lr).
   The largest absolute difference is 0 in reward and 0 in MSE. The Table 4 tables in *Results* above are
   therefore exactly what `modal run modal_app.py::table4` produces, and the author summarizer and
-  [`aggregate.py`](aggregate.py) give the same output on the Modal sweep
+  [`aggregate.py`](scripts/aggregate.py) give the same output on the Modal sweep
   ([`results/modal/table4_t4/`](results/modal/table4_t4/)).
 - Backprop, seeds 0-2, reward at step 1000: Modal T4 0.603 ± 0.012 (0.611, 0.618, 0.579). Another entrant's
   Space (`drestaputra/sgprop-mnist-table4-repro`) reports 0.603 ± 0.012. A third entrant
@@ -288,7 +288,7 @@ arguments unchanged. 240 of 240 runs finished (exit 0) in 9 min 42 s wall time; 
 AVX-512 (AMD and Intel, by the vendor fields recorded for the `quick` runs).
 `quick` later reran 20 of these runs (seeds 0-9 at lr 3e-5) on other containers: rewards agree to within
 1e-7 and MSEs to a relative 4e-7. Full output: [`results/modal/seeds_cpu2/analysis/report.md`](results/modal/seeds_cpu2/analysis/report.md)
-(written by [`analysis_seeds.py`](analysis_seeds.py) as committed before the runs; the author summarizer's
+(written by [`analysis_seeds.py`](scripts/analysis_seeds.py) as committed before the runs; the author summarizer's
 output on this sweep is in `results/modal/seeds_cpu2/author_summarizer_seeds_cpu2/`).
 
 Clean evaluation reward, mean ± SEM over 40 seeds:
@@ -459,9 +459,9 @@ and the SG learning rate behind Table 4 is not stated.
 ## Artifacts
 
 - Run script: [`setup.sh`](setup.sh) then [`run_all.sh`](run_all.sh) (clones the author code at the pinned commit,
-  installs the pinned environment, runs the 48-run sweep, the author summarizer and [`aggregate.py`](aggregate.py);
-  [`pusher.py`](pusher.py) uploads results to the Hub while the sweep runs). Needs one CUDA GPU. Follow-up:
-  [`diag_run.sh`](diag_run.sh) (21 runs) and [`diag_aggregate.py`](diag_aggregate.py).
+  installs the pinned environment, runs the 48-run sweep, the author summarizer and [`aggregate.py`](scripts/aggregate.py);
+  [`pusher.py`](scripts/pusher.py) uploads results to the Hub while the sweep runs). Needs one CUDA GPU. Follow-up:
+  [`diag_run.sh`](scripts/diag_run.sh) (21 runs) and [`diag_aggregate.py`](scripts/diag_aggregate.py).
 - Environment: [`env/requirements.txt`](env/requirements.txt); full freeze in
   [`results/environment.txt`](results/environment.txt); [`results/torch_versions.txt`](results/torch_versions.txt),
   [`results/nvidia_smi.txt`](results/nvidia_smi.txt)
@@ -474,9 +474,9 @@ and the SG learning rate behind Table 4 is not stated.
   them with links and SHA-256 hashes.
 - Modal follow-up (Claude Code):
   - [`modal_app.py`](modal_app.py) (entry points `probe`, `table4`, `seeds`, `aggregate`, `quick`),
-    [`falsify.sh`](falsify.sh), [`analysis_seeds.py`](analysis_seeds.py) (40-seed analysis, committed before
-    run B), [`compare_hf.py`](compare_hf.py) (parity with the HF runs), [`index_modal_logs.py`](index_modal_logs.py),
-    [`local_timing.sh`](local_timing.sh).
+    [`falsify.sh`](falsify.sh), [`analysis_seeds.py`](scripts/analysis_seeds.py) (40-seed analysis, committed before
+    run B), [`compare_hf.py`](scripts/compare_hf.py) (parity with the HF runs), [`index_modal_logs.py`](scripts/index_modal_logs.py),
+    [`local_timing.sh`](scripts/local_timing.sh).
   - Environment: the image definition in `modal_app.py`, [`env/requirements.txt`](env/requirements.txt),
     [`env/requirements-analysis.txt`](env/requirements-analysis.txt); package freeze and machine info of the
     image in [`results/modal/environment_modal.txt`](results/modal/environment_modal.txt).

@@ -3,10 +3,11 @@
 # Author code: https://github.com/jackyzyb/sgprop @ fb5c6e6dd6909bb61529f6e5f830e03a9f16f91c
 # Paper: https://arxiv.org/abs/2605.27946 (Table 4, Appendix K.1)
 # Published copy: identical to the sweep run except that helper scripts
-# (pusher.py, aggregate.py) resolve relative to this file's directory instead
+# (pusher.py, aggregate.py) resolve to scripts/ next to this file instead
 # of the hardcoded /work/scripts used at run time.
 set -uo pipefail
-SCRIPTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPTS_DIR="$HERE/scripts"
 cd /work/sgprop/exp-mnist-bandit
 
 export DEVICE=auto
@@ -25,7 +26,7 @@ echo "PUSHER_PID=$PUSHER_PID" | tee "$EXTRA_DIR/pusher.pid"
 
 # 2. Record environment BEFORE sweep
 pip freeze > "$EXTRA_DIR/environment.txt" 2>/dev/null
-cp "$SCRIPTS_DIR/run_all.sh" "$EXTRA_DIR/run_all.sh"
+cp "$HERE/run_all.sh" "$EXTRA_DIR/run_all.sh"
 cp "$SCRIPTS_DIR/pusher.py" "$EXTRA_DIR/pusher.py"
 cp "$SCRIPTS_DIR/aggregate.py" "$EXTRA_DIR/aggregate.py"
 python -c "import torch, torchvision; print('torch', torch.__version__, 'torchvision', torchvision.__version__, 'cuda', torch.cuda.is_available())" > "$EXTRA_DIR/torch_versions.txt" 2>&1

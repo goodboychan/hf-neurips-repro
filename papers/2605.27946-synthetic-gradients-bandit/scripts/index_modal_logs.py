@@ -4,7 +4,7 @@ Writes logs/modal/RUN_LOGS.md: one line per run directory with its status, wall 
 and the size and SHA-256 of its run.log (and of any run.log.attempt<k>), with links to the copy
 in the results dataset. The logs themselves (about 0.1-0.3 MB each) stay on the Hub.
 
-Usage: python index_modal_logs.py <local copy of the volume> <dataset path prefix>
+Usage (from the paper folder): python scripts/index_modal_logs.py <local copy of the volume> <dataset path prefix>
 """
 import hashlib
 import json

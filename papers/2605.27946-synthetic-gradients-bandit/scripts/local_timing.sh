@@ -3,11 +3,11 @@
 # (ablations/mse/sweep_sg_lr.sh at the pinned commit). Used only for the cost projection
 # before any Modal spending; the reported results come from modal_app.py.
 #
-# Usage: PYTHON=<python with torch 2.5.1 CPU> [VARIANTS="backprop sg_same"] bash local_timing.sh [threads]
+# Usage: PYTHON=<python with torch 2.5.1 CPU> [VARIANTS="backprop sg_same"] bash scripts/local_timing.sh [threads]
 # The author repo must be cloned at the pinned commit into external/sgprop, with MNIST
 # downloaded into external/sgprop/exp-mnist-bandit/data.
 set -uo pipefail
-HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"  # the paper folder
 PYTHON="${PYTHON:-python}"
 THREADS="${1:-1}"
 EXP="$HERE/external/sgprop/exp-mnist-bandit"

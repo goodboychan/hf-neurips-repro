@@ -15,8 +15,8 @@ Entry points (full reproduction = table4, seeds, aggregate):
     modal run modal_app.py::probe                 # timing and determinism probe (8 runs)
     modal run modal_app.py::table4                # authors' sweep, seeds 0-2, 48 runs, T4
     modal run modal_app.py::seeds                 # backprop + sg_same x 5 SG lrs, seeds 0-39
-    modal run modal_app.py::aggregate             # author summarizer, aggregate.py, HF parity,
-                                                  # 40-seed analysis -> results/modal/
+    modal run modal_app.py::aggregate             # author summarizer, scripts/aggregate.py, HF
+                                                  # parity, 40-seed analysis -> results/modal/
     modal run modal_app.py::quick                 # small falsification check (seeds 0-9)
 
 Only `modal` and the standard library are imported at top level (`modal run` imports this file
@@ -76,9 +76,9 @@ image = (
         f"download=True) for t in (True, False)]\"",
     )
     .env({"PYTHONUNBUFFERED": "1", "MPLCONFIGDIR": "/tmp/mpl", "TQDM_MININTERVAL": "5"})
-    .add_local_file(PAPER / "aggregate.py", f"{SCRIPTS}/aggregate.py")
-    .add_local_file(PAPER / "compare_hf.py", f"{SCRIPTS}/compare_hf.py")
-    .add_local_file(PAPER / "analysis_seeds.py", f"{SCRIPTS}/analysis_seeds.py")
+    .add_local_file(PAPER / "scripts" / "aggregate.py", f"{SCRIPTS}/aggregate.py")
+    .add_local_file(PAPER / "scripts" / "compare_hf.py", f"{SCRIPTS}/compare_hf.py")
+    .add_local_file(PAPER / "scripts" / "analysis_seeds.py", f"{SCRIPTS}/analysis_seeds.py")
 )
 
 app = modal.App("sgprop-2605-27946", image=image)
