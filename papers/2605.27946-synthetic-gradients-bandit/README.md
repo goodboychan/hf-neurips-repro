@@ -486,5 +486,8 @@ and the SG learning rate behind Table 4 is not stated.
   - Logs: [`logs/modal/`](logs/modal/) (driver log of every Modal launch) and
     [`logs/modal/RUN_LOGS.md`](logs/modal/RUN_LOGS.md) (all 318 per-run logs with SHA-256; the run directories
     are in the results dataset under `modal/`); local timing logs in [`logs/local_timing/`](logs/local_timing/).
-- Agent trace: [chans/neurips26-repro-traces · d031a62d.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/d031a62d.jsonl) (full ML Intern session, tool calls included)
+- Agent traces (Hub dataset `chans/neurips26-repro-traces`):
+  - [d031a62d.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/d031a62d.jsonl): the full ML Intern session (Table 4 sweep and follow-up), tool calls included
+  - [881662ec.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/881662ec.jsonl): the Claude Code session of the Modal rerun and 40 seeds, tool calls
+    included (home path, username and email replaced; account metadata and system prompt snapshots removed)
 - HF Space: https://huggingface.co/spaces/chans/neurips26-repro-2605.27946
