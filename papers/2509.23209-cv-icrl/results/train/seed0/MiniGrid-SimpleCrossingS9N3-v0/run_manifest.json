@@ -1,0 +1,40 @@
+{
+  "args": {
+    "env": "MiniGrid-SimpleCrossingS9N3-v0",
+    "train_data": "<repo>/papers/2509.23209-cv-icrl/local/datasets/MiniGrid/MiniGrid-SimpleCrossingS9N3-v0/train_traj-relabel.pkl",
+    "val_data": "<repo>/papers/2509.23209-cv-icrl/local/datasets/MiniGrid/MiniGrid-SimpleCrossingS9N3-v0/val_last1000.pkl",
+    "output_dir": "<repo>/papers/2509.23209-cv-icrl/local/train/seed0/MiniGrid-SimpleCrossingS9N3-v0",
+    "method": "cv",
+    "val_target_npy": null,
+    "target_npy": null,
+    "H": 400,
+    "embd": 256,
+    "layer": 4,
+    "head": 4,
+    "num_epochs": 15,
+    "batch_size": 32,
+    "num_workers": 0,
+    "lr": 0.001,
+    "seed": 0,
+    "device": "cuda",
+    "max_batches": null
+  },
+  "model_config": {
+    "horizon": 400,
+    "state_dim": 2,
+    "action_dim": 7,
+    "n_embd": 256,
+    "n_layer": 4,
+    "n_head": 4,
+    "dropout": 0,
+    "shuffle": false,
+    "test": false,
+    "store_gpu": false,
+    "image_size": 7
+  },
+  "scope": "portable implementation; new runs, not an archived checkpoint reproduction",
+  "data_sha256": {
+    "train": "d47c5aa70b975db43119ae011423723bebd05558d9d1266a7fff7025db95ef39",
+    "val": "6a2974defc343fbb5fb91e1f079b431cab087687a1234baa44102cf943c07061"
+  }
+}
