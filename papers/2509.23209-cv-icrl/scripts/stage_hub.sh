@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Assemble the Hugging Face Space and Hub dataset folders for this paper (no upload).
+# Usage: scripts/stage_hub.sh SPACE_REPO DATASET_REPO [OUT_DIR]
+#   e.g. scripts/stage_hub.sh chans/neurips26-repro-2509.23209 chans/cvicrl-minigrid-table11-repro
+# Writes OUT_DIR/space (static Space: README.md with front matter, index.html, run.sh, env/, scripts/,
+# results/, logs/, task.md) and OUT_DIR/dataset (epoch-15 checkpoints, SHA256SUMS, training metrics,
+# evaluator JSON and trace .npz). Text files come from the committed, scrubbed copies in results/ and logs/;
+# the checkpoints and .npz files (no paths inside) come from local/. Fails if a private string remains.
+set -euo pipefail
+PAPER="$(cd "$(dirname "$0")/.." && pwd)"
+SPACE="$1"; DATASET="$2"; OUT="${3:-$PAPER/local/hub}"
+LOCAL="${LOCAL:-$PAPER/local}"; SEED=0; EPOCH=15
+TASKS="MiniGrid-SimpleCrossingS9N3-v0 MiniGrid-BlockedUnlockPickup-v0"
+rm -rf "$OUT/space" "$OUT/dataset"; mkdir -p "$OUT/space" "$OUT/dataset"
+
+# Space
+s="$OUT/space"
+{ printf -- '---\ntitle: "Repro: CV-ICRL value-token interventions (arXiv 2509.23209)"\nsdk: static\n---\n\n'
+  sed -e "s#^- Agent: Claude Code#- Agent: Claude Code\n- Submission Space: https://huggingface.co/spaces/$SPACE\n- Checkpoints and trace files: https://huggingface.co/datasets/$DATASET#" "$PAPER/README.md"
+} > "$s/README.md"
+sed "s#__DATASET__#$DATASET#g" "$PAPER/hub/index.html" > "$s/index.html"
+cp -r "$PAPER/run.sh" "$PAPER/task.md" "$PAPER/env" "$PAPER/scripts" "$PAPER/results" "$PAPER/logs" "$s/"
+find "$s" -name __pycache__ -prune -exec rm -rf {} +
+
+# Dataset
+d="$OUT/dataset"
+sed "s#__SPACE__#$SPACE#g" "$PAPER/hub/dataset_card.md" > "$d/README.md"
+for t in $TASKS; do
+  mkdir -p "$d/checkpoints/seed$SEED/$t" "$d/train/seed$SEED/$t" "$d/eval/seed$SEED/$t"
+  cp "$LOCAL/train/seed$SEED/$t/epoch_$EPOCH.pt" "$d/checkpoints/seed$SEED/$t/"
+  cp "$PAPER/results/train/seed$SEED/$t/"*.json "$d/train/seed$SEED/$t/"
+  cp "$PAPER/results/eval/seed$SEED/$t/"*.json "$d/eval/seed$SEED/$t/"
+  cp "$LOCAL/eval/seed$SEED/$t/"*.npz "$d/eval/seed$SEED/$t/"
+done
+(cd "$d" && find checkpoints -name '*.pt' | sort | xargs sha256sum > checkpoints/SHA256SUMS)
+
+# private-string check over every staged file (binary files included)
+pat="$(id -un)|$(hostname)|$(dirname "$HOME")/"
+if grep -rlaE "$pat" "$OUT/space" "$OUT/dataset"; then echo "private string found in the files above" >&2; exit 1; fi
+du -sh "$OUT/space" "$OUT/dataset"
+echo "staged: $OUT/space ($SPACE), $OUT/dataset ($DATASET)"

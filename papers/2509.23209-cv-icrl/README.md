@@ -318,5 +318,7 @@ as expected for a 20-batch model. The fix leaves `results/seed0/summary.json` by
 - Logs: `logs/` (scrubbed of machine paths; every job's log and memory trace)
 - Checkpoints (`epoch_*.pt`) and evaluation traces (`.npz`, raw critic prediction and written token per
   step and stream): kept locally in `local/` (gitignored); Hub dataset _TBD (user's call)_
+- Space and Hub dataset staging: `scripts/stage_hub.sh SPACE DATASET` assembles both folders in `local/hub/`
+  (Space page `hub/index.html`, dataset card `hub/dataset_card.md`) and fails if a private string remains
 - Agent trace: _TBD (Hub dataset)_
 - HF Space: _TBD_

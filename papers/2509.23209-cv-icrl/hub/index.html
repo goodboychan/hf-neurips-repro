@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repro: CV-ICRL value-token interventions (arXiv 2509.23209)</title>
+<style>
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       max-width:1080px;margin:0 auto;padding:24px 16px 60px;color:#1a202c;background:#fff;line-height:1.55}
+  h1{font-size:1.6em;line-height:1.25} h2{font-size:1.25em;margin-top:2em;border-bottom:1px solid #e2e8f0;padding-bottom:.2em}
+  h3{font-size:1.05em;margin-top:1.5em}
+  .quote{border-left:4px solid #cbd5e0;background:#f7fafc;padding:10px 16px;margin:12px 0;color:#2d3748}
+  .verdict{background:#fffaf0;border:1px solid #f6ad55;border-radius:8px;padding:14px 18px;margin:16px 0}
+  .verdict b{color:#7b341e}
+  .scroll{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;font-size:.86em;margin:12px 0}
+  th,td{border:1px solid #e2e8f0;padding:4px 8px;text-align:left;white-space:nowrap}
+  th{background:#edf2f7} tr:nth-child(even){background:#f8fafc}
+  code{background:#edf2f7;border-radius:3px;padding:1px 5px;font-size:.9em}
+  pre{background:#f7fafc;border:1px solid #e2e8f0;border-radius:6px;padding:10px 12px;overflow-x:auto;font-size:.82em;line-height:1.25}
+  ul{padding-left:1.3em} li{margin:.3em 0}
+  img{max-width:100%;border:1px solid #e2e8f0;border-radius:6px;margin:8px 0}
+  .note{color:#4a5568;font-size:.9em}
+  a{color:#2b6cb0}
+</style>
+</head>
+<body>
+
+<h1>Reproduction of the Table 11 feedback interventions: <i>Context Value Informed In-Context Reinforcement Learning</i> (CV-ICRL)</h1>
+<p><a href="https://arxiv.org/abs/2509.23209v2">arXiv:2509.23209</a> · Table 11 (Appendix D.9) · author code pinned at
+<code>8b3b44e85ef652678691dba3c4c0a5912b8f1207</code> on <a href="https://github.com/Bluixe/CV-ICRL">github.com/Bluixe/CV-ICRL</a>,
+training data at <code>fefa021a1692670c991f3d63b80412ef2057babc</code> of <a href="https://huggingface.co/datasets/bluixe/CV-ICRL">datasets/bluixe/CV-ICRL</a>
+· agent: Claude Code · compute: one local GPU (9.6 h), no cloud spending</p>
+
+<h2>Claim under test</h2>
+<div class="quote">“Zeroing or freezing the deployed value-token feedback sharply reduces returns of the same pretrained CV-ICRL policy,
+supporting reliance on token content and continued write-back.”</div>
+<p class="note">CV-ICRL writes its own critic's value prediction back into the context as a value token. Under <i>normal</i>, the token is the
+running maximum of the raw prediction (m<sub>t</sub> = max(m<sub>t−1</sub>, v̂<sub>t</sub>), m<sub>−1</sub> = 0, never reset); <i>zero</i> writes 0;
+<i>frozen</i> writes max(0, v̂<sub>0</sub>) at every step. 20 streams (environment seeds 0–19), 8,000 steps each; AER = mean completed-episode
+return per stream, then mean ± population SD over the 20 streams.</p>
+
+<div class="verdict">
+<b>Verdict: verified for our checkpoint</b>, under a decision rule committed before any intervention run.
+<b>This is not the authors' checkpoint</b>: none is released, so we trained the policy ourselves (seed 0, 15 epochs, epoch 15 evaluated)
+with the authors' release trainer on their released training histories. Our normal, zero and frozen AER are close to Table 11 on both tasks, and all four
+zero/frozen cells pass the pre-registered threshold. An extra control (not in the paper) shows that a constant high token, held from step 0
+without any write-back, does as well as normal write-back. On our checkpoint, the drops come from the token's level, not from the
+missing write-back.
+</div>
+
+<h2>Results</h2>
+<div class="scroll"><table>
+<tr><th>Task</th><th>Arm</th><th>Paper AER</th><th>Ours AER</th><th>Success rate</th><th>Episodes / stream (min)</th><th>Paired drop vs normal [95% CI]</th><th>Rule</th></tr>
+<tr><td>SimpleCrossingS9N3</td><td>normal</td><td>0.942 ± 0.020</td><td><b>0.942 ± 0.019</b></td><td>0.997</td><td>410.9 (193)</td><td>–</td><td>gate passes</td></tr>
+<tr><td>SimpleCrossingS9N3</td><td>zero</td><td>0.090 ± 0.152</td><td><b>0.079 ± 0.138</b></td><td>0.157</td><td>26.6 (24)</td><td>0.863 [0.800, 0.926] (T = 0.426)</td><td><b>holds</b></td></tr>
+<tr><td>SimpleCrossingS9N3</td><td>frozen</td><td>0.286 ± 0.296</td><td><b>0.293 ± 0.289</b></td><td>0.461</td><td>44.0 (24)</td><td>0.649 [0.515, 0.783] (T = 0.328)</td><td><b>holds</b></td></tr>
+<tr><td>BlockedUnlockPickup</td><td>normal</td><td>0.936 ± 0.027</td><td><b>0.945 ± 0.015</b></td><td>0.996</td><td>241.8 (125)</td><td>–</td><td>gate passes</td></tr>
+<tr><td>BlockedUnlockPickup</td><td>zero</td><td>0.097 ± 0.124</td><td><b>0.054 ± 0.094</b></td><td>0.095</td><td>14.1 (13)</td><td>0.891 [0.844, 0.937] (T = 0.4195)</td><td><b>holds</b></td></tr>
+<tr><td>BlockedUnlockPickup</td><td>frozen</td><td>0.241 ± 0.219</td><td><b>0.264 ± 0.239</b></td><td>0.360</td><td>22.2 (13)</td><td>0.681 [0.565, 0.798] (T = 0.3475)</td><td><b>holds</b></td></tr>
+</table></div>
+<p class="note">Decision rule: gate = normal AER ≥ 0.85 on both tasks, every stream completes an episode in every arm, same checkpoint in every arm.
+Per cell, paired drop over the 20 stream seeds with a two-sided 95% t interval; <i>holds</i> if the lower bound is &gt; 0 and the mean drop is ≥ T
+(half the paper's drop); <i>fails</i> if the upper bound is &lt; T. Verified if all four cells hold. In every cell all 20 streams drop
+(Wilcoxon p = 1.9e-6).</p>
+<img src="results/seed0/aer_by_arm.png" alt="Bar chart of AER per arm on both tasks, paper (orange) next to ours (blue); normal near 0.94, zero below 0.1, frozen near 0.25-0.3, frozen_final near 0.94">
+
+<h3>Evaluation noise</h3>
+<p>Normal arm, same checkpoint, <code>--torch-seed</code> 0 / 1 / 2: SimpleCrossingS9N3 0.9415 / 0.9416 / 0.9415; BlockedUnlockPickup
+0.9450 / 0.9441 / 0.9456. The spread (≤ 0.0015) is tiny next to the drops (≥ 0.65). Training-seed variation is not measured (one seed, as the paper).</p>
+
+<h3>Exploratory control: frozen_final (not in the paper, not part of the verdict)</h3>
+<p>Each stream's token is held from step 0 at the value that the normal arm had written at its last step, with no write-back.</p>
+<div class="scroll"><table>
+<tr><th>Task</th><th>Token held (mean over streams)</th><th>AER</th><th>normal minus frozen_final [95% CI]</th></tr>
+<tr><td>SimpleCrossingS9N3</td><td>0.985</td><td>0.950 ± 0.016</td><td>−0.009 [−0.011, −0.007] (frozen_final higher in all 20 streams)</td></tr>
+<tr><td>BlockedUnlockPickup</td><td>1.042</td><td>0.943 ± 0.017</td><td>0.002 [−0.001, 0.006] (no difference)</td></tr>
+</table></div>
+<p>The policy's return follows the level of the token it is given. Zero (0) and frozen (the first prediction, ≈ 0.5) are low levels. A high
+constant works as well as continued write-back. Two limits: the held level is taken from the normal run's own end state, and it lies
+above every value token in the training data.</p>
+
+<h2>Token-state checks (raw critic output vs written token)</h2>
+<img src="results/seed0/token_traces.png" alt="Mean over 20 streams of the raw critic prediction (orange) and the written token (blue) over 8,000 steps for each arm and task; a gray band marks the range of value tokens in the training data">
+<ul>
+<li><b>Write-back rule exact in all 12 traces</b>: running max of the raw prediction (normal, three torch seeds), 0 (zero), max(0, v̂<sub>0</sub>) (frozen),
+preset constant (frozen_final), checked element-wise.</li>
+<li><b>Normal</b>: the token rises from 0.51 / 0.53 to 0.985 / 1.042. In all 20 streams it goes above the highest value token in the
+training data (0.953 / 0.963), after a median of 1,527 / 123 steps. From then on, 80% / 98.5% of all steps feed a token above the training range.</li>
+<li><b>Zero</b>: 0 lies below the SimpleCrossingS9N3 training range (minimum 0.090) but inside the BlockedUnlockPickup one (minimum 0.000).
+Returns collapse on both tasks.</li>
+<li><b>The critic follows the fed token</b>: in the last 1,000 steps the raw prediction is 0.948 / 0.997 under normal (AER 0.942 / 0.945),
+0.036 / 0.006 under zero (AER 0.079 / 0.054) and 0.546 / 0.559 under frozen (AER 0.293 / 0.264).</li>
+<li>At step 1 the raw prediction falls to ≈ 0.02 in every arm, because the first token the model reads is the evaluator's staged leading
+zero (release alignment, kept as is). The running max is unaffected.</li>
+</ul>
+
+<h2>What we ran</h2>
+<ul>
+<li>Data: the two released stage-2 training files (11.15 GB each), SHA-256 checked against the authors' manifest.</li>
+<li>Training: release trainer <code>train_cv_minigrid.py --method cv</code> with the author settings (H 400, 4 layers / 4 heads / 256 dims, 15 epochs,
+batch 32, lr 1e-3, seed 0) on SimpleCrossingS9N3 and BlockedUnlockPickup. Observations are kept as uint8 in RAM and converted per sample.
+This gives bit-identical batches, checked on 60 batches and the saved checkpoint; RAM drops from 58 GB to 12 GB.</li>
+<li>Evaluation: release evaluator <code>eval_cv_minigrid.py</code> with the flags of <code>scripts/run_minigrid_feedback.sh</code>, one arm per process,
+traces of raw prediction and written token kept for every step and stream.</li>
+</ul>
+
+<h2>Deviations from the paper</h2>
+<ul>
+<li><b>Our own checkpoint</b> (none released); the claim card's “authentic checkpoint” condition is not met.</li>
+<li><b>Historical evaluator</b>: the release evaluator names an archived evaluator commit (<code>e5dbb9f…</code>) that is not reachable from any branch of the public repository, so parity with it cannot be checked.</li>
+<li>Checkpoint epoch not stated for Table 11; we fixed epoch 15 (the release README's example) before running.</li>
+<li>Validation stand-in: the last 1,000 rows of each training file (the release has no validation histories); validation losses are in-sample and play no role in the result.</li>
+<li>Local torch 2.7.1+cu128 (aarch64 GPU) instead of 2.6.0; the x86 environment in <code>env/</code> pins 2.6.0.</li>
+</ul>
+
+<h2>How to run</h2>
+<pre>./run.sh                                    # x86 CUDA: setup, download (~22 GB), train both tasks, all arms, aggregate (~10 h, one GPU)
+python scripts/aggregate.py results/eval/seed0 /tmp/check    # decision rule from the published JSON only (seconds)</pre>
+
+<h2>Files and links</h2>
+<ul>
+<li>Full write-up with plan, timing, memory notes and every deviation: <code>README.md</code></li>
+<li>Run script: <code>run.sh</code>; environment: <code>env/</code>; helper scripts: <code>scripts/</code></li>
+<li>Results: <code>results/seed0/summary.json</code> and <code>summary.md</code>, evaluator output per arm with per-stream episode returns in <code>results/eval/seed0/</code></li>
+<li>Logs of every run, failed runs included: <code>logs/</code></li>
+<li>Checkpoints and trace files: <a href="https://huggingface.co/datasets/__DATASET__">datasets/__DATASET__</a></li>
+<li>Code repository: <a href="https://github.com/goodboychan/hf-neurips-repro/tree/main/papers/2509.23209-cv-icrl">github.com/goodboychan/hf-neurips-repro</a></li>
+</ul>
+
+</body>
+</html>
