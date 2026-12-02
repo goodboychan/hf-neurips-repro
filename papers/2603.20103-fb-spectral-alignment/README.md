@@ -167,7 +167,13 @@ round-robin (or per run as `K:GAMMA:ZDIM:SEED@GPU`), as `systemd-run` units or, 
 background jobs (`LAUNCH=bg`). No paid compute has been used.
 
 **Decisions (user):** first, run the sweep on a rented 8-GPU node; then (2 Dec) put the node on hold until the
-MPS timing on the free local GPU was done (3 Dec, above). Which plan runs the sweep is open.
+MPS timing on the free local GPU was done (3 Dec, above); then (3 Dec) run all 35 runs locally under MPS, no
+rented node, groups in order, with the falsification rule on group A reported before B and C start.
+
+**How the runs are launched:** one private MPS server (`fb2603-mps`), one `systemd-run` unit per run, a queue
+unit per group and a monitor unit sampling GPU, RAM and CPU every 60 s into [`logs/monitor/`](logs/monitor/).
+Group A runs all 10 side by side (started 3 Dec, 01:45 KST); queue output in
+[`logs/train/queue_A.log`](logs/train/queue_A.log), one log per run in [`logs/train/`](logs/train/).
 
 ### Running on a rented multi-GPU node
 
@@ -199,6 +205,9 @@ path is long.
 - Weights & Biases logging disabled (`WANDB_MODE=disabled`); it only feeds the Bellman-error plots, which are not
   part of the claim. Validation returns are still written to `evaluations.npz`.
 - Only the settings of the claim are run (k ∈ {1, 10}; not k ∈ {3, 5, 20, 50} from Figure 4a, nor k > 1 in 4b–c).
+- Execution only, not a change to the method: up to 10 runs share one GPU as clients of an NVIDIA MPS server.
+  Each run still has its own process, seed and CUDA context; GPU arithmetic is not bitwise deterministic either
+  way.
 
 ## Results
 
