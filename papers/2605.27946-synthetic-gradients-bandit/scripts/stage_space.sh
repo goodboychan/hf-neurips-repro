@@ -11,7 +11,7 @@ PAPER="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OUT="${1:-$PAPER/local/space}"
 rm -rf "$OUT"; mkdir -p "$OUT"
 
-{ printf -- '---\ntitle: "Repro: sgprop MNIST-bandit Table 4 (arXiv 2605.27946)"\nsdk: static\n---\n\n'
+{ printf -- '---\ntitle: "Repro: sgprop MNIST-bandit Table 4 (arXiv 2605.27946)"\nsdk: static\ntags:\n- neurips2026-repro\n- paper-2605.27946\n---\n\n'
   cat "$PAPER/README.md"
 } > "$OUT/README.md"
 cp "$PAPER/hub/index.html" "$OUT/index.html"

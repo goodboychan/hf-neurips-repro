@@ -4,6 +4,8 @@ emoji: 🧭
 colorFrom: blue
 colorTo: gray
 sdk: static
+tags:
+- neurips2026-repro
 pinned: false
 license: cc-by-4.0
 short_description: Tampering with an RL agent's note to itself, explained

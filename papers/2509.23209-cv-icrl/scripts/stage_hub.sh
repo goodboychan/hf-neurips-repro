@@ -15,7 +15,7 @@ rm -rf "$OUT/space" "$OUT/dataset"; mkdir -p "$OUT/space" "$OUT/dataset"
 
 # Space
 s="$OUT/space"
-{ printf -- '---\ntitle: "Repro: CV-ICRL value-token interventions (arXiv 2509.23209)"\nsdk: static\n---\n\n'
+{ printf -- '---\ntitle: "Repro: CV-ICRL value-token interventions (arXiv 2509.23209)"\nsdk: static\ntags:\n- neurips2026-repro\n- paper-2509.23209\n---\n\n'
   cat "$PAPER/README.md"
 } > "$s/README.md"
 sed "s#__DATASET__#$DATASET#g" "$PAPER/hub/index.html" > "$s/index.html"
