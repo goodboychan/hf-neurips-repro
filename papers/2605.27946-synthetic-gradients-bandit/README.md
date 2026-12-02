@@ -653,4 +653,6 @@ and the SG learning rate behind Table 4 is not stated.
     included (home path, username and email replaced; account metadata and system prompt snapshots removed)
   - [881662ec-subagent-a94bba6e.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/881662ec-subagent-a94bba6e.jsonl): a subagent of that session (reads
     the Modal pricing page)
+  - [9b21aab5.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/9b21aab5.jsonl): the Claude Code session that prepared this folder for judging (layout, re-run
+    levels, the client 1.7.0 rerun, the gap figure), tool calls included
 - HF Space: https://huggingface.co/spaces/chans/neurips26-repro-2605.27946
