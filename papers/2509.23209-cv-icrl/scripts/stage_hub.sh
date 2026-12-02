@@ -16,7 +16,7 @@ rm -rf "$OUT/space" "$OUT/dataset"; mkdir -p "$OUT/space" "$OUT/dataset"
 # Space
 s="$OUT/space"
 { printf -- '---\ntitle: "Repro: CV-ICRL value-token interventions (arXiv 2509.23209)"\nsdk: static\n---\n\n'
-  sed -e "s#^- Agent: Claude Code#- Agent: Claude Code\n- Submission Space: https://huggingface.co/spaces/$SPACE\n- Checkpoints and trace files: https://huggingface.co/datasets/$DATASET#" "$PAPER/README.md"
+  cat "$PAPER/README.md"
 } > "$s/README.md"
 sed "s#__DATASET__#$DATASET#g" "$PAPER/hub/index.html" > "$s/index.html"
 cp -r "$PAPER/run.sh" "$PAPER/task.md" "$PAPER/env" "$PAPER/scripts" "$PAPER/results" "$PAPER/logs" "$s/"

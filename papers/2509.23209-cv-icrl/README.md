@@ -5,9 +5,10 @@
 - Authors: Wenhao Zhang, Shao Zhang, Xihuai Wang, Yang Li, Ying Wen
 - Status: **verified for our own checkpoint** (pre-registered rule: all four zero/frozen cells hold). This is
   not the authors' checkpoint: none is released, so seed 0 was trained by us with the release trainer.
-  Seed 0 was trained and all evaluation arms were run on both tasks. The Space and Hub dataset are not
-  created yet.
+  Seed 0 was trained and all evaluation arms were run on both tasks; a second training seed was not run.
 - Agent: Claude Code
+- Submission Space: https://huggingface.co/spaces/chans/neurips26-repro-2509.23209
+- Checkpoints and trace files: https://huggingface.co/datasets/chans/cvicrl-minigrid-table11-repro
 - Compute: local GPU workstation (NVIDIA GB10, aarch64); no Modal
 
 ## Claim (from the hackathon claim list)
@@ -170,9 +171,9 @@ Task for the Claude Code session: [`task.md`](task.md).
 - [x] Decision rule fixed and committed.
 - [x] Train the stage 2 CV-ICRL policy, seed 0, both tasks (no checkpoint is released; stage 1 PPO is skipped because its trajectories are released).
 - [x] Run the 8,000-step intervention with normal / zero / frozen value-token arms over 20 streams; keep raw critic outputs and fed tokens; normal with 2 more torch seeds; frozen_final control.
-- [ ] Optional (user's call): a second training seed per task. Not run.
+- [ ] Optional (user's call): a second training seed per task. Not run (the user chose to stop at seed 0).
 - [x] Write-up (results, token-state checks, verdict).
-- [ ] Space and Hub dataset (user's call before creating or uploading).
+- [x] Space and Hub dataset (created and uploaded with the user's approval).
 
 ## Deviations from the paper
 
@@ -317,8 +318,9 @@ as expected for a 20-batch model. The fix leaves `results/seed0/summary.json` by
   episode returns), `results/train/seed0/` (training metrics and run manifests), `results/loader_parity.json`
 - Logs: `logs/` (scrubbed of machine paths; every job's log and memory trace)
 - Checkpoints (`epoch_*.pt`) and evaluation traces (`.npz`, raw critic prediction and written token per
-  step and stream): kept locally in `local/` (gitignored); Hub dataset _TBD (user's call)_
+  step and stream): epoch-15 checkpoints and all traces in
+  [datasets/chans/cvicrl-minigrid-table11-repro](https://huggingface.co/datasets/chans/cvicrl-minigrid-table11-repro); epochs 1–14 kept locally only
 - Space and Hub dataset staging: `scripts/stage_hub.sh SPACE DATASET` assembles both folders in `local/hub/`
   (Space page `hub/index.html`, dataset card `hub/dataset_card.md`) and fails if a private string remains
 - Agent trace: _TBD (Hub dataset)_
-- HF Space: _TBD_
+- HF Space: https://huggingface.co/spaces/chans/neurips26-repro-2509.23209
