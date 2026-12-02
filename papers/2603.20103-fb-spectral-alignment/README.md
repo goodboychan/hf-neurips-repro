@@ -149,6 +149,31 @@ steps per agent step but a 10 s instead of 2 s validation, so about 3.6 h):
 round-robin (or per run as `K:GAMMA:ZDIM:SEED@GPU`), as `systemd-run` units or, where systemd is not available,
 background jobs (`LAUNCH=bg`). No paid compute has been used.
 
+**Decision (user):** run the sweep on a rented 8-GPU node rather than on the shared local GPU.
+
+### Running on a rented multi-GPU node
+
+[`scripts/node.sh`](scripts/node.sh) runs the whole sweep in five stages. Needs Linux (x86_64 or aarch64),
+an NVIDIA driver, `git`, [`uv`](https://docs.astral.sh/uv/) and `python3`; about one CPU core and 2 GiB of
+RAM per run. The locked torch is the CUDA 13.0 build (driver ≥ 580); on an older driver `setup` installs the
+same torch 2.14.1 built for CUDA 12.6 instead and records it in `logs/env/`.
+
+```bash
+git clone <this repo> && cd <repo>/papers/2603.20103-fb-spectral-alignment
+bash scripts/node.sh setup                                   # ~5 min: env from uv.lock, node recorded in logs/env/
+bash scripts/node.sh timing                                  # ~15-20 min on GPU 0: 1 run alone, 4 and 8 under MPS
+nohup bash scripts/node.sh train 5 > logs/node_train.out 2>&1 &   # all 35 runs, 5 per GPU as MPS clients
+bash scripts/node.sh evaluate                                # 70 tests (top_1 and last), tables, figure
+bash scripts/node.sh pack                                    # fb2603-node.tgz: logs, results, checkpoints
+```
+
+If the node's timing shows that MPS does not keep the single-run speed with several runs per GPU,
+`MPS=0 bash scripts/node.sh train 1` runs one run per GPU instead (5 waves). Checked locally: the MPS server
+starts, a run connects as an MPS client and finishes, and the analysis and falsification rule pass
+[`scripts/test_analyze.py`](scripts/test_analyze.py) on synthetic results. MPS sockets need a short folder
+path (`MPS_DIR`, default `$XDG_RUNTIME_DIR/fb2603-mps-<uid>`): the daemon exits without a message when the
+path is long.
+
 ## Deviations from the paper
 
 - Hardware: NVIDIA GB10 (aarch64, CUDA 13, memory shared with the CPU) instead of an RTX 2080 Ti; torch

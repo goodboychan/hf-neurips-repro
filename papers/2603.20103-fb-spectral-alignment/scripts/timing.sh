@@ -4,14 +4,14 @@
 # (k = 1, then k = 10), then 4 and 8 runs side by side on the GPU (half k = 1, half k = 10).
 # Sets ending in _mps run as clients of a private NVIDIA MPS server (./run.sh mps-start/mps-stop).
 # Checkpoints go to models_timing/ in the author repo so they never mix with the real runs.
-# Summarize with: python3 scripts/timing_summary.py logs/timing
+# Logs go to $TIMING_DIR/<set> (default logs/timing). Summarize: python3 scripts/timing_summary.py logs/timing
 set -euo pipefail
 PAPER="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 export TRAIN_STEPS="${TRAIN_STEPS:-10000}" MODELS_DIR=models_timing UNIT_PREFIX=fb2603t START_GAP=1
 
 run_set() {
     local tag="$1"; shift
-    export LOG_DIR="$PAPER/logs/timing/$tag"
+    export LOG_DIR="${TIMING_DIR:-$PAPER/logs/timing}/$tag"
     if [ -d "$LOG_DIR" ]; then  # a repeated set keeps the earlier logs: <tag>_r2, <tag>_r3, ...
         local i=2; while [ -d "${LOG_DIR}_r$i" ]; do i=$((i + 1)); done; LOG_DIR="${LOG_DIR}_r$i"
     fi

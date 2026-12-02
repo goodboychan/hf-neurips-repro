@@ -29,14 +29,17 @@
 #   TRAIN_STEPS   training steps per run (default 1000000, as in the paper)
 #   MODELS_DIR    checkpoint folder inside the author repo (default models, as the authors use)
 #   LOG_DIR       training logs (default logs/train in this folder)
+#   EVAL_LOG_DIR  evaluation logs (default logs/eval)
 #   UNIT_PREFIX   systemd unit / job name prefix (default fb2603)
+#   TORCH_CUDA    setup: cu126 installs torch 2.14.1+cu126 (automatic when the NVIDIA driver is < 580)
+#   OMP_NUM_THREADS / MKL_NUM_THREADS   per run (default 2; a run is GPU-launch-bound and uses ~1 core)
 #   MIN_AVAIL_GB  queue: do not start a run below this much available RAM (default 30)
 #   STOP_AVAIL_GB queue: below this, stop the newest run (default 20; CLAUDE.md rule)
 #   START_GAP     queue: seconds between two starts (default 3)
 #   MPS           1 = runs are clients of the private MPS server of `./run.sh mps-start` (default 0).
 #                 Without MPS, runs sharing a GPU are time-sliced between CUDA contexts, and these
 #                 launch-bound runs lose most of their speed; MPS lets their kernels share the GPU.
-#   MPS_DIR       pipe and log folder of that server (default local/mps in this folder); only
+#   MPS_DIR       pipe and log folder of that server (default $XDG_RUNTIME_DIR/fb2603-mps-<uid>); only
 #                 processes that set CUDA_MPS_PIPE_DIRECTORY to it connect, other GPU jobs are unaffected
 set -euo pipefail
 
@@ -52,6 +55,7 @@ GPU_CAP_GB="${GPU_CAP_GB:-6}"
 TRAIN_STEPS="${TRAIN_STEPS:-1000000}"
 MODELS_DIR="${MODELS_DIR:-models}"
 LOG_DIR="${LOG_DIR:-$PAPER/logs/train}"
+EVAL_LOG_DIR="${EVAL_LOG_DIR:-$PAPER/logs/eval}"
 UNIT_PREFIX="${UNIT_PREFIX:-fb2603}"
 MIN_AVAIL_GB="${MIN_AVAIL_GB:-30}"
 STOP_AVAIL_GB="${STOP_AVAIL_GB:-20}"
@@ -60,10 +64,11 @@ if [ -z "${LAUNCH:-}" ]; then
 fi
 JOBS_DIR="$PAPER/logs/.jobs"   # bg mode: one pid file per running job
 MPS="${MPS:-0}"
-MPS_DIR="${MPS_DIR:-$PAPER/local/mps}"
+MPS_DIR="${MPS_DIR:-${XDG_RUNTIME_DIR:-/tmp}/fb2603-mps-$(id -u)}"  # short: MPS sockets live here (path limit ~108 chars)
+mps_running() { echo get_server_list | CUDA_MPS_PIPE_DIRECTORY="$MPS_DIR/pipe" timeout 10 nvidia-cuda-mps-control >/dev/null 2>&1; }
 mps_env() {  # export the client settings when MPS=1, and refuse to run without a server
     [ "$MPS" = 1 ] || return 0
-    [ -e "$MPS_DIR/pipe/control" ] || { echo "MPS=1 but no MPS server in $MPS_DIR (./run.sh mps-start)" >&2; exit 3; }
+    mps_running || { echo "MPS=1 but no MPS server in $MPS_DIR (./run.sh mps-start)" >&2; exit 3; }
     export CUDA_MPS_PIPE_DIRECTORY="$MPS_DIR/pipe" CUDA_MPS_LOG_DIRECTORY="$MPS_DIR/log"
 }
 
@@ -89,13 +94,34 @@ cmd_setup() {
     log "author code at $(git -C "$AUTHOR" rev-parse HEAD), ogbench at $(git -C "$AUTHOR/third_party/ogbench" rev-parse HEAD)"
     # The lock resolves torch 2.14.1 for Python 3.10 (2.15.0 for 3.11); --frozen installs it as locked.
     (cd "$AUTHOR" && uv sync --frozen --python 3.10)
-    "$VENV_PY" -c 'import torch; print("torch", torch.__version__, "cuda", torch.cuda.is_available())'
+    # The locked torch is the CUDA 13.0 build, which needs an NVIDIA driver >= 580. On older drivers
+    # (CUDA 12.x) install the same torch version built for CUDA 12.6 (TORCH_CUDA=cu126 forces it).
+    local driver; driver="$(nvidia-smi --query-gpu=driver_version --format=csv,noheader 2>/dev/null | head -n 1 | cut -d. -f1)"
+    if [ "${TORCH_CUDA:-}" = cu126 ] || { [ -n "$driver" ] && [ "$driver" -lt 580 ]; }; then
+        log "driver ${driver:-?} < 580 or TORCH_CUDA=cu126: installing torch 2.14.1+cu126 over the locked cu130 build"
+        uv pip install --python "$VENV_PY" --index-url https://download.pytorch.org/whl/cu126 "torch==2.14.1+cu126"
+    fi
+    "$VENV_PY" -c 'import torch; assert torch.cuda.is_available(), "no CUDA"; print("torch", torch.__version__, "on", torch.cuda.get_device_name(0))'
+    # record what this machine runs (no hostnames or home paths)
+    local gpu tag
+    gpu="$(nvidia-smi --query-gpu=name --format=csv,noheader 2>/dev/null | head -n 1)"
+    tag="$(uname -m)_$(echo "${gpu:-nogpu}" | tr -c 'A-Za-z0-9\n' '-' | tr -s '-' | sed 's/-$//')"
+    mkdir -p "$PAPER/logs/env"
+    {
+        echo "arch: $(uname -m); cpus: $(nproc); RAM: $(awk '/MemTotal/ {printf "%.0f GiB", $2/1048576}' /proc/meminfo)"
+        echo "GPUs:"; nvidia-smi --query-gpu=index,name,driver_version,memory.total --format=csv,noheader 2>/dev/null | sed 's/^/  /'
+        echo "author commit: $(git -C "$AUTHOR" rev-parse HEAD); ogbench: $(git -C "$AUTHOR/third_party/ogbench" rev-parse HEAD)"
+        "$VENV_PY" -c 'import sys, torch; print("python", sys.version.split()[0], "| torch", torch.__version__, "| cuda", torch.version.cuda)'
+        echo "--- uv pip freeze"
+        uv pip freeze --python "$VENV_PY" | sed -E 's#file://[^ ]*/external/spectral_alignment#file://<repo>/external/spectral_alignment#'
+    } > "$PAPER/logs/env/$tag.txt"
+    log "environment recorded in logs/env/$tag.txt"
 }
 
 # ---------------------------------------------------------------- MPS
 cmd_mps-start() {
     mkdir -p "$MPS_DIR/pipe" "$MPS_DIR/log"
-    if [ -e "$MPS_DIR/pipe/control" ]; then log "MPS server already running ($MPS_DIR)"; return; fi
+    if mps_running; then log "MPS server already running ($MPS_DIR)"; return; fi
     if [ "$LAUNCH" = systemd ]; then
         systemd-run --user --quiet --collect --unit="$UNIT_PREFIX-mps" \
             --setenv=CUDA_MPS_PIPE_DIRECTORY="$MPS_DIR/pipe" --setenv=CUDA_MPS_LOG_DIRECTORY="$MPS_DIR/log" \
@@ -103,8 +129,8 @@ cmd_mps-start() {
     else
         CUDA_MPS_PIPE_DIRECTORY="$MPS_DIR/pipe" CUDA_MPS_LOG_DIRECTORY="$MPS_DIR/log" nvidia-cuda-mps-control -d
     fi
-    local i; for i in $(seq 20); do [ -e "$MPS_DIR/pipe/control" ] && break; sleep 0.5; done
-    [ -e "$MPS_DIR/pipe/control" ] && log "MPS server started ($MPS_DIR)" || { log "MPS server did not start"; exit 3; }
+    local i; for i in $(seq 20); do mps_running && break; sleep 0.5; done
+    mps_running && log "MPS server started ($MPS_DIR)" || { log "MPS server did not start"; exit 3; }
 }
 cmd_mps-stop() {
     echo quit | CUDA_MPS_PIPE_DIRECTORY="$MPS_DIR/pipe" nvidia-cuda-mps-control 2>/dev/null || true
@@ -152,6 +178,7 @@ cmd__run_one() {  # K G D S GPU ; runs inside its unit / background job
         PATH="$PAPER/bin:$PATH" FB_VENV_PYTHON="$VENV_PY" FB_GPU_CAP_TOOL="$CAP_TOOL" FB_GPU_CAP_GB="$GPU_CAP_GB" \
         FB_EXTRA_ARGS="saved_models_dir=$MODELS_DIR hydra.run.dir=outputs/$exp/seed_$S/$(date +%y%m%d_%H%M%S)_$$" \
         WANDB_MODE=disabled PYTHONUNBUFFERED=1 CUDA_VISIBLE_DEVICES="$GPU_IDX" \
+        OMP_NUM_THREADS="${OMP_NUM_THREADS:-2}" MKL_NUM_THREADS="${MKL_NUM_THREADS:-2}" \
         ENVIRONMENT=rooms ACT_REPEAT="$K" GAMMA="$G" ZDIM="$D" SEED="$S" GPU=0 TRAIN_STEPS="$TRAIN_STEPS" \
             bash scripts/run_experiments.sh
         # the launcher pipes python through tee, so its exit code hides crashes: judge by the files
@@ -273,8 +300,8 @@ finished_run_dirs() {  # run dirs (relative to the author repo) with a final che
 cmd__eval_one() {  # RUN_DIR CKPT GPU
     local run_dir="$1" ckpt="$2" gpu="$3"
     local name; name="$(echo "$run_dir" | awk -F/ '{print $(NF-2) "__" $(NF-1)}')"
-    local logf="$PAPER/logs/eval/${name}__${ckpt%.zip}.log"
-    mkdir -p "$PAPER/logs/eval"
+    local logf="$EVAL_LOG_DIR/${name}__${ckpt%.zip}.log"
+    mkdir -p "$EVAL_LOG_DIR"
     mps_env
     {
         echo "EVAL $run_dir/$ckpt gpu=$gpu"

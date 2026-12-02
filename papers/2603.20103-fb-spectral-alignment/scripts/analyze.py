@@ -95,31 +95,29 @@ def apply_rule(summ, ckpt, key):
     k10 = summ.get(("A", 10, "0.95", 100, ckpt))
     k1 = summ.get(("A", 1, "0.95", 100, ckpt))
     lines = []
-    if not k10 or not k1 or k10["n"] < 2 or k1["n"] < 2:
-        return ["group A incomplete"], "pending"
+    if not k10 or not k1 or k10["n"] < 5 or k1["n"] < 5:  # the rule is stated for 5 seeds
+        return ["group A incomplete (rule 1 needs 5 seeds of k = 1 and k = 10)"], "pending"
     gap = k10["mean"] - k1["mean"]
     ov = overlap(k10, k1, key)
     r1 = gap >= GAP_MIN and not ov
     lines.append(f"Rule 1 (group A): gap k10 - k1 = {gap:.3f} (needs >= {GAP_MIN}); intervals "
                  f"{'overlap' if ov else 'do not overlap'} -> {'passes' if r1 else 'FAILS'}")
-    comparable = []
-    checked = 0
+    comparable, missing = [], []
     for g, label, k, gm, d in SETTINGS:
         if k != 1:
             continue
         s = summ.get((g, k, gm, d, ckpt))
-        if not s or s["n"] < 2:
+        if not s or s["n"] < 5:
+            missing.append(label)
             continue
-        checked += 1
-        c = overlap(s, k10, key) or (k10["mean"] - s["mean"]) < GAP_MIN
-        if c:
+        if overlap(s, k10, key) or (k10["mean"] - s["mean"]) < GAP_MIN:
             comparable.append(label)
-    lines.append(f"Rule 2 (k = 1 settings checked: {checked} of 5): "
+    lines.append(f"Rule 2 (k = 1 settings with 5 seeds: {5 - len(missing)} of 5): "
                  + (f"comparable to k = 10: {', '.join(comparable)}" if comparable else "none comparable to k = 10"))
     if not r1 or comparable:
-        verdict = "falsified"
-    elif checked < 5:
-        verdict = "consistent so far (groups B/C incomplete)"
+        verdict = "falsified" + (f" (still missing: {', '.join(missing)})" if missing else "")
+    elif missing:
+        verdict = f"incomplete ({len(missing)} k = 1 settings without 5 seeds)"
     else:
         verdict = "verified"
     lines.append(f"Outcome: {verdict}")
@@ -222,19 +220,26 @@ def plot(summ, per_seed, curves, out):
                          "ytick.color": INK2, "text.color": INK})
 
     panels = [
-        ("(a) action repeat k  (gamma 0.95, d 100)", "Temporal abstraction (k)",
+        ("(a) action repeat k\nγ = 0.95, d = 100", "Temporal abstraction (k)",
          [("1", ("A", 1, "0.95", 100)), ("10", ("A", 10, "0.95", 100))]),
-        ("(b) embedding dimension at k = 1  (gamma 0.95)", "Embedding dimension (d)",
+        ("(b) embedding dimension d, k = 1\nγ = 0.95", "Embedding dimension (d)",
          [("25", ("B", 1, "0.95", 25)), ("100", ("A", 1, "0.95", 100)), ("400", ("B", 1, "0.95", 400)),
           ("k=10\nd 100", ("A", 10, "0.95", 100))]),
-        ("(c) discount at k = 1  (d 100)", "Discount factor (gamma)",
+        ("(c) discount γ, k = 1\nd = 100", "Discount factor (γ)",
          [("0.9", ("C", 1, "0.9", 100)), ("0.95", ("A", 1, "0.95", 100)), ("0.99", ("C", 1, "0.99", 100)),
           ("0.999", ("C", 1, "0.999", 100)), ("k=10\n0.95", ("A", 10, "0.95", 100))]),
     ]
-    fig, axes = plt.subplots(1, 3, figsize=(13, 4.2), gridspec_kw={"width_ratios": [2, 4, 5]}, sharey=True)
+    PAPER_VAL = {(10, "0.95", 100): 0.87, (1, "0.95", 100): 0.20}
+    DASH = (0, (2, 1.5))
+    fig, axes = plt.subplots(1, 3, figsize=(13, 4.4), gridspec_kw={"width_ratios": [2, 4, 5]}, sharey=True)
     for ax, (title, xlabel, bars) in zip(axes, panels):
         for i, (lab, (g, k, gm, d)) in enumerate(bars):
             s = summ[(g, k, gm, d, "top1")]
+            paper = PAPER_VAL.get((k, gm, d))
+            if paper is not None:  # value read off Figure 4
+                ax.plot([i - 0.36, i + 0.36], [paper, paper], color=INK, lw=2, ls=DASH, zorder=6)
+            elif k == 1:  # paper: no k = 1 setting above ~0.21
+                ax.plot([i - 0.36, i + 0.36], [PAPER_K1_MAX] * 2, color=INK2, lw=1.4, ls=":", zorder=6)
             if s["n"] == 0:
                 ax.text(i, 0.03, "not run", ha="center", color=INK2, fontsize=8)
                 continue
@@ -245,15 +250,9 @@ def plot(summ, per_seed, curves, out):
                    and r["return_top1"] is not None]
             xs = i + np.linspace(-0.15, 0.15, len(pts)) if len(pts) > 1 else [i]
             ax.scatter(xs, pts, s=16, color="white", edgecolor=INK, linewidth=0.8, zorder=5)
-            ax.text(i, min(s["mean"] + (s["ci_auth"] if s["n"] >= 2 else 0) + 0.03, 1.02), f"{s['mean']:.2f}",
-                    ha="center", va="bottom", fontsize=9, color=INK)
-            paper = {(10, "0.95", 100): 0.87, (1, "0.95", 100): 0.20}.get((k, gm, d))
-            if paper is not None:
-                ax.plot([i - 0.36, i + 0.36], [paper, paper], color=INK, lw=2, ls=(0, (2, 1.5)), zorder=6)
-        if len(bars) > 2:  # paper: no k = 1 setting above ~0.21
-            n1 = len(bars) - 1
-            ax.plot([-0.45, n1 - 0.55], [PAPER_K1_MAX, PAPER_K1_MAX], color=INK2, lw=1, ls=":", zorder=1)
-            ax.text(n1 - 0.55, PAPER_K1_MAX + 0.015, "paper: k=1 <= ~0.21", ha="right", fontsize=8, color=INK2)
+            top = max(s["mean"] + (s["ci_auth"] if s["n"] >= 2 else 0), max(pts, default=0),
+                      paper if paper is not None else (PAPER_K1_MAX if k == 1 else 0))
+            ax.text(i, min(top + 0.025, 1.02), f"{s['mean']:.2f}", ha="center", va="bottom", fontsize=9, color=INK)
         ax.set_xticks(range(len(bars)), [b[0] for b in bars])
         ax.set_xlabel(xlabel)
         ax.set_title(title, fontsize=10, loc="left", color=INK)
@@ -265,41 +264,52 @@ def plot(summ, per_seed, curves, out):
     from matplotlib.lines import Line2D
     from matplotlib.patches import Patch
     handles = [Patch(color=COL[1], alpha=0.85, label="k = 1 (ours)"), Patch(color=COL[10], alpha=0.85, label="k = 10 (ours)"),
-               Line2D([], [], color=INK, lw=2, ls=(0, (2, 1.5)), label="paper (read off Fig. 4)"),
-               Line2D([], [], marker="o", ls="", markerfacecolor="white", markeredgecolor=INK, label="per seed")]
-    fig.legend(handles=handles, loc="upper center", ncol=4, frameon=False, bbox_to_anchor=(0.5, 1.02))
+               Line2D([], [], marker="o", ls="", markerfacecolor="white", markeredgecolor=INK, label="per seed"),
+               Line2D([], [], color=INK, lw=2, ls=DASH, label="paper, read off Fig. 4"),
+               Line2D([], [], color=INK2, lw=1.4, ls=":", label="paper: no k = 1 setting above ~0.21")]
+    fig.legend(handles=handles, loc="upper center", ncol=5, frameon=False, bbox_to_anchor=(0.5, 1.03))
     fig.text(0.5, -0.04, "Bars: mean over seeds of the 50-episode test return of model_top_1.zip; "
              "error bars: authors' 95% interval (1.96 * std / sqrt(n)).", ha="center", fontsize=8, color=INK2)
-    fig.tight_layout(rect=(0, 0, 1, 0.94))
+    fig.tight_layout(rect=(0, 0, 1, 0.93))
     fig.savefig(out / "figure4_reproduction.png", dpi=150, bbox_inches="tight")
     fig.savefig(out / "figure4_reproduction.pdf", bbox_inches="tight")
     plt.close(fig)
 
-    # validation curves (20 episodes every 10k steps), mean over seeds
-    fig, ax = plt.subplots(figsize=(7.5, 4.2))
-    order = [((10, "0.95", 100), "k=10, gamma 0.95, d 100"), ((1, "0.95", 100), "k=1, gamma 0.95, d 100"),
-             ((1, "0.95", 25), "k=1, d 25"), ((1, "0.95", 400), "k=1, d 400"), ((1, "0.9", 100), "k=1, gamma 0.9"),
-             ((1, "0.99", 100), "k=1, gamma 0.99"), ((1, "0.999", 100), "k=1, gamma 0.999")]
-    k1_cols = ["#257de0", "#00b894", "#6a4ce2", "#ee7fac", "#008a17", "#f2a600"]
-    ci = 0
-    for key, lab in order:
-        cs = curves.get(key) or []
-        if not cs:
-            continue
-        n = min(len(c[1]) for c in cs)
-        m = np.mean([c[1][:n] for c in cs], axis=0)
-        col = COL[10] if key[0] == 10 else k1_cols[ci]
-        ci += key[0] == 1
-        ax.plot(cs[0][0][:n], m, color=col, lw=2 if key[0] == 10 else 1.4, label=f"{lab} ({len(cs)} seeds)")
-    ax.set_xlabel("Training steps")
-    ax.set_ylabel("Validation return (20 episodes)")
-    ax.set_ylim(0, 1.02)
-    ax.grid(axis="y", color=GRID, lw=0.8)
-    for sp in ("top", "right"):
-        ax.spines[sp].set_visible(False)
-    ax.legend(fontsize=8, frameon=False, loc="upper left")
+    # validation curves (20 episodes every 10k steps), mean over seeds; colour follows the setting
+    SER = {(10, "0.95", 100): ("k=10, γ 0.95, d 100", "#f47230"), (1, "0.95", 100): ("k=1, γ 0.95, d 100", "#257de0"),
+           (1, "0.95", 25): ("k=1, d 25", "#00b894"), (1, "0.95", 400): ("k=1, d 400", "#f2a600"),
+           (1, "0.9", 100): ("k=1, γ 0.9", "#ee7fac"), (1, "0.99", 100): ("k=1, γ 0.99", "#008a17"),
+           (1, "0.999", 100): ("k=1, γ 0.999", "#6a4ce2")}
+    groups = [("(a) k = 1 vs k = 10", [(1, "0.95", 100), (10, "0.95", 100)]),
+              ("(b) embedding dimension, k = 1", [(1, "0.95", 25), (1, "0.95", 100), (1, "0.95", 400), (10, "0.95", 100)]),
+              ("(c) discount, k = 1", [(1, "0.9", 100), (1, "0.95", 100), (1, "0.99", 100), (1, "0.999", 100),
+                                       (10, "0.95", 100)])]
+    from matplotlib.ticker import FuncFormatter
+    fig, axes = plt.subplots(1, 3, figsize=(13, 4.0), sharey=True)
+    legend = {}
+    for ax, (title, keys) in zip(axes, groups):
+        for key in keys:
+            cs = curves.get(key) or []
+            if not cs:
+                continue
+            n = min(len(c[1]) for c in cs)
+            m = np.mean([c[1][:n] for c in cs], axis=0)
+            lab, col = SER[key]
+            (line,) = ax.plot(cs[0][0][:n], m, color=col, lw=1.6 if key[0] == 1 else 2.2)
+            legend[key] = (line, f"{lab} ({len(cs)} seeds)")
+        ax.set_title(title, fontsize=10, loc="left", color=INK)
+        ax.set_xlabel("Training steps")
+        ax.xaxis.set_major_formatter(FuncFormatter(lambda x, _: "1M" if x >= 1e6 else f"{x / 1e3:.0f}k" if x else "0"))
+        ax.set_ylim(0, 1.02)
+        ax.grid(axis="y", color=GRID, lw=0.8)
+        for sp in ("top", "right"):
+            ax.spines[sp].set_visible(False)
+    axes[0].set_ylabel("Validation return (20 episodes)\nmean over seeds")
+    keys = [k for k in SER if k in legend]
+    fig.legend([legend[k][0] for k in keys], [legend[k][1] for k in keys], loc="upper center", ncol=4,
+               frameon=False, fontsize=9, bbox_to_anchor=(0.5, 1.08))
     fig.tight_layout()
-    fig.savefig(out / "validation_curves.png", dpi=150)
+    fig.savefig(out / "validation_curves.png", dpi=150, bbox_inches="tight")
     plt.close(fig)
 
 
