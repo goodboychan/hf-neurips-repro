@@ -48,18 +48,25 @@ def arm_summary(d, rows):
     ler = np.array([np.nan if r["ler"] is None else r["ler"] for r in rows])
     iff = np.array([np.nan if r["if"] is None else r["if"] for r in rows])
     eps = np.array([r["episodes"] for r in rows])
+    def nanmean(x):  # nan (not an error) when no stream has a completed episode, e.g. in a smoke run
+        return float(np.mean(x[~np.isnan(x)])) if (~np.isnan(x)).any() else float("nan")
+
     out = {
-        "aer_mean": float(np.nanmean(aer)), "aer_pop_sd": float(np.nanstd(aer)),
-        "ler_mean": float(np.nanmean(ler)), "if_percent_mean": float(100 * np.nanmean(iff)),
+        "aer_mean": nanmean(aer), "aer_pop_sd": float(np.std(aer[~np.isnan(aer)])) if (~np.isnan(aer)).any()
+        else float("nan"),
+        "ler_mean": nanmean(ler), "if_percent_mean": 100 * nanmean(iff),
         "success_rate_mean": d["aggregate"]["success_rate_mean"],
         "episodes_mean": float(eps.mean()), "episodes_min": int(eps.min()),
         "streams_without_completed_episode": int((eps == 0).sum()),
         "checkpoint_sha256": d["checkpoint_sha256"], "torch_seed": d["args"]["torch_seed"],
         "num_steps": d["args"]["num_steps"], "per_stream_aer": aer.tolist(),
     }
-    # the evaluator's own aggregate must agree with ours
-    assert abs(out["aer_mean"] - d["aggregate"]["aer_mean"]) < 1e-12
-    assert abs(out["aer_pop_sd"] - d["aggregate"]["aer_std"]) < 1e-12
+    # the evaluator's own aggregate must agree with ours (it reports null when nothing completed)
+    if d["aggregate"]["aer_mean"] is None:
+        assert np.isnan(out["aer_mean"])
+    else:
+        assert abs(out["aer_mean"] - d["aggregate"]["aer_mean"]) < 1e-12
+        assert abs(out["aer_pop_sd"] - d["aggregate"]["aer_std"]) < 1e-12
     return out
 
 
@@ -76,7 +83,7 @@ def paired(normal, other, threshold):
         outcome = "fails"
     else:
         outcome = "unclear"
-    w = stats.wilcoxon(drop) if np.any(drop != 0) else None
+    w = stats.wilcoxon(drop) if np.any(drop != 0) and not np.isnan(drop).any() else None
     return {"mean_drop": mean, "sd_drop": sd, "ci95": [lo, hi], "threshold_half_paper_drop": threshold,
             "streams_with_drop": int((drop > 0).sum()), "wilcoxon_p": None if w is None else float(w.pvalue),
             "outcome": outcome}
@@ -124,6 +131,14 @@ def token_checks(npz_path, condition, train_token_range):
         "first_write_back_value_mean": float(np.maximum(0.0, raw[0]).mean()),
         "first_write_back_value_range": [float(np.maximum(0.0, raw[0]).min()), float(np.maximum(0.0, raw[0]).max())],
     }
+
+
+def nan_to_none(x):  # strict JSON: NaN (no completed episodes) becomes null
+    if isinstance(x, dict):
+        return {k: nan_to_none(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [nan_to_none(v) for v in x]
+    return None if isinstance(x, float) and np.isnan(x) else x
 
 
 def main():
@@ -181,7 +196,7 @@ def main():
     else:
         verdict = "inconclusive"
     summary["verdict_by_rule"] = verdict
-    (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+    (out / "summary.json").write_text(json.dumps(nan_to_none(summary), indent=2) + "\n")
 
     lines = ["| Task | Arm | Paper AER | Ours AER (mean ± pop. SD) | Episodes/stream | Paired drop vs normal [95% CI] | Rule |",
              "|---|---|---|---|---|---|---|"]
@@ -199,7 +214,7 @@ def main():
             rule = pr["outcome"] if arm in ("zero", "frozen") else ("exploratory" if arm == "frozen_final" else "–")
             lines.append(f"| {short} | {arm} | {paper_txt} | {s['aer_mean']:.3f} ± {s['aer_pop_sd']:.3f} | "
                          f"{s['episodes_mean']:.1f} | {drop_txt} | {rule} |")
-    lines += ["", f"Gate: {json.dumps(summary['gate'])}", "", f"Verdict by the fixed rule: **{verdict}**"]
+    lines += ["", f"Gate: {json.dumps(nan_to_none(summary['gate']))}", "", f"Verdict by the fixed rule: **{verdict}**"]
     (out / "summary.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
 

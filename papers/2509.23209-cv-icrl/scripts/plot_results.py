@@ -67,24 +67,27 @@ def aer_by_arm(summary, out):
         arms = [a for a in ARMS if a in summary["tasks"][env]["arms"]]
         x = np.arange(len(arms))
         paper = [PAPER[env].get(a, (np.nan, np.nan)) for a in arms]
-        ours = [summary["tasks"][env]["arms"][a] for a in arms]
+        ours = [{k: (np.nan if summary["tasks"][env]["arms"][a][k] is None else summary["tasks"][env]["arms"][a][k])
+                 for k in ("aer_mean", "aer_pop_sd")} for a in arms]  # null = no completed episode
         ax.grid(axis="y", color=GRID, linewidth=0.8, zorder=0)
         ax.bar(x - w / 2 - 0.01, [p[0] for p in paper], w, yerr=[p[1] for p in paper], color=ORANGE,
                label="paper (Table 11)", capsize=3, error_kw={"elinewidth": 1, "ecolor": TEXT2}, zorder=2)
-        ax.bar(x + w / 2 + 0.01, [o["aer_mean"] for o in ours], w, yerr=[o["aer_pop_sd"] for o in ours],
+        ax.bar(x + w / 2 + 0.01, [o["aer_mean"] for o in ours], w, yerr=np.nan_to_num([o["aer_pop_sd"] for o in ours]),
                color=BLUE, label="ours (seed 0, epoch 15)", capsize=3,
                error_kw={"elinewidth": 1, "ecolor": TEXT2}, zorder=2)
         for i, a in enumerate(arms):
             if np.isnan(paper[i][0]):
                 ax.text(x[i] - w / 2, 0.02, "not in\npaper", ha="center", va="bottom", fontsize=7, color=TEXT2)
-            ax.text(x[i] + w / 2, ours[i]["aer_mean"] + ours[i]["aer_pop_sd"] + 0.02, f"{ours[i]['aer_mean']:.2f}",
-                    ha="center", va="bottom", fontsize=8, color=TEXT)
+            if np.isfinite(ours[i]["aer_mean"]):
+                ax.text(x[i] + w / 2, ours[i]["aer_mean"] + ours[i]["aer_pop_sd"] + 0.02, f"{ours[i]['aer_mean']:.2f}",
+                        ha="center", va="bottom", fontsize=8, color=TEXT)
         ax.set_xticks(x, arms)
         ax.set_title(short(env), color=TEXT, fontsize=10)
         ax.set_ylim(0, 1.15)
     axes[0].set_ylabel("AER (mean ± population SD, 20 streams)")
-    axes[0].legend(frameon=False, loc="upper right")
-    fig.tight_layout()
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="upper center", ncol=2, frameon=False)
+    fig.tight_layout(rect=(0, 0, 1, 0.9))
     fig.savefig(Path(out, "aer_by_arm.png"), dpi=150)
     plt.close(fig)
 

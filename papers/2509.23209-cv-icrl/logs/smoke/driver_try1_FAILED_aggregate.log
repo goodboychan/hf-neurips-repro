@@ -1,0 +1,42 @@
+[run.sh 2026-12-02T15:30:45Z] train MiniGrid-SimpleCrossingS9N3-v0 seed 0 (uint8 loader)
+started cvicrl-train-s0-SimpleCrossingS9N3-v0 (GPU cap 16 GiB, host cap 24 GiB) -> <scratch>/cvicrl-smoke/raw_logs/train/seed0_MiniGrid-SimpleCrossingS9N3-v0.log
+[run.sh 2026-12-02T15:31:05Z] train MiniGrid-BlockedUnlockPickup-v0 seed 0 (uint8 loader)
+started cvicrl-train-s0-BlockedUnlockPickup-v0 (GPU cap 16 GiB, host cap 24 GiB) -> <scratch>/cvicrl-smoke/raw_logs/train/seed0_MiniGrid-BlockedUnlockPickup-v0.log
+[run.sh 2026-12-02T15:31:25Z] eval MiniGrid-SimpleCrossingS9N3-v0 seed 0 normal (condition normal, torch seed 0)
+started cvicrl-eval-s0-SimpleCrossingS9N3-v0-normal (GPU cap 8 GiB, host cap 16 GiB) -> <scratch>/cvicrl-smoke/raw_logs/eval/seed0_MiniGrid-SimpleCrossingS9N3-v0_normal.log
+[run.sh 2026-12-02T15:31:35Z] eval MiniGrid-SimpleCrossingS9N3-v0 seed 0 zero (condition zero, torch seed 0)
+started cvicrl-eval-s0-SimpleCrossingS9N3-v0-zero (GPU cap 8 GiB, host cap 16 GiB) -> <scratch>/cvicrl-smoke/raw_logs/eval/seed0_MiniGrid-SimpleCrossingS9N3-v0_zero.log
+[run.sh 2026-12-02T15:31:45Z] eval MiniGrid-SimpleCrossingS9N3-v0 seed 0 frozen (condition frozen, torch seed 0)
+started cvicrl-eval-s0-SimpleCrossingS9N3-v0-frozen (GPU cap 8 GiB, host cap 16 GiB) -> <scratch>/cvicrl-smoke/raw_logs/eval/seed0_MiniGrid-SimpleCrossingS9N3-v0_frozen.log
+[run.sh 2026-12-02T15:31:55Z] eval MiniGrid-SimpleCrossingS9N3-v0 seed 0 normal_ts1 (condition normal, torch seed 1)
+started cvicrl-eval-s0-SimpleCrossingS9N3-v0-normal_ts1 (GPU cap 8 GiB, host cap 16 GiB) -> <scratch>/cvicrl-smoke/raw_logs/eval/seed0_MiniGrid-SimpleCrossingS9N3-v0_normal_ts1.log
+[run.sh 2026-12-02T15:32:05Z] eval MiniGrid-SimpleCrossingS9N3-v0 seed 0 normal_ts2 (condition normal, torch seed 2)
+started cvicrl-eval-s0-SimpleCrossingS9N3-v0-normal_ts2 (GPU cap 8 GiB, host cap 16 GiB) -> <scratch>/cvicrl-smoke/raw_logs/eval/seed0_MiniGrid-SimpleCrossingS9N3-v0_normal_ts2.log
+[run.sh 2026-12-02T15:32:15Z] eval MiniGrid-SimpleCrossingS9N3-v0 seed 0 frozen_final (condition frozen, torch seed 0)
+started cvicrl-eval-s0-SimpleCrossingS9N3-v0-frozen_final (GPU cap 8 GiB, host cap 16 GiB) -> <scratch>/cvicrl-smoke/raw_logs/eval/seed0_MiniGrid-SimpleCrossingS9N3-v0_frozen_final.log
+[run.sh 2026-12-02T15:32:26Z] eval MiniGrid-BlockedUnlockPickup-v0 seed 0 normal (condition normal, torch seed 0)
+started cvicrl-eval-s0-BlockedUnlockPickup-v0-normal (GPU cap 8 GiB, host cap 16 GiB) -> <scratch>/cvicrl-smoke/raw_logs/eval/seed0_MiniGrid-BlockedUnlockPickup-v0_normal.log
+[run.sh 2026-12-02T15:32:36Z] eval MiniGrid-BlockedUnlockPickup-v0 seed 0 zero (condition zero, torch seed 0)
+started cvicrl-eval-s0-BlockedUnlockPickup-v0-zero (GPU cap 8 GiB, host cap 16 GiB) -> <scratch>/cvicrl-smoke/raw_logs/eval/seed0_MiniGrid-BlockedUnlockPickup-v0_zero.log
+[run.sh 2026-12-02T15:32:46Z] eval MiniGrid-BlockedUnlockPickup-v0 seed 0 frozen (condition frozen, torch seed 0)
+started cvicrl-eval-s0-BlockedUnlockPickup-v0-frozen (GPU cap 8 GiB, host cap 16 GiB) -> <scratch>/cvicrl-smoke/raw_logs/eval/seed0_MiniGrid-BlockedUnlockPickup-v0_frozen.log
+[run.sh 2026-12-02T15:32:56Z] eval MiniGrid-BlockedUnlockPickup-v0 seed 0 normal_ts1 (condition normal, torch seed 1)
+started cvicrl-eval-s0-BlockedUnlockPickup-v0-normal_ts1 (GPU cap 8 GiB, host cap 16 GiB) -> <scratch>/cvicrl-smoke/raw_logs/eval/seed0_MiniGrid-BlockedUnlockPickup-v0_normal_ts1.log
+[run.sh 2026-12-02T15:33:06Z] eval MiniGrid-BlockedUnlockPickup-v0 seed 0 normal_ts2 (condition normal, torch seed 2)
+started cvicrl-eval-s0-BlockedUnlockPickup-v0-normal_ts2 (GPU cap 8 GiB, host cap 16 GiB) -> <scratch>/cvicrl-smoke/raw_logs/eval/seed0_MiniGrid-BlockedUnlockPickup-v0_normal_ts2.log
+[run.sh 2026-12-02T15:33:16Z] eval MiniGrid-BlockedUnlockPickup-v0 seed 0 frozen_final (condition frozen, torch seed 0)
+started cvicrl-eval-s0-BlockedUnlockPickup-v0-frozen_final (GPU cap 8 GiB, host cap 16 GiB) -> <scratch>/cvicrl-smoke/raw_logs/eval/seed0_MiniGrid-BlockedUnlockPickup-v0_frozen_final.log
+<repo>/papers/2509.23209-cv-icrl/scripts/aggregate.py:52: RuntimeWarning: Mean of empty slice
+  "aer_mean": float(np.nanmean(aer)), "aer_pop_sd": float(np.nanstd(aer)),
+<repo>/papers/2509.23209-cv-icrl/.venv/lib/python3.9/site-packages/numpy/lib/nanfunctions.py:1878: RuntimeWarning: Degrees of freedom <= 0 for slice.
+  var = nanvar(a, axis=axis, dtype=dtype, out=out, ddof=ddof,
+<repo>/papers/2509.23209-cv-icrl/scripts/aggregate.py:53: RuntimeWarning: Mean of empty slice
+  "ler_mean": float(np.nanmean(ler)), "if_percent_mean": float(100 * np.nanmean(iff)),
+Traceback (most recent call last):
+  File "<repo>/papers/2509.23209-cv-icrl/scripts/aggregate.py", line 208, in <module>
+    main()
+  File "<repo>/papers/2509.23209-cv-icrl/scripts/aggregate.py", line 151, in main
+    t["arms"][arm] = arm_summary(d, rows)
+  File "<repo>/papers/2509.23209-cv-icrl/scripts/aggregate.py", line 61, in arm_summary
+    assert abs(out["aer_mean"] - d["aggregate"]["aer_mean"]) < 1e-12
+TypeError: unsupported operand type(s) for -: 'float' and 'NoneType'

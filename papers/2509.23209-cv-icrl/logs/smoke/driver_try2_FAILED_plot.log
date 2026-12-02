@@ -1,0 +1,52 @@
+[run.sh 2026-12-02T15:34:07Z] train MiniGrid-SimpleCrossingS9N3-v0 seed 0: done already
+[run.sh 2026-12-02T15:34:07Z] train MiniGrid-BlockedUnlockPickup-v0 seed 0: done already
+[run.sh 2026-12-02T15:34:07Z] eval MiniGrid-SimpleCrossingS9N3-v0 seed 0 normal: done already
+[run.sh 2026-12-02T15:34:07Z] eval MiniGrid-SimpleCrossingS9N3-v0 seed 0 zero: done already
+[run.sh 2026-12-02T15:34:07Z] eval MiniGrid-SimpleCrossingS9N3-v0 seed 0 frozen: done already
+[run.sh 2026-12-02T15:34:07Z] eval MiniGrid-SimpleCrossingS9N3-v0 seed 0 normal_ts1: done already
+[run.sh 2026-12-02T15:34:07Z] eval MiniGrid-SimpleCrossingS9N3-v0 seed 0 normal_ts2: done already
+[run.sh 2026-12-02T15:34:07Z] eval MiniGrid-SimpleCrossingS9N3-v0 seed 0 frozen_final: done already
+[run.sh 2026-12-02T15:34:07Z] eval MiniGrid-BlockedUnlockPickup-v0 seed 0 normal: done already
+[run.sh 2026-12-02T15:34:07Z] eval MiniGrid-BlockedUnlockPickup-v0 seed 0 zero: done already
+[run.sh 2026-12-02T15:34:07Z] eval MiniGrid-BlockedUnlockPickup-v0 seed 0 frozen: done already
+[run.sh 2026-12-02T15:34:07Z] eval MiniGrid-BlockedUnlockPickup-v0 seed 0 normal_ts1: done already
+[run.sh 2026-12-02T15:34:07Z] eval MiniGrid-BlockedUnlockPickup-v0 seed 0 normal_ts2: done already
+[run.sh 2026-12-02T15:34:07Z] eval MiniGrid-BlockedUnlockPickup-v0 seed 0 frozen_final: done already
+| Task | Arm | Paper AER | Ours AER (mean ± pop. SD) | Episodes/stream | Paired drop vs normal [95% CI] | Rule |
+|---|---|---|---|---|---|---|
+| SimpleCrossingS9N3 | normal | 0.942 ± 0.020 | nan ± nan | 0.0 | – | – |
+| SimpleCrossingS9N3 | zero | 0.090 ± 0.152 | nan ± nan | 0.0 | nan [nan, nan] | unclear |
+| SimpleCrossingS9N3 | frozen | 0.286 ± 0.296 | nan ± nan | 0.0 | nan [nan, nan] | unclear |
+| SimpleCrossingS9N3 | normal_ts1 | – | nan ± nan | 0.0 | – | – |
+| SimpleCrossingS9N3 | normal_ts2 | – | nan ± nan | 0.0 | – | – |
+| SimpleCrossingS9N3 | frozen_final | – | nan ± nan | 0.0 | nan [nan, nan] | exploratory |
+| BlockedUnlockPickup | normal | 0.936 ± 0.027 | nan ± nan | 0.0 | – | – |
+| BlockedUnlockPickup | zero | 0.097 ± 0.124 | nan ± nan | 0.0 | nan [nan, nan] | unclear |
+| BlockedUnlockPickup | frozen | 0.241 ± 0.219 | nan ± nan | 0.0 | nan [nan, nan] | unclear |
+| BlockedUnlockPickup | normal_ts1 | – | nan ± nan | 0.0 | – | – |
+| BlockedUnlockPickup | normal_ts2 | – | nan ± nan | 0.0 | – | – |
+| BlockedUnlockPickup | frozen_final | – | nan ± nan | 0.0 | nan [nan, nan] | exploratory |
+
+Gate: {"MiniGrid-SimpleCrossingS9N3-v0": {"normal_aer": NaN, "all_streams_completed": false, "same_checkpoint": true, "passes": false}, "MiniGrid-BlockedUnlockPickup-v0": {"normal_aer": NaN, "all_streams_completed": false, "same_checkpoint": true, "passes": false}}
+
+Verdict by the fixed rule: **inconclusive (gate failed: normal arm not comparable to the paper)**
+Traceback (most recent call last):
+  File "<repo>/papers/2509.23209-cv-icrl/scripts/plot_results.py", line 105, in <module>
+    main()
+  File "<repo>/papers/2509.23209-cv-icrl/scripts/plot_results.py", line 101, in main
+    aer_by_arm(summary, out)
+  File "<repo>/papers/2509.23209-cv-icrl/scripts/plot_results.py", line 75, in aer_by_arm
+    ax.bar(x + w / 2 + 0.01, [o["aer_mean"] for o in ours], w, yerr=[o["aer_pop_sd"] for o in ours],
+  File "<repo>/papers/2509.23209-cv-icrl/.venv/lib/python3.9/site-packages/matplotlib/__init__.py", line 1423, in inner
+    return func(ax, *map(sanitize_sequence, args), **kwargs)
+  File "<repo>/papers/2509.23209-cv-icrl/.venv/lib/python3.9/site-packages/matplotlib/axes/_axes.py", line 2484, in bar
+    errorbar = self.errorbar(ex, ey,
+  File "<repo>/papers/2509.23209-cv-icrl/.venv/lib/python3.9/site-packages/matplotlib/__init__.py", line 1423, in inner
+    return func(ax, *map(sanitize_sequence, args), **kwargs)
+  File "<repo>/papers/2509.23209-cv-icrl/.venv/lib/python3.9/site-packages/matplotlib/axes/_axes.py", line 3488, in errorbar
+    yerr = _upcast_err(yerr)
+  File "<repo>/papers/2509.23209-cv-icrl/.venv/lib/python3.9/site-packages/matplotlib/axes/_axes.py", line 3470, in _upcast_err
+    isinstance(cbook._safe_first_finite(err), np.ndarray)
+  File "<repo>/papers/2509.23209-cv-icrl/.venv/lib/python3.9/site-packages/matplotlib/cbook/__init__.py", line 1749, in _safe_first_finite
+    return next(val for val in obj if safe_isfinite(val))
+StopIteration

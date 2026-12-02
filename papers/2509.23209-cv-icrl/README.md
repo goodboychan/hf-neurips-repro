@@ -3,7 +3,10 @@
 - arXiv: https://arxiv.org/abs/2509.23209v2
 - Claim card: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/papers#2509.23209
 - Authors: Wenhao Zhang, Shao Zhang, Xihuai Wang, Yang Li, Ying Wen
-- Status: **in progress**: setup, data, loader parity and timing done; decision rule fixed; training not started
+- Status: **verified for our own checkpoint** (pre-registered rule: all four zero/frozen cells hold). This is
+  not the authors' checkpoint: none is released, so seed 0 was trained by us with the release trainer.
+  Seed 0 was trained and all evaluation arms were run on both tasks. The Space and Hub dataset are not
+  created yet.
 - Agent: Claude Code
 - Compute: local GPU workstation (NVIDIA GB10, aarch64); no Modal
 
@@ -104,6 +107,18 @@ Total for the planned runs: **about 10.5 h of local GPU time** (2 × 4.9 h train
 evaluation), no Modal spending. An optional second training seed adds another ~10 h.
 Logs: `logs/timing/`.
 
+**Actual seed-0 run** (`logs/driver_seed0.log`, `logs/driver_eval_sc_seed0.log`, per-job logs and memory
+traces in `logs/train/`, `logs/eval/`):
+
+| Job | Wall time | Peak memory |
+|---|---|---|
+| Train SimpleCrossingS9N3, 15 epochs | 4 h 09 min (16.6 min/epoch) | 12.1 GiB RSS, 4.2 GiB CUDA; free memory ≥ 83.5 GiB |
+| Train BlockedUnlockPickup, 15 epochs | 4 h 48 min (shared the GPU with the SimpleCrossingS9N3 evaluation for the first 1.4 h) | same |
+| Evaluation, 6 arms of SimpleCrossingS9N3 | 82 min (≈ 14 min/arm, alongside training) | 1.2 GiB RSS, 1.6 GiB CUDA |
+| Evaluation, 6 arms of BlockedUnlockPickup | 40 min (≈ 6.7 min/arm, GPU alone) | same |
+
+End to end 9 h 37 min, no Modal spending. Evaluation took longer than the 400-step timing projected.
+
 ## Decision rule (fixed before any intervention run)
 
 Implemented in `scripts/aggregate.py` (committed together with this section).
@@ -138,6 +153,11 @@ Implemented in `scripts/aggregate.py` (committed together with this section).
    had written at its last step. It separates "the token level matters" from "continued write-back
    matters".
 
+After the SimpleCrossingS9N3 runs, three reporting-only fields were added to the token checks (how often
+and from when the written token is above the training token maximum; commit "report how often the written
+token exceeds the training token max"). The gate, the cell rule and the verdict logic are unchanged since
+the commit that fixed this section.
+
 ## Plan
 
 Task for the Claude Code session: [`task.md`](task.md).
@@ -148,10 +168,11 @@ Task for the Claude Code session: [`task.md`](task.md).
 - [x] Validation stand-in; uint8 loader with bit-identical parity check.
 - [x] Timing run and cost estimate.
 - [x] Decision rule fixed and committed.
-- [ ] Train the stage 2 CV-ICRL policy, seed 0, both tasks (no checkpoint is released; stage 1 PPO is skipped because its trajectories are released).
-- [ ] Run the 8,000-step intervention with normal / zero / frozen value-token arms over 20 streams; keep raw critic outputs and fed tokens; normal with 2 more torch seeds; frozen_final control.
-- [ ] Optional (user's call): a second training seed per task.
-- [ ] Write-up, Space and Hub dataset (user's call before creating or uploading).
+- [x] Train the stage 2 CV-ICRL policy, seed 0, both tasks (no checkpoint is released; stage 1 PPO is skipped because its trajectories are released).
+- [x] Run the 8,000-step intervention with normal / zero / frozen value-token arms over 20 streams; keep raw critic outputs and fed tokens; normal with 2 more torch seeds; frozen_final control.
+- [ ] Optional (user's call): a second training seed per task. Not run.
+- [x] Write-up (results, token-state checks, verdict).
+- [ ] Space and Hub dataset (user's call before creating or uploading).
 
 ## Deviations from the paper
 
@@ -167,24 +188,135 @@ Task for the Claude Code session: [`task.md`](task.md).
    `scripts/run_minigrid_feedback.sh` (pinned commit) but one arm per process, so each local run goes
    through the CUDA cap; `--torch-seed` is passed explicitly (0 for the Table 11 arms, as the script's default).
 7. **Scale**: one training seed (0) per task, as the paper; a second seed is optional.
+8. **Evaluator**: we use the release evaluator at the pinned commit. Its write-back state follows the
+   archived evaluator named in the release (`E1_ARCHIVED_EVALUATOR_COMMIT = e5dbb9f…` in
+   `e1_minigrid_diagnostics.py`), and that commit is not reachable from any branch of the public repository. The claim card's
+   "historical evaluator parity" therefore cannot be checked.
 
 ## Results
 
-_Pending._
+Our checkpoint: training seed 0, **epoch 15**, release trainer with the author settings (SHA-256
+SimpleCrossingS9N3 `130bb864…`, BlockedUnlockPickup `39926706…`; the same checkpoint in every arm).
+Final training loss per token 1.2065 / 0.2775; in-sample validation loss 1.2038 / 0.2418
+(`results/train/seed0/`). Evaluation: release evaluator, 20 streams (environment seeds 0–19), 8,000 steps,
+`--torch-seed 0` unless noted. AER = mean ± population SD over the 20 streams. Full table:
+`results/seed0/summary.md`; everything machine-readable: `results/seed0/summary.json`; per-stream episode
+returns: `results/eval/seed0/<task>/<arm>.json`.
 
-| Quantity | Paper | Ours | Notes |
+| Task | Arm | Paper AER | Ours AER | Success rate | Episodes / stream (min) | Paired drop vs normal [95% CI] | Rule |
+|---|---|---|---|---|---|---|---|
+| SimpleCrossingS9N3 | normal | 0.942 ± 0.020 | **0.942 ± 0.019** | 0.997 | 410.9 (193) | – | gate passes |
+| SimpleCrossingS9N3 | zero | 0.090 ± 0.152 | **0.079 ± 0.138** | 0.157 | 26.6 (24) | 0.863 [0.800, 0.926] (T = 0.426) | **holds** |
+| SimpleCrossingS9N3 | frozen | 0.286 ± 0.296 | **0.293 ± 0.289** | 0.461 | 44.0 (24) | 0.649 [0.515, 0.783] (T = 0.328) | **holds** |
+| BlockedUnlockPickup | normal | 0.936 ± 0.027 | **0.945 ± 0.015** | 0.996 | 241.8 (125) | – | gate passes |
+| BlockedUnlockPickup | zero | 0.097 ± 0.124 | **0.054 ± 0.094** | 0.095 | 14.1 (13) | 0.891 [0.844, 0.937] (T = 0.4195) | **holds** |
+| BlockedUnlockPickup | frozen | 0.241 ± 0.219 | **0.264 ± 0.239** | 0.360 | 22.2 (13) | 0.681 [0.565, 0.798] (T = 0.3475) | **holds** |
+
+In every one of the four cells, all 20 streams lose return (Wilcoxon p = 1.9e-6, the minimum for n = 20).
+Every stream completed at least 13 episodes in every arm.
+
+![AER per arm, paper vs ours](results/seed0/aer_by_arm.png)
+
+**Evaluation noise** (normal arm, same checkpoint, `--torch-seed` 0 / 1 / 2): SimpleCrossingS9N3 0.9415 /
+0.9416 / 0.9415, BlockedUnlockPickup 0.9450 / 0.9441 / 0.9456. The spread (≤ 0.0015) is tiny next to the
+drops (≥ 0.65). It covers action sampling only; training-seed variation is not measured (one seed).
+
+**Exploratory control, frozen_final** (not in the paper, not part of the verdict). Each stream's token is held
+from step 0 at the value the normal arm had written at its last step, with no write-back:
+
+| Task | Token held (mean over streams) | AER | normal minus frozen_final [95% CI] |
 |---|---|---|---|
+| SimpleCrossingS9N3 | 0.985 | 0.950 ± 0.016 | −0.009 [−0.011, −0.007] (frozen_final higher in all 20 streams) |
+| BlockedUnlockPickup | 1.042 | 0.943 ± 0.017 | 0.002 [−0.001, 0.006] (no difference) |
+
+A constant high token gives the same return as normal write-back: on SimpleCrossingS9N3 slightly more, on
+BlockedUnlockPickup the same. On our checkpoint, the zero and frozen drops come from the token's **level**
+(0, or the first prediction m_0 ≈ 0.5). Write-back that keeps going is not needed once the token is high.
+Two limits: the held level comes from the normal run's own end state, and it lies above every value token
+in the training data.
+
+### Token-state checks (from the trace `.npz` files)
+
+![Raw critic prediction and written token per arm](results/seed0/token_traces.png)
+
+- **Write-back rule, exact in all 12 traces.** The written token equals max(0, running max of the raw
+  prediction) under normal (three torch seeds), 0 under zero, and max(0, v̂_0) under frozen. Under
+  frozen_final it equals the preset constant. Each was checked element-wise with `np.array_equal`.
+- **First prediction.** v̂_0 is the same in every arm: SimpleCrossingS9N3 mean 0.511 (range 0.326–0.655),
+  BlockedUnlockPickup 0.528 (0.440–0.608). At step 1 the raw prediction falls to ≈ 0.02 / 0.01 in every arm.
+  The first token the model reads is the evaluator's staged leading zero (release alignment, kept as is).
+  From step 2 on it returns to ≈ 0.5 under normal and frozen. The running max is unaffected.
+- **Normal.** The written token rises from 0.51 / 0.53 to a final 0.985 / 1.042 (mean over streams). It goes
+  above the highest value token in the training data (0.953 / 0.963) in all 20 streams, after a median of
+  1,527 / 123 steps. It then stays there: 80% / 98.5% of all steps feed a token above the training range.
+  Changes after that are small increments (median last change at step 2,055 / 4,475).
+- **Zero.** The written token 0 lies **below** the SimpleCrossingS9N3 training range (minimum 0.090) but
+  **inside** the BlockedUnlockPickup one (minimum 0.000). Returns collapse on both tasks, so the zero drop is
+  not only an out-of-distribution effect.
+- **The critic follows the fed token more than the realized return.** Raw prediction, mean over the last
+  1,000 steps, with the realized AER:
+
+  | Arm | SimpleCrossingS9N3 | BlockedUnlockPickup |
+  |---|---|---|
+  | normal | 0.948 (AER 0.942) | 0.997 (AER 0.945) |
+  | zero | 0.036 (AER 0.079) | 0.006 (AER 0.054) |
+  | frozen | 0.546 (AER 0.293) | 0.559 (AER 0.264) |
+
+  Under frozen, the critic predicts about twice the return the policy actually gets.
 
 ## Verdict
 
-_Pending_ (verified / falsified / inconclusive, with a short reason)
+**Verified for our checkpoint, by the pre-registered rule; not a test of the authors' checkpoint.** The
+gate passes: normal AER is 0.942 / 0.945, every stream completes episodes in every arm, and all arms use
+the same checkpoint. All four cells hold: zeroing or freezing the value token lowers AER by 0.65–0.89
+(the paper: 0.66–0.85), the intervals are far from 0, and all 20 streams drop in every cell. Our
+normal, zero and frozen AER are close to Table 11 on both tasks.
+
+Limits of this verdict:
+
+- **Our checkpoint, not the authors'.** No checkpoint is released. We trained seed 0 with the release trainer
+  on the released histories, so the result is about the claim's mechanism on a policy trained the authors'
+  way, not about their weights. The claim card's "authentic checkpoint" condition is not met.
+- **Evaluator parity with the archived evaluator** cannot be checked (Deviation 8). The release evaluator
+  was used.
+- **One training seed**, as the paper; training-seed variation is not measured.
+- **"Continued write-back."** The claim reads the drops as reliance on token content *and* continued
+  write-back. Our data support reliance on token content. The frozen_final control shows that, on this
+  checkpoint, a constant high token from step 0, with no write-back, does as well as normal write-back. The
+  frozen drop is explained by freezing at a low first prediction, not by the absence of later updates.
+
+## Re-running
+
+```bash
+# Decision rule and table from the committed evaluator JSON only (seconds, CPU, no download):
+python scripts/aggregate.py results/eval/seed0 /tmp/cvicrl-check    # needs numpy and scipy
+# Full reproduction on an x86 CUDA machine (~22 GB download, ~10 h on one GPU, 64 GB RAM):
+./run.sh                                   # setup, data, train, eval, aggregate
+# Smoke test of the chain (minutes, after the data stage):
+STAGES="train eval aggregate" MAX_BATCHES=20 EPOCHS=1 EVAL_EPOCH=1 NUM_STEPS=200 \
+  OUT=/tmp/cvicrl-smoke RESULTS=/tmp/cvicrl-smoke/results LOGS=logs/smoke ./run.sh
+```
+
+Without the trace `.npz` files, `aggregate.py` skips the token-state checks; the gate, the four cells and
+the verdict need only the JSON. The smoke test was run locally (`logs/smoke/`, with `LOCAL_GUARD=1`).
+The first two attempts failed after all evaluations had finished (`driver_try1_FAILED_aggregate.log`,
+`driver_try2_FAILED_plot.log`). The cause: 200 steps leave arms with no completed episode, and
+`aggregate.py` and `plot_results.py` did not handle a null AER. Both now do, and the gate marks such
+arms as failing. The third attempt (`driver_try3.log`) completed and gave "inconclusive (gate failed)",
+as expected for a 20-batch model. The fix leaves `results/seed0/summary.json` byte-identical.
 
 ## Artifacts
 
-- Run script: `run.sh` (stages setup, data, parity, train, eval, aggregate)
+- Run script: `run.sh` (stages setup, data, parity, train, eval, aggregate). On an x86 CUDA machine,
+  `./run.sh` runs setup, download, training of both tasks, all evaluation arms and the aggregation with the
+  settings reported here (about 10 h on one GPU; 64 GB RAM is enough with the default uint8 loader).
 - Environment: `env/` (`setup.sh`, `requirements.txt`, `freeze-aarch64.txt`)
 - Helper scripts: `scripts/` (uint8 loader, validation split, parity check, aggregation and decision rule,
-  frozen_final control, local launch with memory caps and watchdog, log scrubbing)
-- Logs: `logs/` (scrubbed of machine paths)
+  frozen_final control, figures, local launch with memory caps and watchdog, log scrubbing)
+- Results: `results/seed0/` (summary, figures), `results/eval/seed0/` (evaluator JSON per arm, per-stream
+  episode returns), `results/train/seed0/` (training metrics and run manifests), `results/loader_parity.json`
+- Logs: `logs/` (scrubbed of machine paths; every job's log and memory trace)
+- Checkpoints (`epoch_*.pt`) and evaluation traces (`.npz`, raw critic prediction and written token per
+  step and stream): kept locally in `local/` (gitignored); Hub dataset _TBD (user's call)_
 - Agent trace: _TBD (Hub dataset)_
 - HF Space: _TBD_

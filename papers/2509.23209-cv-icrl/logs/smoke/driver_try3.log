@@ -1,0 +1,37 @@
+[run.sh 2026-12-02T15:34:16Z] train MiniGrid-SimpleCrossingS9N3-v0 seed 0: done already
+[run.sh 2026-12-02T15:34:16Z] train MiniGrid-BlockedUnlockPickup-v0 seed 0: done already
+[run.sh 2026-12-02T15:34:16Z] eval MiniGrid-SimpleCrossingS9N3-v0 seed 0 normal: done already
+[run.sh 2026-12-02T15:34:16Z] eval MiniGrid-SimpleCrossingS9N3-v0 seed 0 zero: done already
+[run.sh 2026-12-02T15:34:16Z] eval MiniGrid-SimpleCrossingS9N3-v0 seed 0 frozen: done already
+[run.sh 2026-12-02T15:34:16Z] eval MiniGrid-SimpleCrossingS9N3-v0 seed 0 normal_ts1: done already
+[run.sh 2026-12-02T15:34:16Z] eval MiniGrid-SimpleCrossingS9N3-v0 seed 0 normal_ts2: done already
+[run.sh 2026-12-02T15:34:16Z] eval MiniGrid-SimpleCrossingS9N3-v0 seed 0 frozen_final: done already
+[run.sh 2026-12-02T15:34:16Z] eval MiniGrid-BlockedUnlockPickup-v0 seed 0 normal: done already
+[run.sh 2026-12-02T15:34:16Z] eval MiniGrid-BlockedUnlockPickup-v0 seed 0 zero: done already
+[run.sh 2026-12-02T15:34:16Z] eval MiniGrid-BlockedUnlockPickup-v0 seed 0 frozen: done already
+[run.sh 2026-12-02T15:34:16Z] eval MiniGrid-BlockedUnlockPickup-v0 seed 0 normal_ts1: done already
+[run.sh 2026-12-02T15:34:16Z] eval MiniGrid-BlockedUnlockPickup-v0 seed 0 normal_ts2: done already
+[run.sh 2026-12-02T15:34:16Z] eval MiniGrid-BlockedUnlockPickup-v0 seed 0 frozen_final: done already
+| Task | Arm | Paper AER | Ours AER (mean ± pop. SD) | Episodes/stream | Paired drop vs normal [95% CI] | Rule |
+|---|---|---|---|---|---|---|
+| SimpleCrossingS9N3 | normal | 0.942 ± 0.020 | nan ± nan | 0.0 | – | – |
+| SimpleCrossingS9N3 | zero | 0.090 ± 0.152 | nan ± nan | 0.0 | nan [nan, nan] | unclear |
+| SimpleCrossingS9N3 | frozen | 0.286 ± 0.296 | nan ± nan | 0.0 | nan [nan, nan] | unclear |
+| SimpleCrossingS9N3 | normal_ts1 | – | nan ± nan | 0.0 | – | – |
+| SimpleCrossingS9N3 | normal_ts2 | – | nan ± nan | 0.0 | – | – |
+| SimpleCrossingS9N3 | frozen_final | – | nan ± nan | 0.0 | nan [nan, nan] | exploratory |
+| BlockedUnlockPickup | normal | 0.936 ± 0.027 | nan ± nan | 0.0 | – | – |
+| BlockedUnlockPickup | zero | 0.097 ± 0.124 | nan ± nan | 0.0 | nan [nan, nan] | unclear |
+| BlockedUnlockPickup | frozen | 0.241 ± 0.219 | nan ± nan | 0.0 | nan [nan, nan] | unclear |
+| BlockedUnlockPickup | normal_ts1 | – | nan ± nan | 0.0 | – | – |
+| BlockedUnlockPickup | normal_ts2 | – | nan ± nan | 0.0 | – | – |
+| BlockedUnlockPickup | frozen_final | – | nan ± nan | 0.0 | nan [nan, nan] | exploratory |
+
+Gate: {"MiniGrid-SimpleCrossingS9N3-v0": {"normal_aer": null, "all_streams_completed": false, "same_checkpoint": true, "passes": false}, "MiniGrid-BlockedUnlockPickup-v0": {"normal_aer": null, "all_streams_completed": false, "same_checkpoint": true, "passes": false}}
+
+Verdict by the fixed rule: **inconclusive (gate failed: normal arm not comparable to the paper)**
+<repo>/papers/2509.23209-cv-icrl/.venv/lib/python3.9/site-packages/matplotlib/axes/_axes.py:1174: RuntimeWarning: All-NaN axis encountered
+  miny = np.nanmin(masked_verts[..., 1])
+<repo>/papers/2509.23209-cv-icrl/.venv/lib/python3.9/site-packages/matplotlib/axes/_axes.py:1175: RuntimeWarning: All-NaN axis encountered
+  maxy = np.nanmax(masked_verts[..., 1])
+[run.sh 2026-12-02T15:34:18Z] done: train eval aggregate
