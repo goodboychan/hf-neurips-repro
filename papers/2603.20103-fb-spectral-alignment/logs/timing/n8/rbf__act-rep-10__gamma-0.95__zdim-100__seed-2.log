@@ -1,0 +1,11 @@
+2026-12-02T14:52:16 RUN k=10 gamma=0.95 d=100 seed=2 gpu=0 train_steps=10000 models_dir=models_timing cap=6GiB arch=aarch64 launch=systemd
+2026-12-02T14:52:16 python main.py mode=train environment=rooms environment.action_repeat_count=10 environment.action_chunk_count=1 environment.visual=False algorithm=fbrl algorithm.z_dim=100 algorithm.gamma=0.95 algorithm.buffer_size=1000000 algorithm/features_extractor=rbf train.device=cuda:0 train.seed=2 train.batch_size=512 train.train_steps=10000 experiment_name=rbf__act-rep-10__gamma-0.95__zdim-100 logger.entity=null logger.project=spectral_alignment algorithm/features_extractor@algorithm.goal_features_extractor=rbf
+2026-12-02T14:52:17 [gpu_cap] CUDA memory capped at 6 GiB (0.049 of 121.6 GiB)
+2026-12-02T14:52:18 [2026-12-02 14:52:18,236][root][INFO] - Training: FBRL on RoomsEnv
+2026-12-02T14:52:18 <repo>/papers/2603.20103-fb-spectral-alignment/external/spectral_alignment/.venv/lib/python3.10/site-packages/gymnasium/spaces/box.py:297: UserWarning: WARN: Box low's precision lowered by casting to float32, current low.dtype=float64
+2026-12-02T14:52:18   gym.logger.warn(
+2026-12-02T14:52:18 <repo>/papers/2603.20103-fb-spectral-alignment/external/spectral_alignment/.venv/lib/python3.10/site-packages/gymnasium/spaces/box.py:364: UserWarning: WARN: Box high's precision lowered by casting to float32, current high.dtype=float64
+2026-12-02T14:52:18   gym.logger.warn(
+2026-12-02T14:52:19 2026-12-02 14:52:19 root INFO Starting training...
+2026-12-02T14:52:19 2026-12-02 14:52:19 root INFO Validating at step 0
+2026-12-02T14:52:34 2026-12-02 14:52:34 root INFO models_timing/FBRL/RoomsEnv/rbf__act-rep-10__gamma-0.95__zdim-100/seed_2/261202_145218__7908/model_top_1.zip saved with mean return 0.0

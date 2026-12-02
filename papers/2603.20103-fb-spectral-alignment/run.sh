@@ -14,6 +14,7 @@
 #   ./run.sh evaluate [-j N] [--gpus L]  evaluate every finished run: model_top_1.zip and last_<step>.zip
 #   ./run.sh analyze                     tables, falsification rule and figure (results/)
 #   ./run.sh all [-j N] [--gpus L]       setup, groups A, B, C, evaluate, analyze
+#   ./run.sh mps-start | mps-stop        start / stop a private NVIDIA MPS server for MPS=1 runs
 #
 # RUN is K:GAMMA:ZDIM:SEED[@GPU], e.g. 10:0.95:100:3@2 = k 10, gamma 0.95, d 100, seed 3 on GPU 2.
 # Without @GPU, `queue` assigns the GPUs of --gpus (default 0) round-robin.
@@ -32,6 +33,11 @@
 #   MIN_AVAIL_GB  queue: do not start a run below this much available RAM (default 30)
 #   STOP_AVAIL_GB queue: below this, stop the newest run (default 20; CLAUDE.md rule)
 #   START_GAP     queue: seconds between two starts (default 3)
+#   MPS           1 = runs are clients of the private MPS server of `./run.sh mps-start` (default 0).
+#                 Without MPS, runs sharing a GPU are time-sliced between CUDA contexts, and these
+#                 launch-bound runs lose most of their speed; MPS lets their kernels share the GPU.
+#   MPS_DIR       pipe and log folder of that server (default local/mps in this folder); only
+#                 processes that set CUDA_MPS_PIPE_DIRECTORY to it connect, other GPU jobs are unaffected
 set -euo pipefail
 
 PAPER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -53,6 +59,13 @@ if [ -z "${LAUNCH:-}" ]; then
     if systemd-run --user --quiet --collect --wait true >/dev/null 2>&1; then LAUNCH=systemd; else LAUNCH=bg; fi
 fi
 JOBS_DIR="$PAPER/logs/.jobs"   # bg mode: one pid file per running job
+MPS="${MPS:-0}"
+MPS_DIR="${MPS_DIR:-$PAPER/local/mps}"
+mps_env() {  # export the client settings when MPS=1, and refuse to run without a server
+    [ "$MPS" = 1 ] || return 0
+    [ -e "$MPS_DIR/pipe/control" ] || { echo "MPS=1 but no MPS server in $MPS_DIR (./run.sh mps-start)" >&2; exit 3; }
+    export CUDA_MPS_PIPE_DIRECTORY="$MPS_DIR/pipe" CUDA_MPS_LOG_DIRECTORY="$MPS_DIR/log"
+}
 
 log() { printf '%(%Y-%m-%dT%H:%M:%S)T [run.sh] %s\n' -1 "$*" >&2; }
 # Timestamp every line; drop ANSI colours, and keep machine paths and the hostname out of the (public) logs.
@@ -77,6 +90,26 @@ cmd_setup() {
     # The lock resolves torch 2.14.1 for Python 3.10 (2.15.0 for 3.11); --frozen installs it as locked.
     (cd "$AUTHOR" && uv sync --frozen --python 3.10)
     "$VENV_PY" -c 'import torch; print("torch", torch.__version__, "cuda", torch.cuda.is_available())'
+}
+
+# ---------------------------------------------------------------- MPS
+cmd_mps-start() {
+    mkdir -p "$MPS_DIR/pipe" "$MPS_DIR/log"
+    if [ -e "$MPS_DIR/pipe/control" ]; then log "MPS server already running ($MPS_DIR)"; return; fi
+    if [ "$LAUNCH" = systemd ]; then
+        systemd-run --user --quiet --collect --unit="$UNIT_PREFIX-mps" \
+            --setenv=CUDA_MPS_PIPE_DIRECTORY="$MPS_DIR/pipe" --setenv=CUDA_MPS_LOG_DIRECTORY="$MPS_DIR/log" \
+            nvidia-cuda-mps-control -f
+    else
+        CUDA_MPS_PIPE_DIRECTORY="$MPS_DIR/pipe" CUDA_MPS_LOG_DIRECTORY="$MPS_DIR/log" nvidia-cuda-mps-control -d
+    fi
+    local i; for i in $(seq 20); do [ -e "$MPS_DIR/pipe/control" ] && break; sleep 0.5; done
+    [ -e "$MPS_DIR/pipe/control" ] && log "MPS server started ($MPS_DIR)" || { log "MPS server did not start"; exit 3; }
+}
+cmd_mps-stop() {
+    echo quit | CUDA_MPS_PIPE_DIRECTORY="$MPS_DIR/pipe" nvidia-cuda-mps-control 2>/dev/null || true
+    [ "$LAUNCH" = systemd ] && systemctl --user stop "$UNIT_PREFIX-mps.service" 2>/dev/null || true
+    log "MPS server stopped"
 }
 
 # ---------------------------------------------------------------- run lists
@@ -111,9 +144,10 @@ cmd__run_one() {  # K G D S GPU ; runs inside its unit / background job
     local logf="$LOG_DIR/${exp}__seed-$S.log"
     mkdir -p "$LOG_DIR"
     local before; before="$(ls "$seed_dir" 2>/dev/null || true)"
+    mps_env
     set +e
     {
-        echo "RUN k=$K gamma=$G d=$D seed=$S gpu=$GPU_IDX train_steps=$TRAIN_STEPS models_dir=$MODELS_DIR cap=${GPU_CAP_GB}GiB arch=$(uname -m) launch=$LAUNCH"
+        echo "RUN k=$K gamma=$G d=$D seed=$S gpu=$GPU_IDX train_steps=$TRAIN_STEPS models_dir=$MODELS_DIR cap=${GPU_CAP_GB}GiB arch=$(uname -m) launch=$LAUNCH mps=$MPS"
         cd "$AUTHOR" && \
         PATH="$PAPER/bin:$PATH" FB_VENV_PYTHON="$VENV_PY" FB_GPU_CAP_TOOL="$CAP_TOOL" FB_GPU_CAP_GB="$GPU_CAP_GB" \
         FB_EXTRA_ARGS="saved_models_dir=$MODELS_DIR hydra.run.dir=outputs/$exp/seed_$S/$(date +%y%m%d_%H%M%S)_$$" \
@@ -144,6 +178,7 @@ launch_one() {  # K G D S GPU
         systemd-run --user --quiet --collect --unit="$unit" --working-directory="$PAPER" \
             --setenv=LAUNCH=systemd --setenv=GPU_CAP_GB="$GPU_CAP_GB" --setenv=TRAIN_STEPS="$TRAIN_STEPS" \
             --setenv=MODELS_DIR="$MODELS_DIR" --setenv=LOG_DIR="$LOG_DIR" --setenv=UNIT_PREFIX="$UNIT_PREFIX" \
+            --setenv=MPS="$MPS" --setenv=MPS_DIR="$MPS_DIR" \
             /bin/bash "$PAPER/run.sh" _run_one "$@"
     else
         mkdir -p "$JOBS_DIR"
@@ -186,6 +221,7 @@ cmd_queue() {
         esac
     done
     IFS=, read -r -a gpu_list <<<"$gpus"
+    mps_env
     local runs=("$@") i=0 started=() n
     log "queue: ${#runs[@]} runs, at most $jobs at a time, GPUs ${gpus}, launch=$LAUNCH, train_steps=$TRAIN_STEPS"
     while :; do
@@ -239,6 +275,7 @@ cmd__eval_one() {  # RUN_DIR CKPT GPU
     local name; name="$(echo "$run_dir" | awk -F/ '{print $(NF-2) "__" $(NF-1)}')"
     local logf="$PAPER/logs/eval/${name}__${ckpt%.zip}.log"
     mkdir -p "$PAPER/logs/eval"
+    mps_env
     {
         echo "EVAL $run_dir/$ckpt gpu=$gpu"
         cd "$AUTHOR" && \
@@ -292,6 +329,6 @@ cmd_all() {
 
 sub="${1:-}"; shift || true
 case "$sub" in
-    setup|runs|train|queue|status|evaluate|analyze|all|_run_one|_eval_one) "cmd_${sub}" "$@" ;;
+    setup|runs|train|queue|status|evaluate|analyze|all|mps-start|mps-stop|_run_one|_eval_one) "cmd_${sub}" "$@" ;;
     *) sed -n '2,/^set -euo/p' "$0" | sed '$d' | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac
