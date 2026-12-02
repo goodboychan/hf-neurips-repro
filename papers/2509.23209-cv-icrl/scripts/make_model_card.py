@@ -1,0 +1,98 @@
+"""Render the model card (hub/model_card.md) for the checkpoint model repo.
+
+Every number comes from the committed result files through scripts/hub_facts.py; the results table and the
+model-index metadata are generated here from the same facts. A literal decimal number in the template fails
+the build (hub_facts.check_template), except the few fixed ones in ALLOW.
+Usage: python scripts/make_model_card.py OUT.md --model M --space S --dataset D [--explainer E] [--draft]
+       (--explainer omitted: the explainer link is left out; --draft: before results/model_card_test.json exists)
+"""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import hub_facts  # noqa: E402
+
+GITHUB = "https://github.com/goodboychan/hf-neurips-repro/tree/main/papers/2509.23209-cv-icrl"
+ALLOW = {"0.9", "1,000", "2509.23209", "3.9", "4.0"}  # reward formula; validation rows; arXiv id; Python 3.9; CC BY 4.0
+ARM_LABEL = {"normal": "normal (deployed)", "zero": "zero", "frozen": "frozen", "frozen_final": "frozen_final (ours, exploratory)"}
+
+
+def results_table(f):
+    rows = ["| Task | Arm | Paper AER | These checkpoints: AER | Success rate | Episodes / stream | Paired drop vs normal [95% CI] |",
+            "|---|---|---|---|---|---|---|"]
+    for k in ("sc", "bup"):
+        for arm in ("normal", "zero", "frozen", "frozen_final"):
+            paper = f.get(f"{k}_paper_{arm}", "–")
+            drop = f.get(f"{k}_drop_{arm}", "–")
+            if arm == "frozen_final":
+                drop = f"{f[f'{k}_ff_diff']} (normal minus frozen_final)"
+            rows.append(f"| {f[f'{k}_name']} | {ARM_LABEL[arm]} | {paper} | **{f[f'{k}_{arm}']}** | "
+                        f"{f[f'{k}_{arm}_success']} | {f[f'{k}_{arm}_eps']} | {drop} |")
+    return "\n".join(rows)
+
+
+def model_index(f, name):
+    """model-index metadata: one result per task, one metric per arm (AER mean over 20 streams)."""
+    lines = ["model-index:", f"  - name: {name}", "    results:"]
+    for k in ("sc", "bup"):
+        env = hub_facts.TASKS[k]
+        lines += ["      - task:", "          type: reinforcement-learning", "          name: Reinforcement Learning",
+                  "        dataset:", f"          name: {env}", f"          type: {env}",
+                  "        metrics:"]
+        for arm in ("normal", "zero", "frozen", "frozen_final"):
+            sd = f[f"{k}_{arm}_sd"]
+            what = {"normal": "normal value-token write-back", "zero": "value token zeroed",
+                    "frozen": "value token frozen at the first prediction",
+                    "frozen_final": "value token held at the normal run's final value, exploratory"}[arm]
+            lines += [f"          - type: aer_{arm}", f"            value: {f[f'{k}_{arm}_mean']}",
+                      f"            name: AER, {what} (mean of 20 streams, population SD {sd})",
+                      "            verified: false"]
+    return "\n".join(lines)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("out")
+    ap.add_argument("--model", required=True)
+    ap.add_argument("--space", required=True)
+    ap.add_argument("--dataset", required=True)
+    ap.add_argument("--explainer", default="")
+    ap.add_argument("--draft", action="store_true", help="before the card test: timing left as DRAFT")
+    a = ap.parse_args()
+    f = hub_facts.facts()
+    missing = [k for k in ("card_test_eval_seconds", "card_test_load_seconds") if k not in f]
+    if missing and not a.draft:
+        sys.exit(f"results/model_card_test.json missing: run scripts/test_model_card.py first ({missing})")
+    if a.draft:
+        f.update({k: "DRAFT" for k in ("card_test_eval_seconds", "card_test_load_seconds", "card_test_threads",
+                                       "card_test_arch", "card_test_torch")})
+        f.update({"card_test_streams": "2", "card_test_steps": "200"})
+    text = (HERE.parent / "hub/model_card.md").read_text()
+    text = hub_facts.render(text, f, allow=ALLOW)
+    if not a.explainer:
+        text = "\n".join(l for l in text.splitlines() if "__EXPLAINER__" not in l) + "\n"
+    text = (text.replace("__MODEL_INDEX__", model_index(f, a.model.split("/")[-1]))
+            .replace("__RESULTS_TABLE__", results_table(f))
+            .replace("__MODEL__", a.model).replace("__SPACE__", a.space).replace("__DATASET__", a.dataset)
+            .replace("__EXPLAINER__", a.explainer).replace("__GITHUB__", GITHUB))
+    if "__" in text.split("---", 2)[2].replace("__init__", ""):
+        left = [w for w in text.split() if w.count("__") >= 2]
+        sys.exit(f"unfilled placeholder: {left[:5]}")
+    Path(a.out).write_text(text)
+    # the metadata must parse, and its values must equal the facts
+    from huggingface_hub import ModelCard
+    card = ModelCard(text)
+    res = card.data.eval_results
+    assert len(res) == 8, len(res)
+    for r in res:
+        k = "sc" if "SimpleCrossing" in r.dataset_type else "bup"
+        arm = r.metric_type.removeprefix("aer_")
+        assert f"{r.metric_value:.3f}" == f[f"{k}_{arm}_mean"], (r.metric_type, r.metric_value)
+    print(json.dumps({"out": a.out, "eval_results": len(res), "license": card.data.license}))
+
+
+if __name__ == "__main__":
+    main()
