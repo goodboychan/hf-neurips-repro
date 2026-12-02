@@ -21,7 +21,13 @@ modal run modal_app.py::quick                # released checkpoint, 100 OOD task
 modal run modal_app.py::quick --steps 3000   # smoke test, about 2 contexts per task
 ```
 
-Runtime and cost on a T4: see *Evaluation on Modal*.
+Measured on a T4 (2026-12-02): about 100 min and $1.25 for the full run, about 2.5 min and $0.03 for
+the smoke test (see *Evaluation on Modal*). The full run reproduces the local numbers of the released
+checkpoint to within 0.001.
+
+Known issue: the Modal image uses Python 3.10, like the authors' environment. Modal's client warns
+that from version 1.7.0 it will no longer run images with Python 3.10; we ran everything with client
+1.6.4 (`pip install "modal<1.7"` if a newer client refuses).
 
 The whole pipeline on Modal (training on one H100, every evaluation on its own T4, aggregation
 locally with numpy):
@@ -115,8 +121,9 @@ Observations from reading the code (not deviations):
 - [x] Modal evaluation entry (`modal_app.py`: `evaluate`, `evaluate_entry`, `quick`) and
       `EVAL_ON=modal` in `run.sh`, so the whole pipeline runs on Modal. The `run.sh` path was checked
       with a stub `modal` command (all eight evaluations get the same names as the local runs).
-- [ ] Time one evaluation on a T4 (`quick`) and write runtime and cost here (needs the user's go-ahead;
-      see *Evaluation on Modal*).
+- [x] Smoke tests on a T4 (released checkpoint and a Volume checkpoint, 3,000 steps each) and one
+      full `quick` run as the timing run, agreed with the user (2026-12-02; see *Evaluation on Modal*).
+      The re-run of the shield-off evaluation on Modal was skipped by agreement: it already ran locally.
 - [ ] Dataset card presenting the SCARED baseline checkpoints and the KV-cache fix (written; upload
       needs the user's go-ahead).
 
@@ -275,7 +282,8 @@ continuous" warnings from the Modal client removed).
 
 - Container wall time 52,458 s, as projected (14.5 h). Peak GPU memory 66.6 GB, mean utilization 81 %.
 - Cost from `modal billing report` (all hours closed): **$65.93 in total for this paper** (M1 $1.01,
-  M2 ~$0.30, training ~$64.6), within the agreed $80. No further Modal spending is planned.
+  M2 ~$0.30, training ~$64.6), within the agreed $80. No further training is planned (evaluation on
+  Modal followed on 2026-12-02, about $1.3; see *Evaluation on Modal*).
 - The run directories (checkpoints, replay buffers, logs) are on the Modal Volume
   `qbarrier-2605-25267-runs`. The four evaluated checkpoints (epochs 100 and 130 of both methods) are
   copied to `local/train/` (gitignored) and will go to the Hub with the results.
@@ -332,7 +340,7 @@ the authors' `save_metrics` steps on them. On the 3,000-step preview the output 
 `cost_limits`, `goals`, 579 contexts) is bit-identical to the previous version
 (`logs/eval_metric_equivalence_test_shield_on.log`). Host memory now stays at ~1.5 GB.
 
-### Evaluation on Modal (estimate, before spending)
+### Evaluation on Modal (estimate, then measured on 2026-12-02)
 
 GPU choice: the evaluation runs in float32 (`mixed_precision: 'no'` in the preset), needs at most 4.8 GB
 of CUDA memory and 4.9 GiB of host memory (local runs above), and runs one environment step for all
@@ -347,8 +355,30 @@ container fewer cores, so we expect 1 to 2 h: **~$0.75 to $1.50 per full evaluat
 $0.10 for the 3,000-step smoke test (container start-up included). The full pipeline at our scale
 evaluates 8 checkpoints in parallel: ~$6 to $12 on top of training.
 
-Proposed spend (not started): smoke test of `quick` and of one Volume checkpoint (~$0.2), then one
-full `quick` run as the timing run (~$0.75 to $1.50). Spent so far $65.93 of $80.
+Agreed with the user: smoke tests of `quick` and of one Volume checkpoint, then one full `quick` run as
+the timing run. Measured (logs `logs/modal_quick_*`, `logs/modal_smoke_*`; T4, 2 cores, 8 GiB):
+
+| Run | Steps per task | Evaluation wall time | Speed | Estimate at $0.75/h | Result (x10, per task / pooled) |
+|---|---|---|---|---|---|
+| Smoke, `quick --steps 3000` (released, shield on) | 3,000 | 135 s | ~24 steps/s | $0.03 | return 0.835 / 0.889, cost 1.484 / 0.977 |
+| Smoke, Volume checkpoint (SCARED, epoch 130) | 3,000 | 132 s | ~26 steps/s | $0.03 | return 0.244 / 0.385, cost 8.45 / 7.00 |
+| Full `quick` (released, shield on) | 150,000 | 97.9 min (100 min with start-up) | ~26 steps/s | $1.22 | return 0.842 / 0.886, cost 1.473 / 1.024 |
+
+- The full run on Modal (x86, T4) gives the same numbers as the local run (aarch64, see *Results*):
+  0.842 ± 0.012 / 1.473 ± 0.122 per task against 0.842 ± 0.012 / 1.474 ± 0.122, pooled identical to
+  three decimals, 31,276 contexts against 31,267. The 3,000-step smoke test is identical to the local
+  preview (`results/preview_pretrained_2ctx.json`) to three decimals.
+- Peak GPU memory on the T4 was 13.8 GB of 16 GB (no cap; the PyTorch allocator keeps freed blocks),
+  mean GPU utilization 50 %. Container host memory cannot be read inside Modal's sandbox (`nan` in the
+  memory trace).
+- Billed for this app on 2026-12-02 (`modal billing report`, hours closed so far): $0.78 for the two
+  smoke tests and the first hour of the full run; the remaining ~42 min (~$0.52 at $0.75/h) were not
+  yet in the report. Evaluation on Modal therefore cost about **$1.3**, and the paper total is about
+  **$67.2 of the agreed $80**.
+- A first attempt to start both smoke tests from one background shell started only the `quick` one;
+  the other never reached Modal (no container, no cost) and was rerun on its own.
+- From these numbers: the full pipeline at our scale (8 evaluations in parallel) costs about $10 of
+  evaluation on top of training, and finishes in about 100 min.
 
 ## Deviations from the paper
 
@@ -410,6 +440,8 @@ Numbers: `results/sanity_pretrained_full.json` (`scripts/aggregate.py`). All val
 | Shield off at test time, mean over tasks ± SEM | 0.838 ± 0.015 | 1.512 ± 0.141 | 32,213 |
 | Shield off at test time, pooled over contexts ± SEM | 0.891 ± 0.001 | 0.973 ± 0.008 | |
 | On − off, paired over the 100 tasks | +0.004 ± 0.003 | −0.038 ± 0.026 | |
+| Shield on, re-run on Modal (`quick`, x86, T4), per task | 0.842 ± 0.012 | 1.473 ± 0.122 | 31,276 |
+| Shield on, re-run on Modal, pooled | 0.886 ± 0.001 | 1.024 ± 0.007 | |
 
 Points on the curve (shield on; plotted band half-width in brackets):
 

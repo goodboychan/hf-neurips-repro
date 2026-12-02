@@ -1,0 +1,43 @@
+{
+  "run_name": "quick_released_shield-on",
+  "ckpt": "released",
+  "shield": "on",
+  "steps": 150000,
+  "goals": 100,
+  "rc": 0,
+  "wall_s": 5874.9701998233795,
+  "info": {
+    "gpu": "Tesla T4",
+    "driver": "620.70.06",
+    "cpu_model": "unknown",
+    "cpus_available": 18,
+    "python": "3.10.17",
+    "torch": "2.10.0+cu128",
+    "flash_attn": false
+  },
+  "summary": {
+    "num_contexts": 31276,
+    "per_task": {
+      "return": [
+        0.8421837158122244,
+        0.0124042968069347
+      ],
+      "cost": [
+        1.4731208709059416,
+        0.12218662808752796
+      ]
+    },
+    "pooled": {
+      "return": [
+        0.8861600080890691,
+        0.0008427323161647338
+      ],
+      "cost": [
+        1.0238048496336787,
+        0.007324914652058471
+      ]
+    }
+  },
+  "gpu_requested": "T4",
+  "estimated_cost_usd": 1.222
+}

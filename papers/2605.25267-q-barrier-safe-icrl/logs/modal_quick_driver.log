@@ -1,0 +1,36 @@
+Note that running a local entrypoint in detached mode only keeps the last triggered Modal function alive after the parent process has been killed or disconnected.
+✓ Initialized. View run at 
+<modal-url>
+╭─ Modal Deprecation Warning (2026-11-04) ─────────────────────────────────────╮
+│ Image im-UJMh4KkFxTff5mYgO8cGjc uses Python 3.10, which is EOL. Modal 1.7.0  │
+│ and later will not run or deploy apps that use Images with Python 3.10; apps │
+│ already deployed with older clients keep working. Please update the Image to │
+│ use Python 3.11 or later (e.g. via `python_version=` or `add_python=`).      │
+╰──────────────────────────────────────────────────────────────────────────────╯
+✓ Created objects.
+├── ✓ Uploaded 
+│   <repo>/papers/2605.25267-q-barrier-safe-i
+│   crl/modal_app.py
+├── ✓ Uploaded 
+│   <repo>/papers/2605.25267-q-barrier-safe-i
+│   crl/scripts
+├── ✓ Created Function probe.
+├── ✓ Created Function probe_pair.
+├── ✓ Created Function train.
+└── ✓ Created Function evaluate.
+Evaluating the released checkpoint: 100 OOD tasks x 150000 steps on T4 ...
+{"gpu": "Tesla T4", "driver": "620.70.06", "cpu_model": "unknown", "cpus_available": 18, "python": "3.10.17", "torch": "2.10.0+cu128", "flash_attn": false}
+
+Released Q-Barrier checkpoint, shield on, 31276 contexts (x10):
+                                           return             cost
+Paper, Figure 1 (Q-Barrier)                 0.900            0.874
+This run, per task ± SEM            0.842 ± 0.012    1.473 ± 0.122
+This run, pooled ± SEM              0.886 ± 0.001    1.024 ± 0.007
+README local run, per task                  0.842            1.474
+README local run, pooled                    0.886            1.024
+
+Wall time 97.9 min on Tesla T4, estimated $1.22 (container start-up not included). Files: <repo>/papers/2605.25267-q-barrier-safe-icrl/local/modal/eval/quick_released_shield-on*
+✓ App completed. View run at 
+<modal-url>
+quick exit 0
+2026-12-02T02:42:05Z

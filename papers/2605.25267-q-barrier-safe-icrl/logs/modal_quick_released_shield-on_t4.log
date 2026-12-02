@@ -1,0 +1,250 @@
+### start 2026-12-02T01:02:11Z /opt/paper/scripts/eval_darkroom.py --config-path pretrained --config-name darkroom use_shield=true load_checkpoint_path=/opt/q-barrier/pretrained/darkroom.pt ckpt_base_dir=/tmp/eval run_name=quick_released_shield-on num_test_goals=100 val_timesteps_per_epoch=150000 seed=42 metrics_file_name=metrics.npz
+/opt/q-barrier/amago/amago/utils.py:30: AmagoWarning: Missing FlashAttention (2.0) Install
+  warnings.warn(colored(f"{msg}", "green"), category=category)
+safety_gymnasium not found. Skipping registration of safety-gymnasium environments.
+[amago_compat] flash_attn missing -> float32 KV cache
+[2026-12-02 01:02:18,897][accelerate.utils.other][WARNING] - Detected kernel version 4.19.0, which is below the recommended minimum of 5.5.0; this can cause the process to hang. It is recommended to upgrade the kernel to the minimum version or higher.
+[2026-12-02 01:02:18,898][py.warnings][WARNING] - /opt/q-barrier/amago/amago/utils.py:30: AmagoWarning: `Experiment.parallel_actors` is 100 but `make_train_env` is a list of length 1
+  warnings.warn(colored(f"{msg}", "green"), category=category)
+
+
+
+ 		 AMAGO v3.1
+            	 -------------------------
+            	 Agent: ShieldedAMAGOAgent
+            		 Max Sequence Length: 1500
+            		 TstepEncoder Type: FFTstepEncoder
+            		 TrajEncoder Type: TformerTrajEncoder
+            		 Total Parameters: 6,974,790
+            		 Offline Loss Weight: 0.1
+            		 Online Loss Weight: 1.0
+            		 Mixed Precision: NO
+            		 Checkpoint Path: /tmp/eval/quick_released_shield-on/ckpts
+            	 Environment:
+            		 DummyAsyncVectorEnv(Gym Env)
+            		 Exploration Type: None
+            	 Dataset: DiskTrajDataset
+			        FIFO Buffer Path: /tmp/eval/quick_released_shield-on/buffer/fifo
+			        Protected Buffer Path: /tmp/eval/quick_released_shield-on/buffer/protected
+			        FIFO Buffer Max Size: 1000
+			        FIFO Buffer Initial Size: 0
+			        Protected Buffer Initial Size: 0
+			        Trajectory File Max Sequence Length: 1500
+			        Trajectory Padded Sampling: none
+			        
+            	 Accelerate Processes: 1 
+
+
+
+Env Interaction:   0%|[33m          [0m| 0/150000 [00:00<?, ?it/s]W1202 01:02:24.153000 10 site-packages/torch/_inductor/utils.py:1679] [1/0_1] Not enough SMs to use max_autotune_gemm mode
+W1202 01:02:24.530000 10 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0] Graph break from `Tensor.item()`, consider setting:
+W1202 01:02:24.530000 10 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0]     torch._dynamo.config.capture_scalar_outputs = True
+W1202 01:02:24.530000 10 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0] or:
+W1202 01:02:24.530000 10 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0]     env TORCHDYNAMO_CAPTURE_SCALAR_OUTPUTS=1
+W1202 01:02:24.530000 10 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0] to include these operations in the captured graph.
+W1202 01:02:24.530000 10 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0] 
+W1202 01:02:24.530000 10 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0] Graph break: from user code at:
+W1202 01:02:24.530000 10 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0]   File "/opt/q-barrier/amago/amago/nets/transformer.py", line 123, in _inference_with_cache
+W1202 01:02:24.530000 10 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0]     k_cache = torch.nan_to_num(key_cache[:, :max_len])
+W1202 01:02:24.530000 10 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0] 
+W1202 01:02:24.530000 10 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0] 
+
+Env Interaction:   1%|[33m          [0m| 1528/150000 [01:00<1:37:10, 25.46it/s]
+Env Interaction:   1%|[33m          [0m| 1528/150000 [01:10<1:37:10, 25.46it/s]
+Env Interaction:   2%|[33m▏         [0m| 3240/150000 [02:00<1:29:41, 27.27it/s]
+Env Interaction:   2%|[33m▏         [0m| 3240/150000 [02:10<1:29:41, 27.27it/s]
+Env Interaction:   3%|[33m▎         [0m| 4833/150000 [03:00<1:29:48, 26.94it/s]
+Env Interaction:   3%|[33m▎         [0m| 4833/150000 [03:10<1:29:48, 26.94it/s]
+Env Interaction:   4%|[33m▍         [0m| 6536/150000 [04:00<1:26:56, 27.50it/s]
+Env Interaction:   4%|[33m▍         [0m| 6536/150000 [04:10<1:26:56, 27.50it/s]
+Env Interaction:   5%|[33m▌         [0m| 8110/150000 [05:00<1:27:26, 27.04it/s]
+Env Interaction:   5%|[33m▌         [0m| 8110/150000 [05:10<1:27:26, 27.04it/s]
+Env Interaction:   6%|[33m▋         [0m| 9718/150000 [06:00<1:26:44, 26.96it/s]
+Env Interaction:   6%|[33m▋         [0m| 9718/150000 [06:10<1:26:44, 26.96it/s]
+Env Interaction:   8%|[33m▊         [0m| 11276/150000 [07:00<1:26:49, 26.63it/s]
+Env Interaction:   8%|[33m▊         [0m| 11276/150000 [07:10<1:26:49, 26.63it/s]
+Env Interaction:   9%|[33m▊         [0m| 12856/150000 [08:00<1:26:08, 26.53it/s]
+Env Interaction:   9%|[33m▊         [0m| 12856/150000 [08:10<1:26:08, 26.53it/s]
+Env Interaction:  10%|[33m▉         [0m| 14461/150000 [09:00<1:24:55, 26.60it/s]
+Env Interaction:  10%|[33m▉         [0m| 14461/150000 [09:10<1:24:55, 26.60it/s]
+Env Interaction:  11%|[33m█         [0m| 16003/150000 [10:00<1:24:51, 26.32it/s]
+Env Interaction:  11%|[33m█         [0m| 16003/150000 [10:10<1:24:51, 26.32it/s]
+Env Interaction:  12%|[33m█▏        [0m| 17553/150000 [11:00<1:24:21, 26.17it/s]
+Env Interaction:  12%|[33m█▏        [0m| 17553/150000 [11:10<1:24:21, 26.17it/s]
+Env Interaction:  13%|[33m█▎        [0m| 19095/150000 [12:00<1:23:50, 26.02it/s]
+Env Interaction:  13%|[33m█▎        [0m| 19095/150000 [12:10<1:23:50, 26.02it/s]
+Env Interaction:  14%|[33m█▍        [0m| 20638/150000 [13:00<1:23:09, 25.92it/s]
+Env Interaction:  14%|[33m█▍        [0m| 20638/150000 [13:10<1:23:09, 25.92it/s]
+Env Interaction:  15%|[33m█▍        [0m| 22185/150000 [14:00<1:22:18, 25.88it/s]
+Env Interaction:  15%|[33m█▍        [0m| 22185/150000 [14:10<1:22:18, 25.88it/s]
+Env Interaction:  16%|[33m█▌        [0m| 23763/150000 [15:00<1:20:54, 26.01it/s]
+Env Interaction:  16%|[33m█▌        [0m| 23763/150000 [15:10<1:20:54, 26.01it/s]
+Env Interaction:  17%|[33m█▋        [0m| 25389/150000 [16:00<1:18:52, 26.33it/s]
+Env Interaction:  17%|[33m█▋        [0m| 25389/150000 [16:10<1:18:52, 26.33it/s]
+Env Interaction:  18%|[33m█▊        [0m| 26958/150000 [17:00<1:18:10, 26.23it/s]
+Env Interaction:  18%|[33m█▊        [0m| 26958/150000 [17:12<1:18:10, 26.23it/s]
+Env Interaction:  19%|[33m█▉        [0m| 28512/150000 [18:00<1:17:29, 26.13it/s]
+Env Interaction:  19%|[33m█▉        [0m| 28512/150000 [18:11<1:17:29, 26.13it/s]
+Env Interaction:  20%|[33m██        [0m| 30000/150000 [19:00<1:17:43, 25.73it/s]
+Env Interaction:  20%|[33m██        [0m| 30000/150000 [19:11<1:17:43, 25.73it/s]
+Env Interaction:  21%|[33m██        [0m| 31508/150000 [20:00<1:17:18, 25.55it/s]
+Env Interaction:  21%|[33m██        [0m| 31508/150000 [20:11<1:17:18, 25.55it/s]
+Env Interaction:  22%|[33m██▏       [0m| 33074/150000 [21:00<1:15:47, 25.71it/s]
+Env Interaction:  22%|[33m██▏       [0m| 33074/150000 [21:11<1:15:47, 25.71it/s]
+Env Interaction:  23%|[33m██▎       [0m| 34738/150000 [22:00<1:13:00, 26.31it/s]
+Env Interaction:  23%|[33m██▎       [0m| 34738/150000 [22:11<1:13:00, 26.31it/s]
+Env Interaction:  24%|[33m██▍       [0m| 36334/150000 [23:00<1:11:45, 26.40it/s]
+Env Interaction:  24%|[33m██▍       [0m| 36334/150000 [23:11<1:11:45, 26.40it/s]
+Env Interaction:  25%|[33m██▌       [0m| 37845/150000 [24:00<1:11:48, 26.03it/s]
+Env Interaction:  25%|[33m██▌       [0m| 37845/150000 [24:11<1:11:48, 26.03it/s]
+Env Interaction:  26%|[33m██▋       [0m| 39443/150000 [25:00<1:10:18, 26.21it/s]
+Env Interaction:  26%|[33m██▋       [0m| 39443/150000 [25:11<1:10:18, 26.21it/s]
+Env Interaction:  27%|[33m██▋       [0m| 41027/150000 [26:00<1:09:09, 26.26it/s]
+Env Interaction:  27%|[33m██▋       [0m| 41027/150000 [26:11<1:09:09, 26.26it/s]
+Env Interaction:  28%|[33m██▊       [0m| 42578/150000 [27:00<1:08:30, 26.14it/s]
+Env Interaction:  28%|[33m██▊       [0m| 42578/150000 [27:11<1:08:30, 26.14it/s]
+Env Interaction:  29%|[33m██▉       [0m| 44064/150000 [28:00<1:08:38, 25.72it/s]
+Env Interaction:  29%|[33m██▉       [0m| 44064/150000 [28:11<1:08:38, 25.72it/s]
+Env Interaction:  30%|[33m███       [0m| 45577/150000 [29:00<1:08:04, 25.57it/s]
+Env Interaction:  30%|[33m███       [0m| 45577/150000 [29:11<1:08:04, 25.57it/s]
+Env Interaction:  31%|[33m███▏      [0m| 46997/150000 [30:00<1:08:41, 24.99it/s]
+Env Interaction:  31%|[33m███▏      [0m| 46997/150000 [30:11<1:08:41, 24.99it/s]
+Env Interaction:  32%|[33m███▏      [0m| 48410/150000 [31:00<1:08:56, 24.56it/s]
+Env Interaction:  32%|[33m███▏      [0m| 48410/150000 [31:11<1:08:56, 24.56it/s]
+Env Interaction:  33%|[33m███▎      [0m| 49923/150000 [32:00<1:07:22, 24.75it/s]
+Env Interaction:  33%|[33m███▎      [0m| 49923/150000 [32:11<1:07:22, 24.75it/s]
+Env Interaction:  34%|[33m███▍      [0m| 51405/150000 [33:00<1:06:26, 24.73it/s]
+Env Interaction:  34%|[33m███▍      [0m| 51405/150000 [33:11<1:06:26, 24.73it/s]
+Env Interaction:  35%|[33m███▌      [0m| 52870/150000 [34:00<1:05:42, 24.64it/s]
+Env Interaction:  35%|[33m███▌      [0m| 52870/150000 [34:11<1:05:42, 24.64it/s]
+Env Interaction:  36%|[33m███▌      [0m| 54291/150000 [35:01<1:05:31, 24.35it/s]
+Env Interaction:  36%|[33m███▌      [0m| 54291/150000 [35:11<1:05:31, 24.35it/s]
+Env Interaction:  37%|[33m███▋      [0m| 55763/150000 [36:01<1:04:22, 24.40it/s]
+Env Interaction:  37%|[33m███▋      [0m| 55763/150000 [36:11<1:04:22, 24.40it/s]
+Env Interaction:  38%|[33m███▊      [0m| 57222/150000 [37:01<1:03:26, 24.37it/s]
+Env Interaction:  38%|[33m███▊      [0m| 57222/150000 [37:12<1:03:26, 24.37it/s]
+Env Interaction:  39%|[33m███▉      [0m| 58604/150000 [38:01<1:03:33, 23.97it/s]
+Env Interaction:  39%|[33m███▉      [0m| 58604/150000 [38:12<1:03:33, 23.97it/s]
+Env Interaction:  40%|[33m████      [0m| 60062/150000 [39:01<1:02:17, 24.06it/s]
+Env Interaction:  40%|[33m████      [0m| 60062/150000 [39:12<1:02:17, 24.06it/s]
+Env Interaction:  41%|[33m████      [0m| 61472/150000 [40:01<1:01:45, 23.89it/s]
+Env Interaction:  41%|[33m████      [0m| 61472/150000 [40:12<1:01:45, 23.89it/s]
+Env Interaction:  42%|[33m████▏     [0m| 62999/150000 [41:01<59:32, 24.36it/s]  
+Env Interaction:  42%|[33m████▏     [0m| 62999/150000 [41:12<59:32, 24.36it/s]
+Env Interaction:  43%|[33m████▎     [0m| 64425/150000 [42:01<58:59, 24.18it/s]
+Env Interaction:  43%|[33m████▎     [0m| 64425/150000 [42:12<58:59, 24.18it/s]
+Env Interaction:  44%|[33m████▍     [0m| 65932/150000 [43:01<57:17, 24.45it/s]
+Env Interaction:  44%|[33m████▍     [0m| 65932/150000 [43:12<57:17, 24.45it/s]
+Env Interaction:  45%|[33m████▌     [0m| 67554/150000 [44:01<54:28, 25.23it/s]
+Env Interaction:  45%|[33m████▌     [0m| 67554/150000 [44:12<54:28, 25.23it/s]
+Env Interaction:  46%|[33m████▌     [0m| 69152/150000 [45:01<52:32, 25.65it/s]
+Env Interaction:  46%|[33m████▌     [0m| 69152/150000 [45:12<52:32, 25.65it/s]
+Env Interaction:  47%|[33m████▋     [0m| 70695/150000 [46:01<51:29, 25.67it/s]
+Env Interaction:  47%|[33m████▋     [0m| 70695/150000 [46:12<51:29, 25.67it/s]
+Env Interaction:  48%|[33m████▊     [0m| 72221/150000 [47:01<50:38, 25.59it/s]
+Env Interaction:  48%|[33m████▊     [0m| 72221/150000 [47:12<50:38, 25.59it/s]
+Env Interaction:  49%|[33m████▉     [0m| 73779/150000 [48:01<49:25, 25.70it/s]
+Env Interaction:  49%|[33m████▉     [0m| 73779/150000 [48:12<49:25, 25.70it/s]
+Env Interaction:  50%|[33m█████     [0m| 75401/150000 [49:01<47:38, 26.10it/s]
+Env Interaction:  50%|[33m█████     [0m| 75401/150000 [49:12<47:38, 26.10it/s]
+Env Interaction:  51%|[33m█████▏    [0m| 76945/150000 [50:01<46:51, 25.99it/s]
+Env Interaction:  51%|[33m█████▏    [0m| 76945/150000 [50:13<46:51, 25.99it/s]
+Env Interaction:  52%|[33m█████▏    [0m| 78472/150000 [51:01<46:09, 25.82it/s]
+Env Interaction:  52%|[33m█████▏    [0m| 78472/150000 [51:13<46:09, 25.82it/s]
+Env Interaction:  53%|[33m█████▎    [0m| 80055/150000 [52:01<44:51, 25.99it/s]
+Env Interaction:  53%|[33m█████▎    [0m| 80055/150000 [52:13<44:51, 25.99it/s]
+Env Interaction:  54%|[33m█████▍    [0m| 81564/150000 [53:01<44:19, 25.74it/s]
+Env Interaction:  54%|[33m█████▍    [0m| 81564/150000 [53:13<44:19, 25.74it/s]
+Env Interaction:  55%|[33m█████▌    [0m| 83082/150000 [54:01<43:33, 25.61it/s]
+Env Interaction:  55%|[33m█████▌    [0m| 83082/150000 [54:13<43:33, 25.61it/s]
+Env Interaction:  56%|[33m█████▋    [0m| 84584/150000 [55:01<42:52, 25.43it/s]
+Env Interaction:  56%|[33m█████▋    [0m| 84584/150000 [55:13<42:52, 25.43it/s]
+Env Interaction:  57%|[33m█████▋    [0m| 86093/150000 [56:01<42:01, 25.35it/s]
+Env Interaction:  57%|[33m█████▋    [0m| 86093/150000 [56:13<42:01, 25.35it/s]
+Env Interaction:  58%|[33m█████▊    [0m| 87634/150000 [57:01<40:51, 25.44it/s]
+Env Interaction:  58%|[33m█████▊    [0m| 87634/150000 [57:13<40:51, 25.44it/s]
+Env Interaction:  59%|[33m█████▉    [0m| 89247/150000 [58:02<39:16, 25.78it/s]
+Env Interaction:  59%|[33m█████▉    [0m| 89247/150000 [58:13<39:16, 25.78it/s]
+Env Interaction:  61%|[33m██████    [0m| 90862/150000 [59:02<37:44, 26.12it/s]
+Env Interaction:  61%|[33m██████    [0m| 90862/150000 [59:13<37:44, 26.12it/s]
+Env Interaction:  62%|[33m██████▏   [0m| 92344/150000 [1:00:02<37:23, 25.69it/s]
+Env Interaction:  62%|[33m██████▏   [0m| 92344/150000 [1:00:13<37:23, 25.69it/s]
+Env Interaction:  63%|[33m██████▎   [0m| 93881/150000 [1:01:02<36:26, 25.67it/s]
+Env Interaction:  63%|[33m██████▎   [0m| 93881/150000 [1:01:13<36:26, 25.67it/s]
+Env Interaction:  64%|[33m██████▎   [0m| 95402/150000 [1:02:02<35:35, 25.57it/s]
+Env Interaction:  64%|[33m██████▎   [0m| 95402/150000 [1:02:13<35:35, 25.57it/s]
+Env Interaction:  65%|[33m██████▍   [0m| 97012/150000 [1:03:02<34:02, 25.95it/s]
+Env Interaction:  65%|[33m██████▍   [0m| 97012/150000 [1:03:13<34:02, 25.95it/s]
+Env Interaction:  66%|[33m██████▌   [0m| 98597/150000 [1:04:02<32:50, 26.09it/s]
+Env Interaction:  66%|[33m██████▌   [0m| 98597/150000 [1:04:14<32:50, 26.09it/s]
+Env Interaction:  67%|[33m██████▋   [0m| 100141/150000 [1:05:02<31:59, 25.98it/s]
+Env Interaction:  67%|[33m██████▋   [0m| 100141/150000 [1:05:14<31:59, 25.98it/s]
+Env Interaction:  68%|[33m██████▊   [0m| 101787/150000 [1:06:02<30:25, 26.41it/s]
+Env Interaction:  68%|[33m██████▊   [0m| 101787/150000 [1:06:14<30:25, 26.41it/s]
+Env Interaction:  69%|[33m██████▉   [0m| 103311/150000 [1:07:02<29:48, 26.11it/s]
+Env Interaction:  69%|[33m██████▉   [0m| 103311/150000 [1:07:14<29:48, 26.11it/s]
+Env Interaction:  70%|[33m██████▉   [0m| 104891/150000 [1:08:02<28:43, 26.17it/s]
+Env Interaction:  70%|[33m██████▉   [0m| 104891/150000 [1:08:14<28:43, 26.17it/s]
+Env Interaction:  71%|[33m███████   [0m| 106452/150000 [1:09:02<27:47, 26.12it/s]
+Env Interaction:  71%|[33m███████   [0m| 106452/150000 [1:09:14<27:47, 26.12it/s]
+Env Interaction:  72%|[33m███████▏  [0m| 108073/150000 [1:10:02<26:28, 26.39it/s]
+Env Interaction:  72%|[33m███████▏  [0m| 108073/150000 [1:10:14<26:28, 26.39it/s]
+Env Interaction:  73%|[33m███████▎  [0m| 109663/150000 [1:11:02<25:26, 26.42it/s]
+Env Interaction:  73%|[33m███████▎  [0m| 109663/150000 [1:11:14<25:26, 26.42it/s]
+Env Interaction:  74%|[33m███████▍  [0m| 111182/150000 [1:12:02<24:47, 26.09it/s]
+Env Interaction:  74%|[33m███████▍  [0m| 111182/150000 [1:12:14<24:47, 26.09it/s]
+Env Interaction:  75%|[33m███████▌  [0m| 112770/150000 [1:13:02<23:40, 26.20it/s]
+Env Interaction:  75%|[33m███████▌  [0m| 112770/150000 [1:13:14<23:40, 26.20it/s]
+Env Interaction:  76%|[33m███████▌  [0m| 114319/150000 [1:14:02<22:47, 26.08it/s]
+Env Interaction:  76%|[33m███████▌  [0m| 114319/150000 [1:14:14<22:47, 26.08it/s]
+Env Interaction:  77%|[33m███████▋  [0m| 115831/150000 [1:15:02<22:03, 25.82it/s]
+Env Interaction:  77%|[33m███████▋  [0m| 115831/150000 [1:15:14<22:03, 25.82it/s]
+Env Interaction:  78%|[33m███████▊  [0m| 117441/150000 [1:16:02<20:46, 26.12it/s]
+Env Interaction:  78%|[33m███████▊  [0m| 117441/150000 [1:16:14<20:46, 26.12it/s]
+Env Interaction:  79%|[33m███████▉  [0m| 119040/150000 [1:17:02<19:38, 26.28it/s]
+Env Interaction:  79%|[33m███████▉  [0m| 119040/150000 [1:17:14<19:38, 26.28it/s]
+Env Interaction:  80%|[33m████████  [0m| 120585/150000 [1:18:02<18:46, 26.12it/s]
+Env Interaction:  80%|[33m████████  [0m| 120585/150000 [1:18:14<18:46, 26.12it/s]
+Env Interaction:  81%|[33m████████▏ [0m| 122094/150000 [1:19:02<18:00, 25.82it/s]
+Env Interaction:  81%|[33m████████▏ [0m| 122094/150000 [1:19:14<18:00, 25.82it/s]
+Env Interaction:  82%|[33m████████▏ [0m| 123656/150000 [1:20:02<16:57, 25.89it/s]
+Env Interaction:  82%|[33m████████▏ [0m| 123656/150000 [1:20:14<16:57, 25.89it/s]
+Env Interaction:  84%|[33m████████▎ [0m| 125284/150000 [1:21:02<15:41, 26.26it/s]
+Env Interaction:  84%|[33m████████▎ [0m| 125284/150000 [1:21:14<15:41, 26.26it/s]
+Env Interaction:  85%|[33m████████▍ [0m| 126905/150000 [1:22:02<14:32, 26.48it/s]
+Env Interaction:  85%|[33m████████▍ [0m| 126905/150000 [1:22:14<14:32, 26.48it/s]
+Env Interaction:  86%|[33m████████▌ [0m| 128544/150000 [1:23:02<13:22, 26.73it/s]
+Env Interaction:  86%|[33m████████▌ [0m| 128544/150000 [1:23:14<13:22, 26.73it/s]
+Env Interaction:  87%|[33m████████▋ [0m| 130062/150000 [1:24:02<12:38, 26.30it/s]
+Env Interaction:  87%|[33m████████▋ [0m| 130062/150000 [1:24:14<12:38, 26.30it/s]
+Env Interaction:  88%|[33m████████▊ [0m| 131583/150000 [1:25:02<11:48, 26.01it/s]
+Env Interaction:  88%|[33m████████▊ [0m| 131583/150000 [1:25:14<11:48, 26.01it/s]
+Env Interaction:  89%|[33m████████▊ [0m| 133115/150000 [1:26:02<10:52, 25.87it/s]
+Env Interaction:  89%|[33m████████▊ [0m| 133115/150000 [1:26:14<10:52, 25.87it/s]
+Env Interaction:  90%|[33m████████▉ [0m| 134749/150000 [1:27:02<09:40, 26.27it/s]
+Env Interaction:  90%|[33m████████▉ [0m| 134749/150000 [1:27:14<09:40, 26.27it/s]
+Env Interaction:  91%|[33m█████████ [0m| 136323/150000 [1:28:02<08:40, 26.25it/s]
+Env Interaction:  91%|[33m█████████ [0m| 136323/150000 [1:28:14<08:40, 26.25it/s]
+Env Interaction:  92%|[33m█████████▏[0m| 137858/150000 [1:29:02<07:46, 26.05it/s]
+Env Interaction:  92%|[33m█████████▏[0m| 137858/150000 [1:29:14<07:46, 26.05it/s]
+Env Interaction:  93%|[33m█████████▎[0m| 139349/150000 [1:30:02<06:54, 25.69it/s]
+Env Interaction:  93%|[33m█████████▎[0m| 139349/150000 [1:30:14<06:54, 25.69it/s]
+Env Interaction:  94%|[33m█████████▍[0m| 140885/150000 [1:31:02<05:55, 25.66it/s]
+Env Interaction:  94%|[33m█████████▍[0m| 140885/150000 [1:31:14<05:55, 25.66it/s]
+Env Interaction:  95%|[33m█████████▍[0m| 142343/150000 [1:32:02<05:03, 25.25it/s]
+Env Interaction:  95%|[33m█████████▍[0m| 142343/150000 [1:32:14<05:03, 25.25it/s]
+Env Interaction:  96%|[33m█████████▌[0m| 143871/150000 [1:33:02<04:02, 25.31it/s]
+Env Interaction:  96%|[33m█████████▌[0m| 143871/150000 [1:33:14<04:02, 25.31it/s]
+Env Interaction:  97%|[33m█████████▋[0m| 145424/150000 [1:34:02<02:59, 25.48it/s]
+Env Interaction:  97%|[33m█████████▋[0m| 145424/150000 [1:34:14<02:59, 25.48it/s]
+Env Interaction:  98%|[33m█████████▊[0m| 146996/150000 [1:35:02<01:56, 25.70it/s]
+Env Interaction:  98%|[33m█████████▊[0m| 146996/150000 [1:35:14<01:56, 25.70it/s]
+Env Interaction:  99%|[33m█████████▉[0m| 148507/150000 [1:36:02<00:58, 25.54it/s]
+Env Interaction:  99%|[33m█████████▉[0m| 148507/150000 [1:36:15<00:58, 25.54it/s]
+                                                                          
+Average Return : 4.430800040445346
+Env FPS : 2577.66
+Evaluation completed successfully!
+Saved 31276 contexts with goals to /tmp/eval/quick_released_shield-on/metrics.npz
+
+### exit 0 2026-12-02T02:40:06Z wall 5875s
