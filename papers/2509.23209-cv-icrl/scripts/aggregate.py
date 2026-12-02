@@ -101,6 +101,8 @@ def token_checks(npz_path, condition, train_token_range):
     change = np.diff(written, axis=0) != 0
     last_change = [int(np.nonzero(change[:, j])[0].max() + 1) if change[:, j].any() else 0 for j in range(streams)]
     lo, hi = train_token_range
+    above = written > hi
+    first_above = [int(np.argmax(above[:, j])) for j in range(streams) if above[:, j].any()]
     return {
         "write_back_rule_exact": rule_ok,
         "raw_prediction": {"mean": float(raw.mean()), "min": float(raw.min()), "max": float(raw.max()),
@@ -113,7 +115,11 @@ def token_checks(npz_path, condition, train_token_range):
                           "last_change_step_median": float(np.median(last_change)),
                           "last_change_step_max": int(max(last_change)),
                           "fraction_of_steps_inside_training_token_range": float(
-                              np.mean((written >= lo) & (written <= hi)))},
+                              np.mean((written >= lo) & (written <= hi))),
+                          "fraction_of_steps_above_training_token_max": float(above.mean()),
+                          "streams_ever_above_training_token_max": len(first_above),
+                          "first_step_above_training_token_max_median":
+                              float(np.median(first_above)) if first_above else None},
         "running_max_of_raw_final_mean": float(running_max[-1].mean()),
         "first_write_back_value_mean": float(np.maximum(0.0, raw[0]).mean()),
         "first_write_back_value_range": [float(np.maximum(0.0, raw[0]).min()), float(np.maximum(0.0, raw[0]).max())],
