@@ -43,6 +43,10 @@ Source in the paper: Table 11
   gives the backbone (D.3) and, for the added baselines, "15 epochs, effective batch size 32, training seed 0"
   (D.7). The release README says this trainer is a new-run implementation, not the archived sampler order
   or checkpoint bytes.
+- **Layouts** (found while building the explainer; `scripts/check_layouts.py`, `logs/explainer/check_layouts.log`):
+  the vendored MiniGrid reuses the seed of the first `reset` at every later reset (`fix_seed` in `minigrid_env.py`),
+  so each stream replays one layout in all its episodes, and the agent learns that layout in context. The 20 seeds
+  give 19 distinct SimpleCrossingS9N3 layouts (seeds 0 and 2 coincide) and 20 BlockedUnlockPickup layouts.
 - **Which checkpoint epoch Table 11 used is not stated** in the paper or the release. The release README's
   evaluation example uses the final `epoch_15.pt`; we fix epoch 15 in advance (Decision rule below).
 - **Value tokens in the training data** are the evaluated return of the source PPO checkpoint
@@ -174,6 +178,13 @@ Task for the Claude Code session: [`task.md`](task.md).
 - [ ] Optional (user's call): a second training seed per task. Not run (the user chose to stop at seed 0).
 - [x] Write-up (results, token-state checks, verdict).
 - [x] Space and Hub dataset (created and uploaded with the user's approval).
+- [ ] Award entry A, open checkpoints ([`award_task.md`](award_task.md)): model repo with the two epoch-15 checkpoints and a
+  model card generated from the result files (`hub/model_card.md`, `scripts/make_model_card.py`,
+  `scripts/stage_model_repo.sh`). The card's commands were run word for word in a fresh folder
+  (`scripts/test_model_card.py`, `results/model_card_test.json`, `logs/card_test/`).
+- [ ] Award entry B, explainer Space for a general audience: static page in `explainer/`, data built from the result files
+  and traces by `scripts/build_explainer.py` and re-derived by `scripts/check_explainer.py`; illustrative clips by
+  `scripts/render_episodes.py` (`logs/explainer/`).
 
 ## Deviations from the paper
 

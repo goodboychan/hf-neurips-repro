@@ -116,6 +116,8 @@ def facts():
         f[f"{k}_ckpt_sha"] = shas.pop()
         f[f"{k}_ckpt_sha8"] = f[f"{k}_ckpt_sha"][:8]
     f["drop_min"], f["drop_max"] = fmt(min(drops), 2), fmt(max(drops), 2)
+    paper_drops = [PAPER[env]["normal"][0] - PAPER[env][arm][0] for env in TASKS.values() for arm in ("zero", "frozen")]
+    f["paper_drop_min"], f["paper_drop_max"] = fmt(min(paper_drops), 2), fmt(max(paper_drops), 2)
     par = load_json("results/loader_parity.json")
     assert par["identical"] and par["per_batch_losses_bitwise_equal"], "loader parity"
     f["parity_batches"] = str(par["batches"][0])
@@ -139,16 +141,23 @@ MARK = re.compile(r"@@([a-z0-9_]+)@@")
 NUMBER = re.compile(r"(?<![\w.])(\d+\.\d+|\.\d+|\d{1,3}(?:,\d{3})+)(?!\w|\.\d)")
 
 
-def check_template(text, allow=()):
-    """Fail on any literal decimal number outside markers, except the allowed ones."""
-    bare = MARK.sub("", text)
+def visible_text(html):
+    """What a reader of an HTML page sees: text and alt / aria-label / title / content attributes."""
+    html = re.sub(r"<(style|script)\b.*?</\1>", " ", html, flags=re.S | re.I)
+    attrs = re.findall(r'\b(?:alt|aria-label|title|content)="([^"]*)"', html)
+    return re.sub(r"<[^>]+>", " ", html) + "\n" + "\n".join(attrs)
+
+
+def check_template(text, allow=(), html=False):
+    """Fail on any literal decimal number outside markers (for HTML: in the visible text), except the allowed ones."""
+    bare = MARK.sub("", visible_text(text) if html else text)
     bad = sorted({m.group(1) for m in NUMBER.finditer(bare)} - set(allow))
     if bad:
         raise ValueError(f"literal numbers in the template (use @@key@@ or allow them): {bad}")
 
 
-def render(text, f, allow=()):
-    check_template(text, allow)
+def render(text, f, allow=(), html=False):
+    check_template(text, allow, html)
     missing = sorted({k for k in MARK.findall(text) if k not in f})
     if missing:
         raise KeyError(f"unknown keys in template: {missing}")

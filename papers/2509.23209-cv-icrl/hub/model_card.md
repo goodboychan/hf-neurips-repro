@@ -73,7 +73,8 @@ m<sub>t</sub> = max(m<sub>t−1</sub>, v̂<sub>t</sub>) with m<sub>−1</sub> = 
 ## Results: Table 11 value-token interventions
 
 Release evaluator `eval_cv_minigrid.py`, @@n_streams@@ streams (environment seeds 0–19), @@n_steps@@ steps per stream with the context
-and the write-back state kept across episodes, `--torch-seed 0`. AER = mean return of the completed episodes of a
+and the write-back state kept across episodes, `--torch-seed 0`. The authors' MiniGrid keeps a stream's layout fixed across its
+episodes, so each stream is one maze that the policy learns in context. AER = mean return of the completed episodes of a
 stream, then mean ± population SD over the @@n_streams@@ streams. A MiniGrid episode that reaches the goal returns
 1 − 0.9 × (steps taken / step limit); a timeout returns 0.
 
