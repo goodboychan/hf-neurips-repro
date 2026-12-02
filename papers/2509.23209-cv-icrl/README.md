@@ -21,6 +21,21 @@ Source in the paper: Table 11
 - **Author code**: https://github.com/Bluixe/CV-ICRL (pinned at commit 8b3b44e85ef652678691dba3c4c0a5912b8f1207); https://huggingface.co/datasets/bluixe/CV-ICRL (pinned at commit fefa021a1692670c991f3d63b80412ef2057babc)
 - **Compute the authors report**: Table 13 original experiments one RTX 3090 24 GB. MiniGrid Stage 1 PPO 24 h per task type, Stage 2 ICRL 8 h per method/task type; six task types and four methods contribute 144 + 192 GPU-hours. Study total 512 GPU-hours excludes added baselines, supervision, deployment interventions and tuning. Some additions use RTX 4090.
 
+## Notes from reading the author code (pinned commit)
+
+- Training entry point: `train_cv_minigrid.py --method cv` (H 400, 4-layer/4-head/256-dim GPT-2 with a small
+  CNN image encoder, 15 epochs, batch 32, lr 1e-3, seed 0); evaluation and the Table 11 interventions:
+  `scripts/run_minigrid_feedback.sh CHECKPOINT ENV OUT` runs `eval_cv_minigrid.py` with `--condition
+  normal|zero|frozen`, 20 tasks (seeds 0-19), 8,000 steps, and writes per-task JSON plus a trace `.npz`.
+- The release has no checkpoints and no validation histories (the Hub dataset holds training histories only),
+  but `train_cv_minigrid.py` requires `--val-data`. A stand-in validation file is needed and goes under
+  *Deviations*; our policy is trained by us, not the authors' checkpoint that the claim card refers to.
+- Each MiniGrid training file is 170,000 x 400 steps (observations uint8, 11.15 GB). `MinigridDataset`
+  converts the whole array to float32 in memory: about 40 GB resident and about 60 GB at peak while loading,
+  per task. One epoch is 5,313 batches of 32.
+- The authors report 8 h of stage-2 training per task on one RTX 3090; the model is small, so memory and data
+  loading, not GPU size, decide where this runs.
+
 ## Plan
 
 - [ ] Download the released MiniGrid trajectories for SimpleCrossingS9N3 and BlockedUnlockPickup.
