@@ -14,7 +14,7 @@ verdict of **verified**, **falsified** or **inconclusive**, with numbers next to
 | [2605.25267](papers/2605.25267-q-barrier-safe-icrl/) | Latent Q-Barrier Shielding for Safe In-Context Reinforcement Learning | Claude Code | **inconclusive**, reduced scale, Modal entry ([Space](https://huggingface.co/spaces/chans/neurips26-repro-2605.25267)) |
 | [2509.23209](papers/2509.23209-cv-icrl/) | Context Value Informed In-Context Reinforcement Learning | Claude Code | planned |
 | [2603.20103](papers/2603.20103-fb-spectral-alignment/) | Spectral Alignment in Forward–Backward Representations via Temporal Abstraction | Claude Code | planned |
-| [2605.27946](papers/2605.27946-synthetic-gradients-bandit/) | Is Backpropagation Optimal? When Synthetic Gradients Improve Sample Efficiency | ML Intern | **falsified** ([Space](https://huggingface.co/spaces/chans/neurips26-repro-2605.27946)) |
+| [2605.27946](papers/2605.27946-synthetic-gradients-bandit/) | Is Backpropagation Optimal? When Synthetic Gradients Improve Sample Efficiency | ML Intern, then Claude Code | **falsified**, 40 seeds on Modal, Modal entry ([Space](https://huggingface.co/spaces/chans/neurips26-repro-2605.27946)) |
 | [2508.18741](papers/2508.18741-soft-brm-statistical-complexity/) | Statistical Complexity of Soft Bellman Residual Minimization | ML Intern | **verified**, reserve ([Space](https://huggingface.co/spaces/chans/neurips26-repro-2508.18741)) |
 | [2505.23686](papers/2505.23686-rotate/) | ROTATE: Regret-driven Open-ended Training for Ad Hoc Teamwork | Claude Code | dropped (5-paper limit) |
 
@@ -25,8 +25,9 @@ session, and that session's trace is published with the paper.
 
 - ML Intern: 2605.05755 done (verified); 2605.27946 done (falsified: reward part; the
   gradient-MSE part replicates). Task texts are in each paper's `ml_intern_task.md`.
-- 2605.27946 second follow-up (Claude Code, Modal): rerun the Table 4 sweep on Modal and extend the reward
-  comparison to 40 seeds; task in `papers/2605.27946-synthetic-gradients-bandit/modal_task.md`.
+- 2605.27946 second follow-up (Claude Code, Modal) done: the Table 4 sweep on Modal is byte-identical to the HF
+  run, and over 40 seeds a test fixed in advance excludes the paper's reward gap (falsified, stronger than before);
+  $5.34 of Modal (budget $20). Space and dataset updates still to upload; agent trace still to do.
 - Reserve: 2508.18741 done (verified, ML Intern, CPU only); submitted only if one of the five
   planned papers is dropped (the hackathon allows 5 papers per person).
 - Claude Code: 2605.25267 (Q-Barrier) done (inconclusive: 130 of 3,000 epochs, one seed; $65.93 of

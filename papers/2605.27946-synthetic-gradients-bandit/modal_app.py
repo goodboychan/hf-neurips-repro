@@ -146,9 +146,8 @@ def _machine_info():
     for line in pathlib.Path("/proc/cpuinfo").read_text().splitlines():
         key, _, val = line.partition(":")
         fields.setdefault(key.strip(), val.strip())
-    cpu = fields.get("model name") or (
-        f"{fields.get('vendor_id', '?')} family {fields.get('cpu family', '?')} "
-        f"model {fields.get('model', '?')}")
+    cpu = (f"{fields.get('model name', '?')} ({fields.get('vendor_id', '?')} family "
+           f"{fields.get('cpu family', '?')} model {fields.get('model', '?')})")
     cpu += " avx512" if "avx512f" in fields.get("flags", "").split() else ""
     gpu = subprocess.run(["nvidia-smi", "--query-gpu=name,driver_version", "--format=csv,noheader"],
                          capture_output=True, text=True).stdout.strip() if _has_nvidia_smi() else ""
@@ -285,6 +284,9 @@ def aggregate_remote(table4_sweep: str, seeds_sweeps: list, hf_sweep: str) -> di
         run([sys.executable, f"{SCRIPTS}/analysis_seeds.py", "--out", str(out / "analysis"),
              *[f"{RUNS}/{s}" for s in seeds_sweeps]], out, f"analysis_seeds.py {name}")
         collect(out, name)
+    freeze = subprocess.run([sys.executable, "-m", "pip", "freeze"], capture_output=True, text=True)
+    files["environment_modal.txt"] = (json.dumps(_machine_info(), indent=2) + "\n\n"
+                                      + freeze.stdout).encode()
     files["aggregate.log"] = "\n".join(logs).encode()
     return files
 

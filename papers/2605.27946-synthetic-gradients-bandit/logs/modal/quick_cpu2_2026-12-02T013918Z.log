@@ -1,0 +1,23 @@
+[2026-12-02T01:39:23Z] quick: sweep=quick_cpu2 hw=cpu2 {"gpu": null, "cpu": 1.0, "memory": 4096, "threads": 2} runs=20 skip_done=True
+[2026-12-02T01:41:37Z]   1/20 backprop   seed=0  sg_lr=none  ok       wall=130.2s unknown (AuthenticAMD family 25 model 1)
+[2026-12-02T01:41:51Z]   2/20 backprop   seed=9  sg_lr=none  ok       wall=140.0s unknown (AuthenticAMD family 25 model 1)
+[2026-12-02T01:41:54Z]   3/20 backprop   seed=4  sg_lr=none  ok       wall=145.6s unknown (AuthenticAMD family 25 model 1)
+[2026-12-02T01:41:54Z]   4/20 backprop   seed=2  sg_lr=none  ok       wall=146.2s unknown (AuthenticAMD family 25 model 1)
+[2026-12-02T01:42:03Z]   5/20 backprop   seed=6  sg_lr=none  ok       wall=153.2s unknown (AuthenticAMD family 25 model 1)
+[2026-12-02T01:42:05Z]   6/20 backprop   seed=8  sg_lr=none  ok       wall=151.9s unknown (GenuineIntel family 6 model 85) avx512
+[2026-12-02T01:42:13Z]   7/20 backprop   seed=3  sg_lr=none  ok       wall=160.5s unknown (GenuineIntel family 6 model 85) avx512
+[2026-12-02T01:42:15Z]   8/20 backprop   seed=1  sg_lr=none  ok       wall=166.2s unknown (AuthenticAMD family 25 model 1)
+[2026-12-02T01:42:24Z]   9/20 backprop   seed=5  sg_lr=none  ok       wall=171.5s unknown (AuthenticAMD family 25 model 1)
+[2026-12-02T01:42:24Z]  10/20 backprop   seed=7  sg_lr=none  ok       wall=173.0s unknown (AuthenticAMD family 25 model 1)
+[2026-12-02T01:45:39Z]  11/20 sg_same    seed=3  sg_lr=3e-5  ok       wall=368.6s unknown (GenuineIntel family 6 model 143) avx512
+[2026-12-02T01:45:47Z]  12/20 sg_same    seed=1  sg_lr=3e-5  ok       wall=377.8s unknown (AuthenticAMD family 25 model 1)
+[2026-12-02T01:45:51Z]  13/20 sg_same    seed=2  sg_lr=3e-5  ok       wall=382.1s unknown (GenuineIntel family 6 model 143) avx512
+[2026-12-02T01:46:11Z]  14/20 sg_same    seed=6  sg_lr=3e-5  ok       wall=400.1s unknown (AuthenticAMD family 25 model 1)
+[2026-12-02T01:46:15Z]  15/20 sg_same    seed=0  sg_lr=3e-5  ok       wall=407.0s unknown (AuthenticAMD family 25 model 1)
+[2026-12-02T01:46:46Z]  16/20 sg_same    seed=5  sg_lr=3e-5  ok       wall=436.0s unknown (AuthenticAMD family 25 model 1)
+[2026-12-02T01:46:49Z]  17/20 sg_same    seed=4  sg_lr=3e-5  ok       wall=439.3s unknown (AuthenticAMD family 25 model 1)
+[2026-12-02T01:46:51Z]  18/20 sg_same    seed=7  sg_lr=3e-5  ok       wall=438.9s unknown (AuthenticAMD family 25 model 1)
+[2026-12-02T01:47:13Z]  19/20 sg_same    seed=8  sg_lr=3e-5  ok       wall=460.4s unknown (AuthenticAMD family 25 model 1)
+[2026-12-02T01:47:28Z]  20/20 sg_same    seed=9  sg_lr=3e-5  ok       wall=476.0s unknown (AuthenticAMD family 25 model 1)
+[2026-12-02T01:47:28Z] quick finished in 486s: {'ok': 20}; missing=0 raised=0
+run wall time: min 130.2s median 368.6s max 476.0s; estimated cost of these runs at list price $0.13 (container start-up not included; see `modal billing report`)

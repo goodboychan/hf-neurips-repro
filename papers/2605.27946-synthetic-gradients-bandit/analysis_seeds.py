@@ -304,11 +304,18 @@ def quick(df, lr, out):
           f"{', '.join(map(str, rw[('backprop', 'none')].index))}", "", gap_md(t), "",
           "Claim's falsification rule (sgprop higher than backprop by more than the combined SEMs "
           "at steps 400-1000):"]
+    higher, outside = [], []
     for r in t[t["step"].isin(TEST_STEPS)].itertuples():
         comb = r.backprop_sem + r.sg_same_sem
+        higher.append(r.gap > comb)
+        outside.append(r.t_hi < r.paper_gap)
         md.append(f"- step {r.step}: gap {r.gap:+.3f}, combined SEM {comb:.3f} -> "
                   f"{'higher' if r.gap > comb else 'NOT higher'} (paper: {r.paper_gap:+.3f}, combined SEM "
                   f"{PAPER_R['sgprop'][r.step][1] + PAPER_R['backprop'][r.step][1]:.3f})")
+    md += ["", f"**Claim's rule (higher at every step 400-1000): "
+               f"{'holds' if all(higher) else 'does not hold'}** "
+               f"(higher at {sum(higher)} of {len(higher)} steps). The paper's gap is above the upper "
+               f"95% bound at {sum(outside)} of {len(outside)} steps."]
     (out / "quick_report.md").write_text("\n".join(md) + "\n")
     print("\n".join(md))
 
