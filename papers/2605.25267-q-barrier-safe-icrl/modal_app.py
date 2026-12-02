@@ -1,9 +1,11 @@
 """Modal app for the SafeDarkRoom experiments of arXiv 2605.25267 (Q-Barrier).
 
-The image mirrors env/setup.sh on x86: Python 3.10, torch 2.10.0 (CUDA 12.8 wheel),
-env/requirements.txt, and the author repo at the pinned commit with its AMAGO copy installed
+The image mirrors env/setup.sh on x86 (torch 2.10.0 CUDA 12.8 wheel, env/requirements.txt) and the
+author repo at the pinned commit with its AMAGO copy installed
 editable. Author scripts run unmodified through scripts/train_darkroom.py, which applies
 scripts/amago_compat.py (float32 KV cache when flash_attn is not installed; see README).
+Python 3.11: Modal clients from 1.7.0 refuse Python 3.10 images. The authors' environment and our
+training run used 3.10; the 3.11 image gives the same evaluation numbers (README, Deviations).
 
 Probe M1 (timing on a data-center GPU; author config otherwise):
     modal run modal_app.py::m1 --gpu H100
@@ -41,7 +43,7 @@ AUTHOR = "/opt/q-barrier"
 SCRIPTS = "/opt/paper/scripts"
 
 image = (
-    modal.Image.debian_slim(python_version="3.10")
+    modal.Image.debian_slim(python_version="3.11")
     .apt_install("git", "libglib2.0-0")
     .uv_pip_install("torch==2.10.0", index_url="https://download.pytorch.org/whl/cu128")
     .uv_pip_install(requirements=[str(PAPER / "env" / "requirements.txt")])
@@ -445,6 +447,7 @@ def evaluate(ckpt: str, shield: str, run_name: str, steps: int = 150000, goals: 
     them together with a summary (x10, per task and pooled over contexts).
     """
     import shutil
+    import subprocess
     import sys
     import threading
     import time
@@ -475,8 +478,9 @@ def evaluate(ckpt: str, shield: str, run_name: str, steps: int = 150000, goals: 
     stop.set()
     sampler.join(timeout=15)
 
+    freeze = subprocess.run([sys.executable, "-m", "pip", "freeze"], capture_output=True, text=True).stdout
     result = {"run_name": run_name, "ckpt": ckpt, "shield": shield, "steps": steps, "goals": goals,
-              "rc": rc, "wall_s": wall, "info": info,
+              "rc": rc, "wall_s": wall, "info": info, "freeze": freeze,
               "log": log_path.read_text(errors="replace"),
               "mem_csv": "t_s,gpu_mem_mib,gpu_util_pct,host_mem_gib\n" + "\n".join(rows) + "\n"}
     dest = pathlib.Path(RUNS) / "eval" / run_name
@@ -506,6 +510,8 @@ def _save_eval(r, out, gpu):
     name = r["run_name"]
     (out / f"{name}.log").write_text(r["log"])
     (out / f"{name}.mem.csv").write_text(r["mem_csv"])
+    if r.get("freeze"):
+        (out / f"{name}.freeze.txt").write_text(r["freeze"])
     keep = {k: r.get(k) for k in ("run_name", "ckpt", "shield", "steps", "goals", "rc", "wall_s",
                                   "info", "summary")}
     keep["gpu_requested"] = gpu

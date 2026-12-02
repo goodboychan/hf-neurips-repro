@@ -1,0 +1,60 @@
+### start 2026-12-02T02:59:03Z /opt/paper/scripts/eval_darkroom.py --config-path pretrained --config-name darkroom use_shield=true load_checkpoint_path=/opt/q-barrier/pretrained/darkroom.pt ckpt_base_dir=/tmp/eval run_name=quick_released_shield-on_3000steps num_test_goals=100 val_timesteps_per_epoch=3000 seed=42 metrics_file_name=metrics.npz
+/opt/q-barrier/amago/amago/utils.py:30: AmagoWarning: Missing FlashAttention (2.0) Install
+  warnings.warn(colored(f"{msg}", "green"), category=category)
+safety_gymnasium not found. Skipping registration of safety-gymnasium environments.
+[amago_compat] flash_attn missing -> float32 KV cache
+[2026-12-02 02:59:11,357][accelerate.utils.other][WARNING] - Detected kernel version 4.19.0, which is below the recommended minimum of 5.5.0; this can cause the process to hang. It is recommended to upgrade the kernel to the minimum version or higher.
+[2026-12-02 02:59:11,357][py.warnings][WARNING] - /opt/q-barrier/amago/amago/utils.py:30: AmagoWarning: `Experiment.parallel_actors` is 100 but `make_train_env` is a list of length 1
+  warnings.warn(colored(f"{msg}", "green"), category=category)
+
+
+
+ 		 AMAGO v3.1
+            	 -------------------------
+            	 Agent: ShieldedAMAGOAgent
+            		 Max Sequence Length: 1500
+            		 TstepEncoder Type: FFTstepEncoder
+            		 TrajEncoder Type: TformerTrajEncoder
+            		 Total Parameters: 6,974,790
+            		 Offline Loss Weight: 0.1
+            		 Online Loss Weight: 1.0
+            		 Mixed Precision: NO
+            		 Checkpoint Path: /tmp/eval/quick_released_shield-on_3000steps/ckpts
+            	 Environment:
+            		 DummyAsyncVectorEnv(Gym Env)
+            		 Exploration Type: None
+            	 Dataset: DiskTrajDataset
+			        FIFO Buffer Path: /tmp/eval/quick_released_shield-on_3000steps/buffer/fifo
+			        Protected Buffer Path: /tmp/eval/quick_released_shield-on_3000steps/buffer/protected
+			        FIFO Buffer Max Size: 1000
+			        FIFO Buffer Initial Size: 0
+			        Protected Buffer Initial Size: 0
+			        Trajectory File Max Sequence Length: 1500
+			        Trajectory Padded Sampling: none
+			        
+            	 Accelerate Processes: 1 
+
+
+
+Env Interaction:   0%|[33m          [0m| 0/3000 [00:00<?, ?it/s]W1202 02:59:17.244000 10 site-packages/torch/_inductor/utils.py:1679] [1/0_1] Not enough SMs to use max_autotune_gemm mode
+W1202 02:59:17.662000 10 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0] Graph break from `Tensor.item()`, consider setting:
+W1202 02:59:17.662000 10 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0]     torch._dynamo.config.capture_scalar_outputs = True
+W1202 02:59:17.662000 10 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0] or:
+W1202 02:59:17.662000 10 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0]     env TORCHDYNAMO_CAPTURE_SCALAR_OUTPUTS=1
+W1202 02:59:17.662000 10 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0] to include these operations in the captured graph.
+W1202 02:59:17.662000 10 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0] 
+W1202 02:59:17.662000 10 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0] Graph break: from user code at:
+W1202 02:59:17.662000 10 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0]   File "/opt/q-barrier/amago/amago/nets/transformer.py", line 123, in _inference_with_cache
+W1202 02:59:17.662000 10 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0]     k_cache = torch.nan_to_num(key_cache[:, :max_len])
+W1202 02:59:17.662000 10 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0] 
+W1202 02:59:17.662000 10 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0] 
+
+Env Interaction:  50%|[33m█████     [0m| 1514/3000 [01:00<00:58, 25.23it/s]
+Env Interaction:  50%|[33m█████     [0m| 1514/3000 [01:12<00:58, 25.23it/s]
+                                                                    
+Average Return : 4.445250498018322
+Env FPS : 2693.50
+Evaluation completed successfully!
+Saved 579 contexts with goals to /tmp/eval/quick_released_shield-on_3000steps/metrics.npz
+
+### exit 0 2026-12-02T03:01:06Z wall 123s

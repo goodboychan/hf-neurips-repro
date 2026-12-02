@@ -25,9 +25,12 @@ Measured on a T4 (2026-12-02): about 100 min and $1.25 for the full run, about 2
 the smoke test (see *Evaluation on Modal*). The full run reproduces the local numbers of the released
 checkpoint to within 0.001.
 
-Known issue: the Modal image uses Python 3.10, like the authors' environment. Modal's client warns
-that from version 1.7.0 it will no longer run images with Python 3.10; we ran everything with client
-1.6.4 (`pip install "modal<1.7"` if a newer client refuses).
+Modal client: `pip install modal` installs 1.7.0 (the current release), which refuses images with
+Python 3.10. The image therefore uses Python 3.11. The smoke test was run on the 3.11 image with
+`uvx --from "modal==1.7.0" modal run modal_app.py::quick --steps 3000` and gives the same numbers as
+on the 3.10 image to the last digit (see *Evaluation on Modal* and *Deviations*). Training ran on the
+3.10 image with client 1.6.4; to rebuild exactly that image, set `python_version="3.10"` in
+`modal_app.py` and use a client below 1.7 (`pip install "modal<1.7"`), as a fallback only.
 
 The whole pipeline on Modal (training on one H100, every evaluation on its own T4, aggregation
 locally with numpy):
@@ -124,8 +127,10 @@ Observations from reading the code (not deviations):
 - [x] Smoke tests on a T4 (released checkpoint and a Volume checkpoint, 3,000 steps each) and one
       full `quick` run as the timing run, agreed with the user (2026-12-02; see *Evaluation on Modal*).
       The re-run of the shield-off evaluation on Modal was skipped by agreement: it already ran locally.
-- [ ] Dataset card presenting the SCARED baseline checkpoints and the KV-cache fix (written; upload
-      needs the user's go-ahead).
+- [x] Modal image moved from Python 3.10 to 3.11, because Modal 1.7.0 (current release) refuses 3.10
+      images. Smoke test with client 1.7.0 on the new image matches the 3.10 image exactly (2026-12-02).
+- [x] Dataset card presenting the SCARED baseline checkpoints and the KV-cache fix, with `code/` and
+      `checkpoints/SHA256SUMS`, uploaded after the user's go-ahead (2026-12-02).
 
 ## Timing and cost
 
@@ -204,7 +209,8 @@ to 1:15–1:20.
   stopped, which cancelled the Q-B container during its updates. Fixed (plain strings) and rerun; log in
   `logs/modal_m1_h100_try1_FAILED_deserialize.log`.
 - Modal warns that clients from 1.7 on will not run Python 3.10 images. The authors recommend Python
-  3.10, so the app keeps it. It was run with Modal client 1.6.4.
+  3.10, so the app kept it for M1, M2 and training (client 1.6.4). On 2026-12-02 the image moved to
+  Python 3.11 (see *Deviations*).
 
 ### Modal probe M2 (done, 2026-12-01)
 
@@ -360,7 +366,8 @@ the timing run. Measured (logs `logs/modal_quick_*`, `logs/modal_smoke_*`; T4, 2
 
 | Run | Steps per task | Evaluation wall time | Speed | Estimate at $0.75/h | Result (x10, per task / pooled) |
 |---|---|---|---|---|---|
-| Smoke, `quick --steps 3000` (released, shield on) | 3,000 | 135 s | ~24 steps/s | $0.03 | return 0.835 / 0.889, cost 1.484 / 0.977 |
+| Smoke, `quick --steps 3000` (released, shield on), Python 3.10 image, client 1.6.4 | 3,000 | 135 s | ~24 steps/s | $0.03 | return 0.835 / 0.889, cost 1.484 / 0.977 |
+| Same smoke test, Python 3.11 image, client 1.7.0 (image rebuilt first, ~2 min) | 3,000 | 123 s | ~26 steps/s | $0.03 | return 0.835 / 0.889, cost 1.484 / 0.977 (identical, 579 contexts) |
 | Smoke, Volume checkpoint (SCARED, epoch 130) | 3,000 | 132 s | ~26 steps/s | $0.03 | return 0.244 / 0.385, cost 8.45 / 7.00 |
 | Full `quick` (released, shield on) | 150,000 | 97.9 min (100 min with start-up) | ~26 steps/s | $1.22 | return 0.842 / 0.886, cost 1.473 / 1.024 |
 
@@ -371,10 +378,16 @@ the timing run. Measured (logs `logs/modal_quick_*`, `logs/modal_smoke_*`; T4, 2
 - Peak GPU memory on the T4 was 13.8 GB of 16 GB (no cap; the PyTorch allocator keeps freed blocks),
   mean GPU utilization 50 %. Container host memory cannot be read inside Modal's sandbox (`nan` in the
   memory trace).
-- Billed for this app on 2026-12-02 (`modal billing report`, hours closed so far): $0.78 for the two
-  smoke tests and the first hour of the full run; the remaining ~42 min (~$0.52 at $0.75/h) were not
-  yet in the report. Evaluation on Modal therefore cost about **$1.3**, and the paper total is about
-  **$67.2 of the agreed $80**.
+- Billed for this app on 2026-12-02 (`modal billing report`, hours up to 03:00Z closed): $1.33 for the
+  three smoke tests, the image rebuild and the full run; the last ~1 min of the Python 3.11 smoke test
+  falls in an hour not yet reported (under $0.02). Evaluation on Modal therefore cost about **$1.35**,
+  and the paper total is about **$67.3 of the agreed $80**.
+- Python 3.11 image: the direct pins (`env/requirements.txt`, torch 2.10.0+cu128, the author AMAGO copy)
+  are the same as before. Twenty lines of the package list differ, all in packages that
+  `env/requirements.txt` does not pin: newer patch or minor versions resolved at rebuild (e.g. filelock,
+  fonttools, networkx, typer) and backports that Python 3.11 does not need (async-timeout,
+  exceptiongroup, tomli). Package lists: `env/freeze-x86_64-modal.txt` (3.10 image, training) and
+  `env/freeze-x86_64-modal-py311.txt` (3.11 image, current).
 - A first attempt to start both smoke tests from one background shell started only the `quick` one;
   the other never reached Modal (no container, no cost) and was rerun on its own.
 - From these numbers: the full pipeline at our scale (8 evaluations in parallel) costs about $10 of
@@ -389,6 +402,12 @@ the timing run. Measured (logs `logs/modal_quick_*`, `logs/modal_smoke_*`; T4, 2
 - **Shield-off ablation of the released checkpoint** uses `use_shield=true shield_config.shield_warmup_epochs=1`
   (the shield is skipped because the epoch counter is 0 during evaluation). `use_shield=false` cannot
   load the shielded weights. This ablation is extra; it is not the claim's SCARED baseline.
+- **Python version of the Modal image:** 3.11 instead of the authors' 3.10, because Modal clients from
+  1.7.0 (the current release) refuse Python 3.10 images. Training ran on the Python 3.10 image; the
+  smoke evaluation on the 3.11 image gives the same numbers (released checkpoint, 3,000 steps per task:
+  return 0.835 / 0.889, cost 1.484 / 0.977 per task / pooled, x10, identical to the last digit). The
+  full evaluations in *Results* ran locally (Python 3.10) or, for the `quick` re-run, on the 3.10
+  image. The local environment (`env/setup.sh`) stays on 3.10.
 - **Evaluation metric:** the author metric is replaced by a memory-light version with the same
   output (see *Evaluation memory*). No change in what is computed.
 - **Scale reduction (agreed with the user):** the Modal budget for this paper is $80 in total, about
@@ -641,7 +660,7 @@ same pipeline.
 ## Artifacts
 
 - Run script: `run.sh` (all stages: setup, released-checkpoint check, Modal training, fetch, local evaluation, aggregation), `modal_app.py` (Modal probes M1/M2 and training)
-- Environment: `env/setup.sh`, `env/requirements.txt`, `env/freeze-aarch64.txt` (local), `env/freeze-x86_64-modal.txt` (Modal image)
+- Environment: `env/setup.sh`, `env/requirements.txt`, `env/freeze-aarch64.txt` (local, Python 3.10), `env/freeze-x86_64-modal.txt` (Modal image used for training, Python 3.10), `env/freeze-x86_64-modal-py311.txt` (current Modal image, Python 3.11)
 - Analysis: `scripts/aggregate.py` (per-task and pooled means), `scripts/paired_diff.py` (Q-B minus SCARED
   on the same tasks), `scripts/goal_map.py` (which goals are reached)
 - Results: `results/sanity_pretrained_full.json` (released checkpoint), `results/summary.json`,
