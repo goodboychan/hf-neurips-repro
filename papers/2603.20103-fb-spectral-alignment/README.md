@@ -23,6 +23,8 @@ Source in the paper: Figure 4 (a, b, c), page 8
 
 ## Plan
 
+Task for the Claude Code session: [`task.md`](task.md).
+
 - [ ] Clone the author repo at the pinned commit; continuous Four-Rooms, state observations.
 - [ ] Core comparison: k = 1 vs k = 10 at gamma = 0.95, d = 100, 5 seeds each.
 - [ ] Stronger k = 1 baselines: d in {25, 400} and gamma in {0.9, 0.99, 0.999}, 5 seeds each.
