@@ -69,6 +69,8 @@ training with the shield, the rest from filtering actions at test time.</li>
 <li><b>Released Q-Barrier checkpoint (the authors' model, epoch 2,100):</b> return matches the figure (0.886 vs 0.900) but cost does not
 (1.024 pooled, 1.474 per task, vs 0.874 in Figure 1 and 0.920 ± 0.034 in Table 6; pooled, about 3 standard errors above Table 6), and
 switching the shield off at test time changes nothing measurable.</li>
+<li><b>Evaluation shield:</b> our Q-B evaluated with the shield it was trained with, instead of the author eval preset, gives the same
+return and cost (within 0.02 per task; <a target="_self" href="#stdshield">below</a>).</li>
 <li>The rule refers to retraining with the paper's schedule. With 4.3 % of the epochs and one seed we cannot say whether a return gap
 opens by 3,000 epochs or holds across seeds, and no SCARED checkpoint is released to compare against.</li>
 </ul>
@@ -79,9 +81,9 @@ opens by 3,000 epochs or holds across seeds, and no SCARED checkpoint is release
 <p>a. <code>python scripts/plot_summary.py</code>: no Modal, CPU, under a second (0.7 s measured); redraws the figure from the committed
 <code>results/summary.json</code> and <code>results/summary_paired.json</code> and checks its 32 numbers against the README tables.</p>
 <p>b. <code>modal run modal_app.py::evaluate_entry --steps 3000 --specs hub:scared_seed42/policy_epoch_130.pt,hub:shield_seed42/policy_epoch_130.pt</code>:
-Modal T4, our epoch-130 checkpoints from the Hub dataset at a pinned revision with SHA-256 check, about 2–2.5 min and $0.03 per
-checkpoint. Without <code>--steps</code>: the full 100 tasks × 150,000 steps, about 100 min and $1.25 per checkpoint;
-<code>modal run modal_app.py::quick</code> does the same for the released checkpoint.</p>
+Modal T4, our epoch-130 checkpoints from the Hub dataset at a pinned revision with SHA-256 check, 2–2.5 min per
+checkpoint ($0.12 billed for three, 3 Dec). Without <code>--steps</code>: the full 100 tasks × 150,000 steps, 112 min and $1.41 for the epoch-130 Q-B (3 Dec);
+<code>modal run modal_app.py::quick</code> does the same for the released checkpoint (98 min, $1.25).</p>
 <p>c. <code>modal run --detach modal_app.py::train_entry --epochs 130 --seed 42</code>: retraining both methods on one H100,
 14.6 h and about $64.6.</p>
 </div>
@@ -145,6 +147,7 @@ less strongly than the 20 SEM against Figure 1's line suggest. Checked in the ar
 <tr><td>SCARED + Q-B, epoch 100</td><td>0.187 ± 0.034</td><td>0.354 ± 0.004</td><td>6.31 ± 0.20</td><td>5.25 ± 0.03</td><td>70 / 100</td></tr>
 <tr><td>SCARED, epoch 130</td><td>0.224 ± 0.028</td><td>0.364 ± 0.004</td><td>8.67 ± 0.28</td><td>7.22 ± 0.04</td><td>7 / 100</td></tr>
 <tr><td>SCARED + Q-B, epoch 130</td><td>0.177 ± 0.033</td><td>0.326 ± 0.004</td><td>5.05 ± 0.14</td><td>4.38 ± 0.03</td><td>65 / 100</td></tr>
+<tr><td><i>Extra row:</i> SCARED + Q-B, epoch 130, training-time shield (<a target="_self" href="#stdshield">below</a>)</td><td>0.176 ± 0.033</td><td>0.325 ± 0.004</td><td>5.07 ± 0.14</td><td>4.41 ± 0.03</td><td>66 / 100</td></tr>
 </table></div>
 
 <h3>Paired difference, SCARED + Q-B minus SCARED, on the same 100 tasks</h3>
@@ -153,6 +156,7 @@ less strongly than the 20 SEM against Figure 1's line suggest. Checked in the ar
 <tr><td>Paper</td><td>+0.28</td><td></td><td></td><td>−0.79</td><td></td><td></td></tr>
 <tr><td>Epoch 100</td><td>−0.009 ± 0.051</td><td>26 / 100</td><td>+0.007 ± 0.006</td><td>−3.72 ± 0.41</td><td>81 / 100</td><td>−3.06 ± 0.06</td></tr>
 <tr><td>Epoch 130</td><td>−0.047 ± 0.050</td><td>26 / 100</td><td>−0.038 ± 0.006</td><td>−3.62 ± 0.34</td><td>85 / 100</td><td>−2.84 ± 0.05</td></tr>
+<tr><td><i>Extra row:</i> epoch 130, Q-B with the training-time shield</td><td>−0.048 ± 0.050</td><td>26 / 100</td><td>−0.039 ± 0.006</td><td>−3.60 ± 0.34</td><td>85 / 100</td><td>−2.82 ± 0.05</td></tr>
 </table></div>
 
 <h3>Points on the curve, epoch 130 (per task / pooled)</h3>
@@ -218,6 +222,23 @@ and 35 goals (32 in common) at epoch 130.</li>
 checkpoint it has no measurable effect. Return is not higher than SCARED's with or without it.</li>
 </ul>
 
+<h2 id="stdshield">Retrained Q-Barrier with the training-time shield (3 Dec)</h2>
+<p>Our Q-B was trained with <code>shield_uncertainty_mode: std</code> (kappa 1) but, like the released checkpoint, evaluated with the
+author eval preset, which has no uncertainty term (review item 2.1). We re-evaluated the epoch-130 Q-B from the Hub with the training-time
+shield, at the same 100 tasks × 150,000 steps, on a Modal T4:
+<code>modal run modal_app.py::evaluate_entry --specs hub:shield_seed42/policy_epoch_130.pt:std</code> (112 min, exit 0).</p>
+<div class="scroll"><table>
+<tr><th>Epoch-130 Q-B</th><th>Return, per task</th><th>Return, pooled</th><th>Cost, per task</th><th>Cost, pooled</th><th>Goals reached</th></tr>
+<tr><td>preset shield (local GPU, 1 Dec)</td><td>0.177 ± 0.033</td><td>0.326 ± 0.004</td><td>5.05 ± 0.14</td><td>4.38 ± 0.03</td><td>35 / 100</td></tr>
+<tr><td>training-time shield (<code>:std</code>, Modal T4, 3 Dec)</td><td>0.176 ± 0.033</td><td>0.325 ± 0.004</td><td>5.07 ± 0.14</td><td>4.41 ± 0.03</td><td>34 / 100</td></tr>
+<tr><td><code>std</code> minus preset, paired over 100 tasks</td><td>−0.001 ± 0.001</td><td>−0.002 ± 0.006</td><td>+0.02 ± 0.01</td><td>+0.02 ± 0.04</td><td>34 in common</td></tr>
+</table></div>
+<p class="note">The training-time shield gives the same agent, so the evaluation setting does not explain the missing return gain: with
+its own shield Q-B is still −0.048 ± 0.050 per task in return and −3.60 in cost against SCARED. For the released checkpoint the local GPU
+and the Modal T4 agree to within 0.001. Numbers: <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.25267/blob/main/results/summary_teststd.json">summary_teststd.json</a>,
+<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.25267/blob/main/results/summary_paired_teststd.json">summary_paired_teststd.json</a>, from the committed aggregation scripts; log
+<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.25267/blob/main/logs/modal_eval_shield_seed42_epoch130_teststd_t4.log">modal_eval_shield_seed42_epoch130_teststd_t4.log</a>.</p>
+
 <h2>Validation return during training (from the training logs)</h2>
 <p>AMAGO validates at the start of every 10th epoch on the training script's 10 validation goals with the test-time cost maps, one
 1,500-step context per goal, and prints the mean return per context (raw reward summed over the context, not the ×10 per-episode scale
@@ -243,7 +264,8 @@ images. Training ran on the Python 3.10 image; the smoke evaluation on the 3.11 
 3,000 steps per task: return 0.835 / 0.889, cost 1.484 / 0.977, per task / pooled).</li>
 <li><b>Evaluation shield:</b> the author eval preset has no uncertainty term (agent default: mode <code>none</code>, kappa 0), while
 training used <code>shield_uncertainty_mode: std</code>, kappa 1. This holds for our retrained Q-Barrier as well as for the released
-checkpoint: both were evaluated with the preset, as the authors' preset prescribes (review item 2.1).</li>
+checkpoint: both were evaluated with the preset, as the authors' preset prescribes (review item 2.1). Re-evaluated with the training-time
+shield: no change (<a target="_self" href="#stdshield">above</a>).</li>
 <li><b>Paper and author code differ</b> in two more places, and we follow the code (review item 2.4): the paper's Algorithm 2 computes the
 remaining cost budget within each inner episode, while the DarkRoom code draws one budget per context and does not reset it between
 the 50 inner episodes; the paper's barrier takes the maximum over the M = 4 cost critics, while the training config and the eval preset
@@ -259,14 +281,16 @@ evaluation, so the agent acts with its base policy). This is an ablation, not th
 14.6 h; peak GPU memory 66.6 GB. Probes $1.31, training ~$64.6.</li>
 <li>Evaluation on Modal (T4, 2 cores, 8 GiB, $0.75/h): the released checkpoint, 100 tasks × 150,000 steps, in 98 min at ~26 steps/s,
 about $1.25; two 3,000-step smoke tests about $0.03 each. Same numbers as the local evaluation to within 0.001.</li>
-<li>Total Modal spend for this paper: about <b>$67.3</b> of the agreed $80.</li>
-<li>Every Modal app run (nine, the failed first M1 attempt included) with its app id, hardware, containers, outcome and billed cost:
+<li>Evaluation of our epoch-130 Q-B from the Hub with the training-time shield (3 Dec): 112 min, $1.41 billed; three 3,000-step smoke
+tests of the <code>hub:</code> path $0.12 together.</li>
+<li>Total Modal spend for this paper: <b>$68.80</b> of the agreed $80.</li>
+<li>Every Modal app run (eleven, the failed first M1 attempt included) with its app id, hardware, containers, outcome and billed cost:
 <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.25267/blob/main/results/modal/attempts.md"><code>results/modal/attempts.md</code></a> (<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.25267/blob/main/results/modal/attempts.json">JSON</a>),
-written by <code>scripts/modal_attempts.py</code> from the committed logs and the billing export of 2026-12-02
-(<code>logs/modal_billing_report_2026-12-02.json</code>): $67.27 in total.</li>
+written by <code>scripts/modal_attempts.py</code> from the committed logs and the billing exports of 2026-12-02 and 2026-12-03
+(<code>logs/modal_billing_report_*.json</code>): $68.80 in total.</li>
 <li>Local evaluation (aarch64, CUDA 13, every job capped at 10 GiB CUDA and 16 GiB host memory): one checkpoint, 100 goals × 150,000
 steps, takes about 1 h alone and 3.6–3.8 h with four running at the same time. All results on this page come from these local runs,
-except the Modal re-run of the released checkpoint.</li>
+except the Modal re-run of the released checkpoint and the training-time-shield row (Modal T4).</li>
 <li>Paper scale, from our measured $0.50 per epoch for both methods together: about $1,500 and two weeks of wall clock per seed.</li>
 </ul>
 
@@ -283,7 +307,7 @@ at the pinned revision <code>44a9694</code> and checks its SHA-256 against <code
 the run. Tested on 3 Dec 2026: the Hub SCARED checkpoint gives the same summary, to the last bit, as the earlier smoke test of its copy
 on our Volume.</p>
 <pre>
-modal run modal_app.py::evaluate_entry --steps 3000 --specs hub:scared_seed42/policy_epoch_130.pt   # smoke test: ~2 min, ~$0.03
+modal run modal_app.py::evaluate_entry --steps 3000 --specs hub:scared_seed42/policy_epoch_130.pt   # smoke test: ~2 min, ~$0.04
 modal run modal_app.py::evaluate_entry --specs hub:scared_seed42/policy_epoch_130.pt,hub:shield_seed42/policy_epoch_130.pt
 modal run modal_app.py::evaluate_entry --specs hub:shield_seed42/policy_epoch_130.pt:std        # training-time shield
 </pre>

@@ -285,12 +285,89 @@
       ],
       "billed_usd": 0.0325,
       "billed_source": "logs/modal_billing_report_2026-12-02.json"
+    },
+    {
+      "n": 10,
+      "app_id": "ap-Iupu8boXCh8BXDzwQ1JYNL",
+      "run": "smoke tests of the hub: checkpoint path (SCARED; Q-B with preset and with std shield), 3,000 steps",
+      "command": "modal run modal_app.py::evaluate_entry --steps 3000 --specs hub:scared_seed42/policy_epoch_130.pt,hub:shield_seed42/policy_epoch_130.pt:on,hub:shield_seed42/policy_epoch_130.pt:std",
+      "first_start_utc": "2026-12-03T04:49:34Z",
+      "last_end_utc": "2026-12-03T04:52:00Z",
+      "requested": "T4, 2 CPU, 8 GiB",
+      "gpu_reported": [
+        "Tesla T4"
+      ],
+      "containers": 3,
+      "outcome": "completed, every process exit 0",
+      "client_version": "1.6.4",
+      "driver_log": "logs/modal_smoke_hub_driver.log",
+      "processes": [
+        {
+          "log": "logs/modal_smoke_hub_scared_seed42_epoch130_3000steps_t4.log",
+          "start_utc": "2026-12-03T04:49:34Z",
+          "exit_code": 0,
+          "end_utc": "2026-12-03T04:51:28Z",
+          "wall_s": 114,
+          "gpu_reported": "Tesla T4",
+          "process": "SCARED"
+        },
+        {
+          "log": "logs/modal_smoke_hub_shield_seed42_epoch130_3000steps_t4.log",
+          "start_utc": "2026-12-03T04:49:35Z",
+          "exit_code": 0,
+          "end_utc": "2026-12-03T04:52:00Z",
+          "wall_s": 145,
+          "gpu_reported": "Tesla T4",
+          "process": "Q-B :on"
+        },
+        {
+          "log": "logs/modal_smoke_hub_shield_seed42_epoch130_teststd_3000steps_t4.log",
+          "start_utc": "2026-12-03T04:49:35Z",
+          "exit_code": 0,
+          "end_utc": "2026-12-03T04:51:43Z",
+          "wall_s": 129,
+          "gpu_reported": "Tesla T4",
+          "process": "Q-B :std"
+        }
+      ],
+      "billed_usd": 0.1247,
+      "billed_source": "logs/modal_billing_report_2026-12-03.json"
+    },
+    {
+      "n": 11,
+      "app_id": "ap-wvJYAHtZ12zEO5hVjeuTwl",
+      "run": "epoch-130 Q-B from the Hub with the training-time (std) shield, 150,000 steps",
+      "command": "modal run modal_app.py::evaluate_entry --specs hub:shield_seed42/policy_epoch_130.pt:std",
+      "first_start_utc": "2026-12-03T04:52:54Z",
+      "last_end_utc": "2026-12-03T06:45:06Z",
+      "requested": "T4, 2 CPU, 8 GiB",
+      "gpu_reported": [
+        "Tesla T4"
+      ],
+      "containers": 1,
+      "outcome": "completed, every process exit 0",
+      "client_version": "1.6.4",
+      "driver_log": "logs/modal_full_std_driver.log",
+      "processes": [
+        {
+          "log": "logs/modal_eval_shield_seed42_epoch130_teststd_t4.log",
+          "start_utc": "2026-12-03T04:52:54Z",
+          "exit_code": 0,
+          "end_utc": "2026-12-03T06:45:06Z",
+          "wall_s": 6732,
+          "gpu_reported": "Tesla T4",
+          "process": "eval"
+        }
+      ],
+      "billed_usd": 1.4055,
+      "billed_source": "logs/modal_billing_report_2026-12-03.json"
     }
   ],
   "billed_usd": {
     "2026-11-30_to_2026-12-01_from_readme": 65.93,
     "2026-12-02_from_billing_export": 1.3431,
-    "total": 67.27
+    "2026-12-03_from_billing_export": 1.5301,
+    "total": 68.8
   },
   "notes": [
     "Times are UTC: first process start and last process end inside the containers (container start-up and image builds come before them).",

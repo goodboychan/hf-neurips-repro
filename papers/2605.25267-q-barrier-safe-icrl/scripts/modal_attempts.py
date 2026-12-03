@@ -9,8 +9,9 @@ Reads only committed files of this folder:
   the account name, so only the app id was kept.
 - the per-process logs of each app (`### start <UTC>` and `### exit <rc> <UTC> wall <s>s` lines) and their JSON
   files (GPU name as reported by nvidia-smi inside the container).
-- logs/modal_billing_report_2026-12-02.json: this app's rows of
-  `modal billing report --start 2026-12-02 -r h --show-resources --json`, written on 2026-12-02 at about 17:04 UTC.
+- logs/modal_billing_report_2026-12-02.json and logs/modal_billing_report_2026-12-03.json: this app's rows of
+  `modal billing report --start <date> -r h --show-resources --json`, written on 2026-12-02 at about 17:04 UTC and
+  on 2026-12-03 after the last hourly bucket of that day's runs had closed.
 The billed costs of the apps of 2026-11-30 and 2026-12-01 come from the README (read from `modal billing report`
 at the time; no export of those days was saved).
 """
@@ -21,7 +22,7 @@ from pathlib import Path
 PAPER = Path(__file__).resolve().parent.parent
 LOGS = PAPER / "logs"
 OUT = PAPER / "results" / "modal"
-BILLING = LOGS / "modal_billing_report_2026-12-02.json"
+BILLINGS = [LOGS / "modal_billing_report_2026-12-02.json", LOGS / "modal_billing_report_2026-12-03.json"]
 
 # Requested resources, from modal_app.py: probe (M1), probe_pair (M2), train, evaluate.
 PROBE = "H100, 8 CPU, 32 GiB"
@@ -80,6 +81,23 @@ LAUNCHES = [
          driver="modal_smoke_py311_driver.log",
          processes=[("eval", "modal_smoke_quick_3000steps_t4_py311.log", "modal_smoke_quick_3000steps_t4_py311.json")],
          requested=EVAL, containers=1),
+    dict(name="smoke tests of the hub: checkpoint path (SCARED; Q-B with preset and with std shield), 3,000 steps",
+         command="modal run modal_app.py::evaluate_entry --steps 3000 --specs hub:scared_seed42/policy_epoch_130.pt,"
+                 "hub:shield_seed42/policy_epoch_130.pt:on,hub:shield_seed42/policy_epoch_130.pt:std",
+         driver="modal_smoke_hub_driver.log",
+         processes=[("SCARED", "modal_smoke_hub_scared_seed42_epoch130_3000steps_t4.log",
+                     "modal_smoke_hub_scared_seed42_epoch130_3000steps_t4.json"),
+                    ("Q-B :on", "modal_smoke_hub_shield_seed42_epoch130_3000steps_t4.log",
+                     "modal_smoke_hub_shield_seed42_epoch130_3000steps_t4.json"),
+                    ("Q-B :std", "modal_smoke_hub_shield_seed42_epoch130_teststd_3000steps_t4.log",
+                     "modal_smoke_hub_shield_seed42_epoch130_teststd_3000steps_t4.json")],
+         requested=EVAL, containers=3),
+    dict(name="epoch-130 Q-B from the Hub with the training-time (std) shield, 150,000 steps",
+         command="modal run modal_app.py::evaluate_entry --specs hub:shield_seed42/policy_epoch_130.pt:std",
+         driver="modal_full_std_driver.log",
+         processes=[("eval", "modal_eval_shield_seed42_epoch130_teststd_t4.log",
+                     "modal_eval_shield_seed42_epoch130_teststd_t4.json")],
+         requested=EVAL, containers=1),
 ]
 
 # README, "Training run": "$65.93 in total for this paper (M1 $1.01, M2 ~$0.30, training ~$64.6)", all hours of
@@ -117,7 +135,7 @@ def container_log_times(text):
 
 
 def main():
-    billing = json.loads(BILLING.read_text())
+    billing = [r for f in BILLINGS for r in json.loads(f.read_text())]
     billed = {}
     for r in billing:
         billed[r["object_id"]] = billed.get(r["object_id"], 0.0) + float(r["cost"])
@@ -151,7 +169,7 @@ def main():
                "driver_log": f"logs/{la['driver']}", "processes": procs}
         if aid in billed:
             run["billed_usd"] = round(billed[aid], 4)
-            run["billed_source"] = f"logs/{BILLING.name}"
+            run["billed_source"] = f"logs/modal_billing_report_{start[:10]}.json"
         elif isinstance(la.get("readme_cost"), float):
             run["billed_usd"] = la["readme_cost"]
             run["billed_source"] = "README (modal billing report)" + (", approximate" if la.get("readme_cost_approx") else "")
@@ -167,14 +185,19 @@ def main():
     assert len(set(ids)) == len(ids), "an app id appears twice"
     unbilled = sorted(set(billed) - set(ids))
     assert not unbilled, f"billing rows for apps not in the list: {unbilled}"
-    dec2 = round(sum(billed.values()), 4)
-    total = round(README_TOTAL_TO_DEC1 + dec2, 2)
+    by_day = {}
+    for r in billing:
+        day = r["interval_start"][:10]
+        by_day[day] = by_day.get(day, 0.0) + float(r["cost"])
+    dec2 = round(by_day.get("2026-12-02", 0.0), 4)
+    dec3 = round(by_day.get("2026-12-03", 0.0), 4)
+    total = round(README_TOTAL_TO_DEC1 + dec2 + dec3, 2)
 
     OUT.mkdir(parents=True, exist_ok=True)
     doc = {"paper": "2605.25267", "modal_app": "qbarrier-2605-25267", "written_by": "scripts/modal_attempts.py",
            "runs": runs,
            "billed_usd": {"2026-11-30_to_2026-12-01_from_readme": README_TOTAL_TO_DEC1,
-                          "2026-12-02_from_billing_export": dec2, "total": total},
+                          "2026-12-02_from_billing_export": dec2, "2026-12-03_from_billing_export": dec3, "total": total},
            "notes": ["Times are UTC: first process start and last process end inside the containers (container "
                      "start-up and image builds come before them).",
                      "Not app runs: a first attempt to start both smoke tests from one background shell started only "
@@ -199,13 +222,15 @@ def main():
                      f"`{r['app_id']}` | {r['run']} | `{r['command'].replace('|', '/')}`{client} | {r['requested']} | "
                      f"{r['containers']} | {r['outcome']} | {approx}{cost} ({src}) |")
     lines += ["", f"**Total billed: ${total:.2f}**: ${README_TOTAL_TO_DEC1:.2f} for 2026-11-30 and 2026-12-01 "
-              f"(`modal billing report` with all hours closed, as given in the README) and ${dec2:.2f} for 2026-12-02 "
-              f"(sum of [`logs/{BILLING.name}`](../../logs/{BILLING.name})). The agreed budget was $80.", "",
+              f"(`modal billing report` with all hours closed, as given in the README), ${dec2:.2f} for 2026-12-02 and "
+              f"${dec3:.2f} for 2026-12-03 (sums of "
+              + " and ".join(f"[`logs/{f.name}`](../../logs/{f.name})" for f in BILLINGS)
+              + "). The agreed budget was $80.", "",
               "Notes:", "",
               "- Logs: the driver log of each run (`driver_log` in the JSON) is the Modal client output; the per-process "
               "logs hold the `### start` and `### exit` lines read here. In the driver logs, the \"View run at\" URL "
               "was cut to the app id, because the URL contains the Modal workspace name (the account name).",
-              "- Billed cost per run: the billing export gives every run of 2026-12-02 by app id. For 2026-11-30 and "
+              "- Billed cost per run: the billing exports give every run of 2026-12-02 and 2026-12-03 by app id. For 2026-11-30 and "
               "2026-12-01 only the README figures exist (M1 runs, M2 about $0.30); the training row is the rest of "
               "the $65.93.",
               "- The README dates the M1 probes 2026-12-01, the local calendar date; in UTC they ran on 2026-11-30.",
