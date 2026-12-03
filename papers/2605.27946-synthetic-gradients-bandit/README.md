@@ -1109,4 +1109,7 @@ kept as written.
   - [75e34782.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/75e34782.jsonl): the Claude Code session of the UI pass (the paper's SE on
     the gap figure, the step-1000 MSE figure, shared page style; the same session did this for the other four
     pages and the explainer), tool calls included
+  - [0aae53a5.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/0aae53a5.jsonl): the Claude Code session of
+    *What the MSE number measures* (the always-zero estimator, the redrawn MSE figure, the reworded MSE lines), tool
+    calls included
 - HF Space: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946

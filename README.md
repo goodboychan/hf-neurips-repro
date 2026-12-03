@@ -14,7 +14,7 @@ verdict of **verified**, **falsified** or **inconclusive**, with numbers next to
 | [2605.25267](papers/2605.25267-q-barrier-safe-icrl/) | Latent Q-Barrier Shielding for Safe In-Context Reinforcement Learning | Claude Code | **inconclusive**, reduced scale, Modal entry ([Space](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.25267)) |
 | [2509.23209](papers/2509.23209-cv-icrl/) | Context Value Informed In-Context Reinforcement Learning | Claude Code | **verified** for our own checkpoint ([Space](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2509.23209)); open checkpoints ([model](https://huggingface.co/chans/cvicrl-minigrid-seed0)) and an [explainer](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/cvicrl-explainer) |
 | [2603.20103](papers/2603.20103-fb-spectral-alignment/) | Spectral Alignment in Forward–Backward Representations via Temporal Abstraction | Claude Code | running: 35 runs on the local GPU (MPS), group A first |
-| [2605.27946](papers/2605.27946-synthetic-gradients-bandit/) | Is Backpropagation Optimal? When Synthetic Gradients Improve Sample Efficiency | ML Intern, then Claude Code | **falsified**, 40 seeds on Modal, Modal entry ([Space](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946)) |
+| [2605.27946](papers/2605.27946-synthetic-gradients-bandit/) | Is Backpropagation Optimal? When Synthetic Gradients Improve Sample Efficiency | ML Intern, then Claude Code | **falsified** (reward part; the gradient-MSE number reproduces, but an always-zero estimator scores lower, so it does not show more accurate gradients), 40 seeds on Modal, Modal entry ([Space](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946)) |
 | [2508.18741](papers/2508.18741-soft-brm-statistical-complexity/) | Statistical Complexity of Soft Bellman Residual Minimization | ML Intern | **verified**, reserve ([Space](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2508.18741)) |
 | [2505.23686](papers/2505.23686-rotate/) | ROTATE: Regret-driven Open-ended Training for Ad Hoc Teamwork | Claude Code | dropped (5-paper limit) |
 
@@ -87,6 +87,15 @@ session, and that session's trace is published with the paper.
   per-stream dots and value labels, a training-maximum line; explainer: hover linked across the note and episode
   charts, the normal run as a dashed reference, labelled start pictures, `frozen_final` bars. Numbers unchanged
   (2605.27946 recompute 10 of 10). Trace `75e34782.jsonl`.
+- 2605.27946 MSE check (Claude Code, 3 Dec, post hoc; task `tasks/mse_metric_task.md`; the point was raised by
+  another entry) done: on the same runs an estimator that always outputs zero has a lower gradient-estimation MSE than
+  both methods (31x below sgprop, 440x below backprop at step 1000, in all 40 runs and at every step 200-1000), and
+  sgprop's estimates (SG lr 3e-5) agree with the target in direction no better than backprop's. The MSE number reproduces
+  (19.6x, paper about 18x); the MSE lines are reworded, the reward verdict is unchanged. No new runs. Space, dataset
+  card and trace `0aae53a5.jsonl` updated.
+- In progress (Claude Code, no GPU): a Gradio workflow app for 2605.05755 (`tasks/workflow_app_task.md`), a Trackio
+  dashboard of our runs (`tasks/trackio_task.md`) and a Gradio seed explorer for 2605.27946
+  (`tasks/seed_explorer_task.md`).
 - Next: the 2603.20103 Space after groups B and C (running), then the five-paper lineup.
 
 ## Layout
