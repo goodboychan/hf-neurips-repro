@@ -1,0 +1,131 @@
+{
+    "schema_version": 1,
+    "id": "09ddb2cd-7be3-4bf7-8d65-a86f983487a0",
+    "task_name": "neurips26/icrl-transformer-table1-seed3",
+    "trial_name": "icrl-table1-seed3__u5pTptT",
+    "trial_uri": "file://<jobs-dir>/hub-oracle-arm64/icrl-table1-seed3__u5pTptT",
+    "task_id": {
+        "git_url": "https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755",
+        "git_commit_id": "6bf5bf866017dc39dd915e81cc4fb627f454eb04",
+        "path": "tasks/icrl-table1-seed3"
+    },
+    "source": "huggingface.co/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755/tree/6bf5bf866017dc39dd915e81cc4fb627f454eb04/tasks",
+    "task_checksum": "bd09c3d898caa6d7aba69c9f371e3532371e1302aeb4287ba80cfeba63706143",
+    "config": {
+        "schema_version": 1,
+        "task": {
+            "path": "tasks/icrl-table1-seed3",
+            "git_url": "https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755",
+            "git_commit_id": "6bf5bf866017dc39dd915e81cc4fb627f454eb04",
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": "huggingface.co/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755/tree/6bf5bf866017dc39dd915e81cc4fb627f454eb04/tasks"
+        },
+        "trial_name": "icrl-table1-seed3__u5pTptT",
+        "trials_dir": "<jobs-dir>/hub-oracle-arm64",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "oracle",
+            "import_path": null,
+            "model_name": null,
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {},
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "stream": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "override_error_policy": {},
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "c9dcd90f-7202-4af8-a3a4-fc607a9a16cb",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "oracle",
+        "version": "1.0.0",
+        "model_info": null
+    },
+    "agent_result": {
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null,
+        "model_usage": null,
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 1.0,
+            "valid_file": 1.0,
+            "sarsa_cos": 1.0,
+            "sarsa_scale": 1.0,
+            "ac_cos": 1.0,
+            "ac_scale": 1.0
+        }
+    },
+    "verifier_environment_mode": "separate",
+    "exception_info": null,
+    "started_at": "2026-12-03T02:02:25.090115Z",
+    "finished_at": "2026-12-03T02:07:20.089697Z",
+    "environment_setup": {
+        "started_at": "2026-12-03T02:02:25.111786Z",
+        "finished_at": "2026-12-03T02:02:29.849846Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-12-03T02:02:29.849914Z",
+        "finished_at": "2026-12-03T02:02:29.849989Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-12-03T02:02:29.850114Z",
+        "finished_at": "2026-12-03T02:06:51.975624Z"
+    },
+    "verifier": {
+        "started_at": "2026-12-03T02:07:03.355377Z",
+        "finished_at": "2026-12-03T02:07:20.089646Z"
+    },
+    "step_results": null,
+    "reward_valid": true
+}

@@ -1,0 +1,70 @@
+{
+    "schema_version": 1,
+    "id": "c9dcd90f-7202-4af8-a3a4-fc607a9a16cb",
+    "started_at": "2026-12-03T11:02:24.723113",
+    "updated_at": "2026-12-03T11:07:20.093987",
+    "finished_at": "2026-12-03T11:07:20.093987",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "oracle__huggingface.co/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755/tree/6bf5bf866017dc39dd915e81cc4fb627f454eb04/tasks": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "ac_cos": 1.0,
+                        "ac_scale": 1.0,
+                        "reward": 1.0,
+                        "sarsa_cos": 1.0,
+                        "sarsa_scale": 1.0,
+                        "valid_file": 1.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "1.0": [
+                            "icrl-table1-seed3__u5pTptT"
+                        ]
+                    },
+                    "valid_file": {
+                        "1.0": [
+                            "icrl-table1-seed3__u5pTptT"
+                        ]
+                    },
+                    "sarsa_cos": {
+                        "1.0": [
+                            "icrl-table1-seed3__u5pTptT"
+                        ]
+                    },
+                    "sarsa_scale": {
+                        "1.0": [
+                            "icrl-table1-seed3__u5pTptT"
+                        ]
+                    },
+                    "ac_cos": {
+                        "1.0": [
+                            "icrl-table1-seed3__u5pTptT"
+                        ]
+                    },
+                    "ac_scale": {
+                        "1.0": [
+                            "icrl-table1-seed3__u5pTptT"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null
+    }
+}

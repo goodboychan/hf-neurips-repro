@@ -107,4 +107,4 @@ agent score 0.
 - Task, scoring, tolerance tables and limits: [`harbor/README.md`](harbor/README.md)
 - Hub dataset (task, `registry.json`, baselines, job outputs):
   [Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755](https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755)
-- Run it: `harbor run --repo https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755 -p tasks/icrl-table1-seed3 -a oracle`
+- Run it: `harbor run --repo https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755 -a oracle`

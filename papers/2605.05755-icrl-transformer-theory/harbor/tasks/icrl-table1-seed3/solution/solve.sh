@@ -8,7 +8,7 @@ SEED="${SEED:-3}"  # the task asks for seed 3; other values are used only by bas
 # As in the reproduction's run_all.py: BLAS libraries single-threaded too.
 export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 
-echo "machine: $(uname -m), $(grep -m1 -E '^(model name|CPU part)' /proc/cpuinfo | cut -d: -f2- | xargs), $(nproc) CPUs visible"
+echo "machine: $(uname -m), $(grep -m1 -E '^(model name|CPU part)' /proc/cpuinfo | cut -d: -f2- | xargs), $(nproc --all) CPUs on the host"
 python -c "import platform, numpy, torch; print('python', platform.python_version(), 'torch', torch.__version__, 'numpy', numpy.__version__)"
 
 WORK=/app/oracle_runs

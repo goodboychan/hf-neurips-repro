@@ -21,9 +21,11 @@ and every other seed, the authors' saved run and the printed Table 1 score 0.
 ```bash
 uv tool install 'harbor==0.27.0'
 
-# from the Hugging Face Hub dataset
+# from the Hugging Face Hub dataset (--repo runs the tasks/ folder, which holds this one task)
 harbor run --repo https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755 \
-  -p tasks/icrl-table1-seed3 -a oracle                     # reference solution: reward 1.0
+  -a oracle                                                # reference solution: reward 1.0
+harbor run --repo https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755 \
+  -d icrl-2605.05755@1.0 -a nop                            # the same task through registry.json: reward 0.0
 
 # from a clone of this repo
 cd papers/2605.05755-icrl-transformer-theory/harbor
@@ -168,11 +170,20 @@ Scrubbed job outputs (configs, logs, artifacts, verifier output) are in
 |---|---|---|---|---|---|---|---|
 | `oracle-arm64` | local Docker, linux/arm64 (20-core Arm CPU, 8-CPU limit) | oracle | **1.0** | 78 s (both images built) | 242 s | 18 s | 5 min 50 s |
 | `oracle-x86-modal` | Modal sandbox, x86_64 (gVisor; CPU model not visible) | oracle | **1.0** | 230 s (image built on Modal) | 459 s | 16 s | 11 min 52 s |
+| `hub-oracle-arm64` | from the Hub dataset (`harbor run --repo <dataset> -a oracle`, clean folder), local Docker | oracle | **1.0** | 5 s (images cached) | 262 s | 17 s | 4 min 55 s |
+| `hub-registry-nop` | from the Hub dataset through `registry.json` (`-d icrl-2605.05755@1.0`) | `nop` agent | **0.0** | 5 s | 0 s | 17 s | 33 s |
 | `nop-arm64` | local Docker | `nop` agent | **0.0** | 12 s | 0 s | 17 s | 40 s |
 | `baselines-arm64` | local Docker | `authors_seed2` | **0.0** | 12 s | 2 s | 17 s | 43 s |
 | | | `paper_table1` | **0.0** | 12 s | 0 s | 17 s | 41 s |
 | | | `seed0` (real training) | **0.0** | 11 s | 249 s | 18 s | 4 min 51 s |
 | | | `malformed` | **0.0** (valid_file 0) | 12 s | 0 s | 17 s | 41 s |
+
+`hub-oracle-arm64` ran the final published task and gave exactly the numbers of `oracle-arm64`.
+The first try from the Hub used `--repo <dataset> -p tasks/icrl-table1-seed3` and failed before any
+trial started: with `--repo`, `-p` must name a folder of tasks (`ValueError: No harbor-format task
+directories (containing task.toml) found in 'tasks/icrl-table1-seed3'`). Its console log was
+overwritten by the re-run. The commands above are the corrected ones. The oracle's first line used to
+print `nproc`, which reports 1 when `OMP_NUM_THREADS=1`. It now prints `nproc --all`.
 
 Two checks outside Harbor, in the final image on local arm64 Docker:
 

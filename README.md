@@ -46,8 +46,12 @@ session, and that session's trace is published with the paper.
   checkpoints ([chans/cvicrl-minigrid-seed0](https://huggingface.co/chans/cvicrl-minigrid-seed0)) and an explainer
   Space ([Neurips-2026-MLIntern-Repro/cvicrl-explainer](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/cvicrl-explainer)); agent trace published
   (`dd6129c0.jsonl`; task in `papers/2509.23209-cv-icrl/award_task.md`).
-- Best RL environment (Claude Code, CPU): a Harbor task built on the 2605.05755 reproduction (task in
-  `papers/2605.05755-icrl-transformer-theory/harbor_task.md`).
+- Best RL environment (Claude Code, CPU) done: a Harbor task built on the 2605.05755 reproduction. The
+  agent re-runs Table 1 with seed 3 and is graded against our seed-3 run. The oracle scores 1.0 on x86
+  (Modal, bit-identical, $0.20) and on linux/arm64 Docker. Other seeds, the authors' run, the printed
+  Table 1 and `nop` score 0. Files are in `papers/2605.05755-icrl-transformer-theory/harbor/`, and the Hub
+  dataset is [Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755](https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755)
+  (task in `papers/2605.05755-icrl-transformer-theory/harbor_task.md`).
 - Judging polish (Claude Code, no runs) done: a *Pre-registration* section in the 2605.27946, 2605.25267 and
   2509.23209 READMEs (rule commit before the results it judges, later changes, what was not fixed in advance),
   Modal run lists (`results/modal/attempts.md`) for 2605.27946 and 2605.25267, a return/cost figure for
