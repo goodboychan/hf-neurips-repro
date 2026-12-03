@@ -30,11 +30,13 @@ Task for the Claude Code session: [`task.md`](task.md).
 - [x] Pinned environment from the authors' `uv.lock` ([`env/`](env/)).
 - [x] Timing runs ([Timing and cost](#timing-and-cost)): one run alone (k = 1 and k = 10) and 4 and 8 runs side
       by side under MPS on a free GPU; the first k = 1 and 4-run sets (no MPS) shared the GPU with other jobs.
-- [ ] Group A, core: k = 1 and k = 10 at γ = 0.95, d = 100, 5 seeds each (10 runs).
-- [ ] Falsification rule on group A, reported before B and C start.
+- [x] Group A, core: k = 1 and k = 10 at γ = 0.95, d = 100, 5 seeds each (10 runs; 3 Dec, 01:45–13:56 KST,
+      all 10 side by side, all finished with `STATUS=ok`).
+- [x] Falsification rule on group A, reported before B and C start: rule 1 passes (below).
 - [ ] Group B: k = 1, d ∈ {25, 400}, γ = 0.95, 5 seeds each (10 runs).
 - [ ] Group C: k = 1, γ ∈ {0.9, 0.99, 0.999}, d = 100, 5 seeds each (15 runs).
-- [ ] Evaluate every run on `model_top_1.zip` and `last_1000000.zip` (50 episodes each); tables, figure, verdict.
+- [ ] Evaluate every run on `model_top_1.zip` and `last_1000000.zip` (50 episodes each); tables, figure, verdict
+      (done for group A).
 
 ## How the authors' code trains and evaluates (what we run)
 
@@ -211,12 +213,40 @@ path is long.
 
 ## Results
 
+Group A only so far (B and C not run yet). Mean test return = success rate over 50 test episodes per seed,
+averaged over 5 seeds; 95% intervals with the authors' rule (1.96 · std / √n) and, in brackets after it, the
+Student t interval. Full tables: [`results/results.md`](results/results.md); per seed:
+[`results/per_seed.csv`](results/per_seed.csv); figure: [`results/figure4_reproduction.png`](results/figure4_reproduction.png)
+(validation curves: [`results/validation_curves.png`](results/validation_curves.png)).
+
 | Quantity | Paper | Ours | Notes |
 |---|---|---|---|
+| k = 10, γ 0.95, d 100, `model_top_1` | ~0.87 | **0.896** [0.860, 0.932] (t: [0.839, 0.953]) | per seed 0.92, 0.84, 0.96, 0.88, 0.88 |
+| k = 1, γ 0.95, d 100, `model_top_1` | ~0.20 | **0.108** [0.080, 0.136] (t: [0.063, 0.153]) | per seed 0.12, 0.06, 0.08, 0.14, 0.14 |
+| Gap k = 10 − k = 1, `model_top_1` | ~0.67 | **0.788** | rule 1 needs ≥ 0.3 and no overlap: passes with both intervals |
+| k = 10, `last_1000000` | — | 0.912 [0.878, 0.946] | selection check |
+| k = 1, `last_1000000` | — | 0.148 [0.099, 0.197] | selection check |
+
+![Figure 4 reproduction, group A](results/figure4_reproduction.png)
+
+What group A shows:
+
+- **k = 10 matches the paper** (0.90 against ~0.87) and **k = 1 lands below it** (0.11 against ~0.20). The
+  lower k = 1 value makes the gap larger, so it does not work against the claim; but our k = 1 number does not
+  reproduce the paper's ~0.20, and with 5 seeds the authors' interval [0.08, 0.14] excludes it.
+- **The checkpoint selection does not create the gap.** The final checkpoints give the same picture (0.91
+  against 0.15). For k = 1, `model_top_1` picks a validation peak of 0.25–0.40 on 20 episodes that the 50 test
+  episodes do not confirm (0.06–0.14): the selection is noise-driven at k = 1 and, if anything, lowers the
+  k = 1 test return against the last checkpoint. For k = 10, the selected checkpoints had a validation return of
+  1.00 and test at 0.84–0.96.
+- Validation (20 episodes every 10k steps): k = 10 climbs to about 0.9 by 700k steps; k = 1 stays between
+  0.05 and 0.19 for the whole million steps.
 
 ## Verdict
 
-_Pending_ (verified / falsified / inconclusive, with a short reason)
+_Pending._ Group A passes rule 1 (gap 0.79, intervals far apart), so the claim is not falsified by the core
+comparison. Rule 2 (no k = 1 setting with d ∈ {25, 400} or γ ∈ {0.9, 0.99, 0.999} comparable to k = 10) needs
+groups B and C.
 
 ## Artifacts
 
