@@ -17,11 +17,16 @@ made for the NeurIPS 2026 reproduction hackathon in two stages: ML Intern on a H
 48-run sweep and a 21-run follow-up), then Claude Code on Modal (the sweep again on T4, a 40-seed test on CPU
 and short re-checks).
 
-**Verdict: falsified (reward part); the gradient-MSE part replicates.** Over 40 seeds of the authors' code at the
+**Verdict: falsified (reward part). The gradient-MSE number reproduces but does not show more accurate gradients.**
+Over 40 seeds of the authors' code at the
 Table 4 settings, a test fixed before the runs (SG lr chosen on seeds 0-9, gap on the held-out seeds 10-39)
 puts the paper's reward gap of sgprop over backprop (+0.08 to +0.11 at steps 400-1000) above every 95% upper
 bound; sgprop is level with backprop from step 600 on. The gradient-estimation MSE is about 19x lower for
-sgprop, as in the paper. Full write-up, tables and re-run commands on the Space.
+sgprop, as in the paper; on the same runs an estimator that always outputs zero has a lower MSE than both (31x below
+sgprop and 440x below backprop at step 1000), so the number reflects how large the estimates are rather than how close
+they are to the target (Space, section "What the MSE number measures"; the point was raised by another entry in the
+hackathon, [ayodejiades/neurips2026-repro-2605.27946](https://huggingface.co/datasets/ayodejiades/neurips2026-repro-2605.27946)).
+Full write-up, tables and re-run commands on the Space.
 
 - Submission Space (scripts, environment, tables, figure, logs, verdict):
   [Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946)
@@ -63,9 +68,12 @@ run directory to a Modal Volume in the authors' layout. The folders were copied 
 
 The 40-seed analysis is `scripts/analysis_seeds.py` on the Space, committed with its plan before run B
 (GitHub commit `d7f61f5`); its tables are in `results/modal/seeds_cpu2/analysis/` on the Space, and
-`scripts/recompute_from_csv.py` recomputes them from the committed per-run rows on a CPU in about a second.
+`scripts/recompute_from_csv.py` recomputes them from the committed per-run rows on a CPU in about 2 s.
 The open-lead analysis is `scripts/lead_policy_lr.py` (design committed before its runs, GitHub commit
-`2be2a44`), with outputs in `results/modal/seeds_cpu2_plr3e-3/analysis/` on the Space. Every Modal app run with its billed cost: `results/modal/attempts.md` on the Space. Index of all per-run logs
+`2be2a44`), with outputs in `results/modal/seeds_cpu2_plr3e-3/analysis/` on the Space. The always-zero estimator
+analysis (`scripts/mse_baseline.py` on the Space, post hoc) reads the `evaluations.csv` files of `seeds_cpu2` and
+`table4_t4` from this dataset at revision `043c5a5ed049fd70fa7f783a81f00a91a2f30572`; its per-run files and tables are
+in `results/mse_baseline/` on the Space. Every Modal app run with its billed cost: `results/modal/attempts.md` on the Space. Index of all per-run logs
 with SHA-256: `logs/modal/RUN_LOGS.md` on the Space.
 
 ### The first stage (ML Intern, Hugging Face T4)

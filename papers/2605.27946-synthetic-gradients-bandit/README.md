@@ -2,7 +2,9 @@
 
 Reproduction of the Table 4 reward claim of [arXiv 2605.27946](https://arxiv.org/abs/2605.27946v2) with the authors'
 code ([jackyzyb/sgprop](https://github.com/jackyzyb/sgprop) at `fb5c6e6`), rerun on Modal.
-**Verdict: falsified (reward part); the gradient-MSE part replicates.**
+**Verdict: falsified (reward part). The gradient-MSE number reproduces, but it does not show more accurate gradients:
+on the same runs, an estimator that always outputs zero has a lower MSE than both sgprop and backprop
+([*What the MSE number measures*](#what-the-mse-number-measures)).**
 
 > **Claim** (Table 4, Appendix K.1). On the MNIST contextual bandit with noisy rewards, a SparseNet trained with
 > synthetic gradient propagation (sgprop; fixed λ = 0.5, same samples and learning rate as backprop) reaches a higher
@@ -33,12 +35,15 @@ paired by seed on the held-out seeds 10-39 (*Primary test* below):
 | paper's gap above the upper bound | yes | yes | yes | yes |
 
 Gradient-estimation MSE at step 1000 (x10^-3, 40 seeds): backprop 359.3 ± 11.9, sg_same lr 3e-5 18.3 ± 0.5, 19.6 times
-lower (paper: 380 ± 15 and 21.0 ± 0.73, about 18 times).
+lower (paper: 380 ± 15 and 21.0 ± 0.73, about 18 times). On the same runs an estimator that always outputs zero scores
+0.82 (backprop runs) and 0.59 (sgprop runs), 440 and 31 times lower: the MSE mainly measures how large the per-sample
+estimates are, and sgprop's estimates point no closer to the target than backprop's
+([*What the MSE number measures*](#what-the-mse-number-measures); point raised by another entry in this hackathon).
 
 **Re-run** (details in [*Re-run on Modal*](#re-run-on-modal)):
 
-- a. `python scripts/recompute_from_csv.py`: no Modal, about a second; recomputes the tables and the figure from the
-  committed CSV files.
+- a. `python scripts/recompute_from_csv.py`: no Modal, about 2 s; recomputes the tables and the two figures' values
+  from the committed CSV files.
 - b. `bash falsify.sh`: Modal, 20 CPU containers, about 9 min, $0.13 at list price ($0.22 billed for the client 1.7.0
   rerun); prints the gap table of seeds 0-9 and the claim's own check.
 - c. `modal run modal_app.py::table4`, `::seeds`, `::aggregate`: the full reproduction, about 17 min wall time (the
@@ -61,7 +66,7 @@ Tested with the Modal client 1.7.0, the current release (`pip install modal && m
 the original runs used client 1.6.4. The image is Python 3.12 (Modal 1.7.0 refuses Python 3.10 images), torch 2.5.1,
 the author code at `fb5c6e6` and MNIST, built from [`modal_app.py`](modal_app.py).
 
-**a. No Modal: recompute the tables and the figure from the committed CSV files** (CPU, about a second):
+**a. No Modal: recompute the tables and the figures from the committed CSV files** (CPU, about 2 s):
 
 ```bash
 pip install -r env/requirements.txt -r env/requirements-analysis.txt   # pandas, numpy, scipy, matplotlib; no torch
@@ -70,13 +75,16 @@ python scripts/recompute_from_csv.py
 
 [`scripts/recompute_from_csv.py`](scripts/recompute_from_csv.py) runs the committed analysis scripts, unchanged, on
 the per-run rows of the 240 runs of the 40-seed sweep and of the 48 Table 4 runs: the 40-seed tables, the primary
-test, the 3-seed subsets, the table of `falsify.sh`, the Table 4 comparison and the figure. It compares every output
+test, the 3-seed subsets, the table of `falsify.sh`, the Table 4 comparison, the gap figure, the zero-estimator
+analysis of [*What the MSE number measures*](#what-the-mse-number-measures) (from its committed per-run files in
+[`results/mse_baseline/`](results/mse_baseline/)) and the MSE figure. It compares every output
 with the committed file (the Table 4 comparison with both the Modal copy and the HF-run copy
-[`results/table4_comparison.md`](results/table4_comparison.md), verdict lines included) and prints `10 of 10 outputs
+[`results/table4_comparison.md`](results/table4_comparison.md), verdict lines included) and prints `13 of 13 outputs
 match the committed files` (two CSV files match to 1.4e-17, the last bit of a float, when run on an ARM CPU). It ends with a summary from the recomputed files: the claim's own check
 on the `falsify.sh` table (higher at 1 of 4 steps, so the rule does not hold) and the 3-seed subsets (none of 9,880
-reaches the paper's gap at all four steps 400-1000). Measured: 0.9 s on a local aarch64 CPU, Python 3.12; 1.4 s in the current
-[`logs/recompute_from_csv.log`](logs/recompute_from_csv.log). Until 3 Dec the script compared 9 outputs: `aggregate.py`
+reaches the paper's gap at all four steps 400-1000). Measured: 1.7-2.0 s on a local aarch64 CPU, Python 3.12 (0.9 s before the zero-estimator steps); 1.7 s in the current
+[`logs/recompute_from_csv.log`](logs/recompute_from_csv.log). The zero-estimator analysis (3 Dec, post hoc) added three
+outputs: its report, its summary table and the MSE figure's values. Before the review fixes of 3 Dec it compared 9: `aggregate.py`
 looked up backprop under the SG lr `"na"` while the manifests say `"none"`, so it silently skipped the four "reward gap
 ... NOT higher" lines and the MSE ratio of the Table 4 comparison, and the committed Modal copy lacked them. Found by
 the independent review ([`cleanroom/review_report.md`](../../cleanroom/review_report.md) item 1.2); fixed, the Modal copy
@@ -149,8 +157,8 @@ $3.39, **$8.95 in all** (budget $20).
 | [`falsify.sh`](falsify.sh) | the short Modal check (`quick`) |
 | [`setup.sh`](setup.sh), [`run_all.sh`](run_all.sh) | the first run: the authors' 48-run sweep on one GPU (HF T4 sandbox, ML Intern) |
 | [`env/`](env/) | pinned requirements |
-| [`scripts/`](scripts/) | analysis and helpers: `analysis_seeds.py` (40-seed analysis, committed before the runs), `aggregate.py`, `compare_hf.py`, `recompute_from_csv.py` (level a), `plot_gap.py` (gap figure), `plot_mse.py` (MSE figure), `compare_reruns.py` (rerun parity), `paper_sem_check.py` (our gap against the paper's with its SEMs), `lead_policy_lr.py` (open lead: policy lr 3e-3, decision fixed before the runs), `lead_entropy.py` (policy entropy in the lead runs, descriptive), `cpu_parity.sh` (two CPU runs against the committed rows, no Modal), `stage_space.sh` (Space folder), `modal_attempts.py` (list of Modal app runs); HF follow-up `diag_run.sh`, `diag_aggregate.py`, `pusher.py`; `index_modal_logs.py`, `local_timing.sh` |
-| [`results/`](results/) | tables and run summaries; Modal outputs in [`results/modal/`](results/modal/), every Modal app run in [`results/modal/attempts.md`](results/modal/attempts.md), the figure in [`results/figures/`](results/figures/) |
+| [`scripts/`](scripts/) | analysis and helpers: `analysis_seeds.py` (40-seed analysis, committed before the runs), `aggregate.py`, `compare_hf.py`, `recompute_from_csv.py` (level a), `plot_gap.py` (gap figure), `plot_mse.py` (MSE figure with the always-zero estimator), `mse_baseline.py` (what the MSE number measures, post hoc), `compare_reruns.py` (rerun parity), `paper_sem_check.py` (our gap against the paper's with its SEMs), `lead_policy_lr.py` (open lead: policy lr 3e-3, decision fixed before the runs), `lead_entropy.py` (policy entropy in the lead runs, descriptive), `cpu_parity.sh` (two CPU runs against the committed rows, no Modal), `stage_space.sh` (Space folder), `modal_attempts.py` (list of Modal app runs); HF follow-up `diag_run.sh`, `diag_aggregate.py`, `pusher.py`; `index_modal_logs.py`, `local_timing.sh` |
+| [`results/`](results/) | tables and run summaries; Modal outputs in [`results/modal/`](results/modal/), every Modal app run in [`results/modal/attempts.md`](results/modal/attempts.md), the figures in [`results/figures/`](results/figures/), the zero-estimator analysis in [`results/mse_baseline/`](results/mse_baseline/) |
 | [`logs/`](logs/) | driver logs of every Modal launch ([`logs/modal/`](logs/modal/); Modal client output in [`logs/modal/console/`](logs/modal/console/), billing rows in [`logs/modal/billing_report_2026-12-02.json`](logs/modal/billing_report_2026-12-02.json)), indexes of the per-run logs with SHA-256, local timing |
 | [`tasks/`](tasks/) | the task briefs given to the agents |
 | [`hub/`](https://github.com/goodboychan/hf-neurips-repro/tree/main/papers/2605.27946-synthetic-gradients-bandit/hub) | the Space page (`index.html`, served as `index.html` on the Space) and the earlier Space card; in the GitHub repo only |
@@ -160,7 +168,7 @@ $3.39, **$8.95 in all** (budget $20).
 - arXiv: https://arxiv.org/abs/2605.27946v2
 - Claim card: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/papers#2605.27946
 - Authors: Yibo Jacky Zhang, Zeyu Tang, Sanmi Koyejo
-- Status: **done — falsified** (reward part; the gradient-MSE part replicates) (agents: ML Intern, then Claude Code for the Modal rerun and 40 seeds)
+- Status: **done — falsified** (reward part; the gradient-MSE number reproduces, and an always-zero estimator scores lower than both methods, so it does not show more accurate gradients) (agents: ML Intern, then Claude Code for the Modal rerun and 40 seeds)
 - Compute: one Hugging Face t4-small GPU sandbox; the full 48-run sweep took 1 h 51 min with 8 runs in parallel, the 21 follow-up runs about 25 min with 6 in parallel (authors give no runtime). Modal follow-up: 318 runs (probe, Table 4 on T4, 40 seeds on CPU, quick check), $5.34 of Modal by `modal billing report` (budget $20); award task: one rerun of `falsify.sh` with Modal client 1.7.0, $0.22 (total $5.56)
 - Modal entry: `modal run modal_app.py::table4`, `::seeds`, `::aggregate`; short check `bash falsify.sh` (see *Modal rerun and 40 seeds*)
 - Submission Space: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946
@@ -177,6 +185,12 @@ Source in the paper: Table 4 (Appendix K.1), page 34
 - **Metric**: Evaluation reward on clean labels (higher is better) and per-sample gradient-estimation MSE ×10^-3 (lower is better); ± is the standard error of the mean over 3 seeds
 - **Compared against**: SparseNet sgprop (λ = 0.5, synthetic-gradient predictors trained on the same batch as the policy) vs. SparseNet backprop, same architecture, learning rate 1e-3, 1000 steps
 - **The claim is falsified if**: When rerun under the same settings, sgprop's evaluation reward at steps 400-1000 is not higher than backprop's by more than the combined SEMs, or sgprop's gradient-estimation MSE is not clearly below backprop's.
+
+Which part of this rule holds (our runs): the reward part triggers (sgprop is not higher by more than the combined
+SEMs at every step 400-1000; *Results*, *Falsification script*). The MSE part does not: sgprop's MSE is clearly below
+backprop's (18.3 ± 0.5 against 359.3 ± 11.9 x10^-3 at step 1000, 40 seeds). As the metric is defined, a lower MSE does
+not mean estimates closer to the target: an always-zero estimator is lower still ([*What the MSE number
+measures*](#what-the-mse-number-measures), added 3 Dec).
 - **Author code**: https://github.com/jackyzyb/sgprop (pinned at commit fb5c6e6dd6909bb61529f6e5f830e03a9f16f91c)
 - **Compute the authors report**: Selected hardware,walltime,peak memory and storage were not scoped in inspected paper passages. Sparse synthetic gradients add predictor updates and per-example MSE evaluation; same training samples do not imply equal FLOPs. No training or profiling performed.
 
@@ -236,6 +250,7 @@ analysis script):
 | [`9449621`](https://github.com/goodboychan/hf-neurips-repro/commit/9449621ae515ab2971b20cafb941d80e85fb4956) | 2026-12-03 04:38:36 | `scripts/paper_sem_check.py` (new) | our held-out gap against the paper's gap with the paper's own SEMs (z and p per step), from the committed `primary_test.csv` | added after the results, at the independent review's suggestion (item 1.3); it reports how firmly each step excludes the paper's gap and does not change the pre-registered test or the verdict |
 | [`b229b6b`](https://github.com/goodboychan/hf-neurips-repro/commit/b229b6b53d68b84c8bbc681b971f8b10f69a941a) | 2026-12-03 05:04:36 | `scripts/lead_entropy.py` (new) | policy entropy at step 1000 in the open-lead runs and in run B, per SG lr | descriptive, written after the lead's result to show why sg_same at policy lr 3e-3 falls behind (policy collapse); not part of any decision rule |
 | [`5d749ac`](https://github.com/goodboychan/hf-neurips-repro/commit/5d749acb1d259bd8920e93498133e991100ec725) | 2026-12-03 07:52:30 | `scripts/plot_gap.py`, `scripts/plot_mse.py` (new) | the gap figure shows the paper's gap ± 1 SE (SE of the difference from Table 4's SEMs, as in `paper_sem_check.py`; CSV column `paper_se`); a figure of the step-1000 gradient MSE, paper vs 40 seeds | presentation only (UI pass); no test, number or verdict changes, and `recompute_from_csv.py` still matches 10 of 10 |
+| [`fa07342`](https://github.com/goodboychan/hf-neurips-repro/commit/fa0734282504274eb1e1e01377ed31dd8125d62e) | 2026-12-03 08:49:57 | `scripts/mse_baseline.py` (new), `scripts/plot_mse.py`, `scripts/recompute_from_csv.py`; `results/mse_baseline/` (new) | the always-zero estimator (`target_gradient_norm`²) next to backprop's and sgprop's MSE, estimator and target norms, cosine and sign agreement, from the logged columns of the committed runs; the MSE figure on a log scale with the zero estimator; `recompute_from_csv.py` checks the new outputs (13 of 13) | added after the results; raised by another hackathon entry ([ayodejiades/neurips2026-repro-2605.27946](https://huggingface.co/datasets/ayodejiades/neurips2026-repro-2605.27946)); descriptive, changes how the MSE part is described, not the reward test or the verdict (*What the MSE number measures*) |
 
 ## Plan
 
@@ -261,6 +276,10 @@ The task given to ML Intern is in [`ml_intern_task.md`](tasks/ml_intern_task.md)
   1.4 (agent: Claude Code; task: [`tasks/review_fixes_task.md`](../../tasks/review_fixes_task.md)).
 - [x] Open lead from the review: sg_same at policy lr 3e-3 (*Open lead*), 200 runs on Modal after the user's
       OK (3 Dec): excluded, sg_same at 3e-3 is behind backprop; verdict unchanged.
+- [x] What the MSE number measures (agent: Claude Code; task: [`tasks/mse_metric_task.md`](../../tasks/mse_metric_task.md);
+      post hoc, raised by another entry): the always-zero estimator, estimate sizes and direction agreement from the
+      logged columns of the committed runs, no training runs (*What the MSE number measures*). Reward verdict unchanged;
+      the MSE wording changed.
 
 ## Deviations from the paper
 
@@ -420,8 +439,10 @@ Per-sample gradient-estimation MSE (x10^-3):
 - Reward, 3 seeds: `sg_same` is below backprop at every checkpoint from step 400 to 1000, for all five SG
   learning rates (headline row: -0.063, -0.095, -0.096, -0.101). With 6 seeds this gap is within noise (see
   above): seeds 0-2 gave a high backprop row.
-- MSE: `sg_same` estimates the gradient about 19.5x more accurately than backprop at step 1000 (paper: about
-  18x); over 6 seeds 18.6x for lr 3e-5 (18.3 ± 0.8 vs 339.9 ± 28.0) and 44x for lr 1e-5.
+- MSE: `sg_same`'s gradient-estimation MSE is about 19.5x lower than backprop's at step 1000 (paper: about
+  18x); over 6 seeds 18.6x for lr 3e-5 (18.3 ± 0.8 vs 339.9 ± 28.0) and 44x for lr 1e-5. Until 3 Dec this line said
+  "estimates the gradient about 19.5x more accurately"; an always-zero estimator has a lower MSE than both on these
+  runs, so the ratio does not measure accuracy in that sense (*What the MSE number measures*).
 - The two fresh-predictor rows match the paper to within 0.025 reward at every step, under the same script and
   settings.
 - Entropy coefficient 0.0 (follow-up, seeds 0-2) does not explain anything: backprop drops to 0.289 ± 0.114 at
@@ -660,15 +681,22 @@ both methods):
 | sg_same lr 1e-5 | 6.7 ± 0.2 | 6.4 ± 0.2 | 6.9 ± 0.4 | 6.3 ± 0.2 | 6.9 ± 0.2 |
 | sg_same lr 1e-4 | 127.1 ± 5.2 | 240.4 ± 7.9 | 235.3 ± 9.0 | 246.8 ± 9.1 | 235.7 ± 8.8 |
 
-![Gradient-estimation MSE at step 1000, paper vs ours: backprop 380 and 359.3, sgprop 21.0 and 18.3](results/figures/mse_vs_paper.svg)
+![Gradient-estimation MSE at step 1000 on a log scale, paper vs ours, with the always-zero estimator of the same runs: backprop 380 and 359.3 (zero estimator 0.82), sgprop 21.0 and 18.3 (zero estimator 0.59)](results/figures/mse_vs_paper.svg)
 
-Whiskers ± 1 SEM; drawn by [`scripts/plot_mse.py`](scripts/plot_mse.py) from `runs_long.csv` of the 40-seed
-analysis, values in [`results/figures/mse_vs_paper.csv`](results/figures/mse_vs_paper.csv).
+Log scale; dots are means, whiskers ± 1 SEM (paper: 3 seeds, Table 4; ours: seeds 0-39). Gray: the MSE of an
+estimator that always outputs zero on the same runs and step, `target_gradient_norm`² (the paper does not report
+it). Drawn by [`scripts/plot_mse.py`](scripts/plot_mse.py) from `runs_long.csv` of the 40-seed analysis
+([`results/modal/seeds_cpu2/analysis/runs_long.csv`](results/modal/seeds_cpu2/analysis/runs_long.csv)) and the
+derived per-run file [`results/mse_baseline/seeds_cpu2_overall.csv`](results/mse_baseline/seeds_cpu2_overall.csv);
+values in [`results/figures/mse_vs_paper.csv`](results/figures/mse_vs_paper.csv). Until 3 Dec the figure had no zero
+estimator, a linear axis and the title "the part that replicates".
 
-The MSE part replicates at lr 3e-5: backprop's MSE is 19.6 times sgprop's at step 1000 (paper: about 18), and
+The MSE numbers reproduce at lr 3e-5: backprop's MSE is 19.6 times sgprop's at step 1000 (paper: about 18), and
 both rows are close to the paper's. The ratio depends on the SG lr: 52 times at 1e-5, 1.5 times at 1e-4, and
 below 1 at 3e-4 and 1e-3, where sgprop's MSE is 4,327 and 83,999 at step 1000. The lr with the closest MSE
-match (3e-5) is also the one that the primary test selected.
+match (3e-5) is also the one that the primary test selected. On the same runs an estimator that always outputs zero
+has a lower MSE than both (0.59 and 0.82), so the number does not show that sgprop's gradients are closer to the
+target (*What the MSE number measures*, below).
 
 ### The kind of problem
 
@@ -875,9 +903,117 @@ folders (`config.json`, `evaluations.csv`, `run.log`, `run_meta.json`) are in th
 [`modal/seeds_cpu2_plr3e-3/`](https://huggingface.co/datasets/chans/sgprop-mnist-bandit-repro/tree/main/modal/seeds_cpu2_plr3e-3)
 (dataset commit `043c5a5`).
 
+## What the MSE number measures
+
+Post-hoc analysis (3 Dec 2026), added after the results. The point was raised by another entry in this hackathon
+([ayodejiades/neurips2026-repro-2605.27946](https://huggingface.co/datasets/ayodejiades/neurips2026-repro-2605.27946),
+[README](https://huggingface.co/datasets/ayodejiades/neurips2026-repro-2605.27946/blob/a627f04bb9551b1a04c1a1443ee43e89afa3a872/README.md),
+"In plain words" and section 3): the clean target gradient is small, so an estimator that always outputs zero gets a
+lower MSE than sgprop. Checked here on our runs, with our own script and numbers; no training runs.
+
+**What the metric is.** At each checkpoint, `evaluate_estimators` in the authors' `ablations/mse/train.py` (pinned
+`fb5c6e6`) draws 256 test images, samples one action per image from the policy and one noisy reward (flipped with
+probability 0.4). Each estimator gives one gradient per image, g_i: backprop the REINFORCE gradient of that image's
+loss, sgprop the same with the synthetic-gradient mixing hooks. The target t (`exact_clean_target`) is one vector per
+run and step: the exact gradient of the clean objective (probability of the correct label, plus the entropy term)
+averaged over the same 256 images. The reported MSE is (1/256) Σ_i ||g_i − t||² over the five hidden layers (scope
+`overall`, `mean_squared_l2_error`). An estimator that always outputs zero therefore has MSE ||t||² exactly, and
+every run logs ||t|| (`target_gradient_norm`), next to the mean per-image norm ||g_i||, the mean cosine with t and
+the mean share of entries whose sign matches t's. (Checked on all 288 files: the `overall` values equal the sum of
+the five layer scopes, to float32 rounding.) The target is an average over 256 images, while each estimate comes from
+one image, one sampled action and one noisy reward, so one estimate can be much larger than the target. The estimates
+are also centred elsewhere: for a given action the noisy reward has mean 0.4 + 0.2 × the clean reward, so backprop's
+per-image estimates average, over actions and reward noise, to 0.2 times the reward part of t plus its entropy part
+(our reading of the code; not a logged number).
+
+**Step 1000, 40 seeds** (run B on CPU; MSE and zero estimator x10^-3, mean ± SEM; MSE / zero is the ratio of the
+means, per-run range in brackets; norms are means over seeds):
+
+| Runs, estimator | MSE | always-zero estimator | MSE / zero | estimator norm / target norm | mean cosine | sign agreement |
+|---|---|---|---|---|---|---|
+| backprop runs, backprop | 359.3 ± 11.9 | 0.816 ± 0.106 | 440 [103, 1579] | 0.270 / 0.027 = 10.0 | +0.015 ± 0.003 | 0.504 ± 0.001 |
+| sg_same lr 3e-5 runs, sgprop | 18.3 ± 0.5 | 0.594 ± 0.054 | 31 [14, 143] | 0.128 / 0.023 = 5.5 | +0.007 ± 0.007 | 0.502 ± 0.002 |
+| sg_same lr 3e-5 runs, backprop (same images and target) | 288.9 ± 10.0 | 0.594 ± 0.054 | 487 [187, 2004] | 0.238 / 0.023 = 10.2 | +0.012 ± 0.003 | 0.503 ± 0.001 |
+
+MSE / always-zero estimator at every checkpoint (means over 40 seeds):
+
+| Runs, estimator | Step 200 | Step 400 | Step 600 | Step 800 | Step 1000 |
+|---|---|---|---|---|---|
+| backprop runs, backprop | 578 | 457 | 452 | 445 | 440 |
+| sg_same lr 3e-5 runs, sgprop | 36 | 25 | 26 | 26 | 31 |
+| sg_same lr 3e-5 runs, backprop | 592 | 491 | 463 | 455 | 487 |
+
+- The numbers reproduce: backprop's MSE is 19.6 times sgprop's (paper: about 18). On the same runs, the always-zero
+  estimator is lower than both, at every step 200-1000 and in every one of the 40 runs of each: at step 1000, 31
+  times below sgprop and 440 times below backprop. In every run the mean estimator norm is more than twice the
+  target norm, which by itself puts the MSE above ||t||² (E||g − t||² ≥ (E||g|| − ||t||)²).
+- sgprop's MSE is lower because its estimates are smaller. Its mean per-image norm is about half of backprop's
+  (0.128 against 0.270 in the backprop runs and 0.238 in the same runs). Since |E⟨g, t⟩| ≤ ||t|| E||g||, the logged
+  columns bound the second moment E||g||² to MSE − ||t||² ± 2 ||t|| E||g||: between 11.7 and 23.8 x10^-3 for sgprop
+  and between 343.7 and 373.2 for backprop at step 1000, so the MSE is mainly the size of the estimates.
+- In direction, sgprop's estimates are no closer to the target than backprop's. Inside the sg_same runs both
+  estimators see the same 256 images and the same target, so they can be compared run by run; the comparison with
+  the backprop runs pairs each seed's sg_same run with its backprop run (different policies and targets).
+  sgprop minus backprop, mean and 95% t-interval over the 40 seeds:
+
+  | | Step 200 | Step 400 | Step 600 | Step 800 | Step 1000 |
+  |---|---|---|---|---|---|
+  | mean cosine, sgprop | +0.027 | +0.028 | +0.022 | +0.021 | +0.007 |
+  | mean cosine, backprop in the same runs | +0.039 | +0.024 | +0.021 | +0.017 | +0.012 |
+  | difference, paired by run | -0.011 [-0.034, +0.011] | +0.005 [-0.023, +0.032] | +0.001 [-0.023, +0.025] | +0.004 [-0.017, +0.024] | -0.005 [-0.021, +0.011] |
+  | mean cosine, backprop runs | +0.038 | +0.028 | +0.029 | +0.023 | +0.015 |
+  | difference, paired by seed | -0.010 [-0.036, +0.016] | +0.000 [-0.028, +0.029] | -0.007 [-0.033, +0.018] | -0.002 [-0.022, +0.019] | -0.008 [-0.023, +0.007] |
+  | sign agreement difference, paired by run | -0.001 [-0.007, +0.006] | +0.004 [-0.002, +0.010] | +0.003 [-0.002, +0.008] | +0.002 [-0.004, +0.007] | -0.000 [-0.004, +0.004] |
+
+  Every interval contains 0. Both estimators lean only slightly towards the target: at step 1000 the mean cosine is
+  +0.015 [+0.009, +0.021] for backprop (backprop runs) and +0.007 [-0.008, +0.021] for sgprop, and the sign
+  agreement is 0.502-0.509 at every step for both, close to the 0.5 of random signs.
+- Other SG learning rates (secondary, step 1000, 40 seeds, sg_same runs): every sgprop MSE is above the zero
+  estimator's. At SG lr 1e-5, the lowest MSE, sgprop's cosine is a little above backprop's in the same runs.
+
+  | SG lr | reward | sgprop MSE | always-zero | MSE / zero | norm ratio | cosine, sgprop | cosine difference sgprop − backprop, paired by run |
+  |---|---|---|---|---|---|---|---|
+  | 1e-5 | 0.479 | 6.92 | 0.381 | 18 | 3.8 | +0.035 | +0.019 [+0.002, +0.035] |
+  | 3e-5 | 0.546 | 18.3 | 0.594 | 31 | 5.5 | +0.007 | -0.005 [-0.021, +0.011] |
+  | 1e-4 | 0.527 | 235.7 | 1.129 | 209 | 14.2 | +0.003 | -0.008 [-0.027, +0.011] |
+  | 3e-4 | 0.288 | 4,327 | 0.634 | 6,829 | 80.2 | +0.003 | +0.023 [+0.009, +0.038] |
+  | 1e-3 | 0.134 | 83,999 | 0.126 | 666,736 | 791 | -0.000 | +0.056 [+0.046, +0.066] |
+
+  At 3e-4 and 1e-3 the positive differences come from backprop's negative cosine in those runs (-0.020 and -0.056),
+  not from sgprop's (about 0).
+- Table 4 rerun (T4, seeds 0-2, step 1000): the always-zero estimator is lower here too. backprop 350.6 ± 47.0 against
+  an always-zero estimator of 0.951 (369 times), sgprop (sg_same lr 3e-5) 18.0 ± 1.1 against 0.492 (37 times); the
+  fresh-predictor rows that match the paper's sgprop-5 and sgprop-10 (5.8 and 5.4) are 12 and 15 times their zero
+  estimator. The paper does not report ||t||, so the zero estimator of the paper's own runs is not known.
+- What the logged columns cannot give: the MSE after the best rescaling of each estimator,
+  min_c (1/256) Σ_i ||c g_i − t||² = ||t||² − (E⟨g, t⟩)² / E||g||², needs E⟨g, t⟩ and E||g||², which are not logged
+  (the runs log the mean norm and the mean cosine). Since c = 0 is allowed, it is at most ||t||² for every estimator.
+  Nor do they give the sign agreement of the zero estimator (`torch.sign(0)` matches only entries where t is exactly
+  0, and that share is not logged), or any per-image spread. We did not add runs to get them.
+
+So the paper's statement that sgprop's per-sample gradient-estimation MSE is about 18 times lower than backprop's is
+true as defined, and our runs reproduce it. As a measure of how close the estimates are to the clean gradient, the
+number mostly reflects how small the estimates are: an estimator that always outputs zero would rank first, and
+sgprop's estimates agree with the target in direction (cosine, sign) no better than backprop's.
+
+Command and files: `python scripts/mse_baseline.py` ([`scripts/mse_baseline.py`](scripts/mse_baseline.py); CPU, 12 s in
+the log, most of it the download) downloads the 288 `evaluations.csv` files of `seeds_cpu2` and `table4_t4` from the results dataset at revision
+`043c5a5ed049fd70fa7f783a81f00a91a2f30572` (SHA-256 in
+[`results/mse_baseline/inputs_sha256.txt`](results/mse_baseline/inputs_sha256.txt)), finds all 288 byte-identical to
+our local copies, and writes one row per run, step and estimator at scope `overall`
+([`seeds_cpu2_overall.csv`](results/mse_baseline/seeds_cpu2_overall.csv),
+[`table4_t4_overall.csv`](results/mse_baseline/table4_t4_overall.csv): reward, MSE, zero estimator, estimator and
+target norm, cosine, sign agreement). Their reward and MSE columns equal the committed per-run rows of the earlier
+analyses exactly (1,200 and 240 rows). From these two files alone it writes
+[`results/mse_baseline/report.md`](results/mse_baseline/report.md) (the tables above) and
+[`summary.csv`](results/mse_baseline/summary.csv) (every statistic per row and step); `python scripts/mse_baseline.py --analyze-only` and re-run
+level a (`scripts/recompute_from_csv.py`) recompute both without the Hub. Output:
+[`logs/mse_baseline.log`](logs/mse_baseline.log).
+
 ## Verdict
 
-**Falsified** (the reward part); the gradient-MSE part replicates.
+**Falsified** (the reward part). The gradient-MSE number reproduces, but it does not show more accurate gradients: an
+estimator that always outputs zero has a lower MSE than both methods on the same runs (*What the MSE number measures*).
 
 After the Modal follow-up (40 seeds; test fixed before the new runs): with the official code at the Table 4
 settings, same-batch sgprop at the best SG learning rate (3e-5, chosen on seeds 0-9 by the author summarizer's
@@ -891,9 +1027,13 @@ the median 3-seed SEM of this code. The kind of problem: the paper's Table 4 doe
 code produces at the stated settings, and seed choice, SG lr, entropy coefficient and device do not explain
 the difference; nor does one SG step per policy step instead of two (an independent reviewer's check on held-out
 seeds 10-29), nor `train.py`'s default sgprop policy lr of 3e-3 (40 seeds, test fixed before the runs: sgprop
-falls behind backprop). We cannot tell from our runs where the paper's numbers came from. The gradient-MSE claim
-replicates at SG lr 3e-5 (about 20 times lower than backprop at step 1000; paper about 18), and the sgprop-5 and
-sgprop-10 rows reproduce closely. The Modal Table 4 rerun is byte-identical to the earlier HF T4 sweep.
+falls behind backprop). We cannot tell from our runs where the paper's numbers came from. The gradient-MSE numbers
+reproduce at SG lr 3e-5 (about 20 times lower than backprop at step 1000; paper about 18), and the sgprop-5 and
+sgprop-10 rows reproduce closely. What the MSE shows is narrower than "more accurate": on the same runs an estimator
+that always outputs zero is 31 times below sgprop and 440 times below backprop at step 1000, sgprop's lower MSE comes
+from smaller estimates, and its estimates agree with the target in direction (cosine, sign agreement) no better than
+backprop's (post hoc, 3 Dec; point raised by another hackathon entry). The Modal Table 4 rerun is byte-identical to the
+earlier HF T4 sweep.
 
 Earlier verdict (ML Intern, 3 and 6 seeds; kept as written): with the authors' own Table 4 sweep script at the pinned commit, same-batch
 sgprop is never higher than backprop by more than the combined SEMs at steps 400-1000 (the claim's
@@ -903,6 +1043,11 @@ the sgprop-5 and sgprop-10 rows reproduce closely. What we can show: the code's 
 times larger than the paper's error bars, so 3 seeds cannot support the claimed separation. This does not show
 that the authors' numbers are wrong; neither the entropy coefficient nor the SG learning rate explains the gap,
 and the SG learning rate behind Table 4 is not stated.
+
+Note (3 Dec 2026): the earlier verdicts above and on the Space say "the gradient-MSE part replicates". That is true of
+the number, which our runs reproduce; it does not show more accurate gradients, because an estimator that always
+outputs zero has a lower MSE than both methods on the same runs (*What the MSE number measures*). The earlier text is
+kept as written.
 
 ## Artifacts
 
@@ -942,6 +1087,9 @@ and the SG learning rate behind Table 4 is not stated.
   [`results/figures/`](results/figures/) (the gap and MSE figures, SVG, PNG and the plotted values), [`scripts/stage_space.sh`](scripts/stage_space.sh) (assembles the Space folder),
   [`hub/index.html`](https://github.com/goodboychan/hf-neurips-repro/blob/main/papers/2605.27946-synthetic-gradients-bandit/hub/index.html) (the Space page) and [`hub/space_card_ml_intern.md`](https://github.com/goodboychan/hf-neurips-repro/blob/main/papers/2605.27946-synthetic-gradients-bandit/hub/space_card_ml_intern.md)
   (the Space card before this task), [`logs/recompute_from_csv.log`](logs/recompute_from_csv.log).
+- What the MSE number measures (Claude Code, 3 Dec, post hoc): [`scripts/mse_baseline.py`](scripts/mse_baseline.py),
+  [`results/mse_baseline/`](results/mse_baseline/) (per-run files at scope `overall`, report, summary, input SHA-256),
+  [`logs/mse_baseline.log`](logs/mse_baseline.log); the MSE figure redrawn with the always-zero estimator.
 - Agent traces (Hub dataset `chans/neurips26-repro-traces`):
   - [d031a62d.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/d031a62d.jsonl): the full ML Intern session (Table 4 sweep and follow-up), tool calls included
   - [881662ec.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/881662ec.jsonl): the Claude Code session of the Modal rerun and 40 seeds, tool calls

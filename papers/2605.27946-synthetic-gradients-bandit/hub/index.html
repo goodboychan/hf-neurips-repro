@@ -68,7 +68,7 @@ p.artifacts a{white-space:nowrap}
 
 <div class="summary">
 <div>
-<p class="headline">Verdict: <b>falsified</b> (reward part); the gradient-MSE part replicates.</p>
+<p class="headline">Verdict: <b>falsified</b> (reward part). The gradient-MSE number reproduces, but it does not show more accurate gradients: an estimator that always outputs zero scores lower than both.</p>
 <p><b>Claim</b> (Table 4, Appendix K.1). “On the MNIST contextual bandit with noisy rewards, a SparseNet trained with
 synthetic gradient propagation (fixed λ = 0.5, same samples and learning rate as backprop) reaches a higher clean
 evaluation reward than the same SparseNet trained with backpropagation at every checkpoint: 0.474 ± 0.0065 vs. 0.363 ±
@@ -86,8 +86,8 @@ problem: the paper's Table 4 does not match what its released code produces at t
 show where the paper's numbers came from.</p>
 <div class="rerun">
 <p><b>Re-run</b> (details in <a target="_self" href="#rerun">Re-run on Modal</a>):</p>
-<p>a. <code>python scripts/recompute_from_csv.py</code>: no Modal, CPU, about a second; recomputes the tables and the figure from
-the committed CSV files, prints <code>10 of 10 outputs match the committed files</code> and ends with the claim's own check and
+<p>a. <code>python scripts/recompute_from_csv.py</code>: no Modal, CPU, about 2 s; recomputes the tables and the figures' values from
+the committed CSV files, prints <code>13 of 13 outputs match the committed files</code> and ends with the claim's own check and
 the 0-of-9,880 subset statistic.</p>
 <p>b. <code>bash falsify.sh</code>: Modal, 20 CPU containers, about 9 min, $0.13 at list price ($0.22 billed for the client
 1.7.0 rerun); prints the gap table of seeds 0–9 and
@@ -117,7 +117,9 @@ rule), paired by seed on the held-out seeds 10–39.</p>
 <tr><td>paper's gap above our upper bound</td><td>yes</td><td>yes</td><td>yes</td><td>yes</td></tr>
 </table>
 <p class="note">Gradient-estimation MSE at step 1000 (×10⁻³, 40 seeds): backprop 359.3 ± 11.9, sg_same lr 3e-5 18.3 ± 0.5,
-19.6× lower (paper: 380 ± 15 and 21.0 ± 0.73, about 18×).</p>
+19.6× lower (paper: 380 ± 15 and 21.0 ± 0.73, about 18×). On the same runs an estimator that always outputs zero scores
+0.82 and 0.59, 440× and 31× lower: the MSE mainly measures how large the estimates are, and sgprop's point no closer to the
+target than backprop's (<a target="_self" href="#mse-measures">What the MSE number measures</a>).</p>
 </div>
 </div>
 
@@ -128,6 +130,7 @@ rule), paired by seed on the held-out seeds 10–39.</p>
 <a target="_self" href="#files">Files</a> ·
 <a target="_self" href="#modal">Modal rerun and 40 seeds</a> ·
 <a target="_self" href="#lead">Open lead: policy lr 3e-3</a> ·
+<a target="_self" href="#mse-measures">What the MSE number measures</a> ·
 <a target="_self" href="#prereg">Pre-registration</a> ·
 <a target="_self" href="#history">History (earlier verdicts, first T4 run)</a> ·
 <a target="_self" href="#links">Links</a></nav>
@@ -137,16 +140,17 @@ rule), paired by seed on the held-out seeds 10–39.</p>
 (level b, 16:29 UTC); the original runs used client 1.6.4. The image is Python 3.12 (Modal 1.7.0 refuses Python 3.10 images),
 torch 2.5.1, the author code at <code>fb5c6e6</code> and MNIST, built from <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/modal_app.py">modal_app.py</a>.</p>
 
-<h3>a. No Modal: recompute the tables and the figure from the committed CSV files (CPU, about a second)</h3>
+<h3>a. No Modal: recompute the tables and the figures from the committed CSV files (CPU, about 2 s)</h3>
 <pre>pip install -r env/requirements.txt -r env/requirements-analysis.txt   # pandas, numpy, scipy, matplotlib; no torch
 python scripts/recompute_from_csv.py</pre>
 <p><a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/scripts/recompute_from_csv.py">scripts/recompute_from_csv.py</a> runs the committed analysis scripts,
 unchanged, on the per-run rows of the 240 runs of the 40-seed sweep and of the 48 Table 4 runs: the 40-seed tables, the
-primary test, the three-seed subsets, the table of <code>falsify.sh</code>, the Table 4 comparison and the figure. It compares
-every output with the committed file and prints <code>10 of 10 outputs match the committed files</code> (two CSV files match to
+primary test, the three-seed subsets, the table of <code>falsify.sh</code>, the Table 4 comparison, the gap figure, the zero-estimator
+analysis (from its committed per-run files in <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/tree/main/results/mse_baseline">results/mse_baseline/</a>) and the MSE figure. It compares
+every output with the committed file and prints <code>13 of 13 outputs match the committed files</code> (two CSV files match to
 1.4e-17, the last bit of a float, when run on an ARM CPU). It ends with a summary from the recomputed files: the claim's own check on
 the <code>falsify.sh</code> table (higher at 1 of 4 steps, so the rule does not hold) and the three-seed subsets (none of 9,880 reaches
-the paper's gap at all four steps 400–1000). Measured: 0.9 s on a local aarch64 CPU, Python 3.12; 1.4 s in the current
+the paper's gap at all four steps 400–1000). Measured: 1.7–2.0 s on a local aarch64 CPU, Python 3.12; 1.7 s in the current
 <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/logs/recompute_from_csv.log">logs/recompute_from_csv.log</a>.</p>
 
 <h3>b. <code>bash falsify.sh</code>: the short Modal check</h3>
@@ -232,8 +236,8 @@ the SG lr (five-lr grid; 5e-3 diverges) and entropy 0.0 (HF follow-up).</p>
 <tr><td><a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/falsify.sh">falsify.sh</a></td><td>the short Modal check (<code>quick</code>)</td></tr>
 <tr><td><a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/setup.sh">setup.sh</a>, <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/run_all.sh">run_all.sh</a></td><td>the first run: the authors' 48-run sweep on one GPU (HF T4 sandbox, ML Intern)</td></tr>
 <tr><td><a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/tree/main/env">env/</a></td><td>pinned requirements</td></tr>
-<tr><td><a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/tree/main/scripts">scripts/</a></td><td>analysis and helpers: <code>analysis_seeds.py</code> (40-seed analysis, committed before the runs), <code>aggregate.py</code>, <code>compare_hf.py</code>, <code>recompute_from_csv.py</code> (level a), <code>plot_gap.py</code> (figure), <code>paper_sem_check.py</code> (our gap against the paper's with its SEMs), <code>lead_policy_lr.py</code> and <code>lead_entropy.py</code> (open lead), <code>compare_reruns.py</code> (rerun parity), <code>cpu_parity.sh</code> (two CPU runs against the committed rows, no Modal), <code>stage_space.sh</code> (this Space's files), <code>modal_attempts.py</code> (list of Modal app runs); HF follow-up <code>diag_run.sh</code>, <code>diag_aggregate.py</code>, <code>pusher.py</code>; <code>index_modal_logs.py</code>, <code>local_timing.sh</code></td></tr>
-<tr><td><a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/tree/main/results">results/</a></td><td>tables and run summaries; Modal outputs in <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/tree/main/results/modal">results/modal/</a>, every Modal app run in <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/results/modal/attempts.md">results/modal/attempts.md</a>, the figure in <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/tree/main/results/figures">results/figures/</a></td></tr>
+<tr><td><a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/tree/main/scripts">scripts/</a></td><td>analysis and helpers: <code>analysis_seeds.py</code> (40-seed analysis, committed before the runs), <code>aggregate.py</code>, <code>compare_hf.py</code>, <code>recompute_from_csv.py</code> (level a), <code>plot_gap.py</code> (gap figure), <code>plot_mse.py</code> (MSE figure), <code>mse_baseline.py</code> (what the MSE number measures), <code>paper_sem_check.py</code> (our gap against the paper's with its SEMs), <code>lead_policy_lr.py</code> and <code>lead_entropy.py</code> (open lead), <code>compare_reruns.py</code> (rerun parity), <code>cpu_parity.sh</code> (two CPU runs against the committed rows, no Modal), <code>stage_space.sh</code> (this Space's files), <code>modal_attempts.py</code> (list of Modal app runs); HF follow-up <code>diag_run.sh</code>, <code>diag_aggregate.py</code>, <code>pusher.py</code>; <code>index_modal_logs.py</code>, <code>local_timing.sh</code></td></tr>
+<tr><td><a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/tree/main/results">results/</a></td><td>tables and run summaries; Modal outputs in <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/tree/main/results/modal">results/modal/</a>, every Modal app run in <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/results/modal/attempts.md">results/modal/attempts.md</a>, the figures in <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/tree/main/results/figures">results/figures/</a>, the zero-estimator analysis in <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/tree/main/results/mse_baseline">results/mse_baseline/</a></td></tr>
 <tr><td><a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/tree/main/logs">logs/</a></td><td>driver logs of every Modal launch (<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/tree/main/logs/modal">logs/modal/</a>; Modal client output in <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/tree/main/logs/modal/console">logs/modal/console/</a>, billing rows in <code>logs/modal/billing_report_2026-12-02.json</code>), indexes of the per-run logs with SHA-256, the 48 per-run logs of the HF sweep, local timing</td></tr>
 <tr><td><a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/tree/main/tasks">tasks/</a></td><td>the task briefs given to the agents</td></tr>
 <tr><td><a href="https://github.com/goodboychan/hf-neurips-repro/tree/main/papers/2605.27946-synthetic-gradients-bandit/hub">hub/</a> (GitHub)</td><td>the source of this page (served here as <code>index.html</code>), the earlier Space card and the results dataset's card</td></tr>
@@ -324,12 +328,15 @@ as small as the paper's.</li>
 </ul>
 
 <p><b>Gradient-estimation MSE</b> (×10⁻³, 40 seeds, step 1000): backprop 359.3 ± 11.9 (paper 380 ± 15), sg_same lr 3e-5 18.3 ± 0.5
-(paper 21.0 ± 0.73): ratio 19.6×, paper about 18×. The MSE part replicates; the ratio depends on the SG lr (52× at 1e-5, 1.5× at
-1e-4, below 1 at 3e-4 and 1e-3).</p>
+(paper 21.0 ± 0.73): ratio 19.6×, paper about 18×. The MSE numbers reproduce; the ratio depends on the SG lr (52× at 1e-5, 1.5× at
+1e-4, below 1 at 3e-4 and 1e-3). On the same runs an estimator that always outputs zero scores lower than both
+(<a target="_self" href="#mse-measures">What the MSE number measures</a>).</p>
 <figure style="max-width:680px">
-<a href="results/figures/mse_vs_paper.svg"><img src="results/figures/mse_vs_paper.svg" alt="Bar chart of the gradient-estimation MSE at step 1000 (x10^-3): backprop 380 in the paper and 359.3 here, sgprop 21.0 in the paper and 18.3 here (sg_same, SG lr 3e-5); backprop over sgprop is 18.1 times in the paper and 19.6 times here"></a>
-<figcaption>Whiskers ± 1 SEM (paper: 3 seeds, Table 4; ours: seeds 0–39). Drawn by
-<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/scripts/plot_mse.py">scripts/plot_mse.py</a> from <code>runs_long.csv</code> of the 40-seed analysis; values in
+<a href="results/figures/mse_vs_paper.svg"><img src="results/figures/mse_vs_paper.svg" alt="Dot plot on a log scale of the gradient-estimation MSE at step 1000 (x10^-3): backprop 380 in the paper and 359.3 here, sgprop 21.0 in the paper and 18.3 here (sg_same, SG lr 3e-5), and an estimator that always outputs zero on the same runs, 0.82 (backprop runs) and 0.59 (sgprop runs). Backprop over sgprop is 18.1 times in the paper and 19.6 times here; MSE over the zero estimator is 440 times for backprop and 31 times for sgprop"></a>
+<figcaption>Log scale; dots are means, whiskers ± 1 SEM (paper: 3 seeds, Table 4; ours: seeds 0–39). Gray: an estimator that always
+outputs zero, on the same runs and step (<code>target_gradient_norm</code>²; the paper does not report it). Drawn by
+<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/scripts/plot_mse.py">scripts/plot_mse.py</a> from <code>runs_long.csv</code> of the 40-seed analysis and
+<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/results/mse_baseline/seeds_cpu2_overall.csv">results/mse_baseline/seeds_cpu2_overall.csv</a>; values in
 <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/results/figures/mse_vs_paper.csv">results/figures/mse_vs_paper.csv</a>.</figcaption>
 </figure>
 
@@ -379,6 +386,44 @@ below 0.1 at step 1000 on 38 of 40 seeds at SG lr 1e-5 and 22 of 40 at 3e-5, aga
 <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/results/modal/seeds_cpu2_plr3e-3/analysis/lead_decision.md">lead_decision.md</a>; full write-up in the README,
 section “Open lead”.</p>
 
+<h2 id="mse-measures">What the MSE number measures</h2>
+<p>Post-hoc analysis (3 Dec), added after the results. The point was raised by another entry in this hackathon
+(<a href="https://huggingface.co/datasets/ayodejiades/neurips2026-repro-2605.27946">ayodejiades/neurips2026-repro-2605.27946</a>, <a href="https://huggingface.co/datasets/ayodejiades/neurips2026-repro-2605.27946/blob/a627f04bb9551b1a04c1a1443ee43e89afa3a872/README.md">README</a>, “In plain words”
+and section 3): the clean target gradient is small, so an estimator that always outputs zero gets a lower MSE than sgprop. Checked here
+on our runs, with our own script and numbers; no training runs.</p>
+<p>In the authors' <code>evaluate_estimators</code>, each estimator gives one gradient per validation image (256 images, one sampled
+action and one noisy reward each); the target is one vector per run and step, the exact gradient of the clean objective averaged over
+the same 256 images. The MSE is the mean of ‖g<sub>i</sub> − t‖² over the images (five hidden layers), so an estimator that always
+outputs zero has MSE ‖t‖² exactly, and every run logs ‖t‖. Step 1000, 40 seeds (×10⁻³, mean ± SEM; norms are means):</p>
+<table>
+<tr><th>runs, estimator</th><th class="num">MSE</th><th class="num">always zero</th><th class="num">MSE / zero</th><th class="num">estimator norm / target norm</th><th class="num">mean cosine</th><th class="num">sign agreement</th></tr>
+<tr><td>backprop runs, backprop</td><td class="num">359.3 ± 11.9</td><td class="num">0.816 ± 0.106</td><td class="num">440</td><td class="num">10.0</td><td class="num">+0.015</td><td class="num">0.504</td></tr>
+<tr><td>sg_same lr 3e-5 runs, sgprop</td><td class="num">18.3 ± 0.5</td><td class="num">0.594 ± 0.054</td><td class="num">31</td><td class="num">5.5</td><td class="num">+0.007</td><td class="num">0.502</td></tr>
+<tr><td>same runs, backprop</td><td class="num">288.9 ± 10.0</td><td class="num">0.594 ± 0.054</td><td class="num">487</td><td class="num">10.2</td><td class="num">+0.012</td><td class="num">0.503</td></tr>
+</table>
+<ul>
+<li>The always-zero estimator is lower than both methods in every one of the 40 runs of each, at every step 200–1000 (sgprop 25–36×
+above it, backprop 440–578×).</li>
+<li>sgprop's MSE is lower because its estimates are smaller: mean norm about half of backprop's, and from the logged columns its
+second moment E‖g‖² lies between 11.7 and 23.8 (backprop: 343.7 to 373.2), so the MSE is mainly the size of the estimates.</li>
+<li>In direction, sgprop is no closer to the target. Inside the sg_same runs (same images and target for both estimators), sgprop
+minus backprop at step 1000: cosine −0.005 [−0.021, +0.011], sign agreement −0.000 [−0.004, +0.004] (95% t-intervals over 40
+runs); against the backprop runs (paired by seed): cosine −0.008 [−0.023, +0.007]. Every interval at steps 200–1000 contains 0.
+Sign agreement is 0.502–0.509 for both, close to the 0.5 of random signs.</li>
+<li>At every other SG lr sgprop's MSE is also above the zero estimator's; at 1e-5, the lowest MSE, its cosine is a little above
+backprop's in the same runs (+0.019 [+0.002, +0.035]). On the Table 4 rerun (T4, 3 seeds) sgprop is 37× above the zero estimator, and
+the fresh-predictor rows that match the paper's sgprop-5 and sgprop-10 are 12× and 15× above it.</li>
+<li>Not available from the logged columns: the MSE after the best rescaling of each estimator (it needs E‖g‖² and E⟨g, t⟩; with
+a scale of 0 allowed it is at most ‖t‖² for every estimator), the zero estimator's sign agreement, and any per-image spread.</li>
+</ul>
+<p>So the paper's statement that sgprop's per-sample MSE is about 18× lower is true as defined, and our runs reproduce it; as a
+measure of closeness to the clean gradient it mostly reflects how small the estimates are. This changes how the MSE part is described,
+not the reward test or the verdict. Script: <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/scripts/mse_baseline.py">scripts/mse_baseline.py</a> (reads the
+288 <code>evaluations.csv</code> files of the results dataset at revision <code>043c5a5</code>; all byte-identical to our local
+copies); per-run files, report with every table, and summary in
+<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/tree/main/results/mse_baseline">results/mse_baseline/</a>; full write-up in the README, section “What the MSE number
+measures”.</p>
+
 <h2 id="prereg">Pre-registration</h2>
 <p>The claim card's falsification rule has been in the README since <a href="https://github.com/goodboychan/hf-neurips-repro/commit/195b55d8fcdf3194b2e978141bc7170b7d95fbe3"><code>195b55d</code></a>
 (2026-11-30 16:05 UTC), before the first ML Intern sweep started (2026-12-01 01:57 UTC); the first results it judges are in
@@ -394,6 +439,9 @@ local timing runs of seed 0. Run B reran all 40 seeds on CPU, where a seed follo
 <li>The only later change to <code>analysis_seeds.py</code> (in <code>2c531e1</code>, after the results) adds the one-line verdict that
 <code>falsify.sh</code> prints. The SG lr of the 3-seed Table 4 comparison is picked on the same seeds (post hoc), and the ML Intern
 follow-up was decided after its first results.</li>
+<li>The always-zero estimator analysis (<a href="https://github.com/goodboychan/hf-neurips-repro/commit/fa0734282504274eb1e1e01377ed31dd8125d62e"><code>fa07342</code></a>,
+2026-12-03 08:49 UTC) was added after the results; the point was raised by another hackathon entry. It is descriptive and changes
+the wording of the MSE part only.</li>
 </ul>
 <p class="note">Full table with push times and every later change to the analysis code:
 <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/README.md">README</a>, section “Pre-registration”.</p>
@@ -428,6 +476,10 @@ from our 6-seed estimate (paired per-seed gaps). In the 3-seed Table-4 sweep (sa
 every checkpoint 400–1000, beyond the combined SEMs at 600–1000. The MSE part replicates: pooled 6-seed backprop/sg_same ratio
 at step 1000 = <b>44× (lr 1e-5) / 18.6× (lr 3e-5)</b>, against the paper's ~18× (21.0 vs 380, ×10⁻³); 3-seed sweep: 19.5×.
 </div>
+
+<p class="note">Note (3 Dec 2026): the verdicts above say “the gradient-MSE part replicates”. That is true of the number, which our
+runs reproduce; it does not show more accurate gradients, because an estimator that always outputs zero has a lower MSE than both
+methods on the same runs (<a target="_self" href="#mse-measures">What the MSE number measures</a>). The verdicts are kept as written.</p>
 
 <h2>How to run (Hugging Face T4 sandbox, the first run)</h2>
 <p><code>bash setup.sh &amp;&amp; bash run_all.sh</code> — clones the author code at the pinned commit, installs the pinned environment
