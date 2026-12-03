@@ -380,6 +380,9 @@ as expected for a 20-batch model. The fix leaves `results/seed0/summary.json` by
   Code session did this for 2605.27946 and 2605.25267)
 - Agent trace of the page polish (explainer footer and tags, `license: mit` on the Space card; the same Claude Code
   session did this for 2605.05755 and 2508.18741): [chans/neurips26-repro-traces · 48ad2d37.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/48ad2d37.jsonl)
+- Agent trace of the UI pass (stream dots and value labels in `aer_by_arm`, training-maximum line in
+  `token_traces`, explainer hover linked across charts, normal reference line, labelled start pictures,
+  `frozen_final` bars, shared page style; Claude Code, the same session did this for the other four pages): [chans/neurips26-repro-traces · 75e34782.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/75e34782.jsonl)
 - HF Space: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2509.23209
 - Open checkpoints (model repo, CC BY 4.0): [chans/cvicrl-minigrid-seed0](https://huggingface.co/chans/cvicrl-minigrid-seed0),
   the two epoch-15 checkpoints (same SHA-256 as in the dataset) with a model card generated from the result files

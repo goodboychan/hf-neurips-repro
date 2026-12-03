@@ -958,4 +958,7 @@ and the SG learning rate behind Table 4 is not stated.
   - [f7620678.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/f7620678.jsonl): the Claude Code session that applied the
     independent review (`aggregate.py` fix, wording 1.1-1.4, settings table, the open lead on Modal; the same session
     did this for 2605.25267), tool calls included
+  - [75e34782.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/75e34782.jsonl): the Claude Code session of the UI pass (the paper's SE on
+    the gap figure, the step-1000 MSE figure, shared page style; the same session did this for the other four
+    pages and the explainer), tool calls included
 - HF Space: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946

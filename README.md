@@ -80,9 +80,14 @@ session, and that session's trace is published with the paper.
   the repo, the explainer footer and tags, dataset card links, and a root [`LICENSE`](LICENSE) (MIT; files taken
   from the authors' repositories keep their licenses, listed at its end). Traces are CC BY 4.0. Trace
   `48ad2d37.jsonl`.
-- Next: one UI and figure pass over the five paper pages and the explainer (`tasks/ui_pass_task.md`; shared
-  verdict colours and table style, SVG figures, explainer hover link), then the 2603.20103 Space after groups B
-  and C.
+- UI pass (Claude Code, 3 Dec, no runs; task `tasks/ui_pass_task.md`) done: one shared style block on the five
+  paper pages (verdict colours, right-aligned tabular numbers, white background, 76ch text, a link strip under the
+  title), SVG figures on every page; 2605.25267: own marker for the paper's point, rule labels off the lines, the
+  goal maps as a figure; 2605.27946: the paper's SE on the gap figure and a step-1000 MSE figure; 2509.23209:
+  per-stream dots and value labels, a training-maximum line; explainer: hover linked across the note and episode
+  charts, the normal run as a dashed reference, labelled start pictures, `frozen_final` bars. Numbers unchanged
+  (2605.27946 recompute 10 of 10). Trace `75e34782.jsonl`.
+- Next: the 2603.20103 Space after groups B and C (running), then the five-paper lineup.
 
 ## Layout
 
