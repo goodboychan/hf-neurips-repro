@@ -37,8 +37,9 @@ session, and that session's trace is published with the paper.
   drop AER by 0.65-0.89 on both tasks, close to Table 11; no author checkpoint is released; local GPU, about
   10 h); Space and Hub dataset published; agent trace published (`6fd7de92.jsonl`).
 - Claude Code: 2603.20103 (FB) running on the local GPU: MPS timing (8 runs side by side saturate the GPU)
-  puts all 35 runs at about 2 days locally, so no rented node; group A (10 runs) started 3 Dec, and its
-  falsification rule is checked before B and C (task in `papers/2603.20103-fb-spectral-alignment/task.md`).
+  puts all 35 runs at about 2 days locally, so no rented node. Group A (10 runs) done 3 Dec: falsification
+  rule 1 passes (k = 10 at 0.896 against k = 1 at 0.108, gap 0.79); groups B and C (25 runs, about 32 h) started
+  3 Dec (task in `papers/2603.20103-fb-spectral-alignment/task.md`).
 - Award entries (Claude Code, no GPU): 2605.27946 for Best Reproduction on Modal and Best falsification done
   (summary, gap figure and three re-run levels on the Space; `falsify.sh` rerun with Modal client 1.7.0 gives a
   byte-identical report; trace `9b21aab5.jsonl`; task in
@@ -72,7 +73,16 @@ session, and that session's trace is published with the paper.
   shield (no change: return −0.001, cost +0.02 per task against the preset shield). Pages, Spaces
   (`license: mit`) and the 2605.27946 dataset card updated; findings list in
   [`cleanroom/README.md`](cleanroom/README.md) section 2. Modal: $3.39 for the open lead (2605.27946, $8.95 in
-  all) and $1.53 for the re-evaluation (2605.25267, $68.80 in all).
+  all) and $1.53 for the re-evaluation (2605.25267, $68.80 in all). Trace `f7620678.jsonl`.
+- Page polish (Claude Code, 3 Dec, no runs; task `tasks/polish_task.md`) done for 2605.05755, 2508.18741 and
+  2509.23209: the 2605.05755 and 2508.18741 Space pages and cards brought into git with staging scripts, a summary
+  figure for 2605.05755 and a rate figure with the T = 80,000 check for 2508.18741, Space READMEs synced with
+  the repo, the explainer footer and tags, dataset card links, and a root [`LICENSE`](LICENSE) (MIT; files taken
+  from the authors' repositories keep their licenses, listed at its end). Traces are CC BY 4.0. Trace
+  `48ad2d37.jsonl`.
+- Next: one UI and figure pass over the five paper pages and the explainer (`tasks/ui_pass_task.md`; shared
+  verdict colours and table style, SVG figures, explainer hover link), then the 2603.20103 Space after groups B
+  and C.
 
 ## Layout
 

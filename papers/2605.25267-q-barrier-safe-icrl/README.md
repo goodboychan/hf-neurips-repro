@@ -946,5 +946,8 @@ here, not run):
 - Agent trace of the judging polish (pre-registration section, Modal run list, return/cost figure):
   [chans/neurips26-repro-traces · e6a0339a.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/e6a0339a.jsonl) (Claude Code, in English; the same
   session did this for 2605.27946 and 2509.23209)
+- Agent trace of the review fixes (review items 2.1-2.6, the `hub:<path>` checkpoint spec, the `:std` re-evaluation):
+  [chans/neurips26-repro-traces · f7620678.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/f7620678.jsonl) (Claude Code, in English; the same
+  session applied the review to 2605.27946)
 - HF Space: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.25267
   (page source: `hub/index.html`; the Space's README.md is this README with the card front matter)

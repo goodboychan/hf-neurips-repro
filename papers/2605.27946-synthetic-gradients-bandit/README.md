@@ -947,4 +947,7 @@ and the SG learning rate behind Table 4 is not stated.
     session did this for 2605.25267 and 2509.23209), tool calls included; a list of other local sessions was removed
   - [lor-cleanroom-2026-12-02.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/lor-cleanroom-2026-12-02.jsonl): the clean-room re-run on a fresh x86 VM by
     another agent (Lor; run 3 is this paper)
+  - [f7620678.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/f7620678.jsonl): the Claude Code session that applied the
+    independent review (`aggregate.py` fix, wording 1.1-1.4, settings table, the open lead on Modal; the same session
+    did this for 2605.25267), tool calls included
 - HF Space: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946

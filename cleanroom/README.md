@@ -58,7 +58,8 @@ The report's four findings did not stop a run. What we changed:
 | [2605.25267](../papers/2605.25267-q-barrier-safe-icrl/) | inconclusive | verdict stands with these changes | 2.1 the retrained Q-Barrier is evaluated without the `std` uncertainty term it was trained with. 2.2 only the cost maps are edge-oriented, not the goals. 2.3 the released checkpoint's cost is compared only with Figure 1, not with Table 6. 2.4 paper/code differences (budget reset, ensemble max vs mean). 2.5 the training logs' validation returns are not reported. 2.6 lower cost at lower return is not "the direction of the claim". Suggests a cheaper decisive test (SCARED alone to epoch 2,100, about $560). |
 
 All findings were checked against the repo and hold. A separate session applied them on 3 Dec
-([`../tasks/review_fixes_task.md`](../tasks/review_fixes_task.md); Claude Code). Neither verdict changed.
+([`../tasks/review_fixes_task.md`](../tasks/review_fixes_task.md); Claude Code; agent trace
+[f7620678.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/f7620678.jsonl)). Neither verdict changed.
 
 | Finding | What changed | Commit |
 |---|---|---|
