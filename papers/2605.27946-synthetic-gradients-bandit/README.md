@@ -12,11 +12,13 @@ code ([jackyzyb/sgprop](https://github.com/jackyzyb/sgprop) at `fb5c6e6`), rerun
 >
 > **What we find.** Over 40 seeds of the official code at the Table 4 settings, same-batch sgprop at the best SG
 > learning rate is ahead of backprop by about 0.03 at steps 200-400 and level with it at steps 600-1000; the paper's
-> gaps (+0.08 to +0.11 at steps 400-1000) lie above every 95% upper bound of a test fixed before the runs. Seed choice
+> gaps (+0.08 to +0.11 at steps 400-1000) lie above every 95% upper bound of a test fixed before the runs. Allowing for
+> the paper's own SEMs, the difference is clear at steps 400-800 and marginal at step 1000 (p about 0.035). Seed choice
 > does not explain the difference: at one step alone the paper's gap lies inside the spread of 3-seed subsets (gray in
 > the figure), but no 3-seed subset of the 40 seeds reaches it at all four steps 400-1000 together (0 of 9,880), and
-> the paper's error bars are 1.2-4.6 times smaller than the median 3-seed SEM of this code. Neither the SG learning rate, the entropy coefficient nor the device explains it, and we found no bug in
-> the code that would. The kind of problem: the paper's Table 4 does not match what its released code produces at the
+> the paper's error bars are 1.2-4.6 times smaller than the median 3-seed SEM of this code. Neither the SG learning rate, the entropy coefficient nor the device explains it, nor
+> one SG step per policy step (the paper's description) instead of the sweep script's two (an independent reviewer's
+> check), and we found no bug in the code that would. The kind of problem: the paper's Table 4 does not match what its released code produces at the
 > stated settings, and our runs do not show where the paper's numbers came from.
 
 Reward gap sgprop minus backprop. Ours: sg_same at SG lr 3e-5 (chosen on seeds 0-9 by the author summarizer's rule),
@@ -143,7 +145,7 @@ of `falsify.sh` ($0.22), all Modal work for this paper cost $5.56.
 | [`falsify.sh`](falsify.sh) | the short Modal check (`quick`) |
 | [`setup.sh`](setup.sh), [`run_all.sh`](run_all.sh) | the first run: the authors' 48-run sweep on one GPU (HF T4 sandbox, ML Intern) |
 | [`env/`](env/) | pinned requirements |
-| [`scripts/`](scripts/) | analysis and helpers: `analysis_seeds.py` (40-seed analysis, committed before the runs), `aggregate.py`, `compare_hf.py`, `recompute_from_csv.py` (level a), `plot_gap.py` (figure), `compare_reruns.py` (rerun parity), `cpu_parity.sh` (two CPU runs against the committed rows, no Modal), `stage_space.sh` (Space folder), `modal_attempts.py` (list of Modal app runs); HF follow-up `diag_run.sh`, `diag_aggregate.py`, `pusher.py`; `index_modal_logs.py`, `local_timing.sh` |
+| [`scripts/`](scripts/) | analysis and helpers: `analysis_seeds.py` (40-seed analysis, committed before the runs), `aggregate.py`, `compare_hf.py`, `recompute_from_csv.py` (level a), `plot_gap.py` (figure), `compare_reruns.py` (rerun parity), `paper_sem_check.py` (our gap against the paper's with its SEMs), `cpu_parity.sh` (two CPU runs against the committed rows, no Modal), `stage_space.sh` (Space folder), `modal_attempts.py` (list of Modal app runs); HF follow-up `diag_run.sh`, `diag_aggregate.py`, `pusher.py`; `index_modal_logs.py`, `local_timing.sh` |
 | [`results/`](results/) | tables and run summaries; Modal outputs in [`results/modal/`](results/modal/), every Modal app run in [`results/modal/attempts.md`](results/modal/attempts.md), the figure in [`results/figures/`](results/figures/) |
 | [`logs/`](logs/) | driver logs of every Modal launch ([`logs/modal/`](logs/modal/); Modal client output in [`logs/modal/console/`](logs/modal/console/), billing rows in [`logs/modal/billing_report_2026-12-02.json`](logs/modal/billing_report_2026-12-02.json)), indexes of the per-run logs with SHA-256, local timing |
 | [`tasks/`](tasks/) | the task briefs given to the agents |
@@ -223,6 +225,7 @@ analysis script):
 | [`3c49dc1`](https://github.com/goodboychan/hf-neurips-repro/commit/3c49dc1f2f89391786d88b54cebc7da055e75f2f) | 2026-12-02 16:35:18 | `analysis_seeds.py`, `aggregate.py` and other helpers | moved to `scripts/`; contents unchanged | layout |
 | [`b69139c`](https://github.com/goodboychan/hf-neurips-repro/commit/b69139c5d05aa9215a9141cd1c0c87239eece7e7) | 2026-12-02 16:40:01 | `scripts/recompute_from_csv.py`, `scripts/plot_gap.py` (new) | re-run level a and the gap figure, from the committed CSVs | presentation |
 | [`d9812ab`](https://github.com/goodboychan/hf-neurips-repro/commit/d9812abcea59131c870badbb53baa2f903a404af) | 2026-12-03 01:07:41 | `scripts/plot_gap.py`, `scripts/recompute_from_csv.py`, `scripts/modal_attempts.py` (new) | the joint statistic in the figure's subtitle (plotted values unchanged); a closing summary print (claim's check, joint statistic); the Modal run list | presentation only |
+| [`8a7b021`](https://github.com/goodboychan/hf-neurips-repro/commit/8a7b021003ac2a2126c1d00890b680e8e7ab77c4) | 2026-12-03 04:36:43 | `scripts/aggregate.py`, `scripts/recompute_from_csv.py`; `results/modal/table4_t4/ours/results/analysis/table4_comparison.md` regenerated | backprop looked up under SG lr `"none"` (was `"na"`, which matched no row), so the verdict lines of the Table 4 comparison are written again; the Modal copy regenerated from the committed rows (no Modal run); the recompute also checks the HF-run copy, which now comes out byte for byte | bug found by the independent review ([`cleanroom/review_report.md`](../../cleanroom/review_report.md) item 1.2); no number changes, the 3-seed verdict lines were already in the HF-run file |
 
 ## Plan
 
@@ -277,6 +280,31 @@ The task given to ML Intern is in [`ml_intern_task.md`](tasks/ml_intern_task.md)
   - `TQDM_MININTERVAL=5` in the image thins the progress-bar output in `run.log`; it does not change any
     computation.
   - MNIST is downloaded at image build time (the same wrapper step as `setup.sh`).
+- **SG steps per policy step (all runs, HF and Modal).** `sg_same` takes two SG micro-steps per policy step: the
+  64-sample batch is split into two halves of 32, with one SG Adam step on each (`SG_SAME_STEPS=2` in the
+  authors' `ablations/mse/sweep_sg_lr.sh`, also the `train.py` default; `modal_app.py` passes it on as
+  `--same-batch-sg-steps 2`). The paper's App. K.1 describes sgprop as updated "using the same batch of samples as
+  used in the model update. This is the setting we used in our main experiments", and the main experiments
+  (`exp-mnist-bandit/main.py`, `sg_steps_per_policy_step=1` with `--reuse_policy_batch_for_sg`) take one SG step on
+  the full batch. We followed the sweep script, which writes Table 4's runs, and did not say so here until the
+  independent review ([`cleanroom/review_report.md`](../../cleanroom/review_report.md) item 1.1). The reviewer checked the one-step reading on
+  its own x86 VM (same `train.py` and arguments, only `--same-batch-sg-steps 1`), with this README's
+  pre-registered design: SG lr chosen on seeds 0-9 by the same rule (mean reward at step 1000) among 3e-5, 1e-4 and
+  3e-4, which picked **1e-4** (0.568, against 0.490 for 3e-5 and 0.324 for 3e-4), then the gap on held-out seeds
+  10-29 (20 seeds), paired with our committed backprop rows of the same seeds:
+
+  | | Step 400 | Step 600 | Step 800 | Step 1000 |
+  |---|---|---|---|---|
+  | sg_same one step, SG lr 1e-4, minus backprop | -0.014 | -0.014 | +0.006 | +0.028 |
+  | 95% t-interval | [-0.050, +0.022] | [-0.049, +0.021] | [-0.030, +0.042] | [-0.010, +0.065] |
+  | paper gap | +0.109 | +0.111 | +0.094 | +0.081 |
+
+  The paper's gap is above the upper bound at every step 400-1000; the one-step variant is level with backprop.
+  These one-step numbers come from the reviewer's VM, not from runs in this repo. Full output:
+  [`cleanroom/compare_out.md`](../../cleanroom/compare_out.md) (scripts [`cleanroom/runs.sh`](../../cleanroom/runs.sh),
+  [`cleanroom/compare.py`](../../cleanroom/compare.py); the backprop and two-step columns there are our committed
+  rows). Limits: the one-step grid has no SG lr 1e-5 (queued, never started) and SG lr 3e-4 stopped at seeds 0-5
+  (far behind at that point); held-out seeds are 10-29, not 10-39.
 
 ## Results
 
@@ -307,8 +335,11 @@ Seeds 0-2 from the Table 4 sweep and seeds 3-5 from the follow-up, all at the sw
 
 ### Table 4 protocol (3 seeds, the authors' sweep)
 
-The headline `sg_same` row uses SG lr 3e-5 (best mean reward over steps 400–1000; its MSE is also closest to
-the paper's); the author summarizer's rule (best final reward) picks 1e-5. All five SG learning rates per
+The headline `sg_same` row uses SG lr 3e-5, the best mean reward over steps 200–1000 (the rule in
+[`aggregate.py`](scripts/aggregate.py); steps 400–1000 alone pick the same lr: 3e-5 0.415, 1e-4 0.381, 1e-5 0.381,
+against 0.375, 0.334, 0.352 over 200–1000); its MSE is also closest to the paper's. The author summarizer's rule
+(best final reward) picks 1e-5. Until 3 Dec this sentence said "steps 400–1000"; found by the independent review
+([`cleanroom/review_report.md`](../../cleanroom/review_report.md) item 1.4). All five SG learning rates per
 method are in [`results/table4_comparison.md`](results/table4_comparison.md).
 
 Clean evaluation reward:
@@ -538,6 +569,21 @@ SG lr 3e-4 and 1e-3 stay far below backprop (gap -0.08 to -0.41).
 - The lower bound is above 0 only at steps 200 and 400. Same-batch sgprop at lr 3e-5 does give a small early
   advantage (about +0.02 to +0.03, also significant over all 40 seeds) that is gone by step 600. At step 400
   it is about 0.3 of the paper's gap.
+- The test treats the paper's gap as a fixed number, but it comes from 3 seeds with their own SEMs. Allowing for
+  them (our gap and the paper's as independent estimates, the paper's SE from the two Table 4 SEMs; normal
+  approximation, after the results, review item 1.3, [`cleanroom/review_report.md`](../../cleanroom/review_report.md)), the difference is clear at steps 400-800
+  and marginal at step 1000:
+
+  | | Step 400 | Step 600 | Step 800 | Step 1000 |
+  |---|---|---|---|---|
+  | ours (30 seeds), gap ± SE | +0.032 ± 0.013 | +0.003 ± 0.016 | +0.012 ± 0.017 | +0.003 ± 0.016 |
+  | paper (3 seeds), gap ± SE | +0.109 ± 0.013 | +0.111 ± 0.011 | +0.094 ± 0.018 | +0.081 ± 0.034 |
+  | z, p (two-sided) | 4.09, 4e-5 | 5.45, 5e-8 | 3.33, 0.0009 | 2.11, 0.035 |
+
+  With only 2 degrees of freedom on the paper's side, step 1000 is weaker than p = 0.035 suggests. The verdict
+  rests on steps 400-800. Script: [`scripts/paper_sem_check.py`](scripts/paper_sem_check.py) (from the committed
+  `primary_test.csv`; output in [`logs/paper_sem_check.log`](logs/paper_sem_check.log)). The pre-registered test is
+  unchanged.
 - At lr 1e-5, the lr the author summarizer picks on the three HF T4 seeds, sgprop is significantly *worse*
   than backprop at steps 600-1000 (40 seeds). This matches the third entrant's held-out seeds 3-9 (backprop
   0.547 ± 0.029, sgprop 1e-5 0.459 ± 0.053 at step 1000).
@@ -588,6 +634,10 @@ In plain words, from the numbers above:
 - Earlier follow-ups ruled out the entropy coefficient (0.0 instead of 0.01) and the SG lr (no lr gives an
   advantage at steps 600-1000). Device does not explain it either: the T4 runs (6 seeds, *Results*) and the
   CPU runs (40 seeds) agree.
+- The number of SG steps per policy step does not explain it. Our runs take two SG micro-steps per policy step,
+  as the authors' sweep script does; the paper's App. K.1 describes one step on the full batch. An independent
+  reviewer's check of the one-step reading, with the same pre-registered design on its own VM, also excludes the
+  paper's gap at steps 400-1000 (*Deviations*, "SG steps per policy step").
 - The kind of problem is therefore a mismatch between the paper's Table 4 and its released code: the table
   cannot be reproduced from the code and settings it names. Our experiments do not show where the paper's
   numbers came from, for example another code version, setting or set of runs. We found no bug in the code
@@ -661,12 +711,14 @@ After the Modal follow-up (40 seeds; test fixed before the new runs): with the o
 settings, same-batch sgprop at the best SG learning rate (3e-5, chosen on seeds 0-9 by the author summarizer's
 rule) is level with backprop at steps 600-1000. On the 30 held-out seeds the 95% upper bounds of its advantage
 (+0.059, +0.037, +0.047, +0.035 at steps 400-1000) are all below the paper's gaps (+0.109, +0.111, +0.094,
-+0.081), so an advantage of the reported size is excluded. A small early advantage (about +0.03 at steps
++0.081), so an advantage of the reported size is excluded (allowing for the paper's own SEMs: clearly at steps
+400-800, marginally at step 1000, p about 0.035). A small early advantage (about +0.03 at steps
 200-400) is real and gone by step 600. No 3-seed subset of the 40 seeds reproduces the paper's gap at every step
 400-1000, with or without picking the SG lr on those seeds. The paper's error bars are 1.2-4.6 times smaller than
 the median 3-seed SEM of this code. The kind of problem: the paper's Table 4 does not match what its released
 code produces at the stated settings, and seed choice, SG lr, entropy coefficient and device do not explain
-the difference. We cannot tell from our runs where the paper's numbers came from. The gradient-MSE claim
+the difference; nor does one SG step per policy step instead of two (an independent reviewer's check on held-out
+seeds 10-29). We cannot tell from our runs where the paper's numbers came from. The gradient-MSE claim
 replicates at SG lr 3e-5 (about 20 times lower than backprop at step 1000; paper about 18), and the sgprop-5 and
 sgprop-10 rows reproduce closely. The Modal Table 4 rerun is byte-identical to the earlier HF T4 sweep.
 
