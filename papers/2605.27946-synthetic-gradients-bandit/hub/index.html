@@ -7,7 +7,7 @@
 <title>Repro: sgprop MNIST-bandit Table 4 (arXiv 2605.27946)</title>
 <style>
   body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-       max-width:1240px;margin:0 auto;padding:24px 20px 60px;color:#1a202c;line-height:1.55}
+       max-width:1240px;margin:0 auto;padding:24px 20px 60px;color:#1a202c;background:#fff;line-height:1.55}
   h1{font-size:1.6em;line-height:1.25} h2{font-size:1.25em;margin-top:2em;border-bottom:1px solid #e2e8f0;padding-bottom:.2em}
   .quote{border-left:4px solid #cbd5e0;background:#f7fafc;padding:10px 16px;margin:12px 0;color:#2d3748}
   .verdict{background:#fff5f5;border:1px solid #feb2b2;border-radius:8px;padding:14px 18px;margin:16px 0}
@@ -74,7 +74,7 @@ show where the paper's numbers came from.</p>
 <div class="rerun">
 <p><b>Re-run</b> (details in <a target="_self" href="#rerun">Re-run on Modal</a>):</p>
 <p>a. <code>python scripts/recompute_from_csv.py</code>: no Modal, CPU, about a second; recomputes the tables and the figure from
-the committed CSV files, prints <code>9 of 9 outputs match the committed files</code> and ends with the claim's own check and
+the committed CSV files, prints <code>10 of 10 outputs match the committed files</code> and ends with the claim's own check and
 the 0-of-9,880 subset statistic.</p>
 <p>b. <code>bash falsify.sh</code>: Modal, 20 CPU containers, about 9 min, $0.13 at list price ($0.22 billed for the client
 1.7.0 rerun); prints the gap table of seeds 0–9 and
@@ -111,6 +111,7 @@ rule), paired by seed on the held-out seeds 10–39.</p>
 <nav class="toc"><b>On this page:</b>
 <a target="_self" href="#rerun">Re-run on Modal</a> ·
 <a target="_self" href="#reruns">Independent re-runs</a> ·
+<a target="_self" href="#settings">Settings</a> ·
 <a target="_self" href="#files">Files</a> ·
 <a target="_self" href="#modal">Modal rerun and 40 seeds</a> ·
 <a target="_self" href="#prereg">Pre-registration</a> ·
@@ -128,7 +129,7 @@ python scripts/recompute_from_csv.py</pre>
 <p><a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/scripts/recompute_from_csv.py">scripts/recompute_from_csv.py</a> runs the committed analysis scripts,
 unchanged, on the per-run rows of the 240 runs of the 40-seed sweep and of the 48 Table 4 runs: the 40-seed tables, the
 primary test, the three-seed subsets, the table of <code>falsify.sh</code>, the Table 4 comparison and the figure. It compares
-every output with the committed file and prints <code>9 of 9 outputs match the committed files</code> (two CSV files match to
+every output with the committed file and prints <code>10 of 10 outputs match the committed files</code> (two CSV files match to
 1.4e-17, the last bit of a float, when run on an ARM CPU). It ends with a summary from the recomputed files: the claim's own check on
 the <code>falsify.sh</code> table (higher at 1 of 4 steps, so the rule does not hold) and the three-seed subsets (none of 9,880 reaches
 the paper's gap at all four steps 400–1000). Measured: 0.9 s on a local aarch64 CPU, Python 3.12; 1.4 s in the current
@@ -181,6 +182,34 @@ without AVX-512.</li>
 0–2, the same as our T4 runs, and our local CPU run of backprop seed 0 gives the same reward at every checkpoint (to 4 decimals)
 as the CPU run of ayodejiades/neurips2026-repro-2605.27946.</li>
 </ul>
+
+<h2 id="settings">Settings side by side</h2>
+<p>The settings that decide the result, each read from its source: the paper (App. K.1 and Table 4, with Table 1 where K.1 says
+“same as our main experiments”), the defaults of the authors' <code>ablations/mse/train.py</code>, their sweep script
+<code>ablations/mse/sweep_sg_lr.sh</code> (both at <code>fb5c6e6</code>), and what our runs passed (<code>modal_app.py</code>; the HF runs used
+the sweep script itself). <b>Bold</b> marks where the sources differ. Added after a quality check (3 Dec).</p>
+<div style="overflow-x:auto"><table class="files">
+<tr><th>Setting</th><th>Paper</th><th><code>train.py</code> default</th><th>Sweep script</th><th>Our runs</th></tr>
+<tr><td>Policy lr, backprop</td><td>1e-3 (K.1: “learning rate 1e-3”, all methods)</td><td>1e-3</td><td>1e-3</td><td>1e-3</td></tr>
+<tr><td>Policy lr, sgprop (<code>sg_same</code>)</td><td>1e-3</td><td><b>3e-3</b> (<code>DEFAULT_POLICY_LRS</code>, used only without <code>--policy-lr</code>)</td><td>1e-3</td><td>1e-3; 3e-3 in the <a target="_self" href="#lead">open lead</a></td></tr>
+<tr><td>SG learning rate</td><td>not stated (main experiments, Table 1: 5e-3)</td><td><b>5e-3</b></td><td>grid 1e-5, 3e-5, 1e-4, 3e-4, 1e-3</td><td>the same grid; 3e-5 chosen on seeds 0–9</td></tr>
+<tr><td>SG steps per policy step (<code>sg_same</code>)</td><td><b>1</b>, on the same batch (“the setting we used in our main experiments”; <code>main.py</code>: 1)</td><td>2 (two halves of 32)</td><td>2 (<code>SG_SAME_STEPS</code>)</td><td>2; 1 in the <a target="_self" href="#onestep">reviewer's check</a></td></tr>
+<tr><td>Batch size</td><td>64 (Table 1)</td><td>64</td><td>not passed (64)</td><td>not passed (64)</td></tr>
+<tr><td>Entropy coefficient</td><td>not stated (<code>main.py</code> has none)</td><td><b>0.0</b></td><td>0.01</td><td>0.01; 0.0 in the HF follow-up</td></tr>
+<tr><td>Mixing weight λ</td><td>fixed 0.5</td><td>0.5, fixed unless <code>--adaptive-theta</code></td><td>fixed</td><td>fixed 0.5</td></tr>
+<tr><td>Training steps</td><td>1,000</td><td>1,000</td><td>not passed (1,000)</td><td>not passed (1,000)</td></tr>
+<tr><td>Reward evaluation size</td><td>eval batch 4,000 (Table 1)</td><td><b>1,000</b></td><td>4,000</td><td>4,000</td></tr>
+<tr><td>Gradient-MSE validation size</td><td>not stated</td><td><b>300</b></td><td>256</td><td>256</td></tr>
+<tr><td>Checkpoints</td><td>steps 200–1000</td><td>6 evaluations, <code>linspace(1, 1000, 6)</code></td><td>not passed</td><td>not passed (1, 200, …, 1000)</td></tr>
+<tr><td>Task and network</td><td>p_flip 0.4; 5 layers × 200, neuron dim 10, 5 parents (Table 1)</td><td>the same</td><td>not passed</td><td>not passed</td></tr>
+<tr><td>Seeds</td><td>3</td><td>0</td><td>0, 1, 2</td><td>0–2 (Table 4 rerun, T4); 0–39 (40-seed test, CPU)</td></tr>
+<tr><td>Device</td><td>not stated</td><td>cpu</td><td>auto</td><td>T4 (HF and Table 4 rerun), CPU (40 seeds)</td></tr>
+</table></div>
+<p>Our runs pass what the sweep script passes, so the <code>train.py</code> defaults that differ (sgprop policy lr 3e-3, SG lr 5e-3,
+entropy 0.0, evaluation sizes) are not used, and the defaults we left in place (batch 64, 1,000 steps, λ 0.5, task and network) equal
+the paper's values. The paper and the sweep script differ only in the number of SG steps per policy step. Each difference that could
+move the result was tested: one SG step (<a target="_self" href="#onestep">the reviewer's check</a>), sgprop policy lr 3e-3 (<a target="_self" href="#lead">open lead</a>),
+the SG lr (five-lr grid; 5e-3 diverges) and entropy 0.0 (HF follow-up).</p>
 
 <h2 id="files">Files</h2>
 <table class="files">
@@ -236,6 +265,37 @@ gap sg_same − backprop on seeds 10–39 (30 seeds, paired by seed):</p>
 <p>The upper 95% bound is below the paper's gap at every step 400–1000: <b>the paper's advantage is excluded</b>. The lower bound is
 above 0 only at steps 200 and 400 (a small early advantage that is gone by step 600). At SG lr 1e-5 (the summarizer's pick on the
 first three T4 seeds) sgprop is significantly <i>worse</i> than backprop at steps 600–1000 over 40 seeds.</p>
+
+<p><b>Allowing for the paper's own SEMs</b> (added after the results; independent review, <a href="https://github.com/goodboychan/hf-neurips-repro/blob/main/cleanroom/review_report.md">review_report.md</a>
+item 1.3). The test treats the paper's gap as a fixed number, but it comes from 3 seeds. Taking our gap and the paper's as independent
+estimates (the paper's SE from the two Table 4 SEMs, normal approximation), the difference is clear at steps 400–800 and marginal at
+step 1000; with only 2 degrees of freedom on the paper's side, step 1000 is weaker than p = 0.035 suggests, so the verdict rests on
+steps 400–800. The pre-registered test is unchanged
+(<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/scripts/paper_sem_check.py">scripts/paper_sem_check.py</a>, <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/logs/paper_sem_check.log">output</a>).</p>
+<table>
+<tr><th></th><th>step 400</th><th>step 600</th><th>step 800</th><th>step 1000</th></tr>
+<tr><td>ours (30 seeds), gap ± SE</td><td>+0.032 ± 0.013</td><td>+0.003 ± 0.016</td><td>+0.012 ± 0.017</td><td>+0.003 ± 0.016</td></tr>
+<tr><td>paper (3 seeds), gap ± SE</td><td>+0.109 ± 0.013</td><td>+0.111 ± 0.011</td><td>+0.094 ± 0.018</td><td>+0.081 ± 0.034</td></tr>
+<tr><td>z, p (two-sided)</td><td>4.09, 4e-5</td><td>5.45, 5e-8</td><td>3.33, 0.0009</td><td>2.11, 0.035</td></tr>
+</table>
+
+<p id="onestep"><b>One SG step per policy step</b> (independent review, item 1.1). <code>sg_same</code> in all our runs takes two SG
+micro-steps per policy step (two halves of 32; <code>SG_SAME_STEPS=2</code> in the authors' sweep script, also the <code>train.py</code>
+default). The paper's App. K.1 describes sgprop as updated “using the same batch of samples as used in the model update. This is the
+setting we used in our main experiments”, and the main experiments (<code>main.py</code>) take one SG step on the full batch. We followed
+the sweep script and did not say so until the review. The reviewer ran the one-step reading on its own x86 VM (same <code>train.py</code>
+and arguments, only <code>--same-batch-sg-steps 1</code>) with our pre-registered design: SG lr chosen on seeds 0–9 among 3e-5, 1e-4 and
+3e-4 picked <b>1e-4</b> (0.568, against 0.490 and 0.324), then the gap on held-out seeds 10–29, paired with our committed backprop rows:</p>
+<table>
+<tr><th></th><th>step 400</th><th>step 600</th><th>step 800</th><th>step 1000</th></tr>
+<tr><td>sg_same one step, SG lr 1e-4, minus backprop</td><td>−0.014</td><td>−0.014</td><td>+0.006</td><td>+0.028</td></tr>
+<tr><td>95% t-interval</td><td>[−0.050, +0.022]</td><td>[−0.049, +0.021]</td><td>[−0.030, +0.042]</td><td>[−0.010, +0.065]</td></tr>
+<tr><td>paper gap</td><td>+0.109</td><td>+0.111</td><td>+0.094</td><td>+0.081</td></tr>
+</table>
+<p class="note">The paper's gap is above the upper bound at every step 400–1000; the one-step variant is level with backprop. These
+numbers come from the reviewer's VM, not from runs in this repo: <a href="https://github.com/goodboychan/hf-neurips-repro/blob/main/cleanroom/compare_out.md">compare_out.md</a> (scripts
+<a href="https://github.com/goodboychan/hf-neurips-repro/blob/main/cleanroom/runs.sh">runs.sh</a>, <a href="https://github.com/goodboychan/hf-neurips-repro/blob/main/cleanroom/compare.py">compare.py</a>). Limits: no SG lr 1e-5 in the one-step grid, SG lr 3e-4
+stopped at seeds 0–5, held-out seeds 10–29.</p>
 
 <p><b>What 3 seeds of this code can show</b> (all 9,880 three-seed subsets of the 40 seeds, same seeds for both methods):</p>
 <ul>
@@ -371,7 +431,8 @@ for all 48 runs: <b>1 h 51 min</b> with <code>MAX_RUNS=8</code> on a t4-small; w
 <p class="note">The paper does not state which SG learning rate Table 4 uses. All five LRs per variant are in
 <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/results/table4_comparison.md">results/table4_comparison.md</a>;
 the author summarizer's reward-best (final reward) LR for sg_same is 1e-5 (0.511±0.056 at step 1000), and our headline 3e-5 is the
-mean-over-steps-400–1000 winner whose MSE (18.0) is closest to the paper's 21.0. Selection on the same three seeds is a post-hoc
+winner on mean reward over steps 200–1000, the rule in <code>aggregate.py</code> (steps 400–1000 alone pick the same lr; this text said
+“400–1000” until the independent review, item 1.4), and its MSE (18.0) is closest to the paper's 21.0. Selection on the same three seeds is a post-hoc
 choice that favors the claim — and the claim still fails under either rule.</p>
 
 <h2>Key observation: where the reproduction matches and where it diverges</h2>
@@ -455,8 +516,6 @@ disclosures): <a href="https://huggingface.co/datasets/chans/sgprop-mnist-bandit
 <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/scripts/pusher.py">scripts/pusher.py</a> ·
 <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/tree/main/results">results/</a> ·
 <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/tree/main/logs">logs/</a></li>
-<li>Our other reproduction in this hackathon (a different paper, arXiv 2605.05755):
-<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.05755">Neurips-2026-MLIntern-Repro/neurips26-repro-2605.05755</a></li>
 </ul>
 
 <p style="margin-top:2em"><a href="https://hf.co/chat?mode=ml-intern"><img
@@ -467,5 +526,12 @@ src="https://hf.co/datasets/huggingface/badges/resolve/main/built-with-ml-intern
 <p><strong>Our NeurIPS 2026 reproductions</strong>: <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.05755">2605.05755</a> (verified) · <strong>2605.27946</strong> (falsified, this page) · <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.25267">2605.25267</a> (inconclusive) · <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2509.23209">2509.23209</a> (verified for our checkpoint) · <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2508.18741">2508.18741</a> (verified) · <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/cvicrl-explainer">explainer for 2509.23209</a><br>
 Code and task files: <a href="https://github.com/goodboychan/hf-neurips-repro">github.com/goodboychan/hf-neurips-repro</a> · agent traces: <a href="https://huggingface.co/datasets/chans/neurips26-repro-traces">chans/neurips26-repro-traces</a></p>
 </footer>
+<script>
+// A link to #history opens the collapsed <details id="history"> it points to.
+function openTarget(id){var d=document.getElementById(id);if(d&&d.tagName==='DETAILS'){d.open=true;}}
+document.querySelectorAll('a[href^="#"]').forEach(function(a){
+  a.addEventListener('click',function(){openTarget(a.getAttribute('href').slice(1));});});
+if(location.hash){openTarget(location.hash.slice(1));}
+</script>
 </body>
 </html>

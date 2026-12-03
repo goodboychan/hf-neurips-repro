@@ -149,7 +149,7 @@ of `falsify.sh` ($0.22), all Modal work for this paper cost $5.56.
 | [`results/`](results/) | tables and run summaries; Modal outputs in [`results/modal/`](results/modal/), every Modal app run in [`results/modal/attempts.md`](results/modal/attempts.md), the figure in [`results/figures/`](results/figures/) |
 | [`logs/`](logs/) | driver logs of every Modal launch ([`logs/modal/`](logs/modal/); Modal client output in [`logs/modal/console/`](logs/modal/console/), billing rows in [`logs/modal/billing_report_2026-12-02.json`](logs/modal/billing_report_2026-12-02.json)), indexes of the per-run logs with SHA-256, local timing |
 | [`tasks/`](tasks/) | the task briefs given to the agents |
-| [`hub/`](hub/) | the Space page (`index.html`) and the earlier Space card |
+| [`hub/`](https://github.com/goodboychan/hf-neurips-repro/tree/main/papers/2605.27946-synthetic-gradients-bandit/hub) | the Space page (`index.html`, served as `index.html` on the Space) and the earlier Space card; in the GitHub repo only |
 
 ## Paper, status and links
 
@@ -196,6 +196,7 @@ is when the commit first reached GitHub (push times from the local reflog of `or
 | Hardware for run B fixed (CPU, 1 core, 2 threads), memory requests, idle window; analysis unchanged | [`aa603b3`](https://github.com/goodboychan/hf-neurips-repro/commit/aa603b33f0b162e7a9d44b6b54861959ca32f6be) | 01:19:11; on GitHub 02:13:26 |
 | Run B, seeds 0-39 (the runs the plan judges) | | launched 01:19:16; runs logged 01:19:29 to 01:29:10 (`logs/modal/seeds_cpu2_*.log`) |
 | First commit with the 40-seed results, and the verdict | [`2c531e1`](https://github.com/goodboychan/hf-neurips-repro/commit/2c531e1ffb726d7733e78eb2353294e724d0dd4a) | 02:10:54; on GitHub 02:13:26 |
+| Open lead (policy lr 3e-3 for sg_same): design, decision rule and [`scripts/lead_policy_lr.py`](scripts/lead_policy_lr.py) (*Open lead*), before any run of it | [`2be2a44`](https://github.com/goodboychan/hf-neurips-repro/commit/2be2a44cb3f5f2c6e917e35fd982fd9d98382e74) | 2026-12-03 04:47:35; one local ARM timing run (not used) had finished at 04:47 |
 
 What was not fixed in advance, stated plainly:
 
@@ -253,6 +254,39 @@ The task given to ML Intern is in [`ml_intern_task.md`](tasks/ml_intern_task.md)
 - [ ] Open lead from the review: sg_same at policy lr 3e-3 (*Open lead*), on Modal after the user's OK.
 
 ## Deviations from the paper
+
+### Settings side by side
+
+The settings that decide the result, read from each source: the paper (App. K.1 and Table 4, with Table 1
+where K.1 says "same as our main experiments"), the defaults of the authors' `ablations/mse/train.py`, their
+sweep script `ablations/mse/sweep_sg_lr.sh` (both at `fb5c6e6`), and what our runs passed (`modal_app.py`,
+`_spec` and `COMMON`; the HF runs used the sweep script itself). **Bold** marks where the sources differ.
+
+| Setting | Paper | `train.py` default | Sweep script | Our runs |
+|---|---|---|---|---|
+| Policy lr, backprop | 1e-3 (K.1: "learning rate 1e-3", all methods) | 1e-3 | 1e-3 | 1e-3 |
+| Policy lr, sgprop (`sg_same`) | 1e-3 | **3e-3** (`DEFAULT_POLICY_LRS`, used only without `--policy-lr`) | 1e-3 | 1e-3; 3e-3 in *Open lead* |
+| SG learning rate | not stated (main experiments, Table 1: 5e-3) | **5e-3** | grid 1e-5, 3e-5, 1e-4, 3e-4, 1e-3 | the same grid; 3e-5 chosen on seeds 0-9 |
+| SG steps per policy step (`sg_same`) | **1**, on the same batch ("the setting we used in our main experiments"; `main.py`: 1) | 2 (two halves of 32) | 2 (`SG_SAME_STEPS`) | 2; 1 in the reviewer's check (*SG steps per policy step* below) |
+| Batch size | 64 (Table 1) | 64 | not passed (64) | not passed (64) |
+| Entropy coefficient | not stated (`main.py` has none) | **0.0** | 0.01 | 0.01; 0.0 in the HF follow-up |
+| Mixing weight λ | fixed 0.5 | 0.5, fixed unless `--adaptive-theta` | fixed (`THETA_MODE=fixed`) | fixed 0.5 |
+| Training steps | 1,000 | 1,000 | not passed (1,000) | not passed (1,000) |
+| Reward evaluation size | eval batch 4,000 (Table 1) | **1,000** | 4,000 | 4,000 |
+| Gradient-MSE validation size | not stated | **300** | 256 | 256 |
+| Checkpoints | steps 200-1000 | 6 evaluations, `linspace(1, 1000, 6)` | not passed | not passed (1, 200, ..., 1000) |
+| Task and network | p_flip 0.4; 5 layers x 200, neuron dim 10, 5 parents (Table 1) | the same; 5 slots, residual, 10 classes | not passed | not passed |
+| Seeds | 3 | 0 | 0, 1, 2 | 0-2 (Table 4 rerun on T4), 0-39 (40-seed test on CPU) |
+| Device | not stated | cpu | auto | T4 (HF and Table 4 rerun), CPU (40 seeds) |
+
+Our runs pass what the sweep script passes, so the `train.py` defaults that differ (sgprop policy lr 3e-3, SG
+lr 5e-3, entropy 0.0, evaluation sizes) are not used. The defaults we left in place (batch 64, 1,000 steps, λ
+0.5, task and network) equal the paper's values. The paper and the sweep script differ in the number of SG
+steps per policy step only. Each difference that could move the result was tested: SG steps (the reviewer's
+one-step check, below), sgprop policy lr 3e-3 (*Open lead*), the SG lr (five-lr grid; 5e-3 diverges,
+*Results*), entropy 0.0 (*Results*). Table added after a quality check (3 Dec).
+
+### What we changed or added
 
 - Hardware: one NVIDIA T4 (Hugging Face t4-small); the authors do not state theirs. The author sweep script
   `ablations/mse/sweep_sg_lr.sh` ran unmodified at the pinned commit with `MAX_RUNS=8` parallel runs (script
@@ -828,7 +862,7 @@ and the SG learning rate behind Table 4 is not stated.
 - Presentation (award task, Claude Code): [`scripts/recompute_from_csv.py`](scripts/recompute_from_csv.py) (re-run
   level a), [`scripts/plot_gap.py`](scripts/plot_gap.py) and [`results/figures/`](results/figures/) (the figure, PNG,
   SVG and the plotted values), [`scripts/stage_space.sh`](scripts/stage_space.sh) (assembles the Space folder),
-  [`hub/index.html`](hub/index.html) (the Space page) and [`hub/space_card_ml_intern.md`](hub/space_card_ml_intern.md)
+  [`hub/index.html`](https://github.com/goodboychan/hf-neurips-repro/blob/main/papers/2605.27946-synthetic-gradients-bandit/hub/index.html) (the Space page) and [`hub/space_card_ml_intern.md`](https://github.com/goodboychan/hf-neurips-repro/blob/main/papers/2605.27946-synthetic-gradients-bandit/hub/space_card_ml_intern.md)
   (the Space card before this task), [`logs/recompute_from_csv.log`](logs/recompute_from_csv.log).
 - Agent traces (Hub dataset `chans/neurips26-repro-traces`):
   - [d031a62d.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/d031a62d.jsonl): the full ML Intern session (Table 4 sweep and follow-up), tool calls included
