@@ -226,6 +226,7 @@ analysis script):
 | [`b69139c`](https://github.com/goodboychan/hf-neurips-repro/commit/b69139c5d05aa9215a9141cd1c0c87239eece7e7) | 2026-12-02 16:40:01 | `scripts/recompute_from_csv.py`, `scripts/plot_gap.py` (new) | re-run level a and the gap figure, from the committed CSVs | presentation |
 | [`d9812ab`](https://github.com/goodboychan/hf-neurips-repro/commit/d9812abcea59131c870badbb53baa2f903a404af) | 2026-12-03 01:07:41 | `scripts/plot_gap.py`, `scripts/recompute_from_csv.py`, `scripts/modal_attempts.py` (new) | the joint statistic in the figure's subtitle (plotted values unchanged); a closing summary print (claim's check, joint statistic); the Modal run list | presentation only |
 | [`8a7b021`](https://github.com/goodboychan/hf-neurips-repro/commit/8a7b021003ac2a2126c1d00890b680e8e7ab77c4) | 2026-12-03 04:36:43 | `scripts/aggregate.py`, `scripts/recompute_from_csv.py`; `results/modal/table4_t4/ours/results/analysis/table4_comparison.md` regenerated | backprop looked up under SG lr `"none"` (was `"na"`, which matched no row), so the verdict lines of the Table 4 comparison are written again; the Modal copy regenerated from the committed rows (no Modal run); the recompute also checks the HF-run copy, which now comes out byte for byte | bug found by the independent review ([`cleanroom/review_report.md`](../../cleanroom/review_report.md) item 1.2); no number changes, the 3-seed verdict lines were already in the HF-run file |
+| [`9449621`](https://github.com/goodboychan/hf-neurips-repro/commit/9449621ae515ab2971b20cafb941d80e85fb4956) | 2026-12-03 04:38:36 | `scripts/paper_sem_check.py` (new) | our held-out gap against the paper's gap with the paper's own SEMs (z and p per step), from the committed `primary_test.csv` | added after the results, at the independent review's suggestion (item 1.3); it reports how firmly each step excludes the paper's gap and does not change the pre-registered test or the verdict |
 
 ## Plan
 
@@ -247,6 +248,9 @@ The task given to ML Intern is in [`ml_intern_task.md`](tasks/ml_intern_task.md)
 - [x] Presentation for the award entries (agent: Claude Code; task: [`tasks/award_task.md`](tasks/award_task.md)):
   helpers moved to `scripts/` and task briefs to `tasks/`, the three re-run levels, the figure and the summary at the
   top, one rerun of `falsify.sh` with Modal client 1.7.0. Results, decision rule and verdict unchanged.
+- [x] Independent review (Lor, 3 Dec; [`cleanroom/review_report.md`](../../cleanroom/review_report.md)): `aggregate.py` fix (1.2), wording 1.1, 1.3,
+  1.4 (agent: Claude Code; task: [`tasks/review_fixes_task.md`](../../tasks/review_fixes_task.md)).
+- [ ] Open lead from the review: sg_same at policy lr 3e-3 (*Open lead*), on Modal after the user's OK.
 
 ## Deviations from the paper
 
@@ -702,6 +706,63 @@ step (sum over runs):
   against $0.13 at list price for the run time. All Modal work for this paper: $5.56 of the $20 budget.
 - T4 containers were billed about 11 s each beyond their run time after the idle window was cut to 5 s (about
   80 s in the probe).
+
+## Open lead: sg_same at policy lr 3e-3
+
+`train.py` at the pinned commit keeps `DEFAULT_POLICY_LRS = {"backprop": 1e-3, "sg_same": 3e-3, "sg_fresh": 5e-3}`,
+commented "their respective best lrs"; `sg_same` gets 3e-3 whenever `--policy-lr` is not passed. The sweep script
+passes `--policy-lr 0.001` to every variant, and App. K.1 says 1e-3 for all methods, so all our runs use 1e-3. If the
+paper's sgprop row came from runs at the default, Table 4 compares sgprop at 3e-3 with backprop at 1e-3. Found by the
+independent review ([`cleanroom/review_report.md`](../../cleanroom/review_report.md), "Not tested"). The claim says "same samples and learning
+rate as backprop", so a gain at 3e-3 would not rescue it as stated, and the verdict does not depend on this test.
+What it can do is name a likely source of the paper's numbers (*The kind of problem*).
+
+### Design (fixed before the runs)
+
+- **Runs:** `modal run modal_app.py::lead_policy_lr`: sg_same at policy lr 3e-3, the five SG lrs of the sweep
+  (1e-5, 3e-5, 1e-4, 3e-4, 1e-3), seeds 0-39, two SG steps per policy step, all other arguments as in run B, on the
+  same Modal hardware (CPU, 1 core, 2 threads, x86). 200 runs, sweep `seeds_cpu2_plr3e-3`. Backprop is not rerun:
+  the comparison pairs each seed with the committed backprop row of run B (policy lr 1e-3, same seed, same
+  hardware type; reruns of run-B runs on other containers agree to within 1e-7, *Independent re-runs*).
+- **Analysis:** [`scripts/lead_policy_lr.py`](scripts/lead_policy_lr.py) joins the committed backprop rows and the
+  new sg_same rows and runs the pre-registered 40-seed analysis (`analysis_seeds.full`) unchanged: the SG lr is
+  chosen on seeds 0-9 by mean sg_same reward at step 1000 (the author summarizer's rule), and the paired gap
+  sg_same minus backprop is estimated on seeds 10-39 (30 seeds) with a two-sided 95% t-interval per step
+  (bootstrap interval next to it); the all-seed tables and the 3-seed subsets come with it. Run on run B's own
+  sg_same rows as a stand-in, the script reproduces the committed primary test.
+- **Decision** at steps 400-1000, held-out seeds, the selected SG lr (`lead_decide` in the script):
+  1. *Reproduces the paper's gap*: the lower 95% bound is above 0 at every step and the paper's gap lies inside
+     the 95% interval at every step. Then sg_same at policy lr 3e-3 is a candidate source of Table 4's sgprop
+     row, and *The kind of problem* says so.
+  2. *Ahead, but by less than reported*: the lower bound is above 0 at every step, and the paper's gap is above
+     the upper bound at one step or more.
+  3. *Excluded*: the paper's gap is above the upper bound at every step: policy lr 3e-3 does not explain the
+     paper's numbers.
+  4. Otherwise the interval at each step is reported as it is.
+- **Secondary, descriptive:** the sg_same row at the selected lr on the held-out seeds next to the paper's sgprop
+  row; the share of 3-seed subsets of seeds 0-39 whose gap reaches the paper's at all four steps 400-1000 (SG lr
+  fixed, and picked per subset); the paired gaps at every SG lr over all 40 seeds.
+- **Verdict:** stays *falsified (reward part)* whatever the outcome, because the claim fixes the learning rate. An
+  outcome 1 changes the explanation, not the verdict, and is shown to the user before the README changes.
+
+### Timing and cost estimate
+
+- Compute is the same as run B's sg_same runs; only the policy lr value differs. Those 200 runs took 90,205 s of
+  run time (452 s each on average, 449-453 s per SG lr), and run B was billed $3.48 for 96,085 s, about $0.036 per
+  1,000 s. Estimate: **about $3.30** for the 200 runs plus container start-up, about 10 min wall time.
+- Local timing run (aarch64 CPU, torch 2.5.1 CPU wheel, 2 threads, seed 0, SG lr 3e-5, policy lr 3e-3; the ARM
+  trajectory differs from x86, so its numbers are not used): exit 0, 417 s, on a machine shared with
+  another job (the 1e-3 run took 321 s on a quieter machine, *Local timing*). Log:
+  [`logs/local_timing/sg_same_plr3e-3_seed0_t2.log`](logs/local_timing/sg_same_plr3e-3_seed0_t2.log). It ran
+  while this design was being written, and its numbers were seen before the design was committed: on this
+  ARM path the policy collapsed (entropy 0.003 at step 600, reward 0.09-0.16 at steps 600-1000). One ARM run
+  of one seed says nothing about the x86 rows; the design was not changed after it.
+- A cheaper two-stage run (seeds 0-9 at five lrs, then the selected lr on seeds 10-39: 80 runs, about $1.30)
+  would decide the primary outcome too, but not the per-subset lr pick or the other lrs over 40 seeds.
+
+### Result
+
+Not run yet.
 
 ## Verdict
 

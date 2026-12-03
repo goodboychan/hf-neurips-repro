@@ -18,6 +18,7 @@ Entry points (full reproduction = table4, seeds, aggregate):
     modal run modal_app.py::aggregate             # author summarizer, scripts/aggregate.py, HF
                                                   # parity, 40-seed analysis -> results/modal/
     modal run modal_app.py::quick                 # small falsification check (seeds 0-9)
+    modal run modal_app.py::lead_policy_lr        # open lead: sg_same at policy lr 3e-3 (README)
 
 Only `modal` and the standard library are imported at top level (`modal run` imports this file
 in the Modal CLI's own environment); everything else is imported inside the functions.
@@ -88,11 +89,13 @@ runs_volume = modal.Volume.from_name(VOLUME, create_if_missing=True, version=2)
 # ------------------------------------------------------------------------------------------
 # Run specifications (built locally).
 
-def _spec(sweep, hw, variant, seed, sg_lr="none", steps=0, out=None, run_timeout=3300):
-    """One train.py call with the arguments sweep_sg_lr.sh would pass."""
+def _spec(sweep, hw, variant, seed, sg_lr="none", steps=0, out=None, run_timeout=3300,
+          policy_lr=POLICY_LR):
+    """One train.py call with the arguments sweep_sg_lr.sh would pass (policy_lr: only the
+    lead_policy_lr entry point passes another value)."""
     name = {"sg_fresh": f"sg_fresh{steps}"}.get(variant, variant)
     rel = out or f"{name}/seed_{seed}/sg_lr_{sg_lr}"
-    args = ["--variant", variant, "--seed", str(seed), *COMMON, "--policy-lr", POLICY_LR,
+    args = ["--variant", variant, "--seed", str(seed), *COMMON, "--policy-lr", policy_lr,
             "--output-dir", f"{RUNS}/{sweep}/{rel}"]
     if variant != "backprop":
         args += ["--sg-lr", sg_lr]
@@ -101,7 +104,7 @@ def _spec(sweep, hw, variant, seed, sg_lr="none", steps=0, out=None, run_timeout
     elif variant == "sg_same":
         args += ["--same-batch-sg-steps", str(steps)]
     manifest = {"variant": name, "seed": seed, "sg_lr": sg_lr, "sg_steps": steps,
-                "policy_lr": float(POLICY_LR), "output_dir": rel}
+                "policy_lr": float(policy_lr), "output_dir": rel}
     return {"sweep": sweep, "hw": hw, "threads": HARDWARE[hw]["threads"], "rel": rel,
             "args": args, "manifest": manifest, "run_timeout": run_timeout}
 
@@ -446,6 +449,23 @@ def quick(hw: str = SEEDS_HW, seeds: str = "0-9", sg_lr: str = QUICK_SG_LR, swee
     report = quick_report.remote(sweep, sg_lr)
     print(report)
     (PAPER / "results" / "modal" / f"{sweep}_report.md").write_text(report)
+
+
+@app.local_entrypoint()
+def lead_policy_lr(hw: str = SEEDS_HW, seeds: str = "0-39", lrs: str = ",".join(SG_LRS),
+                   policy_lr: str = "0.003", sweep: str = "seeds_cpu2_plr3e-3", skip_done: bool = True):
+    """Open lead (README, "Open lead: sg_same at policy lr 3e-3"): sg_same at policy lr 3e-3, the
+    value train.py's DEFAULT_POLICY_LRS gives sg_same when --policy-lr is not passed, at the five SG
+    lrs and seeds 0-39, everything else as in `seeds`. Backprop is not rerun: the analysis
+    (scripts/lead_policy_lr.py) pairs these runs with the committed backprop rows of run B."""
+    specs = [_spec(sweep, hw, "sg_same", s, lr, SG_SAME_STEPS, policy_lr=policy_lr)
+             for s in _parse_seeds(seeds) for lr in lrs.split(",")]
+    _launch(sweep, hw, specs, "lead_policy_lr", skip_done)
+    # _launch saved each evaluations.csv under local/modal/<sweep>/; the manifest lets
+    # analysis_seeds.load() read that copy as it reads a sweep on the Volume.
+    (PAPER / "local" / "modal" / sweep / "manifest.jsonl").write_text(
+        "".join(json.dumps(s["manifest"], separators=(",", ":")) + "\n" for s in specs))
+    print(f"next: python scripts/lead_policy_lr.py --sweep-dir local/modal/{sweep}")
 
 
 @app.local_entrypoint()
