@@ -118,6 +118,8 @@ The figure (seconds, CPU, needs only numpy and matplotlib): `python scripts/plot
 - Results: [`results/`](results/)
 - Logs: [`logs/`](logs/) (all driver attempts, failed ones included, and per-run train logs)
 - Agent trace: [chans/neurips26-repro-traces · f5a3b010.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/f5a3b010.jsonl) (full ML Intern session, tool calls included)
+- Agent trace of the page polish (summary figure, page and Space card into git, dataset card, license; Claude Code,
+  the same session did this for 2508.18741 and 2509.23209): [chans/neurips26-repro-traces · 48ad2d37.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/48ad2d37.jsonl)
 - HF Space: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.05755
   (page [`hub/index.html`](hub/index.html); `scripts/stage_space.sh` assembles the Space folder: card from this
   README, page, script, environment, results and logs)
