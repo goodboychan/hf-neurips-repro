@@ -175,3 +175,8 @@
 - sg_same step 600: ours 0.384±0.026 vs paper 0.474
 - sg_same step 1000: ours 0.502±0.046 vs paper 0.602
 - sg_same step 1000 MSE x10^-3: ours 18.0±1.1 vs paper 21.0
+- step 400: sg_same - backprop reward gap -0.0627 (combined SEM 0.0601) -> NOT higher
+- step 600: sg_same - backprop reward gap -0.0952 (combined SEM 0.0665) -> NOT higher
+- step 800: sg_same - backprop reward gap -0.0958 (combined SEM 0.0702) -> NOT higher
+- step 1000: sg_same - backprop reward gap -0.1010 (combined SEM 0.0581) -> NOT higher
+- step 1000 MSE ratio backprop/sg_same: 19.5x (paper claims ~18x)

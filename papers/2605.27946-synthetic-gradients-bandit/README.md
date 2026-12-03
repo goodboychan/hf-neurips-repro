@@ -66,11 +66,16 @@ python scripts/recompute_from_csv.py
 [`scripts/recompute_from_csv.py`](scripts/recompute_from_csv.py) runs the committed analysis scripts, unchanged, on
 the per-run rows of the 240 runs of the 40-seed sweep and of the 48 Table 4 runs: the 40-seed tables, the primary
 test, the 3-seed subsets, the table of `falsify.sh`, the Table 4 comparison and the figure. It compares every output
-with the committed file and prints `9 of 9 outputs match the committed files` (two CSV files match to 1.4e-17, the
-last bit of a float, when run on an ARM CPU). It ends with a summary from the recomputed files: the claim's own check
+with the committed file (the Table 4 comparison with both the Modal copy and the HF-run copy
+[`results/table4_comparison.md`](results/table4_comparison.md), verdict lines included) and prints `10 of 10 outputs
+match the committed files` (two CSV files match to 1.4e-17, the last bit of a float, when run on an ARM CPU). It ends with a summary from the recomputed files: the claim's own check
 on the `falsify.sh` table (higher at 1 of 4 steps, so the rule does not hold) and the 3-seed subsets (none of 9,880
 reaches the paper's gap at all four steps 400-1000). Measured: 0.9 s on a local aarch64 CPU, Python 3.12; 1.4 s in the current
-[`logs/recompute_from_csv.log`](logs/recompute_from_csv.log).
+[`logs/recompute_from_csv.log`](logs/recompute_from_csv.log). Until 3 Dec the script compared 9 outputs: `aggregate.py`
+looked up backprop under the SG lr `"na"` while the manifests say `"none"`, so it silently skipped the four "reward gap
+... NOT higher" lines and the MSE ratio of the Table 4 comparison, and the committed Modal copy lacked them. Found by
+the independent review ([`cleanroom/review_report.md`](../../cleanroom/review_report.md) item 1.2); fixed, the Modal copy
+regenerated from the committed rows, and the HF-run copy added as the tenth comparison (*Pre-registration*).
 
 **b. `bash falsify.sh`: the short Modal check** (20 CPU containers, 1 core and 2 threads each): backprop and sg_same
 at SG lr 3e-5, seeds 0-9, then the gap table and the claim's own check. Measured: 8 min 29 s and $0.13 at list price

@@ -7,7 +7,9 @@ Inputs (committed, one row per run and evaluation step, reward and gradient MSE)
 What it runs, unchanged, on those rows instead of on the per-run evaluations.csv files:
   1. scripts/analysis_seeds.py (full analysis): 40-seed tables, primary test, 3-seed subsets, MSE;
   2. scripts/analysis_seeds.py --quick 3e-5 on seeds 0-9 (the table falsify.sh prints);
-  3. scripts/aggregate.py: the Table 4 comparison of the 48 T4 runs;
+  3. scripts/aggregate.py: the Table 4 comparison of the 48 T4 runs (compared with the Modal copy
+     and with the HF-run copy results/table4_comparison.md: the two sweeps' per-run files are
+     byte-identical, so both copies must come out of the script unchanged, verdict lines included);
   4. scripts/plot_gap.py: the figure, drawn from the recomputed files of step 1.
 Every output is compared with the committed copy: text files byte for byte, CSV files value by
 value (equal text columns, numbers within 1e-12: x86 and ARM builds of numpy can differ in the
@@ -40,6 +42,7 @@ SEEDS_DIR = PAPER / "results/modal/seeds_cpu2/analysis"
 T4_DIR = PAPER / "results/modal/table4_t4/ours/results/analysis"
 QUICK_REPORT = PAPER / "results/modal/quick_cpu2_report.md"
 FIGURE_CSV = PAPER / "results/figures/gap_vs_paper.csv"
+HF_TABLE4 = PAPER / "results/table4_comparison.md"   # written on the HF T4 sweep (ML Intern)
 
 
 TOL = 1e-12
@@ -107,6 +110,7 @@ def main():
         sys.argv = argv
     for name in ("all_runs_long.csv", "table4_comparison.md"):
         same(a3 / "results/analysis" / name, T4_DIR / name, results)
+    same(a3 / "results/analysis/table4_comparison.md", HF_TABLE4, results)
 
     # 4. The figure, from the recomputed analysis files.
     sys.argv = ["plot_gap.py", "--analysis-dir", str(a1), "--out", str(out / "figures")]

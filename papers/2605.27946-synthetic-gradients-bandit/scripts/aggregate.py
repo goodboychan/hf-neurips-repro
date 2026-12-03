@@ -159,7 +159,7 @@ def main():
         # Verdict arithmetic: sg_same must beat backprop beyond combined SEMs
         for s in (400, 600, 800, 1000):
             m1, s1 = cell(df, "sg_same", best["sg_same"], s, "reward")
-            m0, s0 = cell(df, "backprop", "na", s, "reward")
+            m0, s0 = cell(df, "backprop", "none", s, "reward")
             if None not in (m1, m0):
                 gap = m1 - m0
                 ok = gap > (s1 + s0)
@@ -167,7 +167,7 @@ def main():
                            f"{gap:+.4f} (combined SEM {s1 + s0:.4f}) -> "
                            f"{'higher' if ok else 'NOT higher'}")
         m1, s1 = cell(df, "sg_same", best["sg_same"], 1000, "mse")
-        m0, s0 = cell(df, "backprop", "na", 1000, "mse")
+        m0, s0 = cell(df, "backprop", "none", 1000, "mse")
         if None not in (m1, m0):
             out.append(f"- step 1000 MSE ratio backprop/sg_same: "
                        f"{m0 / m1:.1f}x (paper claims ~18x)")
