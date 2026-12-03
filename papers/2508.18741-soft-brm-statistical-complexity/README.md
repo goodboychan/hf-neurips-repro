@@ -62,6 +62,18 @@ Fitted slope of log(excess population MSBE) on log n over n >= 200, with 95% boo
 | trajectory H = 16 | -0.99 [-1.03, -0.94] | -0.99 [-1.03, -0.94] | -1.04 [-1.09, -0.99] |
 | exact empirical minimizer | -1.06 [-1.11, -1.02] | -1.06 [-1.11, -1.02] | -1.02 [-1.05, -0.98] |
 
+![n x excess MSBE against n, and the fitted slopes with the T = 80,000 check](results/figures/rate_check.svg)
+
+*Left: n × excess population MSBE for H = 16 i.i.d. (n = 200–6400, mean ± SE over 50 repetitions); flat means slope
+−1, the gray curve is what an n^−1/2 rate would give, the band is the claim's range, and the green points are seed 1
+at T = 80,000. Right: fitted slopes with 95% bootstrap intervals for H = 16 and 32, the green rows with n = 3200 and
+6400 at T = 80,000. Drawn by [`scripts/plot_rate.py`](scripts/plot_rate.py) from `results/seed*/summary.json`, the
+authors' `summary.json`, and the raw files `seed1/results_iid.jsonl` and `T80k/results_T80000.jsonl` (SHA-256 checked
+against [`results/RAW_RESULTS.md`](results/RAW_RESULTS.md)), with the authors' `slope_ci`; plotted values in
+[`results/figures/rate_check.csv`](results/figures/rate_check.csv). The author analysis also writes its own figure
+per seed set (`stability_vs_n.png`: all three stability measures and all widths); both are on the Space, in `seed0/`
+and `seed1/`.*
+
 - Seed 0 reproduces the authors' raw results: the largest difference over all configurations, metrics and
   repetitions is about 1e-12 (absolute), and every value in Tables 5 and 6 matches to the displayed digit.
   For H = 16 i.i.d., n x MSBE over n = 200..6400 is 0.440, 0.393, 0.412, 0.385, 0.396, 0.443, the claim's range.
@@ -99,6 +111,9 @@ The n^-1 rate of the excess MSBE holds for all widths and both data regimes.
   runs seed 0 and seed 1 with the author analysis, then the T = 80,000 check; CPU only)
 - Environment: [`env/requirements.txt`](env/requirements.txt); full freeze in [`env/pip_freeze.txt`](env/pip_freeze.txt)
 - Results: [`results/`](results/) (`VERDICT.md`, `summary.json` and `tables.tex` per seed set, smoke-run output).
+- Figure: [`scripts/plot_rate.py`](scripts/plot_rate.py) writes [`results/figures/`](results/figures/) (`rate_check.svg`,
+  `.png` and the plotted values as `.csv`). It needs the author checkout at the pinned commit (for `analyze.py`) and
+  downloads the two raw files it uses if they are not in `local/raw/`; seconds on a CPU.
   The raw per-repetition JSONL files (about 1.5 MB) stay on the Hub; [`results/RAW_RESULTS.md`](results/RAW_RESULTS.md)
   lists them with links and SHA-256 hashes.
 - Logs: [`logs/`](logs/) (seed 0, seed 1 and T = 80,000 run logs). The first attempt at the T = 80,000 check
@@ -107,3 +122,6 @@ The n^-1 rate of the excess MSBE holds for all widths and both data regimes.
   otherwise (a few analysis and upload commands errored and were rerun; see the agent trace).
 - Agent trace: [chans/neurips26-repro-traces · ef7f1892.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/ef7f1892.jsonl) (full ML Intern session, tool calls included)
 - HF Space: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2508.18741
+  (page [`hub/index.html`](hub/index.html); `scripts/stage_space.sh` assembles the Space folder: card from this
+  README, page, script, environment, results, logs and the figure)
+- Dataset card of [chans/neurips26-repro-2508-18741](https://huggingface.co/datasets/chans/neurips26-repro-2508-18741): [`hub/dataset_card.md`](hub/dataset_card.md)

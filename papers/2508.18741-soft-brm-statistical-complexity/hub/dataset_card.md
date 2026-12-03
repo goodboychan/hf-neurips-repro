@@ -14,10 +14,20 @@ Reproduction of the Appendix E numerical study (Tables 5 and 6) of [arXiv 2508.1
 from the authors' code ([jajajang/soft-brm-stability](https://github.com/jajajang/soft-brm-stability), commit `9694ceb`),
 run unmodified. **Verdict: the Table 6 claim is verified** — see [`VERDICT.md`](https://huggingface.co/datasets/chans/neurips26-repro-2508-18741/blob/main/VERDICT.md).
 
+- Submission Space (page with the figure, script, environment, verdict): [Neurips-2026-MLIntern-Repro/neurips26-repro-2508.18741](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2508.18741)
+- Code, README and logs on GitHub: [goodboychan/hf-neurips-repro, papers/2508.18741-soft-brm-statistical-complexity](https://github.com/goodboychan/hf-neurips-repro/tree/main/papers/2508.18741-soft-brm-statistical-complexity)
+- Agent traces ([chans/neurips26-repro-traces](https://huggingface.co/datasets/chans/neurips26-repro-traces)):
+  [ef7f1892.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/ef7f1892.jsonl) (the ML Intern
+  session that made this reproduction) and
+  [lor-cleanroom-2026-12-02.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/lor-cleanroom-2026-12-02.jsonl)
+  (a clean-room re-run of `run_reproduction.sh` on a fresh x86 VM by another agent: both seed sets' `summary.json`
+  and `tables.tex` identical; [report](https://github.com/goodboychan/hf-neurips-repro/blob/main/cleanroom/cleanroom_report.md))
+
 | Path | What it is |
 |---|---|
-| `seed0/` | Exact rerun with `--seed 0`: raw per-repetition `results_iid.jsonl` / `results_traj.jsonl`, `summary.json`, `tables.tex`, full `run.log`. Matches the authors' raw files to 9.3e-13. |
+| `seed0/` | Exact rerun with `--seed 0`: raw per-repetition `results_iid.jsonl` / `results_traj.jsonl`, `summary.json`, `tables.tex`, full `run.log`. Matches the authors' raw files to about 1e-12 (9.3e-13 here, 1.5e-12 on the clean-room x86 VM). |
 | `seed1/` | Independent repetitions with `--seed 1` (fresh data, inits, minibatch sequences; same MDP): same files. |
+| `T80k/` | Follow-up check, seed 1 at T = 80,000 SGDA steps (twice the paper's T) for i.i.d. H = 16 and 32, n = 3200 and 6400: raw per-repetition `results_T80000.jsonl` (checkpoints at T = 5,000 … 80,000; the T = 40,000 values equal `seed1/`) and `run.log`. It shows that the seed-1 slope interval missing −1 comes from residual optimization error at n = 6400: with these two n at T = 80,000 the seed-1 slope is −0.995 [−1.032, −0.957] (H = 16) and −0.991 [−1.033, −0.950] (H = 32). |
 | `seed0/stability_vs_n.png`, `seed1/stability_vs_n.png` | Regenerated Figure 1 for each seed set. |
 | `environment.txt` | Python 3.12.16, NumPy 2.5.5, matplotlib 3.11.2 (pip freeze). |
 | `smoke/` | Timing/verification smoke job (H=32, n=100, 2 reps). |
