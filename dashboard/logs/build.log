@@ -1,0 +1,17 @@
+$ python dashboard/build.py   (2026-12-03T09:15:29Z, trackio 0.46.0, Python 3.12.13)
+2605.27946: project 2605_27946-sgprop: 488 runs, 2440 logged steps, 4880 values (23 s)
+  metrics: eval/grad_mse, eval/reward
+  first run: seeds_cpu2/backprop/s00  config: {'sweep': 'seeds_cpu2', 'variant': 'backprop', 'sg_lr': 'none', 'policy_lr': 0.001, 'seed': 0, 'hardware': 'Modal CPU, 1 core, 2 threads', 'paper': '2605.27946', 'source': 'papers/2605.27946-synthetic-gradients-bandit/results/modal/seeds_cpu2/analysis/runs_long.csv; papers/2605.27946-synthetic-gradients-bandit/results/modal/seeds_cpu2_runs.jsonl; papers/2605.27946-synthetic-gradients-bandit/logs/modal/seeds_cpu2_2026-12-02T011923Z.log; papers/2605.27946-synthetic-gradients-bandit/modal_app.py', 'source_commit': '2be2a44cb3f5'}
+2605.05755: project 2605_05755-icrl: 10 runs, 540 logged steps, 630 values (1 s)
+  metrics: cosine/P12, cosine/V21, heldout/oracle_return, heldout/random_return, heldout/teacher_return, heldout/transformer_return, train/loss
+  first run: sarsa/seed0  config: {'algorithm': 'SARSA', 'seed': 0, 'paper': '2605.05755', 'source': 'papers/2605.05755-icrl-transformer-theory/results/ours.json; papers/2605.05755-icrl-transformer-theory/logs/train_sarsa_seed0.log', 'source_commit': '1336b93b2199'}
+2605.25267: project 2605_25267-qbarrier: 2 runs, 26 logged steps, 26 values (0 s)
+  metrics: val/average_return
+  first run: SCARED/seed42  config: {'method': 'SCARED', 'use_shield': False, 'seed': 42, 'epochs_trained': 130, 'paper': '2605.25267', 'source': 'papers/2605.25267-q-barrier-safe-icrl/logs/train_scared_seed42_modal.log', 'source_commit': '1e1f36232bf0'}
+2509.23209: project 2509_23209-cvicrl: 242 runs, 55573 logged steps, 55603 values (21 s)
+  metrics: eval/episode_return, train/loss_per_token, train/val_loss_per_token
+  first run: train/SimpleCrossingS9N3  config: {'kind': 'train', 'task': 'SimpleCrossingS9N3', 'seed': 0, 'epochs': 15, 'batch_size': 32, 'lr': 0.001, 'paper': '2509.23209', 'source': 'papers/2509.23209-cv-icrl/results/train/seed0/MiniGrid-SimpleCrossingS9N3-v0/metrics.json; papers/2509.23209-cv-icrl/results/train/seed0/MiniGrid-SimpleCrossingS9N3-v0/run_manifest.json', 'source_commit': 'b301e37b7381'}
+2508.18741: project 2508_18741-softbrm: 9 runs, 58 logged steps, 340 values (1 s)
+  metrics: excess_msbe/exact_minimizer_mean, excess_msbe/sgda_mean, excess_msbe/sgda_se, n_x_excess_msbe/exact_minimizer, n_x_excess_msbe/sgda, n_x_excess_msbe/sgda_se
+  first run: seed0/iid/H8  config: {'seed_set': 0, 'data': 'iid', 'width_H': 8, 'T': 40000, 'paper': '2508.18741', 'source': 'papers/2508.18741-soft-brm-statistical-complexity/results/seed0/summary.json; papers/2508.18741-soft-brm-statistical-complexity/results/figures/rate_check.csv', 'source_commit': '01bf833f8d24'}
+total: 61479 values in 5 projects

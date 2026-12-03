@@ -1,0 +1,133 @@
+# Trackio dashboard of the reproductions
+
+One [Trackio](https://github.com/gradio-app/trackio) dashboard for the runs of our reproductions, built only from
+files committed in this repository: no training, evaluation or GPU, and no value typed by hand. A judge can pick runs
+(variant, learning rate, seed, task, arm) and compare their curves.
+
+- Space: [Neurips-2026-MLIntern-Repro/neurips26-repro-trackio](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-trackio)
+  (not created yet)
+- Trackio 0.46.0 (current release on 2026-12-01); pinned environment in [`env/requirements.txt`](env/requirements.txt), Python 3.12.
+- Check: [`check_dashboard.py`](check_dashboard.py) reads every value back from the Trackio storage and compares it with
+  its source file. Result: [`logs/check_dashboard.log`](logs/check_dashboard.log).
+
+## Projects
+
+Trackio keeps only `[A-Za-z0-9_-]` in a project name, so the arXiv id is written with `_`.
+
+| Project | Runs | Run name | Step | Metrics | Sources (paper folder) |
+|---|---|---|---|---|---|
+| `2605_27946-sgprop` | 488 | `<sweep>/<variant>/<SG lr>/s<seed>`; backprop `<sweep>/backprop/s<seed>` | training step; evaluations at 200, 400, ..., 1000 | `eval/reward` (clean evaluation reward), `eval/grad_mse` (per-sample gradient-estimation MSE, not x10^3) | `results/modal/seeds_cpu2/analysis/runs_long.csv` (240 runs), `results/modal/table4_t4/ours/results/analysis/all_runs_long.csv` (48), `results/modal/seeds_cpu2_plr3e-3/analysis/runs_long.csv` (200); hardware from `results/modal/<sweep>_runs.jsonl`, entry point from the first line of `logs/modal/<sweep>_*.log`, policy lr from `modal_app.py` |
+| `2605_05755-icrl` | 10 | `sarsa/seed<s>`, `ac/seed<s>` | training update K | `train/loss` (every 100 updates, 4 digits as printed), `cosine/P12`, `cosine/V21` (K = 100, 500, 1000, 5000; signed), `heldout/transformer_return`, `heldout/teacher_return`, `heldout/oracle_return`, `heldout/random_return` (K = 5000) | `logs/train_<algo>_seed<s>.log`, `results/ours.json` |
+| `2605_25267-qbarrier` | 2 | `SCARED/seed42`, `SCARED+Q-Barrier/seed42` | epoch at whose start validation ran (10, ..., 130) | `val/average_return` (mean raw return per 1,500-step context, 10 validation goals) | `logs/train_{scared,shield}_seed42_modal.log` (the values of the README section *Validation return during training*, at full printed precision) |
+| `2509_23209-cvicrl` | 242 | `train/<task>`; `eval/<task>/<arm>/ts<torch seed>/stream<ii>` | epoch (training); index of the completed episode in the stream, from 0 (evaluation) | `train/loss_per_token`, `train/val_loss_per_token`; `eval/episode_return` | `results/train/seed0/<env>/metrics.json` and `run_manifest.json`; `results/eval/seed0/<env>/{normal,zero,frozen,normal_ts1,normal_ts2,frozen_final}.json` (20 streams each) |
+| `2508_18741-softbrm` | 9 | `seed<s>/<data>/H<width>`, `seed1/iid/H16/T80000` | sample size n | `excess_msbe/sgda_mean`, `excess_msbe/sgda_se`, `excess_msbe/exact_minimizer_mean`; `n_x_excess_msbe/sgda`, `n_x_excess_msbe/sgda_se`, `n_x_excess_msbe/exact_minimizer` (= n times the mean or SE) | `results/seed{0,1}/summary.json`; the T = 80,000 run and the `T` values from `results/figures/rate_check.csv` |
+
+Every run's config holds the settings to filter on and:
+
+- `paper`: the arXiv id;
+- `source`: the repository paths of every file the run's values and settings were read from (`; `-separated);
+- `source_commit`: the latest commit that touched any of them. The importers refuse files that are untracked or
+  modified, and the check confirms that each file still equals `git show <source_commit>:<path>`.
+
+Config fields per project:
+
+- 2605.27946: `sweep`, `variant`, `sg_lr` (as written in the CSV; `none` for backprop), `policy_lr`, `seed`,
+  `hardware` (`Modal CPU, 1 core, 2 threads` or `Modal T4 GPU`). Groups: `<sweep>/<variant>/<SG lr>`.
+- 2605.05755: `algorithm`, `seed`. Groups: `SARSA`, `actor-critic`.
+- 2605.25267: `method`, `use_shield`, `seed`, `epochs_trained` (from the training command in each log's first line).
+- 2509.23209: `kind` (`train` or `eval`); training: `task`, `seed`, `epochs`, `batch_size`, `lr`; evaluation: `task`,
+  `arm` (`normal`, `zero`, `frozen`, `frozen_final`), `torch_seed`, `stream`, `env_seed`, `in_table11` (true for the
+  three Table 11 arms at torch seed 0), `checkpoint`. Groups: `train`, `eval/<task>/<arm>/ts<torch seed>`.
+- 2508.18741: `seed_set`, `data` (`iid`, `trajectory`), `width_H`, `T`. Groups: `seed0`, `seed1`.
+
+Using the dashboard: the run filter is a regular expression on the run name (for example
+`^seeds_cpu2/(backprop|sg_same/3e-5)/` for the primary comparison of 2605.27946), and *Config filters* filter on
+the fields above. The default smoothing is 10; set it to 0 (or add `&smoothing=0` to the URL) to see the logged
+values. Metrics logged at one step only (the held-out returns of 2605.05755) are drawn as bars. For 2508.18741, tick
+*Log scale X-axis*. URL parameters that work: `project`, `run_filter`, `smoothing`, `xmin`, `xmax`.
+
+## Left out, and why
+
+- **2603.20103 (FB):** its groups B and C are still training. The importer is written
+  ([`import_2603_20103.py`](import_2603_20103.py)) and tested on group A into a scratch store; see *Adding
+  2603.20103 later*.
+- **2605.27946:** the dashboard reads the committed long tables (evaluation steps 200-1000, the steps of the paper's
+  tables); the per-run `evaluations.csv` files are in the results dataset on the Hub, not in git, and were not read.
+- **2605.25267:** validation cost is not printed during training, so only the return is in the dashboard.
+- **2508.18741:** the H = 32 values of the T = 80,000 check exist only in the raw JSONL on the Hub (the committed
+  `rate_check.csv` holds its slope, not n x MSBE), so only H = 16 of that check is shown. The paper's own values are
+  not logged as a run.
+- **2509.23209:** per-stream AER, success rate and episode counts are not logged separately (AER is the mean of the
+  logged episode returns of a stream). Token traces (`.npz`) are on the Hub, not in git.
+- **2605.05755:** the least-squares scale factors and the authors' float32 cosines in `ours.json` are not logged.
+
+## Rebuild and check locally (no Hub, seconds)
+
+```bash
+pip install -r dashboard/env/requirements.txt         # Python 3.12
+python dashboard/build.py                             # writes dashboard/local/trackio (gitignored), ~20 s
+python dashboard/check_dashboard.py                   # compares every stored value with its source
+TRACKIO_DIR=dashboard/local/trackio trackio show      # local dashboard on http://127.0.0.1:7860
+```
+
+`build.py` replaces a project each time it runs (no duplicate runs). It logs through Trackio's public API:
+`trackio.init(project, name, group, config)`, then `trackio.log(metrics, step=<explicit step>)` per step, then
+`trackio.finish()`; runs are created in reverse order so the dashboard, which lists the newest run first, shows them
+in the order of the table above.
+
+What the storage holds besides the values: Trackio adds `_Created`, `_Group` and `_Command` to each config.
+`_Command` is set to `python dashboard/build.py <paper>` (Trackio would record the real command line, which can hold
+local paths). Provenance recording is off (`TRACKIO_RECORD_PROVENANCE=0`: no `_Code`, `_Environment`, `_Job`), the
+Hub is offline while logging (so `_Username` stays empty), and system metrics and console capture are off. The check
+fails if a config holds an absolute path, the local user or host name, or any of those keys.
+
+The check ([`check_dashboard.py`](check_dashboard.py)) does not import the importers or Trackio. It opens each
+project's SQLite file read-only, re-reads the sources with its own readers (for 2605.25267 it runs the README's
+`grep -a -o 'Average Return : [0-9.]*'`; for 2509.23209 it also confirms that `metrics.json` equals the JSON lines of
+the training log; for 2508.18741 that n x mean agrees with the plotted values in `rate_check.csv`), and requires
+identical floats, no missing or extra values, matching configs and unchanged source files. It was tested by changing
+one stored cosine by 1e-12, adding one extra point and writing a home path into a config: all three were reported.
+
+[`check_live.py`](check_live.py) opens the dashboard in headless Chromium (playwright 1.55.0) and checks each
+project at 1366 px (project shown, run count equal to the local storage, one run selected on its own appears alone in
+the plots) and at 390 px (loads, no sideways scroll). Local result: [`logs/browser_local.log`](logs/browser_local.log).
+
+## Deploying
+
+[`deploy.py`](deploy.py) calls `trackio.sync(project, space_id=..., sdk="gradio")` per project. Trackio 0.46 keeps a
+Space's data in an HF Bucket, `<space id>-bucket` by default, mounted at `/data`; Hub datasets as storage are
+deprecated in this version. The first call creates the bucket and the Space (Trackio's `app.py`, requirements
+`trackio[spaces,mcp]==0.46.0`). Trackio also stores the uploader's token as the Space secret `HF_TOKEN`; the
+dashboard only reads, so `deploy.py` skips that unless `--keep-token` is given. It then writes the Space card from
+[`space/README.md`](space/README.md) (Trackio's front-matter keys kept, `license: mit`, tags `neurips2026-repro`,
+`trackio` and `paper-<id>` for each project in the bucket).
+
+## Adding 2603.20103 later
+
+Once its groups B and C are committed (`results/per_seed.csv` with all 35 runs), one command builds, checks and
+uploads its project (ask the user before running it, it uploads):
+
+```bash
+bash dashboard/add_paper.sh 2603.20103 --validation-hub <dataset repo id>@<40-character commit>
+```
+
+`--validation-hub` names the Hub dataset, at a pinned commit, that holds each run's `evaluations.npz` (the
+validation history: 20 episodes every 10k steps; `*.npz` is not in git). The importer finds a run's file by the last
+folder of its `run_dir` in `per_seed.csv`. Without the option only the test returns are logged. The project gets
+`test/return_model_top_1` (at the selected checkpoint's step), `test/return_last` (at step 1,000,000) and
+`val/mean_return` (mean of the 20 validation episodes, as the authors' code computes it for checkpoint selection);
+run names `k<k>/gamma<gamma>/d<d>/seed<s>`. Then add a row for it to [`space/README.md`](space/README.md) and rerun
+`python dashboard/deploy.py 2603.20103` to update the card.
+
+## Files
+
+| File | What it does |
+|---|---|
+| [`common.py`](common.py) | shared helper: environment, committed-source tracking, `RunSpec`, `log_project` |
+| `import_<id>.py` | one importer per paper; `build_runs()` returns the runs; `python dashboard/import_<id>.py` builds that project |
+| [`build.py`](build.py) | runs the importers into the local storage |
+| [`check_dashboard.py`](check_dashboard.py) | the value check |
+| [`check_live.py`](check_live.py) | the browser check (local server or the Space) |
+| [`deploy.py`](deploy.py), [`add_paper.sh`](add_paper.sh) | upload to the Space; one-command add of a paper |
+| [`space/README.md`](space/README.md) | the Space card |
+| [`logs/`](logs/) | build, check, browser and deploy output |
