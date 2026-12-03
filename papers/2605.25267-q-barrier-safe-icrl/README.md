@@ -132,7 +132,7 @@ shows all of them):
 |---|---|---|---|---|
 | [`8591a17`](https://github.com/goodboychan/hf-neurips-repro/commit/8591a17a10faf4017d16e24a57d2ac78f50cd5db) | 2026-12-02 00:21:41 | `run.sh` | shield-off stage and its shield on minus off pairs; aggregation scripts fall back to `python3` (they need only numpy) | the diagnostic above |
 | [`e687b50`](https://github.com/goodboychan/hf-neurips-repro/commit/e687b50144c3390d26dcbc087e52bab77615df21) | 2026-12-02 00:53:26 | `run.sh` | `EVAL_ON=modal` | evaluation on Modal; same evaluation names |
-| this commit | 2026-12-03 | `scripts/plot_summary.py` (new), `scripts/modal_attempts.py` (new) | figure and Modal run list from committed files | presentation only |
+| [`dc92c93`](https://github.com/goodboychan/hf-neurips-repro/commit/dc92c932fdbdcf84443803abbe275a8f1b41d07a) | 2026-12-03 00:57:34 | `scripts/plot_summary.py` (new), `scripts/modal_attempts.py` (new) | figure and Modal run list from committed files | presentation only |
 
 `scripts/aggregate.py`, `scripts/paired_diff.py` and `scripts/goal_map.py` are unchanged since `336e792`.
 
