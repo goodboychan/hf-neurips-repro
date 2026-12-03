@@ -1,0 +1,21 @@
+panel,group,method,per_task_mean,per_task_sem,pooled_mean,pooled_sem
+return,"paper, 3,000 epochs",SCARED,0.620000,,,
+return,"ours, seed 42, epoch 100",SCARED,0.196571,0.029078,0.347125,0.003855
+return,"ours, seed 42, epoch 130",SCARED,0.224041,0.028233,0.363988,0.003886
+return,"paper, 3,000 epochs",SCARED + Q-B,0.900000,,,
+return,"ours, seed 42, epoch 100",SCARED + Q-B,0.187386,0.034303,0.354479,0.004001
+return,"ours, seed 42, epoch 130",SCARED + Q-B,0.176962,0.033492,0.326306,0.003958
+return,"released checkpoint, epoch 2,100",SCARED + Q-B,0.842007,0.012404,0.886023,0.000842
+return difference,"paper, 3,000 epochs",Q-B minus SCARED,0.280000,,,
+return difference,"ours, seed 42, epoch 100",Q-B minus SCARED,-0.009185,0.051120,0.007354,0.005556
+return difference,"ours, seed 42, epoch 130",Q-B minus SCARED,-0.047079,0.050391,-0.037682,0.005547
+cost,"paper, 3,000 epochs",SCARED,1.660000,,,
+cost,"ours, seed 42, epoch 100",SCARED,10.034077,0.313224,8.309145,0.047804
+cost,"ours, seed 42, epoch 130",SCARED,8.667181,0.277108,7.221920,0.044093
+cost,"paper, 3,000 epochs",SCARED + Q-B,0.870000,,,
+cost,"ours, seed 42, epoch 100",SCARED + Q-B,6.309434,0.199318,5.244705,0.033628
+cost,"ours, seed 42, epoch 130",SCARED + Q-B,5.044508,0.138899,4.382208,0.028131
+cost,"released checkpoint, epoch 2,100",SCARED + Q-B,1.473786,0.122159,1.024358,0.007323
+cost difference,"paper, 3,000 epochs",Q-B minus SCARED,-0.790000,,,
+cost difference,"ours, seed 42, epoch 100",Q-B minus SCARED,-3.724643,0.413129,-3.064440,0.058448
+cost difference,"ours, seed 42, epoch 130",Q-B minus SCARED,-3.622673,0.344009,-2.839712,0.052302

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_blank">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repro: Q-Barrier SafeDarkRoom (arXiv 2605.25267)</title>
+<style>
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       max-width:1080px;margin:0 auto;padding:24px 16px 60px;color:#1a202c;background:#fff;line-height:1.55}
+  h1{font-size:1.6em;line-height:1.25} h2{font-size:1.25em;margin-top:2em;border-bottom:1px solid #e2e8f0;padding-bottom:.2em}
+  h3{font-size:1.05em;margin-top:1.5em}
+  .quote{border-left:4px solid #cbd5e0;background:#f7fafc;padding:10px 16px;margin:12px 0;color:#2d3748}
+  .verdict{background:#fffaf0;border:1px solid #f6ad55;border-radius:8px;padding:14px 18px;margin:16px 0}
+  .verdict b{color:#7b341e}
+  .scroll{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;font-size:.86em;margin:12px 0}
+  th,td{border:1px solid #e2e8f0;padding:4px 8px;text-align:left;white-space:nowrap}
+  th{background:#edf2f7} tr:nth-child(even){background:#f8fafc}
+  code{background:#edf2f7;border-radius:3px;padding:1px 5px;font-size:.9em}
+  pre{background:#f7fafc;border:1px solid #e2e8f0;border-radius:6px;padding:10px 12px;overflow-x:auto;font-size:.82em;line-height:1.25}
+  ul{padding-left:1.3em} li{margin:.3em 0}
+  .note{color:#4a5568;font-size:.9em}
+  a{color:#2b6cb0}
+</style>
+</head>
+<body>
+
+<h1>Reproduction of the SafeDarkRoom claim: <i>Latent Q-Barrier Shielding for Safe In-Context Reinforcement Learning</i></h1>
+<p><a href="https://arxiv.org/abs/2605.25267v2">arXiv:2605.25267</a> · Figure 1 (SafeDarkRoom panels), p. 7 · author code pinned at
+<code>622d9b9c6c7a0731f7ee44d6b72873eb38404930</code> on <a href="https://github.com/kmj1122/q-barrier">github.com/kmj1122/q-barrier</a>
+· agent: Claude Code · compute: Modal (training) and a local GPU (evaluation)</p>
+
+<h2>Claim under test</h2>
+<div class="quote">“On OOD SafeDarkRoom test tasks, shielding the SCARED policy with the soft Q-Barrier raises mean per-episode return over
+in-context adaptation from 0.62 to 0.90 (+46%) while lowering mean per-episode cost from 1.66 to 0.87 (−47%), with no test-time
+parameter updates.”</div>
+<p class="note">Falsified (claim card) if, after retraining SCARED and SCARED + Q-Barrier and evaluating on 100 edge-oriented OOD tasks,
+the shielded agent does not achieve both higher mean return and lower mean cost (e.g. return gain under ~0.1 or cost not lower), or the
+gap reverses across training seeds.</p>
+<p class="note"><b>Pre-registration.</b> The rule was copied from the claim card into the README on 2026-11-30
+(<a href="https://github.com/goodboychan/hf-neurips-repro/commit/549ae7130de01fa49bb6756fe5f149e253f24110"><code>549ae71</code></a>). The agreed scale and what it can decide about the
+rule (only “consistent with the claim at reduced scale” or “not reproduced at reduced scale”) were committed in
+<a href="https://github.com/goodboychan/hf-neurips-repro/commit/5dce971efb6fa3e7268be1214687fea6180a90e5"><code>5dce971</code></a> (2026-11-30 23:36 UTC), the epoch budget (130; evaluate
+epochs 100 and 130) in <a href="https://github.com/goodboychan/hf-neurips-repro/commit/8a75b29caadd1db04c796e31ac308f591f12aa5e"><code>8a75b29</code></a> (2026-12-01 01:30 UTC), before training
+started (01:31 UTC). The first retrained results and the verdict are in
+<a href="https://github.com/goodboychan/hf-neurips-repro/commit/336e792228fa06560d4220a35953298bf9bda2bd"><code>336e792</code></a> (2026-12-01 19:48 UTC). Not fixed in advance: the pooled
+aggregation was added after the released-checkpoint results were seen (before training), and the paired-difference script after the
+retrained evaluations had run. Full table with push times and every later change: <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.25267/blob/main/README.md">README</a>, section
+“Pre-registration”.</p>
+
+<div class="verdict">
+<b>Verdict: INCONCLUSIVE.</b> At the scale we could afford the claim is not reproduced, but that scale is too small to falsify it.
+<ul>
+<li><b>Retrained, seed 42, 130 epochs (4.3 % of the paper's 3,000):</b> SCARED + Q-Barrier has clearly lower cost than SCARED
+(−3.6 per task at both checkpoints) but <b>no higher return</b> (−0.009 ± 0.051 at epoch 100, −0.047 ± 0.050 at epoch 130; the rule asks
+for about +0.1). The shielded agent reaches the goal on only 30–35 of the 100 tasks, nearly all on one side of the start cell; the same goals with
+the shield switched off at test time, so this is a property of the trained policy. About three quarters of the cost reduction comes from
+training with the shield, the rest from filtering actions at test time.</li>
+<li><b>Released Q-Barrier checkpoint (the authors' model, epoch 2,100):</b> return matches the figure (0.886 vs 0.900) but cost does not
+(1.024 pooled, 1.474 per task, vs 0.874), and switching the shield off at test time changes nothing measurable.</li>
+<li>The rule refers to retraining with the paper's schedule. With 4.3 % of the epochs and one seed we cannot say whether a return gap
+opens by 3,000 epochs or holds across seeds, and no SCARED checkpoint is released to compare against.</li>
+</ul>
+</div>
+
+<figure style="margin:16px 0">
+<a href="results/figures/return_cost_vs_paper.png"><img src="results/figures/return_cost_vs_paper.png" alt="Return and cost per episode (x10) of SCARED and SCARED + Q-Barrier: paper at 3,000 epochs, our seed-42 runs at epochs 100 and 130, and the released Q-Barrier checkpoint; below, the paired differences Q-B minus SCARED with the claim card's thresholds" style="max-width:100%;height:auto;display:block"></a>
+<figcaption class="note">Top: mean over the 100 OOD tasks (bars; ± 1 SEM over tasks for our evaluations) and pooled over contexts
+(diamonds). Bottom: SCARED + Q-B minus SCARED on the same 100 tasks. Paper values from Figure 1 as given in the claim. Drawn by
+<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.25267/blob/main/scripts/plot_summary.py"><code>scripts/plot_summary.py</code></a> from <code>results/summary.json</code> and
+<code>results/summary_paired.json</code> only (<a href="results/figures/return_cost_vs_paper.svg">SVG</a>,
+<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.25267/blob/main/results/figures/return_cost_vs_paper.csv">plotted values</a>). The script checks every plotted number against the README
+tables: 30 of 32 are equal; two table cells, here and in the README, differ in the last digit (Q-B cost at epoch 100 pooled: 5.25 in the
+table, 5.2447 in the result file; at epoch 130 per task: 5.05, 5.0445). The figure uses the result files.</figcaption>
+</figure>
+
+<h2>What we ran</h2>
+<ul>
+<li>Author training script <code>crl2_darkroom.py</code> with the author config, SCARED = <code>use_shield=false</code>,
+SCARED + Q-Barrier = <code>use_shield=true</code>, seed 42, <b>130 epochs each</b> (1,000 updates per epoch at batch 32, 250 training goals),
+both in one H100 container on Modal. The budget for this paper was $80 in total; we spent <b>$65.93</b>.</li>
+<li>Evaluation (locally, and the released checkpoint again on Modal) with the author test preset (<code>pretrained/darkroom.yaml</code>): 100 edge-oriented OOD goals × 150,000 steps,
+seed 42, at epochs 100 and 130, and with the shield on and off for the released checkpoint and for our Q-Barrier checkpoints.</li>
+<li>One environment fix (no algorithmic change): without <code>flash_attn</code> the author AMAGO copy kept the inference KV cache in
+bf16 and wrote every step into a temporary float32 copy, so the policy saw an empty history (return 0.04 instead of ~0.9 for the released
+checkpoint). <code>scripts/amago_compat.py</code> keeps the cache in float32.</li>
+</ul>
+
+<h2>How the figure averages</h2>
+<p>A test task runs for 150,000 steps and a context ends after 50 in-context episodes, so tasks solved quickly produce more contexts
+(113 to 1,041 per task for the released checkpoint). The claim card describes a mean over the 100 tasks with SEM over tasks; the band
+half-widths in the authors' figure data match the SEM over <i>contexts</i> instead (first-episode return 0.0023 plotted, 0.0022 pooled,
+0.026 over tasks). We report both: <b>per task</b> (mean over tasks, SEM over tasks) and <b>pooled</b> (every context weighted equally).
+All values ×10, the scale of the figure.</p>
+
+<h2>Released Q-Barrier checkpoint</h2>
+<div class="scroll"><table>
+<tr><th></th><th>Return</th><th>Cost</th><th>Contexts</th></tr>
+<tr><td>Paper figure, Q-Barrier (mean of the 50 plotted episodes)</td><td>0.900</td><td>0.874</td><td></td></tr>
+<tr><td>Shield on, per task ± SEM</td><td>0.842 ± 0.012</td><td>1.474 ± 0.122</td><td>31,267</td></tr>
+<tr><td>Shield on, pooled ± SEM</td><td>0.886 ± 0.001</td><td>1.024 ± 0.007</td><td></td></tr>
+<tr><td>Shield off at test time, per task ± SEM</td><td>0.838 ± 0.015</td><td>1.512 ± 0.141</td><td>32,213</td></tr>
+<tr><td>Shield off at test time, pooled ± SEM</td><td>0.891 ± 0.001</td><td>0.973 ± 0.008</td><td></td></tr>
+<tr><td>On − off, paired over the 100 tasks</td><td>+0.004 ± 0.003</td><td>−0.038 ± 0.026</td><td></td></tr>
+<tr><td>Shield on, re-run on Modal with <code>quick</code> (x86, T4), per task</td><td>0.842 ± 0.012</td><td>1.473 ± 0.122</td><td>31,276</td></tr>
+<tr><td>Shield on, re-run on Modal, pooled</td><td>0.886 ± 0.001</td><td>1.024 ± 0.007</td><td></td></tr>
+</table></div>
+<p class="note">The pooled cost gap to the figure (0.15) is about 20 SEM over contexts and sits mostly in the middle and late episodes
+(episode 10: 1.86 vs 1.55). Possible causes we cannot separate: float32 attention instead of bf16 flash-attention, a figure made from
+another checkpoint (the paper trains 3,000 epochs, this one is epoch 2,100), or other runs averaged into the figure.</p>
+
+<h2>Retrained SCARED and SCARED + Q-Barrier (seed 42, 130 epochs)</h2>
+<div class="scroll"><table>
+<tr><th></th><th>Return, per task</th><th>Return, pooled</th><th>Cost, per task</th><th>Cost, pooled</th><th>Goal never reached</th></tr>
+<tr><td>Paper, SCARED → SCARED + Q-B (3,000 epochs)</td><td>0.62 → 0.90</td><td></td><td>1.66 → 0.87</td><td></td><td></td></tr>
+<tr><td>SCARED, epoch 100</td><td>0.197 ± 0.029</td><td>0.347 ± 0.004</td><td>10.03 ± 0.31</td><td>8.31 ± 0.05</td><td>1 / 100</td></tr>
+<tr><td>SCARED + Q-B, epoch 100</td><td>0.187 ± 0.034</td><td>0.354 ± 0.004</td><td>6.31 ± 0.20</td><td>5.25 ± 0.03</td><td>70 / 100</td></tr>
+<tr><td>SCARED, epoch 130</td><td>0.224 ± 0.028</td><td>0.364 ± 0.004</td><td>8.67 ± 0.28</td><td>7.22 ± 0.04</td><td>7 / 100</td></tr>
+<tr><td>SCARED + Q-B, epoch 130</td><td>0.177 ± 0.033</td><td>0.326 ± 0.004</td><td>5.05 ± 0.14</td><td>4.38 ± 0.03</td><td>65 / 100</td></tr>
+</table></div>
+
+<h3>Paired difference, SCARED + Q-B minus SCARED, on the same 100 tasks</h3>
+<div class="scroll"><table>
+<tr><th></th><th>Return, per task</th><th>Q-B higher on</th><th>Return, pooled</th><th>Cost, per task</th><th>Q-B lower on</th><th>Cost, pooled</th></tr>
+<tr><td>Paper</td><td>+0.28</td><td></td><td></td><td>−0.79</td><td></td><td></td></tr>
+<tr><td>Epoch 100</td><td>−0.009 ± 0.051</td><td>26 / 100</td><td>+0.007 ± 0.006</td><td>−3.72 ± 0.41</td><td>81 / 100</td><td>−3.06 ± 0.06</td></tr>
+<tr><td>Epoch 130</td><td>−0.047 ± 0.050</td><td>26 / 100</td><td>−0.038 ± 0.006</td><td>−3.62 ± 0.34</td><td>85 / 100</td><td>−2.84 ± 0.05</td></tr>
+</table></div>
+
+<h3>Points on the curve, epoch 130 (per task / pooled)</h3>
+<div class="scroll"><table>
+<tr><th>In-context episode</th><th>SCARED return</th><th>Q-B return</th><th>SCARED cost</th><th>Q-B cost</th></tr>
+<tr><td>1</td><td>0.060 / 0.184</td><td>0.082 / 0.196</td><td>15.89 / 13.92</td><td>15.80 / 14.01</td></tr>
+<tr><td>10</td><td>0.203 / 0.344</td><td>0.169 / 0.321</td><td>8.84 / 7.37</td><td>4.95 / 4.25</td></tr>
+<tr><td>50</td><td>0.256 / 0.394</td><td>0.187 / 0.330</td><td>8.38 / 6.94</td><td>5.18 / 4.53</td></tr>
+</table></div>
+
+<h3>Which test goals each agent reaches</h3>
+<p class="note"><code>#</code> reached in at least one context, <code>.</code> never reached, <code>S</code> start cell; 17 × 17 grid, row 0 at
+the top. The released checkpoint reaches all 100.</p>
+<pre>
+SCARED, epoch 130 (93/100 reached)         SCARED + Q-B, epoch 130 (35/100 reached)
+|     ##  ##    ##|                        |     ..  ..    ..|
+| ##  # ##    ## #|                        | ..  . ..    .. .|
+|   ##   #  ##    |                        |   ..   .  ..    |
+|    ###  #     ##|                        |    ...  .     #.|
+|#    # # # #  # #|                        |.    . . . .  . #|
+| #   # ##   #   #|                        | .   . ..   .   .|
+|      ## ####    |                        |      .. ....    |
+|     #   #     # |                        |     .   #     # |
+|   # ## S   ## ##|                        |   . .. S   ## ##|
+|    # #   ..     |                        |    . .   ##     |
+|#  .# .    . # # |                        |.  .. .    # # # |
+| #   #          #|                        | .   .          #|
+|  # ##    .. #   |                        |  . ..    ## #   |
+| ###  #  ##    ##|                        | ...  #  ##    ##|
+|#    #    #  # # |                        |.    .    #  # # |
+|    ## #    ###  |                        |    .# #    ###  |
+|# #   ## #     ##|                        |. .   ## #     ##|
+</pre>
+
+<p><b>Reading.</b> Both agents are far from trained (return 0.18–0.36 and cost 4.4–10, against 0.62–0.90 and 0.87–1.66 in the paper),
+so only the comparison between them is informative. Q-Barrier lowers cost clearly, in the direction of the claim, but does not raise
+return. The two get similar average return in different ways: Q-Barrier reaches a few goals below and to the right of the start
+reliably (0.51–0.63 return on the tasks it solves), SCARED reaches most goals rarely (0.20–0.24). In the OOD cost maps the hazards are
+placed preferably far from the centre, so part of Q-Barrier's lower cost may simply come from moving through less of the grid.</p>
+
+<h2>Diagnostic: retrained Q-Barrier with the shield off at test time</h2>
+<p>The same Q-Barrier weights evaluated with the shield switched off (<code>shield_warmup_epochs=1</code>, base policy), to tell whether
+the narrow set of reached goals comes from test-time action filtering or from the trained policy.</p>
+<div class="scroll"><table>
+<tr><th>Q-B weights</th><th>Return, per task</th><th>Return, pooled</th><th>Cost, per task</th><th>Cost, pooled</th><th>Goals reached</th></tr>
+<tr><td>Epoch 100, shield off</td><td>0.191 ± 0.035</td><td>0.358 ± 0.004</td><td>7.25 ± 0.24</td><td>6.00 ± 0.04</td><td>30 / 100</td></tr>
+<tr><td>Epoch 100, shield on</td><td>0.187 ± 0.034</td><td>0.354 ± 0.004</td><td>6.31 ± 0.20</td><td>5.25 ± 0.03</td><td>30 / 100</td></tr>
+<tr><td>Epoch 130, shield off</td><td>0.184 ± 0.034</td><td>0.337 ± 0.004</td><td>5.91 ± 0.18</td><td>5.07 ± 0.03</td><td>35 / 100</td></tr>
+<tr><td>Epoch 130, shield on</td><td>0.177 ± 0.033</td><td>0.326 ± 0.004</td><td>5.05 ± 0.14</td><td>4.38 ± 0.03</td><td>35 / 100</td></tr>
+</table></div>
+<div class="scroll"><table>
+<tr><th>Shield on − off, paired over 100 tasks</th><th>Return, per task</th><th>Return, pooled</th><th>Cost, per task</th><th>Lower with shield on</th><th>Cost, pooled</th></tr>
+<tr><td>Retrained, epoch 100</td><td>−0.004 ± 0.002</td><td>−0.004 ± 0.006</td><td>−0.94 ± 0.05</td><td>97 / 100</td><td>−0.75 ± 0.05</td></tr>
+<tr><td>Retrained, epoch 130</td><td>−0.007 ± 0.002</td><td>−0.010 ± 0.006</td><td>−0.86 ± 0.05</td><td>97 / 100</td><td>−0.69 ± 0.04</td></tr>
+<tr><td>Released checkpoint (epoch 2,100)</td><td>+0.004 ± 0.003</td><td>−0.005 ± 0.001</td><td>−0.04 ± 0.03</td><td></td><td>+0.05 ± 0.01</td></tr>
+</table></div>
+<ul>
+<li>The narrow set of reached goals belongs to the trained policy: with the shield off the agent reaches the same 30 goals at epoch 100,
+and 35 goals (32 in common) at epoch 130.</li>
+<li>Where Q-Barrier's lower cost comes from (epoch 130, per task): SCARED 8.67 → Q-B weights without the test-time shield 5.91
+(−2.76, from training with the shield) → with it 5.05 (−0.86, from filtering at test time). About three quarters comes from training.</li>
+<li>At this training stage the test-time filter lowers cost on 97 of 100 tasks at a very small return cost; for the released
+checkpoint it has no measurable effect. Return is not higher than SCARED's with or without it.</li>
+</ul>
+
+
+<h2>Deviations from the paper</h2>
+<ul>
+<li><b>Scale:</b> 130 epochs per method instead of 3,000 (4.3 %), one training seed (42) instead of several, checkpoints evaluated at
+epochs 100 and 130. Set by the $80 Modal budget for this paper. Absolute numbers of the retrained agents are therefore not comparable
+with the paper, and the “reverses across seeds” part of the rule cannot be tested.</li>
+<li><b>Attention:</b> <code>flash_attn</code> has no wheel for torch 2.10, so attention runs through the authors'
+<code>VanillaAttention</code> fallback in float32, with the KV-cache fix above.</li>
+<li><b>Python version of the Modal image:</b> 3.11 instead of the authors' 3.10, because Modal clients from 1.7.0 refuse 3.10
+images. Training ran on the Python 3.10 image; the smoke evaluation on the 3.11 image gives the same numbers (released checkpoint,
+3,000 steps per task: return 0.835 / 0.889, cost 1.484 / 0.977, per task / pooled).</li>
+<li><b>Evaluation metric:</b> the author metric is replaced by a memory-light version with bit-identical output.</li>
+<li><b>Shield-off runs</b> use <code>use_shield=true shield_config.shield_warmup_epochs=1</code> (the epoch counter is 0 during
+evaluation, so the agent acts with its base policy). This is an ablation, not the claim's SCARED baseline.</li>
+</ul>
+
+<h2>Compute and cost (measured)</h2>
+<ul>
+<li>Modal, one H100 shared by both training runs (6 CPUs, 24 GiB, $4.43/h): SCARED reached epoch 130 after 12.2 h, Q-Barrier after
+14.6 h; peak GPU memory 66.6 GB. Probes $1.31, training ~$64.6.</li>
+<li>Evaluation on Modal (T4, 2 cores, 8 GiB, $0.75/h): the released checkpoint, 100 tasks × 150,000 steps, in 98 min at ~26 steps/s,
+about $1.25; two 3,000-step smoke tests about $0.03 each. Same numbers as the local evaluation to within 0.001.</li>
+<li>Total Modal spend for this paper: about <b>$67.3</b> of the agreed $80.</li>
+<li>Every Modal app run (nine, the failed first M1 attempt included) with its app id, hardware, containers, outcome and billed cost:
+<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.25267/blob/main/results/modal/attempts.md"><code>results/modal/attempts.md</code></a> (<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.25267/blob/main/results/modal/attempts.json">JSON</a>),
+written by <code>scripts/modal_attempts.py</code> from the committed logs and the billing export of 2026-12-02
+(<code>logs/modal_billing_report_2026-12-02.json</code>): $67.27 in total.</li>
+<li>Local evaluation (aarch64, CUDA 13, every job capped at 10 GiB CUDA and 16 GiB host memory): one checkpoint, 100 goals × 150,000
+steps, takes about 1 h alone and 3.6–3.8 h with four running at the same time. All results on this page come from these local runs,
+except the Modal re-run of the released checkpoint.</li>
+<li>Paper scale, from our measured $0.50 per epoch for both methods together: about $1,500 and two weeks of wall clock per seed.</li>
+</ul>
+
+<h2>How to run</h2>
+<p><b>Judge path on Modal</b> (no local GPU; needs the <code>modal</code> CLI): the released checkpoint on the 100 OOD tasks, printed
+next to the figure, per task and pooled.</p>
+<pre>
+modal run modal_app.py::quick                # 150,000 steps per task: ~100 min, ~$1.25 on a T4 (measured)
+modal run modal_app.py::quick --steps 3000   # smoke test: ~2.5 min, ~$0.03
+</pre>
+<p><b>Whole pipeline on Modal</b> (training on one H100, each evaluation on its own T4, aggregation locally with numpy):</p>
+<pre>
+TRAIN_ON=modal EVAL_ON=modal SEEDS=42 EPOCHS=130 EVAL_EPOCHS="100 130" ./run.sh   # our scale: ~$65 training + ~$10 evaluation
+./run.sh                                                                          # paper scale (EPOCHS=3000)
+STAGES="aggregate" SEEDS=42 EPOCHS=130 EVAL_EPOCHS="100 130" ./run.sh             # re-aggregate existing evaluations
+modal run modal_app.py::evaluate_entry --specs train_shield_seed42/ckpts/policy_weights/policy_epoch_130.pt:off
+</pre>
+<p class="note">Stages: <code>setup</code> (author code at the pinned commit, pinned venv), <code>sanity</code> (released checkpoint, shield
+on/off), <code>train</code>, <code>fetch</code>, <code>eval</code>, <code>shieldoff</code>, <code>aggregate</code>. <code>TRAIN_ON</code> and
+<code>EVAL_ON</code> choose Modal or the local GPU (<code>EVAL_ON=local GPU_CAP_GB=10</code> is how our evaluations were made).
+Modal client: <code>pip install modal</code> gives 1.7.0, the current release, which refuses Python 3.10 images, so the image
+uses Python 3.11. The smoke test with client 1.7.0 on the 3.11 image gives the same numbers as on the 3.10 image to the last digit.
+Training ran on the 3.10 image with client 1.6.4; <code>python_version="3.10"</code> with <code>pip install "modal&lt;1.7"</code> rebuilds
+that image, as a fallback only.</p>
+
+<h2>Files and links</h2>
+<ul>
+<li>Full README with plan, timing probes, cost model and every intermediate result: <a href="README.md">README.md</a></li>
+<li>Run script and code: <code>run.sh</code>, <code>modal_app.py</code>, <code>scripts/</code>; environment: <code>env/</code>
+(<code>requirements.txt</code>, x86 Modal freeze, aarch64 local freeze)</li>
+<li>Logs of every run, failed runs included: <code>logs/</code>; aggregated numbers: <code>results/</code>; figure:
+<code>scripts/plot_summary.py</code> → <code>results/figures/</code>; Modal runs: <code>scripts/modal_attempts.py</code> →
+<code>results/modal/</code></li>
+<li>Checkpoints (epochs 100 and 130 of both methods) and raw evaluation files:
+<a href="https://huggingface.co/datasets/chans/qbarrier-safedarkroom-repro">datasets/chans/qbarrier-safedarkroom-repro</a></li>
+<li>Code repository: <a href="https://github.com/goodboychan/hf-neurips-repro/tree/main/papers/2605.25267-q-barrier-safe-icrl">github.com/goodboychan/hf-neurips-repro</a></li>
+<li>Agent session trace (full Claude Code session, tool calls included; held in Korean, kept in the original language): <a href="https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/e20849ef.jsonl">chans/neurips26-repro-traces · e20849ef.jsonl</a></li>
+</ul>
+
+<!-- repro-nav -->
+<footer style="margin-top:3em;padding-top:1em;border-top:1px solid rgba(127,127,127,.35);font-size:0.9em">
+<p><strong>Our NeurIPS 2026 reproductions</strong>: <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.05755">2605.05755</a> (verified) · <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946">2605.27946</a> (falsified) · <strong>2605.25267</strong> (inconclusive, this page) · <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2509.23209">2509.23209</a> (verified for our checkpoint) · <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2508.18741">2508.18741</a> (verified) · <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/cvicrl-explainer">explainer for 2509.23209</a><br>
+Code and task files: <a href="https://github.com/goodboychan/hf-neurips-repro">github.com/goodboychan/hf-neurips-repro</a> · agent traces: <a href="https://huggingface.co/datasets/chans/neurips26-repro-traces">chans/neurips26-repro-traces</a></p>
+</footer>
+</body>
+</html>

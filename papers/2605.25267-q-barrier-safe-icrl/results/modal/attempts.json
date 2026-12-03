@@ -1,0 +1,299 @@
+{
+  "paper": "2605.25267",
+  "modal_app": "qbarrier-2605-25267",
+  "written_by": "scripts/modal_attempts.py",
+  "runs": [
+    {
+      "n": 1,
+      "app_id": "ap-JGhBDGfB6OSNEBwkWcA1Ra",
+      "run": "M1 probe, H100, first attempt",
+      "command": "modal run modal_app.py::m1 --gpu H100",
+      "first_start_utc": "2026-11-30T22:49:35Z",
+      "last_end_utc": "2026-11-30T22:50:09Z",
+      "requested": "H100, 8 CPU, 32 GiB",
+      "gpu_reported": [],
+      "containers": 2,
+      "outcome": "failed: SCARED finished, then the local client could not unpickle its result (a TorchVersion object; no torch locally), the app stopped and the Q-B container was cancelled during its updates (README, Modal probe M1)",
+      "client_version": "1.6.4",
+      "driver_log": "logs/modal_m1_h100_try1_FAILED_deserialize.log",
+      "processes": [],
+      "billed_usd": 0.27,
+      "billed_source": "README (modal billing report)"
+    },
+    {
+      "n": 2,
+      "app_id": "ap-HEmdYGp51v1LHdsUrEGzVS",
+      "run": "M1 probe, H100",
+      "command": "modal run modal_app.py::m1 --gpu H100",
+      "first_start_utc": "2026-11-30T22:52:15Z",
+      "last_end_utc": "2026-11-30T22:54:40Z",
+      "requested": "H100, 8 CPU, 32 GiB",
+      "gpu_reported": [
+        "NVIDIA H100 80GB HBM3"
+      ],
+      "containers": 2,
+      "outcome": "completed, every process exit 0",
+      "client_version": "1.6.4",
+      "driver_log": "logs/modal_m1_h100_driver.log",
+      "processes": [
+        {
+          "log": "logs/modal_m1_h100_scared.log",
+          "start_utc": "2026-11-30T22:52:15Z",
+          "exit_code": 0,
+          "end_utc": "2026-11-30T22:54:16Z",
+          "wall_s": 121,
+          "gpu_reported": "NVIDIA H100 80GB HBM3",
+          "process": "SCARED"
+        },
+        {
+          "log": "logs/modal_m1_h100_shield.log",
+          "start_utc": "2026-11-30T22:52:15Z",
+          "exit_code": 0,
+          "end_utc": "2026-11-30T22:54:40Z",
+          "wall_s": 144,
+          "gpu_reported": "NVIDIA H100 80GB HBM3",
+          "process": "Q-B"
+        }
+      ],
+      "billed_usd": 0.38,
+      "billed_source": "README (modal billing report)"
+    },
+    {
+      "n": 3,
+      "app_id": "ap-d3dK0jlLHx4KgMIjHz7Cki",
+      "run": "M1 probe, L40S",
+      "command": "modal run modal_app.py::m1 --gpu L40S",
+      "first_start_utc": "2026-11-30T22:58:06Z",
+      "last_end_utc": "2026-11-30T23:02:07Z",
+      "requested": "L40S, 8 CPU, 32 GiB",
+      "gpu_reported": [
+        "NVIDIA L40S"
+      ],
+      "containers": 2,
+      "outcome": "completed, every process exit 0",
+      "client_version": "1.6.4",
+      "driver_log": "logs/modal_m1_l40s_driver.log",
+      "processes": [
+        {
+          "log": "logs/modal_m1_l40s_scared.log",
+          "start_utc": "2026-11-30T22:58:06Z",
+          "exit_code": 0,
+          "end_utc": "2026-11-30T23:00:53Z",
+          "wall_s": 167,
+          "gpu_reported": "NVIDIA L40S",
+          "process": "SCARED"
+        },
+        {
+          "log": "logs/modal_m1_l40s_shield.log",
+          "start_utc": "2026-11-30T22:58:10Z",
+          "exit_code": 0,
+          "end_utc": "2026-11-30T23:02:07Z",
+          "wall_s": 236,
+          "gpu_reported": "NVIDIA L40S",
+          "process": "Q-B"
+        }
+      ],
+      "billed_usd": 0.36,
+      "billed_source": "README (modal billing report)"
+    },
+    {
+      "n": 4,
+      "app_id": "ap-PRrbZhIyj3iEvQlgqqB4Hq",
+      "run": "M2 probe, both methods in one container",
+      "command": "modal run modal_app.py::m2 --batches 400",
+      "first_start_utc": "2026-12-01T01:23:59Z",
+      "last_end_utc": "2026-12-01T01:27:52Z",
+      "requested": "H100, 6 CPU, 24 GiB",
+      "gpu_reported": [
+        "NVIDIA H100 80GB HBM3"
+      ],
+      "containers": 1,
+      "outcome": "completed, every process exit 0",
+      "client_version": "1.6.4",
+      "driver_log": "logs/modal_m2_h100_pair_driver.log",
+      "processes": [
+        {
+          "log": "logs/modal_m2_h100_pair_scared.log",
+          "start_utc": "2026-12-01T01:23:59Z",
+          "exit_code": 0,
+          "end_utc": "2026-12-01T01:27:19Z",
+          "wall_s": 200,
+          "gpu_reported": "NVIDIA H100 80GB HBM3",
+          "process": "SCARED"
+        },
+        {
+          "log": "logs/modal_m2_h100_pair_shield.log",
+          "start_utc": "2026-12-01T01:23:59Z",
+          "exit_code": 0,
+          "end_utc": "2026-12-01T01:27:52Z",
+          "wall_s": 233,
+          "gpu_reported": "NVIDIA H100 80GB HBM3",
+          "process": "Q-B"
+        }
+      ],
+      "billed_usd": 0.3,
+      "billed_source": "README (modal billing report), approximate"
+    },
+    {
+      "n": 5,
+      "app_id": "ap-tsb5jCMYqGVN3U7hVdc7Ng",
+      "run": "training, seed 42, 130 epochs, both methods in one container",
+      "command": "modal run --detach modal_app.py::train_entry --epochs 130 --seed 42",
+      "first_start_utc": "2026-12-01T01:31:37Z",
+      "last_end_utc": "2026-12-01T16:05:22Z",
+      "requested": "H100, 6 CPU, 24 GiB",
+      "gpu_reported": [],
+      "containers": 1,
+      "outcome": "completed, every process exit 0",
+      "client_version": "1.6.4",
+      "driver_log": "logs/modal_train_seed42_driver.log",
+      "processes": [
+        {
+          "log": "logs/train_scared_seed42_modal.log",
+          "start_utc": "2026-12-01T01:31:37Z",
+          "exit_code": 0,
+          "end_utc": "2026-12-01T13:43:45Z",
+          "wall_s": 43929,
+          "gpu_reported": null,
+          "process": "SCARED"
+        },
+        {
+          "log": "logs/train_shield_seed42_modal.log",
+          "start_utc": "2026-12-01T01:31:37Z",
+          "exit_code": 0,
+          "end_utc": "2026-12-01T16:05:22Z",
+          "wall_s": 52425,
+          "gpu_reported": null,
+          "process": "Q-B"
+        }
+      ],
+      "billed_usd": 64.62,
+      "billed_source": "README: $65.93 billed for 2026-11-30 and 2026-12-01 minus the M1 and M2 rows (approximate)"
+    },
+    {
+      "n": 6,
+      "app_id": "ap-X7e0UsVRdjli7DVVvJ4Exv",
+      "run": "smoke test of quick, released checkpoint, 3,000 steps",
+      "command": "modal run modal_app.py::quick --steps 3000",
+      "first_start_utc": "2026-12-02T00:56:13Z",
+      "last_end_utc": "2026-12-02T00:58:29Z",
+      "requested": "T4, 2 CPU, 8 GiB",
+      "gpu_reported": [
+        "Tesla T4"
+      ],
+      "containers": 1,
+      "outcome": "completed, every process exit 0",
+      "client_version": "1.6.4",
+      "driver_log": "logs/modal_smoke_quick_driver.log",
+      "processes": [
+        {
+          "log": "logs/modal_smoke_quick_3000steps_t4_py310.log",
+          "start_utc": "2026-12-02T00:56:13Z",
+          "exit_code": 0,
+          "end_utc": "2026-12-02T00:58:29Z",
+          "wall_s": 135,
+          "gpu_reported": "Tesla T4",
+          "process": "eval"
+        }
+      ],
+      "billed_usd": 0.0308,
+      "billed_source": "logs/modal_billing_report_2026-12-02.json"
+    },
+    {
+      "n": 7,
+      "app_id": "ap-lIezf1CZQN6VRCv889jC8G",
+      "run": "smoke test of a Volume checkpoint (SCARED, epoch 130), 3,000 steps",
+      "command": "modal run modal_app.py::evaluate_entry --specs train_scared_seed42/ckpts/policy_weights/policy_epoch_130.pt --steps 3000",
+      "first_start_utc": "2026-12-02T00:59:14Z",
+      "last_end_utc": "2026-12-02T01:01:26Z",
+      "requested": "T4, 2 CPU, 8 GiB",
+      "gpu_reported": [
+        "Tesla T4"
+      ],
+      "containers": 1,
+      "outcome": "completed, every process exit 0",
+      "client_version": "1.6.4",
+      "driver_log": "logs/modal_smoke_volume_driver.log",
+      "processes": [
+        {
+          "log": "logs/modal_smoke_volume_scared_epoch130_3000steps_t4.log",
+          "start_utc": "2026-12-02T00:59:14Z",
+          "exit_code": 0,
+          "end_utc": "2026-12-02T01:01:26Z",
+          "wall_s": 132,
+          "gpu_reported": "Tesla T4",
+          "process": "eval"
+        }
+      ],
+      "billed_usd": 0.0312,
+      "billed_source": "logs/modal_billing_report_2026-12-02.json"
+    },
+    {
+      "n": 8,
+      "app_id": "ap-E3QkIBGJg1B0myNRV9pWoS",
+      "run": "full quick, released checkpoint, 150,000 steps",
+      "command": "modal run --detach modal_app.py::quick",
+      "first_start_utc": "2026-12-02T01:02:11Z",
+      "last_end_utc": "2026-12-02T02:40:06Z",
+      "requested": "T4, 2 CPU, 8 GiB",
+      "gpu_reported": [
+        "Tesla T4"
+      ],
+      "containers": 1,
+      "outcome": "completed, every process exit 0",
+      "client_version": "1.6.4",
+      "driver_log": "logs/modal_quick_driver.log",
+      "processes": [
+        {
+          "log": "logs/modal_quick_released_shield-on_t4.log",
+          "start_utc": "2026-12-02T01:02:11Z",
+          "exit_code": 0,
+          "end_utc": "2026-12-02T02:40:06Z",
+          "wall_s": 5875,
+          "gpu_reported": "Tesla T4",
+          "process": "eval"
+        }
+      ],
+      "billed_usd": 1.2486,
+      "billed_source": "logs/modal_billing_report_2026-12-02.json"
+    },
+    {
+      "n": 9,
+      "app_id": "ap-OZgnKkB9DWndck77YsBhgO",
+      "run": "smoke test of quick on the Python 3.11 image, client 1.7.0 (image rebuilt first)",
+      "command": "uvx --from \"modal==1.7.0\" modal run modal_app.py::quick --steps 3000",
+      "first_start_utc": "2026-12-02T02:59:03Z",
+      "last_end_utc": "2026-12-02T03:01:06Z",
+      "requested": "T4, 2 CPU, 8 GiB",
+      "gpu_reported": [
+        "Tesla T4"
+      ],
+      "containers": 1,
+      "outcome": "completed, every process exit 0",
+      "client_version": "1.7.0",
+      "driver_log": "logs/modal_smoke_py311_driver.log",
+      "processes": [
+        {
+          "log": "logs/modal_smoke_quick_3000steps_t4_py311.log",
+          "start_utc": "2026-12-02T02:59:03Z",
+          "exit_code": 0,
+          "end_utc": "2026-12-02T03:01:06Z",
+          "wall_s": 123,
+          "gpu_reported": "Tesla T4",
+          "process": "eval"
+        }
+      ],
+      "billed_usd": 0.0325,
+      "billed_source": "logs/modal_billing_report_2026-12-02.json"
+    }
+  ],
+  "billed_usd": {
+    "2026-11-30_to_2026-12-01_from_readme": 65.93,
+    "2026-12-02_from_billing_export": 1.3431,
+    "total": 67.27
+  },
+  "notes": [
+    "Times are UTC: first process start and last process end inside the containers (container start-up and image builds come before them).",
+    "Not app runs: a first attempt to start both smoke tests from one background shell started only the quick one; the other never reached Modal (no app, no cost). It was rerun as run 7."
+  ]
+}

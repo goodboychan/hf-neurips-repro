@@ -90,6 +90,52 @@ Observations from reading the code (not deviations):
   shield in that respect.
 - In DarkRoom the cost budget (0.1–1.5) is not reset between the 50 inner episodes (author default).
 
+## Pre-registration
+
+The decision rule is the claim card's falsification rule (*Claim* above). What our reduced scale can and cannot
+decide about it was written down before training started, and so were the checkpoints to evaluate. Commit times
+are the git commit dates; "on GitHub" is when the commit first reached GitHub (push times from the local reflog of
+`origin/main`). All times UTC.
+
+| Step | Commit | Time (UTC) |
+|---|---|---|
+| Falsification rule copied from the claim card into this README | [`549ae71`](https://github.com/goodboychan/hf-neurips-repro/commit/549ae7130de01fa49bb6756fe5f149e253f24110) | 2026-11-30 15:59:23; on GitHub 15:59:26 |
+| Agreed scale and its limits (*Deviations*, "Scale reduction"): one seed (42), about 100–160 epochs, evaluation at epoch 100 and at the final epoch; the retraining can support only "consistent with the claim at reduced scale" or "not reproduced at reduced scale" | [`5dce971`](https://github.com/goodboychan/hf-neurips-repro/commit/5dce971efb6fa3e7268be1214687fea6180a90e5) | 2026-11-30 23:36:51; on GitHub 23:37:30 |
+| Released checkpoint, full evaluation (shield on) | | 2026-11-30 23:31:44 to 2026-12-01 01:20:55 (`logs/sanity_pretrained_shield-on.log`) |
+| Released-checkpoint results; pooled-over-contexts aggregation added to [`scripts/aggregate.py`](scripts/aggregate.py), "judge the claim on both" | [`fdcc1c8`](https://github.com/goodboychan/hf-neurips-repro/commit/fdcc1c865a6687da80c5636da702f95fdf0558a8) | 2026-12-01 01:23:32; on GitHub 08:58:59 |
+| Epoch budget fixed at 130; checkpoints at epoch 100 and 130 to be evaluated | [`8a75b29`](https://github.com/goodboychan/hf-neurips-repro/commit/8a75b29caadd1db04c796e31ac308f591f12aa5e) | 2026-12-01 01:30:16; on GitHub 08:58:59 |
+| Training started (Modal, both methods) | | 2026-12-01 01:31:37 (`logs/train_{scared,shield}_seed42_modal.log`) |
+| Trained checkpoints to be evaluated with the released preset `pretrained/darkroom.yaml` | [`57dd98d`](https://github.com/goodboychan/hf-neurips-repro/commit/57dd98d5846a1ca5b5d9c47fe43404af42a7c169) | 2026-12-01 07:35:31; on GitHub 08:58:59 |
+| Evaluations the rule judges: SCARED and SCARED + Q-B, epochs 100 and 130 | | 2026-12-01 15:41:46 to 19:44:35 (`logs/eval_*_seed42_epoch{100,130}.log`) |
+| First commit with those results, and the verdict | [`336e792`](https://github.com/goodboychan/hf-neurips-repro/commit/336e792228fa06560d4220a35953298bf9bda2bd) | 2026-12-01 19:48:41; on GitHub 2026-12-02 02:13:26 |
+
+What was not fixed in advance, stated plainly:
+
+- The released-checkpoint evaluation started five minutes before `5dce971`, and a 3,000-step preview of it was
+  already committed in [`75b5d97`](https://github.com/goodboychan/hf-neurips-repro/commit/75b5d97bec73b04315ff2dc957d92b23955fedf6)
+  (2026-11-30 17:26:02). That evaluation compares the released checkpoint with the paper's plotted Q-Barrier
+  numbers; it is not the SCARED comparison the rule judges.
+- The pooled aggregation (`fdcc1c8`) was written after the released-checkpoint results were seen, and because of
+  them (the pooled curve is closer to the plotted one). It was committed before training started, so before any
+  result of the retrained runs.
+- [`scripts/paired_diff.py`](scripts/paired_diff.py) (paired SCARED + Q-B minus SCARED differences and their SEM)
+  and [`scripts/goal_map.py`](scripts/goal_map.py) were added in `336e792`, after the retrained evaluations had
+  run.
+- The shield-off diagnostic of the retrained Q-B checkpoints
+  ([`8591a17`](https://github.com/goodboychan/hf-neurips-repro/commit/8591a17a10faf4017d16e24a57d2ac78f50cd5db),
+  2026-12-02 00:21:41) was asked for by the user after the verdict. It is exploratory and does not enter the rule.
+
+Later changes to the analysis code (`git log -- scripts/aggregate.py scripts/paired_diff.py scripts/goal_map.py run.sh`
+shows all of them):
+
+| Commit | Time (UTC) | File | Change | Reason |
+|---|---|---|---|---|
+| [`8591a17`](https://github.com/goodboychan/hf-neurips-repro/commit/8591a17a10faf4017d16e24a57d2ac78f50cd5db) | 2026-12-02 00:21:41 | `run.sh` | shield-off stage and its shield on minus off pairs; aggregation scripts fall back to `python3` (they need only numpy) | the diagnostic above |
+| [`e687b50`](https://github.com/goodboychan/hf-neurips-repro/commit/e687b50144c3390d26dcbc087e52bab77615df21) | 2026-12-02 00:53:26 | `run.sh` | `EVAL_ON=modal` | evaluation on Modal; same evaluation names |
+| this commit | 2026-12-03 | `scripts/plot_summary.py` (new), `scripts/modal_attempts.py` (new) | figure and Modal run list from committed files | presentation only |
+
+`scripts/aggregate.py`, `scripts/paired_diff.py` and `scripts/goal_map.py` are unchanged since `336e792`.
+
 ## Plan
 
 - [x] Clone the author repo at the pinned commit; build the SafeDarkRoom pipeline
@@ -133,6 +179,11 @@ Observations from reading the code (not deviations):
       `checkpoints/SHA256SUMS`, uploaded after the user's go-ahead (2026-12-02).
 
 ## Timing and cost
+
+Every Modal app run of this paper (nine, the failed first M1 attempt included) is listed with its app id,
+hardware, outcome and billed cost in [`results/modal/attempts.md`](results/modal/attempts.md)
+([`attempts.json`](results/modal/attempts.json)), written by [`scripts/modal_attempts.py`](scripts/modal_attempts.py)
+from the committed logs: $67.27 billed in total, of the agreed $80.
 
 ### Local probes (done, 2026-12-01)
 
@@ -390,6 +441,10 @@ the timing run. Measured (logs `logs/modal_quick_*`, `logs/modal_smoke_*`; T4, 2
   `env/freeze-x86_64-modal-py311.txt` (3.11 image, current).
 - A first attempt to start both smoke tests from one background shell started only the `quick` one;
   the other never reached Modal (no container, no cost) and was rerun on its own.
+- Per app run: [`results/modal/attempts.md`](results/modal/attempts.md). The billing export of 2026-12-02 for
+  this app (`modal billing report --start 2026-12-02 -r h --show-resources --json`, run later that day) is
+  [`logs/modal_billing_report_2026-12-02.json`](logs/modal_billing_report_2026-12-02.json): $1.34 for the four
+  app runs of that day, including the hour from 03:00 that was not yet reported above ($0.015).
 - From these numbers: the full pipeline at our scale (8 evaluations in parallel) costs about $10 of
   evaluation on top of training, and finishes in about 100 min.
 
@@ -633,6 +688,14 @@ Shield on minus shield off, paired over the 100 tasks:
 | Retrained SCARED → SCARED + Q-B, return (x10) | 0.62 → 0.90 (+0.28) | 0.224 → 0.177 per task (paired −0.047 ± 0.050); 0.364 → 0.326 pooled | seed 42, epoch 130 = 4.3 % of 3,000 |
 | Retrained SCARED → SCARED + Q-B, cost (x10) | 1.66 → 0.87 (−0.79) | 8.67 → 5.05 per task (paired −3.62 ± 0.34); 7.22 → 4.38 pooled | same; epoch 100 gives the same picture |
 
+![Return and cost: paper, our retrained runs at epochs 100 and 130, and the released checkpoint; paired differences below](results/figures/return_cost_vs_paper.png)
+
+Figure: [`scripts/plot_summary.py`](scripts/plot_summary.py), from `results/summary.json`,
+`results/summary_paired.json` and the paper's values in the tables above (PNG, SVG and the plotted values as CSV
+in `results/figures/`). The script checks every plotted number against the tables in this README: 30 of 32 are
+equal, and two README cells differ in the last digit (SCARED + Q-B cost, pooled at epoch 100: 5.25 here, 5.2447
+in `results/summary.json`; per task at epoch 130: 5.05 here, 5.0445). The figure uses the result files.
+
 ## Verdict
 
 **Inconclusive.** At the scale we could afford, the claim is not reproduced, but that scale is too
@@ -663,6 +726,9 @@ same pipeline.
 - Environment: `env/setup.sh`, `env/requirements.txt`, `env/freeze-aarch64.txt` (local, Python 3.10), `env/freeze-x86_64-modal.txt` (Modal image used for training, Python 3.10), `env/freeze-x86_64-modal-py311.txt` (current Modal image, Python 3.11)
 - Analysis: `scripts/aggregate.py` (per-task and pooled means), `scripts/paired_diff.py` (Q-B minus SCARED
   on the same tasks), `scripts/goal_map.py` (which goals are reached)
+- Figure: `scripts/plot_summary.py` → `results/figures/return_cost_vs_paper.{png,svg,csv}` (committed results only)
+- Modal runs: `scripts/modal_attempts.py` → `results/modal/attempts.{md,json}` (every app run, app id, hardware,
+  outcome, billed cost)
 - Results: `results/sanity_pretrained_full.json` (released checkpoint), `results/summary.json`,
   `results/summary_paired.json`, `results/summary_goal_maps.txt` (all evaluations, from `STAGES=aggregate ./run.sh`)
 - Logs: `logs/`
@@ -672,3 +738,4 @@ same pipeline.
   session, tool calls included; held in Korean and kept in the original language; home path, username,
   email, account metadata, unrelated processes and a tracking link removed)
 - HF Space: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.25267
+  (page source: `hub/index.html`; the Space's README.md is this README with the card front matter)
