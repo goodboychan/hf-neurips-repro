@@ -174,8 +174,11 @@ rented node, groups in order, with the falsification rule on group A reported be
 
 **How the runs are launched:** one private MPS server (`fb2603-mps`), one `systemd-run` unit per run, a queue
 unit per group and a monitor unit sampling GPU, RAM and CPU every 60 s into [`logs/monitor/`](logs/monitor/).
-Group A runs all 10 side by side (started 3 Dec, 01:45 KST); queue output in
-[`logs/train/queue_A.log`](logs/train/queue_A.log), one log per run in [`logs/train/`](logs/train/).
+Group A ran all 10 side by side (3 Dec, 01:45–13:56 KST; 12.6 h for k = 1, 11.7 h for k = 10); queue output in
+[`logs/train/queue_A.log`](logs/train/queue_A.log), one log per run in [`logs/train/`](logs/train/). Groups B and
+C run as one queue, B first, 10 side by side (started 3 Dec, 15:57 KST, after the user saw the group A result;
+12.7 h per run, so B ends about 04:50 on 4 Dec and C, in waves of 10 and 5, about 00:30 on 5 Dec); queue output
+in [`logs/train/queue_BC.log`](logs/train/queue_BC.log).
 
 ### Running on a rented multi-GPU node
 
