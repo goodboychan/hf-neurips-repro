@@ -941,5 +941,8 @@ here, not run):
 - Agent trace of the UI pass (paper point marker and rule labels in the summary figure, the goal maps as a figure,
   shared page style): [chans/neurips26-repro-traces · 75e34782.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/75e34782.jsonl) (Claude Code, in English; the same
   session did this for the other four pages and the explainer)
+- Run dashboard (Trackio): [project `2605_25267-qbarrier`](https://neurips-2026-mlintern-repro-neurips26-repro-trackio.hf.space/?project=2605_25267-qbarrier&smoothing=0): the validation return every 10 epochs of the two seed-42 trainings, SCARED and SCARED + Q-Barrier. Values imported
+  from the committed files and checked one by one ([`dashboard/`](https://github.com/goodboychan/hf-neurips-repro/blob/main/dashboard/README.md)). Agent trace of the dashboard
+  (Claude Code, the same session built it for all five papers): [chans/neurips26-repro-traces · 2c06199c.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/2c06199c.jsonl)
 - HF Space: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.25267
   (page source: `hub/index.html`; the Space's README.md is this README with the card front matter)

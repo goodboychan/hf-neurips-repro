@@ -41,7 +41,7 @@ p.artifacts a{white-space:nowrap}
 <body>
 
 <h1>Reproduction of the SafeDarkRoom claim: <i>Latent Q-Barrier Shielding for Safe In-Context Reinforcement Learning</i></h1>
-<p class="artifacts">Also for this paper: <a target="_self" href="#howto">Modal re-run</a> · <a href="https://github.com/goodboychan/hf-neurips-repro/blob/main/cleanroom/review_report.md">independent review</a> · <a href="https://huggingface.co/datasets/chans/qbarrier-safedarkroom-repro">checkpoints and evaluations</a></p>
+<p class="artifacts">Also for this paper: <a target="_self" href="#howto">Modal re-run</a> · <a href="https://github.com/goodboychan/hf-neurips-repro/blob/main/cleanroom/review_report.md">independent review</a> · <a href="https://huggingface.co/datasets/chans/qbarrier-safedarkroom-repro">checkpoints and evaluations</a> · <a href="https://neurips-2026-mlintern-repro-neurips26-repro-trackio.hf.space/?project=2605_25267-qbarrier&amp;smoothing=0">run dashboard (Trackio)</a></p>
 <p><a href="https://arxiv.org/abs/2605.25267v2">arXiv:2605.25267</a> · Figure 1 (SafeDarkRoom panels), p. 7 · author code pinned at
 <code>622d9b9c6c7a0731f7ee44d6b72873eb38404930</code> on <a href="https://github.com/kmj1122/q-barrier">github.com/kmj1122/q-barrier</a>
 · agent: Claude Code · compute: Modal (training) and a local GPU (evaluation)</p>
@@ -350,6 +350,7 @@ that image, as a fallback only.</p>
 <li>Agent trace of the judging polish (pre-registration section, Modal run list, return/cost figure; Claude Code, in English): <a href="https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/e6a0339a.jsonl">chans/neurips26-repro-traces · e6a0339a.jsonl</a></li>
 <li>Agent trace of the review fixes (review items 2.1–2.6, <code>hub:</code> checkpoint spec, <code>:std</code> re-evaluation; Claude Code, in English): <a href="https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/f7620678.jsonl">chans/neurips26-repro-traces · f7620678.jsonl</a></li>
 <li>Agent trace of the UI pass (summary figure markers and labels, goal-map figure, shared page style; Claude Code, in English): <a href="https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/75e34782.jsonl">chans/neurips26-repro-traces · 75e34782.jsonl</a></li>
+<li>Run dashboard (Trackio): <a href="https://neurips-2026-mlintern-repro-neurips26-repro-trackio.hf.space/?project=2605_25267-qbarrier&amp;smoothing=0">the validation return every 10 epochs of the two seed-42 trainings, SCARED and SCARED + Q-Barrier</a>; values imported from the committed files and checked one by one. Agent trace of the dashboard (Claude Code, in English; the same session built it for all five papers): <a href="https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/2c06199c.jsonl">chans/neurips26-repro-traces · 2c06199c.jsonl</a></li>
 </ul>
 
 <!-- repro-nav -->

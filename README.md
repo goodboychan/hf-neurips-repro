@@ -93,9 +93,19 @@ session, and that session's trace is published with the paper.
   sgprop's estimates (SG lr 3e-5) agree with the target in direction no better than backprop's. The MSE number reproduces
   (19.6x, paper about 18x); the MSE lines are reworded, the reward verdict is unchanged. No new runs. Space, dataset
   card and trace `0aae53a5.jsonl` updated.
-- In progress (Claude Code, no GPU): a Gradio workflow app for 2605.05755 (`tasks/workflow_app_task.md`), a Trackio
-  dashboard of our runs (`tasks/trackio_task.md`) and a Gradio seed explorer for 2605.27946
-  (`tasks/seed_explorer_task.md`).
+- Apps and dashboard (Claude Code, 3 Dec, no GPU and no new runs; each checked against the committed results):
+  - [Trackio dashboard](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-trackio) of five
+    papers ([`dashboard/`](dashboard/README.md), `tasks/trackio_task.md`): 751 runs, 61,479 values imported from
+    committed files, all identical on read-back; 2603.20103 is added with one command after its groups B and C.
+    Trace `2c06199c.jsonl`.
+  - [Workflow app](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-workflow-app-icrl-2605.05755)
+    for 2605.05755 (`tasks/workflow_app_task.md`): the trained transformer next to the SARSA / actor-critic update on
+    the same MDP, and its blocks against the construction; its test replays all 1000 committed test MDPs (identical
+    to the authors' `evaluate()` on the same machine). Trace `a82a3a1c.jsonl`.
+  - [Seed explorer](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-falsify-explorer-2605.27946)
+    for 2605.27946 (`tasks/seed_explorer_task.md`): pick 3 of the 40 seeds and see whether the claim's check passes
+    and where the subset sits among all 9,880; its test matches `subsets.json` and `primary_test.csv`. Trace
+    `db001e54.jsonl`.
 - Next: the 2603.20103 Space after groups B and C (running), then the five-paper lineup.
 
 ## Layout

@@ -159,6 +159,7 @@ $3.39, **$8.95 in all** (budget $20).
 | [`env/`](env/) | pinned requirements |
 | [`scripts/`](scripts/) | analysis and helpers: `analysis_seeds.py` (40-seed analysis, committed before the runs), `aggregate.py`, `compare_hf.py`, `recompute_from_csv.py` (level a), `plot_gap.py` (gap figure), `plot_mse.py` (MSE figure with the always-zero estimator), `mse_baseline.py` (what the MSE number measures, post hoc), `compare_reruns.py` (rerun parity), `paper_sem_check.py` (our gap against the paper's with its SEMs), `lead_policy_lr.py` (open lead: policy lr 3e-3, decision fixed before the runs), `lead_entropy.py` (policy entropy in the lead runs, descriptive), `cpu_parity.sh` (two CPU runs against the committed rows, no Modal), `stage_space.sh` (Space folder), `modal_attempts.py` (list of Modal app runs); HF follow-up `diag_run.sh`, `diag_aggregate.py`, `pusher.py`; `index_modal_logs.py`, `local_timing.sh` |
 | [`results/`](results/) | tables and run summaries; Modal outputs in [`results/modal/`](results/modal/), every Modal app run in [`results/modal/attempts.md`](results/modal/attempts.md), the figures in [`results/figures/`](results/figures/), the zero-estimator analysis in [`results/mse_baseline/`](results/mse_baseline/) |
+| [`explorer/`](https://github.com/goodboychan/hf-neurips-repro/blob/main/papers/2605.27946-synthetic-gradients-bandit/explorer) | Gradio seed explorer ([Space](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-falsify-explorer-2605.27946)): app, `core.py` (numbers from `analysis_seeds.py`), test and log, pinned requirements, Space card, `stage_space.sh` |
 | [`logs/`](logs/) | driver logs of every Modal launch ([`logs/modal/`](logs/modal/); Modal client output in [`logs/modal/console/`](logs/modal/console/), billing rows in [`logs/modal/billing_report_2026-12-02.json`](logs/modal/billing_report_2026-12-02.json)), indexes of the per-run logs with SHA-256, local timing |
 | [`tasks/`](tasks/) | the task briefs given to the agents |
 | [`hub/`](https://github.com/goodboychan/hf-neurips-repro/tree/main/papers/2605.27946-synthetic-gradients-bandit/hub) | the Space page (`index.html`, served as `index.html` on the Space) and the earlier Space card; in the GitHub repo only |
@@ -657,7 +658,7 @@ SG lr 3e-4 and 1e-3 stay far below backprop (gap -0.08 to -0.41).
   0.547 ± 0.029, sgprop 1e-5 0.459 ± 0.053 at step 1000).
 
 **What 3 seeds of this code can show** (plan item 3; all 9,880 3-seed subsets of seeds 0-39, same seeds for
-both methods):
+both methods; try any subset in the [seed explorer](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-falsify-explorer-2605.27946)):
 
 - sgprop is ahead of backprop by more than the combined SEMs at every step 400-1000 (the claim's own check)
   in 2.7% of subsets at lr 3e-5, and in 2.7% when the SG lr is picked on the same 3 seeds with the author rule.
@@ -1090,6 +1091,13 @@ kept as written.
 - What the MSE number measures (Claude Code, 3 Dec, post hoc): [`scripts/mse_baseline.py`](scripts/mse_baseline.py),
   [`results/mse_baseline/`](results/mse_baseline/) (per-run files at scope `overall`, report, summary, input SHA-256),
   [`logs/mse_baseline.log`](logs/mse_baseline.log); the MSE figure redrawn with the always-zero estimator.
+- Seed explorer ([Space](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-falsify-explorer-2605.27946)): pick 3 of the 40 seeds and an SG lr to see what a paper with those seeds
+  would print, whether the claim's own check passes, and where that subset sits among all 9,880; it reads the
+  committed rows and runs no training, and [`explorer/test_explorer.py`](https://github.com/goodboychan/hf-neurips-repro/blob/main/papers/2605.27946-synthetic-gradients-bandit/explorer/test_explorer.py) checks it against
+  `subsets.json` and `primary_test.csv` ([`explorer/logs/test_explorer.log`](https://github.com/goodboychan/hf-neurips-repro/blob/main/papers/2605.27946-synthetic-gradients-bandit/explorer/logs/test_explorer.log)).
+- Run dashboard (Trackio): [project `2605_27946-sgprop`](https://neurips-2026-mlintern-repro-neurips26-repro-trackio.hf.space/?project=2605_27946-sgprop&smoothing=0&run_filter=%5Eseeds_cpu2%2F%28backprop%7Csg_same%2F3e-5%29%2F): all 488 runs (40-seed sweep, Table 4 rerun on T4, open lead), reward and gradient MSE at steps 200-1000; opens on backprop and sg_same at SG lr 3e-5, 40 seeds. Values imported
+  from the committed files and checked one by one ([`dashboard/`](https://github.com/goodboychan/hf-neurips-repro/blob/main/dashboard/README.md)). Agent trace of the dashboard
+  (Claude Code, the same session built it for all five papers): [chans/neurips26-repro-traces · 2c06199c.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/2c06199c.jsonl)
 - Agent traces (Hub dataset `chans/neurips26-repro-traces`):
   - [d031a62d.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/d031a62d.jsonl): the full ML Intern session (Table 4 sweep and follow-up), tool calls included
   - [881662ec.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/881662ec.jsonl): the Claude Code session of the Modal rerun and 40 seeds, tool calls
@@ -1112,4 +1120,7 @@ kept as written.
   - [0aae53a5.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/0aae53a5.jsonl): the Claude Code session of
     *What the MSE number measures* (the always-zero estimator, the redrawn MSE figure, the reworded MSE lines), tool
     calls included
+  - [db001e54.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/db001e54.jsonl): the Claude Code session that built the seed explorer, tool calls included
+  - [2c06199c.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/2c06199c.jsonl): the Claude Code session that built the Trackio dashboard (all five papers),
+    tool calls included
 - HF Space: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946

@@ -125,6 +125,9 @@ The n^-1 rate of the excess MSBE holds for all widths and both data regimes.
   Code, the same session did this for 2605.05755 and 2509.23209): [chans/neurips26-repro-traces · 48ad2d37.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/48ad2d37.jsonl)
 - Agent trace of the UI pass (shared page style: verdict colours, table numbers, links under the title; Claude
   Code, the same session did this for the other four pages and the explainer): [chans/neurips26-repro-traces · 75e34782.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/75e34782.jsonl)
+- Run dashboard (Trackio): [project `2508_18741-softbrm`](https://neurips-2026-mlintern-repro-neurips26-repro-trackio.hf.space/?project=2508_18741-softbrm&smoothing=0): n x excess MSBE against n for both seed sets, every width and data regime, and the T = 80,000 check (tick *Log scale X-axis*). Values imported
+  from the committed files and checked one by one ([`dashboard/`](https://github.com/goodboychan/hf-neurips-repro/blob/main/dashboard/README.md)). Agent trace of the dashboard
+  (Claude Code, the same session built it for all five papers): [chans/neurips26-repro-traces · 2c06199c.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/2c06199c.jsonl)
 - HF Space: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2508.18741
   (page [`hub/index.html`](hub/index.html); `scripts/stage_space.sh` assembles the Space folder: card from this
   README, page, script, environment, results, logs and the figure)

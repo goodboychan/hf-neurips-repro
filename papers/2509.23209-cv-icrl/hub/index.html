@@ -39,7 +39,7 @@ p.artifacts a{white-space:nowrap}
 <body>
 
 <h1>Reproduction of the Table 11 feedback interventions: <i>Context Value Informed In-Context Reinforcement Learning</i> (CV-ICRL)</h1>
-<p class="artifacts">Also for this paper: <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/cvicrl-explainer">explainer</a> · <a href="https://huggingface.co/chans/cvicrl-minigrid-seed0">open checkpoints</a></p>
+<p class="artifacts">Also for this paper: <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/cvicrl-explainer">explainer</a> · <a href="https://huggingface.co/chans/cvicrl-minigrid-seed0">open checkpoints</a> · <a href="https://neurips-2026-mlintern-repro-neurips26-repro-trackio.hf.space/?project=2509_23209-cvicrl&amp;smoothing=0&amp;run_filter=%5Eeval%2FSimpleCrossingS9N3%2F%28normal%7Czero%7Cfrozen%29%2Fts0%2F">run dashboard (Trackio)</a></p>
 <p><a href="https://arxiv.org/abs/2509.23209v2">arXiv:2509.23209</a> · Table 11 (Appendix D.9) · author code pinned at
 <code>8b3b44e85ef652678691dba3c4c0a5912b8f1207</code> on <a href="https://github.com/Bluixe/CV-ICRL">github.com/Bluixe/CV-ICRL</a>,
 training data at <code>fefa021a1692670c991f3d63b80412ef2057babc</code> of <a href="https://huggingface.co/datasets/bluixe/CV-ICRL">datasets/bluixe/CV-ICRL</a>
@@ -167,6 +167,7 @@ python scripts/aggregate.py results/eval/seed0 /tmp/check    # decision rule fro
 <li>Agent trace of the pre-registration section: <a href="https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/e6a0339a.jsonl">chans/neurips26-repro-traces · e6a0339a.jsonl</a></li>
 <li>Agent trace of the page polish (explainer footer and tags, Space card license): <a href="https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/48ad2d37.jsonl">chans/neurips26-repro-traces · 48ad2d37.jsonl</a></li>
 <li>Agent trace of the UI pass (figures, explainer hover and labels, shared page style; Claude Code): <a href="https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/75e34782.jsonl">chans/neurips26-repro-traces · 75e34782.jsonl</a></li>
+<li>Run dashboard (Trackio): <a href="https://neurips-2026-mlintern-repro-neurips26-repro-trackio.hf.space/?project=2509_23209-cvicrl&amp;smoothing=0&amp;run_filter=%5Eeval%2FSimpleCrossingS9N3%2F%28normal%7Czero%7Cfrozen%29%2Fts0%2F">the training losses of the seed-0 checkpoint and the episode returns of all 240 evaluation streams; opens on the Table 11 arms of SimpleCrossingS9N3, 20 streams each</a>; values imported from the committed files and checked one by one. Agent trace of the dashboard (Claude Code, in English; the same session built it for all five papers): <a href="https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/2c06199c.jsonl">chans/neurips26-repro-traces · 2c06199c.jsonl</a></li>
 <li>Code repository: <a href="https://github.com/goodboychan/hf-neurips-repro/tree/main/papers/2509.23209-cv-icrl">github.com/goodboychan/hf-neurips-repro</a></li>
 </ul>
 
