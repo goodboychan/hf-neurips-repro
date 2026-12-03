@@ -64,6 +64,16 @@ missing write-back.
 Per cell, paired drop over the 20 stream seeds with a two-sided 95% t interval; <i>holds</i> if the lower bound is &gt; 0 and the mean drop is ≥ T
 (half the paper's drop); <i>fails</i> if the upper bound is &lt; T. Verified if all four cells hold. In every cell all 20 streams drop
 (Wilcoxon p = 1.9e-6).</p>
+<p class="note"><b>Pre-registration.</b> The rule was fixed in commit
+<a href="https://github.com/goodboychan/hf-neurips-repro/commit/6ec48a6b0f6fddae49702ac5388e673ae9587fc6">6ec48a6</a>
+(2026-12-02 05:41 UTC, on GitHub at 06:06), before training started (05:51) and before the first evaluation arm it judges (10:02).
+The first results it judges are in commit
+<a href="https://github.com/goodboychan/hf-neurips-repro/commit/b301e37b738108b5573a03c707af4e179283d739">b301e37</a> (11:25).
+Before 6ec48a6 the only evaluation was a 400-step timing run of the normal arm on a checkpoint trained for 300 batches. Later changes to
+<code>scripts/aggregate.py</code>: three reporting-only token-state fields (written after the SimpleCrossingS9N3 results) and the handling of
+arms without a completed episode (<code>summary.json</code> byte-identical); the gate, thresholds and verdict logic are unchanged. Full list
+with commits: <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2509.23209/blob/main/README.md">README</a>,
+section <i>Pre-registration</i>.</p>
 <img src="results/seed0/aer_by_arm.png" alt="Bar chart of AER per arm on both tasks, paper (orange) next to ours (blue); normal near 0.94, zero below 0.1, frozen near 0.25-0.3, frozen_final near 0.94">
 
 <h3>Evaluation noise</h3>

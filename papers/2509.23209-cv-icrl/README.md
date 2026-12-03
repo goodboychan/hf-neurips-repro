@@ -163,6 +163,35 @@ and from when the written token is above the training token maximum; commit "rep
 token exceeds the training token max"). The gate, the cell rule and the verdict logic are unchanged since
 the commit that fixed this section.
 
+## Pre-registration
+
+The decision rule was committed before any run it judges. Commit times are the git commit dates; "on GitHub" is
+when the commit first reached GitHub (push times from the local reflog of `origin/main`). All times UTC.
+
+| Step | Commit | Time (UTC) |
+|---|---|---|
+| Rule fixed: *Decision rule* above and [`scripts/aggregate.py`](scripts/aggregate.py) (gate, cell thresholds T, verdict) | [`6ec48a6`](https://github.com/goodboychan/hf-neurips-repro/commit/6ec48a6b0f6fddae49702ac5388e673ae9587fc6) | 2026-12-02 05:41:40; on GitHub 06:06:39 |
+| Training of seed 0 started | | 2026-12-02 05:51:44 (`logs/driver_seed0.log`) |
+| First run the rule judges: SimpleCrossingS9N3, normal arm, epoch 15 | | 2026-12-02 10:02:11 (`logs/driver_eval_sc_seed0.log`) |
+| First commit with results the rule judges: SimpleCrossingS9N3, all arms | [`b301e37`](https://github.com/goodboychan/hf-neurips-repro/commit/b301e37b738108b5573a03c707af4e179283d739) | 2026-12-02 11:25:36; on GitHub 15:38:17 |
+| BlockedUnlockPickup results and the verdict | [`3b58295`](https://github.com/goodboychan/hf-neurips-repro/commit/3b582958b6d220ec4f6c0a66e1f745af95d0b25f) | 2026-12-02 15:34:52; on GitHub 15:38:17 |
+
+Before `6ec48a6`, the only evaluation was the timing run: 400 steps of the normal arm on a checkpoint trained for
+300 batches (2026-12-02 05:37 UTC, AER 0.80; `logs/timing/eval_MiniGrid-SimpleCrossingS9N3-v0.log`). No zero or
+frozen arm had run, and no epoch-15 checkpoint existed.
+
+Later changes to the rule or the analysis code (`git diff 6ec48a6 HEAD -- papers/2509.23209-cv-icrl/scripts/aggregate.py`
+shows all of them):
+
+| Commit | Time (UTC) | File | Change | Reason |
+|---|---|---|---|---|
+| [`b301e37`](https://github.com/goodboychan/hf-neurips-repro/commit/b301e37b738108b5573a03c707af4e179283d739) | 2026-12-02 11:25:36 | `run.sh`, `scripts/plot_results.py` (new) | plot step after the aggregation | figures only |
+| [`b242d0e`](https://github.com/goodboychan/hf-neurips-repro/commit/b242d0ecb6f7fdee6aacdb1eb8b0a7072a3807f7) | 2026-12-02 11:25:52 | `scripts/aggregate.py` | three token-state fields: share of steps above the training token maximum, streams that ever exceed it, median first step above it | reporting only; written after the SimpleCrossingS9N3 results existed |
+| [`3b58295`](https://github.com/goodboychan/hf-neurips-repro/commit/3b582958b6d220ec4f6c0a66e1f745af95d0b25f) | 2026-12-02 15:34:52 | `scripts/aggregate.py`, `scripts/plot_results.py` | an arm with no completed episode gives null instead of an error, and no Wilcoxon test | found by the smoke test (`logs/smoke/`); `results/seed0/summary.json` is byte-identical |
+| [`3b58295`](https://github.com/goodboychan/hf-neurips-repro/commit/3b582958b6d220ec4f6c0a66e1f745af95d0b25f) | 2026-12-02 15:34:52 | README, *Decision rule* | the paragraph that records `b242d0e` | |
+
+The gate, the thresholds T, the cell outcomes and the verdict logic are as committed in `6ec48a6`.
+
 ## Plan
 
 Task for the Claude Code session: [`task.md`](task.md).
