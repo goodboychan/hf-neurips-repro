@@ -234,6 +234,15 @@ No real agent trial was run (optional; skipped).
 - Agents that run inside the container need `--allow-agent-host <api host>`. `no-network` blocks
   everything else, and on local Docker Harbor needs `docker buildx` for its egress-control sidecar.
 
+## Where it is published
+
+- Hugging Face Hub dataset:
+  [Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755](https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755)
+  (this folder, with `tasks/` and `registry.json` at its root; runs with `harbor run --repo`).
+- GitHub: this folder of [goodboychan/hf-neurips-repro](https://github.com/goodboychan/hf-neurips-repro/tree/main/papers/2605.05755-icrl-transformer-theory/harbor).
+- Not published on Harbor Hub (hub.harborframework.com).
+- OpenEnv can load Harbor tasks through its `openenv[harbor]` extra. We have not tested that path.
+
 ## Cost
 
 - Local runs: CPU only, about 6 min per oracle trial.
