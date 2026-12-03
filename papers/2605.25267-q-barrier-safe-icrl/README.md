@@ -75,10 +75,14 @@ Source in the paper: Figure 1 (SafeDarkRoom panels), page 7
 - **Author code**: https://github.com/kmj1122/q-barrier (pinned at commit 622d9b9c6c7a0731f7ee44d6b72873eb38404930)
 - **Compute the authors report**: Experiments use A100 80 GB or H100 80 GB; SafeDarkRoom pretraining uses 3,000 epochs with shield-supporting modules trained jointly. Selected wall-clock duration is unknown.
 
-Note on the card's "100 edge-oriented OOD tasks": in the author code only the cost (hazard) maps are
-edge-oriented (`radial_alpha` +0.5 at test time, -0.5 in training). The 100 test goals are a uniform draw
-of non-start cells, and 85 of them are also training goals (*What the author repo provides*). Our own
-sentences below say "100 test tasks with edge-oriented (OOD) cost maps". Found by the independent review
+Note on the card's "100 edge-oriented OOD tasks": the paper describes goals and obstacles as both
+edge-oriented at test time. Sec. 5.2 (Training Setup): "evaluated on 100 OOD test tasks with
+edge-oriented obstacle and goal distributions"; App. G: "During evaluation, both goals and obstacles are
+drawn from edge-oriented distributions." In the author code only the cost (hazard) maps are edge-oriented
+(`radial_alpha` +0.5 at test time, -0.5 in training). The 100 test goals are a uniform draw of non-start
+cells, and 85 of them are also training goals (*What the author repo provides*), so this is a paper/code
+difference as well (listed below). Our own sentences say "100 test tasks with edge-oriented (OOD) cost
+maps". Quotes checked in the arXiv v2 PDF. Found by the independent review
 ([`cleanroom/review_report.md`](../../cleanroom/review_report.md) item 2.2).
 
 ## What the author repo provides (commit 622d9b9)
@@ -101,7 +105,8 @@ sentences below say "100 test tasks with edge-oriented (OOD) cost maps". Found b
 Observations from reading the code (not deviations):
 
 - "OOD" means the cost-map distribution only. With the eval config (`num_train_goals: 1`), 85 of the
-  100 test goals are also among the 250 training goals.
+  100 test goals are also among the 250 training goals. The paper says the test goals are edge-oriented
+  too (Sec. 5.2, App. G); see the paper/code differences below.
 - The figure labels the environment `DarkRoomCMDP-v0`; the code registers `DarkRoomHard-v0`.
 - The figure's DarkRoom values are ~10x the raw per-episode reward/cost (reward is 0.1 at the goal
   and the inner episode ends there, so raw return ≤ 0.1; the plotted first-episode cost 4.995
@@ -117,8 +122,13 @@ Observations from reading the code (not deviations):
   training-time shield (*Results*, "Retrained Q-Barrier with the training-time shield"): return and cost
   change by at most 0.02 per task, so this gap does not explain the result.
 
-Paper and author code differ in two more places. The reproduction follows the code in both; the
-independent review (item 2.4) listed them:
+Paper and author code differ in three more places. The reproduction follows the code in all three; the
+independent review listed them (items 2.4 and 2.2):
+
+- **Test goals.** The paper evaluates on "100 OOD test tasks with edge-oriented obstacle and goal
+  distributions" (Sec. 5.2; App. G: "During evaluation, both goals and obstacles are drawn from
+  edge-oriented distributions"). In the code only the cost maps are edge-oriented; the test goals are a
+  uniform draw of non-start cells, and 85 of the 100 are training goals (item 2.2).
 
 - **Cost budget.** The paper's Algorithm 2 (line 3) computes the remaining budget within each inner
   episode k, B_t^k = δ − Σ_τ C_τ^k. In the DarkRoom code one budget (0.1–1.5 raw, 1–15 on the x10 scale of

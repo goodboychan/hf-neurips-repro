@@ -41,9 +41,11 @@ parameter updates.”</div>
 <p class="note">Falsified (claim card) if, after retraining SCARED and SCARED + Q-Barrier and evaluating on 100 edge-oriented OOD tasks,
 the shielded agent does not achieve both higher mean return and lower mean cost (e.g. return gain under ~0.1 or cost not lower), or the
 gap reverses across training seeds.</p>
-<p class="note">On the card's “100 edge-oriented OOD tasks”: in the author code only the cost (hazard) maps are edge-oriented. The 100
-test goals are a uniform draw of non-start cells, and 85 of them are also training goals; our own text says “100 test tasks with
-edge-oriented (OOD) cost maps”. Found by the independent review (<a href="https://github.com/goodboychan/hf-neurips-repro/blob/main/cleanroom/review_report.md">review_report.md</a>, item 2.2).</p>
+<p class="note">On the card's “100 edge-oriented OOD tasks”: the paper describes goals and obstacles as both edge-oriented at test time
+(Sec. 5.2: “evaluated on 100 OOD test tasks with edge-oriented obstacle and goal distributions”; App. G: “During evaluation, both goals
+and obstacles are drawn from edge-oriented distributions”). In the author code only the cost (hazard) maps are edge-oriented: the 100
+test goals are a uniform draw of non-start cells, and 85 of them are also training goals. This is a paper/code difference as well; our
+own text says “100 test tasks with edge-oriented (OOD) cost maps”. Found by the independent review (<a href="https://github.com/goodboychan/hf-neurips-repro/blob/main/cleanroom/review_report.md">review_report.md</a>, item 2.2).</p>
 <p class="note"><b>Pre-registration.</b> The rule was copied from the claim card into the README on 2026-11-30
 (<a href="https://github.com/goodboychan/hf-neurips-repro/commit/549ae7130de01fa49bb6756fe5f149e253f24110"><code>549ae71</code></a>). The agreed scale and what it can decide about the
 rule (only “consistent with the claim at reduced scale” or “not reproduced at reduced scale”) were committed in
@@ -266,7 +268,9 @@ images. Training ran on the Python 3.10 image; the smoke evaluation on the 3.11 
 training used <code>shield_uncertainty_mode: std</code>, kappa 1. This holds for our retrained Q-Barrier as well as for the released
 checkpoint: both were evaluated with the preset, as the authors' preset prescribes (review item 2.1). Re-evaluated with the training-time
 shield: no change (<a target="_self" href="#stdshield">above</a>).</li>
-<li><b>Paper and author code differ</b> in two more places, and we follow the code (review item 2.4): the paper's Algorithm 2 computes the
+<li><b>Paper and author code differ</b> in three more places, and we follow the code (review items 2.2 and 2.4): the paper evaluates on
+edge-oriented goals as well as obstacles (Sec. 5.2, App. G), while in the code only the cost maps are edge-oriented and 85 of the 100 test
+goals are training goals; the paper's Algorithm 2 computes the
 remaining cost budget within each inner episode, while the DarkRoom code draws one budget per context and does not reset it between
 the 50 inner episodes; the paper's barrier takes the maximum over the M = 4 cost critics, while the training config and the eval preset
 set <code>shield_critic_agg: "mean"</code>.</li>
