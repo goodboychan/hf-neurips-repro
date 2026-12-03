@@ -5,7 +5,10 @@ Built only from the committed 40-seed analysis (results/modal/seeds_cpu2/analysi
     held-out seeds 10-39 at the SG lr selected on seeds 0-9, mean and 95% t-interval;
   - context: the same gap for every 3-seed subset of seeds 0-39 at that lr (runs_long.csv),
     the subsets of plan item 3 of the README;
-  - the paper's gap: Table 4, sgprop minus backprop (analysis_seeds.PAPER_GAP).
+  - the paper's gap: Table 4, sgprop minus backprop (analysis_seeds.PAPER_GAP), with the paper's own uncertainty:
+    the SE of the difference from Table 4's per-arm SEMs, sqrt(SEM_sgprop^2 + SEM_backprop^2), as in
+    scripts/paper_sem_check.py and the README (review item 1.3). It is drawn as +- 1 SE, not as a 95% interval:
+    with 3 seeds per arm the paper's side has 2 degrees of freedom.
 The subtitle gives the joint statistic of plan item 3: how many of those subsets reach the paper's gap at all
 four steps 400-1000 together; it is checked against subsets.json of the same analysis.
 
@@ -29,6 +32,14 @@ import pandas as pd  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from analysis_seeds import ESTIMATE_SEEDS, PAPER_GAP, STEPS, TEST_STEPS  # noqa: E402
+from paper_sem_check import TABLE4  # noqa: E402
+
+
+def paper_se(step):
+    """SE of the paper's gap at one step, from the two Table 4 SEMs (the arms taken as independent)."""
+    (mb, sb), (ms, ss) = TABLE4["backprop"][step], TABLE4["sgprop"][step]
+    assert abs((ms - mb) - PAPER_GAP[step]) < 1e-9, step  # the same Table 4 numbers as the analysis
+    return float(np.hypot(ss, sb))
 
 # Colours (dataviz reference palette, light mode): slot 1 blue for ours, slot 2 orange for the
 # paper; the subset distribution is recessive gray. Orange is below 3:1 on white, so the paper's
@@ -75,7 +86,7 @@ def main():
     for j, s in enumerate(STEPS):
         g = gaps[:, j]
         q = np.percentile(g, [0, 2.5, 50, 97.5, 100])
-        rows.append({"step": s, "sg_lr": lr, "paper_gap": round(PAPER_GAP[s], 6),
+        rows.append({"step": s, "sg_lr": lr, "paper_gap": round(PAPER_GAP[s], 6), "paper_se": paper_se(s),
                      "ours_gap": primary.loc[s, "gap"], "ours_t_lo": primary.loc[s, "t_lo"],
                      "ours_t_hi": primary.loc[s, "t_hi"], "ours_n_seeds": n_test,
                      "subsets": len(g), "subset_min": q[0], "subset_p2.5": q[1],
@@ -105,8 +116,10 @@ def main():
     h_ours, = ax.plot(xo, primary.loc[STEPS, "gap"], "o", ms=8, color=OURS, mec=SURFACE, mew=2,
                       zorder=4, label=f"Ours, held-out seeds {ESTIMATE_SEEDS.start}-"
                                       f"{ESTIMATE_SEEDS.stop - 1}: mean, 95% t-interval")
+    ax.vlines(x, [PAPER_GAP[s] - paper_se(s) for s in STEPS], [PAPER_GAP[s] + paper_se(s) for s in STEPS],
+              color=PAPER, lw=2, capstyle="round", zorder=4)
     h_paper, = ax.plot(x, [PAPER_GAP[s] for s in STEPS], "D", ms=8, color=PAPER, mec=SURFACE,
-                       mew=2, zorder=5, label="Paper, Table 4 (3 seeds)")
+                       mew=2, zorder=5, label="Paper, Table 4 (3 seeds): gap ± 1 SE")
     h_sub = ax.fill_between([], [], color=SUBSET, label=f"All {len(gaps):,} 3-seed subsets of "
                                                         f"seeds {seeds.min()}-{seeds.max()}")
 

@@ -10,8 +10,6 @@
        max-width:1240px;margin:0 auto;padding:24px 20px 60px;color:#1a202c;background:#fff;line-height:1.55}
   h1{font-size:1.6em;line-height:1.25} h2{font-size:1.25em;margin-top:2em;border-bottom:1px solid #e2e8f0;padding-bottom:.2em}
   .quote{border-left:4px solid #cbd5e0;background:#f7fafc;padding:10px 16px;margin:12px 0;color:#2d3748}
-  .verdict{background:#fff5f5;border:1px solid #feb2b2;border-radius:8px;padding:14px 18px;margin:16px 0}
-  .verdict b{color:#822727}
   table{border-collapse:collapse;width:100%;font-size:.86em;margin:12px 0}
   th,td{border:1px solid #e2e8f0;padding:4px 8px;text-align:left;white-space:nowrap}
   th{background:#edf2f7} tr:nth-child(even){background:#f8fafc}
@@ -45,11 +43,25 @@
   details#history>summary{cursor:pointer;font-size:1.1em;padding:6px 0}
 
 @media (max-width: 760px) { table { display: block; overflow-x: auto; } }
+/* shared-ui: one block, copied verbatim into the five paper pages */
+body{background:#fff}
+.verdict{border-radius:8px;padding:14px 18px;margin:16px 0}
+.verdict.verified{background:#f0fff4;border:1px solid #9ae6b4} .verdict.verified b{color:#22543d}
+.verdict.falsified{background:#fff5f5;border:1px solid #feb2b2} .verdict.falsified b{color:#822727}
+.verdict.inconclusive{background:#fffaf0;border:1px solid #f6ad55} .verdict.inconclusive b{color:#7b341e}
+table{font-variant-numeric:tabular-nums}
+th.num,td.num{text-align:right}
+p,li{max-width:76ch}
+.summary p,.summary li,td p,td li,p.artifacts{max-width:none}
+p.artifacts{font-size:.9em;color:#4a5568;margin:-.3em 0 1em}
+p.artifacts a{white-space:nowrap}
+/* end shared-ui */
 </style>
 </head>
 <body>
 
 <h1>Reproduction of the Table 4 claim — <i>Is Backpropagation Optimal? When Synthetic Gradients Improve Sample Efficiency</i></h1>
+<p class="artifacts">Also for this paper: <a target="_self" href="#rerun">Modal re-run</a> · <a href="https://github.com/goodboychan/hf-neurips-repro/blob/main/cleanroom/cleanroom_report.md">clean-room re-run</a> · <a href="https://github.com/goodboychan/hf-neurips-repro/blob/main/cleanroom/review_report.md">independent review</a></p>
 <p><a href="https://arxiv.org/abs/2605.27946">arXiv:2605.27946</a> · Section 6, Appendix I.3 and K.1, Table 4 (p. 34) · author code pinned at
 <code>fb5c6e6dd6909bb61529f6e5f830e03a9f16f91c</code> on
 <a href="https://github.com/jackyzyb/sgprop">github.com/jackyzyb/sgprop</a></p>
@@ -86,8 +98,8 @@ time; the whole Modal follow-up cost $5.34.</p>
 </div>
 <div>
 <figure>
-<a href="results/figures/gap_vs_paper.svg"><img src="results/figures/gap_vs_paper.svg" alt="Per training step 200 to 1000: the paper's reward gap (sgprop minus backprop) as orange diamonds, our gap on the held-out seeds 10-39 as blue dots with 95% t-intervals, and the gap of all 9,880 three-seed subsets of seeds 0-39 as gray violins. At steps 400-1000 the paper's gap is above our intervals and near the top of the subset distribution."></a>
-<figcaption>Orange: the paper's gap. Blue: our gap on the held-out seeds 10–39 with its 95% t-interval. Gray: the gap of every
+<a href="results/figures/gap_vs_paper.svg"><img src="results/figures/gap_vs_paper.svg" alt="Per training step 200 to 1000: the paper's reward gap (sgprop minus backprop) as orange diamonds with ± 1 SE, our gap on the held-out seeds 10-39 as blue dots with 95% t-intervals, and the gap of all 9,880 three-seed subsets of seeds 0-39 as gray violins. At steps 400-1000 the paper's gap is above our intervals and near the top of the subset distribution."></a>
+<figcaption>Orange: the paper's gap ± 1 SE, the SE of the difference from Table 4's two SEMs (as in “Allowing for the paper's own SEMs” below). Blue: our gap on the held-out seeds 10–39 with its 95% t-interval. Gray: the gap of every
 three-seed subset of seeds 0–39 at the same SG lr (9,880 subsets), one step at a time. At a single step 400–1000 the paper's
 gap sits inside this spread (1–5% of subsets reach it), so the overlap of one violin is not “within noise”: <b>no subset
 reaches the paper's gap at all four steps 400–1000 together (0 of 9,880)</b>. Drawn by
@@ -142,11 +154,11 @@ the paper's gap at all four steps 400–1000). Measured: 0.9 s on a local aarch6
 claim's own check. Measured: 8 min 29 s and $0.13 at list price for the run time (client 1.6.4, 2026-12-02);
 with client 1.7.0 (2026-12-02, 16:29 UTC): 8 min 54 s for the whole script, 507 s for the runs, and $0.13 at list price for the run time, billed $0.22 (CPU $0.16, memory $0.06). It prints (<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/results/modal/quick_cpu2_report.md">results/modal/quick_cpu2_report.md</a>):</p>
 <table>
-<tr><th>step</th><th>backprop</th><th>sg_same lr 3e-5</th><th>gap</th><th>95% t-interval</th><th>paper gap</th></tr>
-<tr><td>400</td><td>0.294 ± 0.013</td><td>0.330 ± 0.014</td><td>+0.036</td><td>[−0.013, +0.085]</td><td>+0.109</td></tr>
-<tr><td>600</td><td>0.400 ± 0.015</td><td>0.426 ± 0.014</td><td>+0.026</td><td>[−0.018, +0.070]</td><td>+0.111</td></tr>
-<tr><td>800</td><td>0.482 ± 0.018</td><td>0.481 ± 0.023</td><td>−0.000</td><td>[−0.070, +0.069]</td><td>+0.094</td></tr>
-<tr><td>1000</td><td>0.546 ± 0.016</td><td>0.538 ± 0.019</td><td>−0.009</td><td>[−0.071, +0.054]</td><td>+0.081</td></tr>
+<tr><th>step</th><th class="num">backprop</th><th class="num">sg_same lr 3e-5</th><th class="num">gap</th><th class="num">95% t-interval</th><th class="num">paper gap</th></tr>
+<tr><td>400</td><td class="num">0.294 ± 0.013</td><td class="num">0.330 ± 0.014</td><td class="num">+0.036</td><td class="num">[−0.013, +0.085]</td><td class="num">+0.109</td></tr>
+<tr><td>600</td><td class="num">0.400 ± 0.015</td><td class="num">0.426 ± 0.014</td><td class="num">+0.026</td><td class="num">[−0.018, +0.070]</td><td class="num">+0.111</td></tr>
+<tr><td>800</td><td class="num">0.482 ± 0.018</td><td class="num">0.481 ± 0.023</td><td class="num">−0.000</td><td class="num">[−0.070, +0.069]</td><td class="num">+0.094</td></tr>
+<tr><td>1000</td><td class="num">0.546 ± 0.016</td><td class="num">0.538 ± 0.019</td><td class="num">−0.009</td><td class="num">[−0.071, +0.054]</td><td class="num">+0.081</td></tr>
 </table>
 <p>and ends with <code>Claim's rule (higher at every step 400-1000): does not hold (higher at 1 of 4 steps). The paper's gap is
 above the upper 95% bound at 4 of 4 steps.</code> A second run on the same Modal account reuses the finished runs on the Volume
@@ -246,24 +258,24 @@ earlier T4 sweep (largest difference 0 in reward and MSE), so the 3-seed tables 
 1 core and 2 threads, chosen because they cost about a third of a T4 per run; CPU and GPU runs of one seed follow different
 trajectories, so no comparison mixes devices). 240/240 runs finished. Reward, mean ± SEM over 40 seeds:</p>
 <table>
-<tr><th>method</th><th>step 200</th><th>step 400</th><th>step 600</th><th>step 800</th><th>step 1000</th></tr>
-<tr><td>backprop — paper (3 seeds)</td><td>0.186±0.0043</td><td>0.252±0.011</td><td>0.363±0.0091</td><td>0.438±0.012</td><td>0.521±0.02</td></tr>
-<tr><td><b>backprop — 40 seeds</b></td><td>0.184±0.006</td><td>0.304±0.008</td><td>0.418±0.009</td><td>0.491±0.010</td><td>0.547±0.010</td></tr>
-<tr><td>sgprop — paper (3 seeds)</td><td>0.223±0.015</td><td>0.361±0.0075</td><td>0.474±0.0065</td><td>0.532±0.013</td><td>0.602±0.027</td></tr>
-<tr><td><b>sg_same lr 1e-5 — 40 seeds</b></td><td>0.220±0.007</td><td>0.304±0.011</td><td>0.371±0.012</td><td>0.434±0.014</td><td>0.479±0.012</td></tr>
-<tr><td><b>sg_same lr 3e-5 — 40 seeds</b></td><td>0.207±0.006</td><td>0.338±0.009</td><td>0.427±0.009</td><td>0.499±0.010</td><td>0.546±0.010</td></tr>
-<tr><td><b>sg_same lr 1e-4 — 40 seeds</b></td><td>0.136±0.002</td><td>0.243±0.005</td><td>0.360±0.007</td><td>0.458±0.006</td><td>0.527±0.005</td></tr>
+<tr><th>method</th><th class="num">step 200</th><th class="num">step 400</th><th class="num">step 600</th><th class="num">step 800</th><th class="num">step 1000</th></tr>
+<tr><td>backprop — paper (3 seeds)</td><td class="num">0.186±0.0043</td><td class="num">0.252±0.011</td><td class="num">0.363±0.0091</td><td class="num">0.438±0.012</td><td class="num">0.521±0.02</td></tr>
+<tr><td><b>backprop — 40 seeds</b></td><td class="num">0.184±0.006</td><td class="num">0.304±0.008</td><td class="num">0.418±0.009</td><td class="num">0.491±0.010</td><td class="num">0.547±0.010</td></tr>
+<tr><td>sgprop — paper (3 seeds)</td><td class="num">0.223±0.015</td><td class="num">0.361±0.0075</td><td class="num">0.474±0.0065</td><td class="num">0.532±0.013</td><td class="num">0.602±0.027</td></tr>
+<tr><td><b>sg_same lr 1e-5 — 40 seeds</b></td><td class="num">0.220±0.007</td><td class="num">0.304±0.011</td><td class="num">0.371±0.012</td><td class="num">0.434±0.014</td><td class="num">0.479±0.012</td></tr>
+<tr><td><b>sg_same lr 3e-5 — 40 seeds</b></td><td class="num">0.207±0.006</td><td class="num">0.338±0.009</td><td class="num">0.427±0.009</td><td class="num">0.499±0.010</td><td class="num">0.546±0.010</td></tr>
+<tr><td><b>sg_same lr 1e-4 — 40 seeds</b></td><td class="num">0.136±0.002</td><td class="num">0.243±0.005</td><td class="num">0.360±0.007</td><td class="num">0.458±0.006</td><td class="num">0.527±0.005</td></tr>
 </table>
 <p class="note">SG lr 3e-4 and 1e-3 stay near chance (0.29 and 0.13 at step 1000).</p>
 
 <p><b>Primary test</b> (fixed before run B, chosen to favour the claim): the author summarizer's rule on seeds 0–9 selects SG lr 3e-5;
 gap sg_same − backprop on seeds 10–39 (30 seeds, paired by seed):</p>
 <table>
-<tr><th></th><th>step 200</th><th>step 400</th><th>step 600</th><th>step 800</th><th>step 1000</th></tr>
-<tr><td>gap</td><td>+0.023</td><td>+0.032</td><td>+0.003</td><td>+0.012</td><td>+0.003</td></tr>
-<tr><td>95% t-interval</td><td>[+0.002, +0.043]</td><td>[+0.005, +0.059]</td><td>[−0.030, +0.037]</td><td>[−0.024, +0.047]</td><td>[−0.029, +0.035]</td></tr>
-<tr><td>bootstrap 95%</td><td>[+0.002, +0.042]</td><td>[+0.006, +0.057]</td><td>[−0.028, +0.035]</td><td>[−0.021, +0.044]</td><td>[−0.027, +0.033]</td></tr>
-<tr><td>paper gap</td><td>+0.037</td><td>+0.109</td><td>+0.111</td><td>+0.094</td><td>+0.081</td></tr>
+<tr><th></th><th class="num">step 200</th><th class="num">step 400</th><th class="num">step 600</th><th class="num">step 800</th><th class="num">step 1000</th></tr>
+<tr><td>gap</td><td class="num">+0.023</td><td class="num">+0.032</td><td class="num">+0.003</td><td class="num">+0.012</td><td class="num">+0.003</td></tr>
+<tr><td>95% t-interval</td><td class="num">[+0.002, +0.043]</td><td class="num">[+0.005, +0.059]</td><td class="num">[−0.030, +0.037]</td><td class="num">[−0.024, +0.047]</td><td class="num">[−0.029, +0.035]</td></tr>
+<tr><td>bootstrap 95%</td><td class="num">[+0.002, +0.042]</td><td class="num">[+0.006, +0.057]</td><td class="num">[−0.028, +0.035]</td><td class="num">[−0.021, +0.044]</td><td class="num">[−0.027, +0.033]</td></tr>
+<tr><td>paper gap</td><td class="num">+0.037</td><td class="num">+0.109</td><td class="num">+0.111</td><td class="num">+0.094</td><td class="num">+0.081</td></tr>
 </table>
 <p>The upper 95% bound is below the paper's gap at every step 400–1000: <b>the paper's advantage is excluded</b>. The lower bound is
 above 0 only at steps 200 and 400 (a small early advantage that is gone by step 600). At SG lr 1e-5 (the summarizer's pick on the
@@ -276,10 +288,10 @@ step 1000; with only 2 degrees of freedom on the paper's side, step 1000 is weak
 steps 400–800. The pre-registered test is unchanged
 (<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/scripts/paper_sem_check.py">scripts/paper_sem_check.py</a>, <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/logs/paper_sem_check.log">output</a>).</p>
 <table>
-<tr><th></th><th>step 400</th><th>step 600</th><th>step 800</th><th>step 1000</th></tr>
-<tr><td>ours (30 seeds), gap ± SE</td><td>+0.032 ± 0.013</td><td>+0.003 ± 0.016</td><td>+0.012 ± 0.017</td><td>+0.003 ± 0.016</td></tr>
-<tr><td>paper (3 seeds), gap ± SE</td><td>+0.109 ± 0.013</td><td>+0.111 ± 0.011</td><td>+0.094 ± 0.018</td><td>+0.081 ± 0.034</td></tr>
-<tr><td>z, p (two-sided)</td><td>4.09, 4e-5</td><td>5.45, 5e-8</td><td>3.33, 0.0009</td><td>2.11, 0.035</td></tr>
+<tr><th></th><th class="num">step 400</th><th class="num">step 600</th><th class="num">step 800</th><th class="num">step 1000</th></tr>
+<tr><td>ours (30 seeds), gap ± SE</td><td class="num">+0.032 ± 0.013</td><td class="num">+0.003 ± 0.016</td><td class="num">+0.012 ± 0.017</td><td class="num">+0.003 ± 0.016</td></tr>
+<tr><td>paper (3 seeds), gap ± SE</td><td class="num">+0.109 ± 0.013</td><td class="num">+0.111 ± 0.011</td><td class="num">+0.094 ± 0.018</td><td class="num">+0.081 ± 0.034</td></tr>
+<tr><td>z, p (two-sided)</td><td class="num">4.09, 4e-5</td><td class="num">5.45, 5e-8</td><td class="num">3.33, 0.0009</td><td class="num">2.11, 0.035</td></tr>
 </table>
 
 <p id="onestep"><b>One SG step per policy step</b> (independent review, item 1.1). <code>sg_same</code> in all our runs takes two SG
@@ -290,10 +302,10 @@ the sweep script and did not say so until the review. The reviewer ran the one-s
 and arguments, only <code>--same-batch-sg-steps 1</code>) with our pre-registered design: SG lr chosen on seeds 0–9 among 3e-5, 1e-4 and
 3e-4 picked <b>1e-4</b> (0.568, against 0.490 and 0.324), then the gap on held-out seeds 10–29, paired with our committed backprop rows:</p>
 <table>
-<tr><th></th><th>step 400</th><th>step 600</th><th>step 800</th><th>step 1000</th></tr>
-<tr><td>sg_same one step, SG lr 1e-4, minus backprop</td><td>−0.014</td><td>−0.014</td><td>+0.006</td><td>+0.028</td></tr>
-<tr><td>95% t-interval</td><td>[−0.050, +0.022]</td><td>[−0.049, +0.021]</td><td>[−0.030, +0.042]</td><td>[−0.010, +0.065]</td></tr>
-<tr><td>paper gap</td><td>+0.109</td><td>+0.111</td><td>+0.094</td><td>+0.081</td></tr>
+<tr><th></th><th class="num">step 400</th><th class="num">step 600</th><th class="num">step 800</th><th class="num">step 1000</th></tr>
+<tr><td>sg_same one step, SG lr 1e-4, minus backprop</td><td class="num">−0.014</td><td class="num">−0.014</td><td class="num">+0.006</td><td class="num">+0.028</td></tr>
+<tr><td>95% t-interval</td><td class="num">[−0.050, +0.022]</td><td class="num">[−0.049, +0.021]</td><td class="num">[−0.030, +0.042]</td><td class="num">[−0.010, +0.065]</td></tr>
+<tr><td>paper gap</td><td class="num">+0.109</td><td class="num">+0.111</td><td class="num">+0.094</td><td class="num">+0.081</td></tr>
 </table>
 <p class="note">The paper's gap is above the upper bound at every step 400–1000; the one-step variant is level with backprop. These
 numbers come from the reviewer's VM, not from runs in this repo: <a href="https://github.com/goodboychan/hf-neurips-repro/blob/main/cleanroom/compare_out.md">compare_out.md</a> (scripts
@@ -314,6 +326,12 @@ as small as the paper's.</li>
 <p><b>Gradient-estimation MSE</b> (×10⁻³, 40 seeds, step 1000): backprop 359.3 ± 11.9 (paper 380 ± 15), sg_same lr 3e-5 18.3 ± 0.5
 (paper 21.0 ± 0.73): ratio 19.6×, paper about 18×. The MSE part replicates; the ratio depends on the SG lr (52× at 1e-5, 1.5× at
 1e-4, below 1 at 3e-4 and 1e-3).</p>
+<figure style="max-width:680px">
+<a href="results/figures/mse_vs_paper.svg"><img src="results/figures/mse_vs_paper.svg" alt="Bar chart of the gradient-estimation MSE at step 1000 (x10^-3): backprop 380 in the paper and 359.3 here, sgprop 21.0 in the paper and 18.3 here (sg_same, SG lr 3e-5); backprop over sgprop is 18.1 times in the paper and 19.6 times here"></a>
+<figcaption>Whiskers ± 1 SEM (paper: 3 seeds, Table 4; ours: seeds 0–39). Drawn by
+<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/scripts/plot_mse.py">scripts/plot_mse.py</a> from <code>runs_long.csv</code> of the 40-seed analysis; values in
+<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/results/figures/mse_vs_paper.csv">results/figures/mse_vs_paper.csv</a>.</figcaption>
+</figure>
 
 <p><b>The kind of problem.</b> The paper's Table 4 does not match what its released code produces at the stated settings. Seed
 choice does not explain it (no three-seed subset reproduces the gap), nor does the SG learning rate (none gives an advantage at steps
@@ -348,10 +366,10 @@ on seeds 10–39); “reproduces” if the lower bound is above 0 and the paper'
 <p><b>Result</b> (3 Dec, after the user's OK; 200/200 runs ok, two of them restarted by Modal after preemption; launched 04:49 UTC,
 done 05:02 UTC): the rule selects SG lr <b>3e-4</b>. Gap sg_same at policy lr 3e-3 minus backprop at 1e-3, held-out seeds 10–39:</p>
 <table>
-<tr><th></th><th>step 400</th><th>step 600</th><th>step 800</th><th>step 1000</th></tr>
-<tr><td>gap</td><td>−0.064</td><td>−0.065</td><td>−0.033</td><td>−0.021</td></tr>
-<tr><td>95% t-interval</td><td>[−0.087, −0.042]</td><td>[−0.091, −0.038]</td><td>[−0.063, −0.002]</td><td>[−0.049, +0.007]</td></tr>
-<tr><td>paper gap</td><td>+0.109</td><td>+0.111</td><td>+0.094</td><td>+0.081</td></tr>
+<tr><th></th><th class="num">step 400</th><th class="num">step 600</th><th class="num">step 800</th><th class="num">step 1000</th></tr>
+<tr><td>gap</td><td class="num">−0.064</td><td class="num">−0.065</td><td class="num">−0.033</td><td class="num">−0.021</td></tr>
+<tr><td>95% t-interval</td><td class="num">[−0.087, −0.042]</td><td class="num">[−0.091, −0.038]</td><td class="num">[−0.063, −0.002]</td><td class="num">[−0.049, +0.007]</td></tr>
+<tr><td>paper gap</td><td class="num">+0.109</td><td class="num">+0.111</td><td class="num">+0.094</td><td class="num">+0.081</td></tr>
 </table>
 <p><b>Outcome: excluded.</b> At policy lr 3e-3 sgprop is <i>behind</i> backprop at steps 400–800 and level at step 1000; no SG lr gives
 an advantage at steps 600–1000 over 40 seeds, and 0 of 9,880 three-seed subsets reach the paper's gap at all four steps (1 when the
@@ -384,7 +402,7 @@ follow-up was decided after its first results.</li>
 <summary><b>History: the verdicts as written after each session, and the first run (ML Intern, Hugging Face T4)</b></summary>
 <h2>Verdicts as written after each session</h2>
 
-<div class="verdict" style="background:#f0fff4;border-color:#9ae6b4">
+<div class="verdict falsified">
 <b>Updated verdict (Modal rerun and 40 seeds, Claude Code): FALSIFIED (reward part) — the gradient-MSE part replicates.</b>
 With the official code at the Table 4 settings, same-batch sgprop at the best SG learning rate (3e-5, chosen on seeds 0–9 by the
 author summarizer's rule) is level with backprop at steps 600–1000. On the 30 held-out seeds (10–39) the 95% upper bounds of its
@@ -395,7 +413,7 @@ None of the 9,880 three-seed subsets of the 40 seeds gives the paper's gap at ev
 T4 sweep. Details: <a target="_self" href="#modal">Modal rerun and 40 seeds</a>.
 </div>
 
-<div class="verdict">
+<div class="verdict falsified">
 <b>Earlier verdict (ML Intern, 3 and 6 seeds): FALSIFIED (reward part) — the gradient-MSE part replicates.</b>
 Rerunning the authors' own sweep script unmodified — all 48 runs (backprop, same-batch sgprop <code>sg_same</code>, and the two
 fresh-predictor variants × 3 seeds × {5 SG learning rates, or 1 for backprop}), author settings (policy-lr 1e-3, entropy-coef 0.01,
@@ -424,40 +442,40 @@ for all 48 runs: <b>1 h 51 min</b> with <code>MAX_RUNS=8</code> on a t4-small; w
 <h2>Reward evidence (mean ± SEM over seeds)</h2>
 <p class="note">Primary: <b>6 pooled seeds</b> (entropy 0.01, sweep settings; seeds 0–2 from the Table-4 sweep, 3–5 from the diagnostics).</p>
 <table>
-<tr><th>method</th><th>step 200</th><th>step 400</th><th>step 600</th><th>step 800</th><th>step 1000</th></tr>
-<tr><td><b>backprop — ours, 6 seeds</b></td><td>0.184±0.014</td><td>0.312±0.037</td><td>0.404±0.040</td><td>0.500±0.031</td><td>0.571±0.025</td></tr>
-<tr><td>backprop — paper</td><td>0.186±0.0043</td><td>0.252±0.011</td><td>0.363±0.0091</td><td>0.438±0.012</td><td>0.521±0.02</td></tr>
-<tr><td><b>sg_same, lr 1e-5 — ours, 6 seeds</b></td><td>0.216±0.022</td><td>0.302±0.033</td><td>0.370±0.035</td><td>0.470±0.036</td><td>0.522±0.028</td></tr>
-<tr><td>sgprop — paper</td><td>0.223±0.015</td><td>0.361±0.0075</td><td>0.474±0.0065</td><td>0.532±0.013</td><td>0.602±0.027</td></tr>
-<tr><td><b>sg_same, lr 3e-5 — ours, 6 seeds</b></td><td>0.206±0.009</td><td>0.347±0.018</td><td>0.415±0.021</td><td>0.475±0.027</td><td>0.523±0.031</td></tr>
+<tr><th>method</th><th class="num">step 200</th><th class="num">step 400</th><th class="num">step 600</th><th class="num">step 800</th><th class="num">step 1000</th></tr>
+<tr><td><b>backprop — ours, 6 seeds</b></td><td class="num">0.184±0.014</td><td class="num">0.312±0.037</td><td class="num">0.404±0.040</td><td class="num">0.500±0.031</td><td class="num">0.571±0.025</td></tr>
+<tr><td>backprop — paper</td><td class="num">0.186±0.0043</td><td class="num">0.252±0.011</td><td class="num">0.363±0.0091</td><td class="num">0.438±0.012</td><td class="num">0.521±0.02</td></tr>
+<tr><td><b>sg_same, lr 1e-5 — ours, 6 seeds</b></td><td class="num">0.216±0.022</td><td class="num">0.302±0.033</td><td class="num">0.370±0.035</td><td class="num">0.470±0.036</td><td class="num">0.522±0.028</td></tr>
+<tr><td>sgprop — paper</td><td class="num">0.223±0.015</td><td class="num">0.361±0.0075</td><td class="num">0.474±0.0065</td><td class="num">0.532±0.013</td><td class="num">0.602±0.027</td></tr>
+<tr><td><b>sg_same, lr 3e-5 — ours, 6 seeds</b></td><td class="num">0.206±0.009</td><td class="num">0.347±0.018</td><td class="num">0.415±0.021</td><td class="num">0.475±0.027</td><td class="num">0.523±0.031</td></tr>
 </table>
 <p class="note">3-seed sweep — <b>same protocol as Table 4</b> (seeds 0–2, one sweep; "sg_same" is the claim's variant; the paper's
 "sgprop-5"/"sgprop-10" are the fresh-predictor variants):</p>
 <table>
-<tr><th>method</th><th>step 200</th><th>step 400</th><th>step 600</th><th>step 800</th><th>step 1000</th></tr>
-<tr><td>backprop — paper</td><td>0.186±0.0043</td><td>0.252±0.011</td><td>0.363±0.0091</td><td>0.438±0.012</td><td>0.521±0.02</td></tr>
-<tr><td><b>backprop — ours</b></td><td>0.194±0.005</td><td>0.377±0.043</td><td>0.479±0.041</td><td>0.557±0.024</td><td>0.603±0.012</td></tr>
-<tr><td>sgprop / sg_same — paper</td><td>0.223±0.015</td><td>0.361±0.0075</td><td>0.474±0.0065</td><td>0.532±0.013</td><td>0.602±0.027</td></tr>
-<tr><td><b>sg_same, lr 1e-5 — ours</b></td><td>0.238±0.034</td><td>0.275±0.024</td><td>0.313±0.040</td><td>0.425±0.063</td><td>0.511±0.056</td></tr>
-<tr><td><b>sg_same, lr 3e-5 — ours (headline)</b></td><td>0.215±0.017</td><td>0.315±0.017</td><td>0.384±0.026</td><td>0.462±0.046</td><td>0.502±0.046</td></tr>
-<tr><td>sgprop-5 — paper</td><td>0.453±0.035</td><td>0.634±0.017</td><td>0.730±0.015</td><td>0.773±0.01</td><td>0.800±0.018</td></tr>
-<tr><td><b>sg_fresh5, lr 1e-5 — ours</b></td><td>0.431±0.019</td><td>0.654±0.006</td><td>0.733±0.009</td><td>0.785±0.006</td><td>0.814±0.005</td></tr>
-<tr><td>sgprop-10 — paper</td><td>0.503±0.025</td><td>0.693±0.012</td><td>0.753±0.0028</td><td>0.796±0.0058</td><td>0.822±0.0062</td></tr>
-<tr><td><b>sg_fresh10, lr 1e-5 — ours</b></td><td>0.506±0.021</td><td>0.706±0.008</td><td>0.774±0.009</td><td>0.821±0.007</td><td>0.838±0.008</td></tr>
+<tr><th>method</th><th class="num">step 200</th><th class="num">step 400</th><th class="num">step 600</th><th class="num">step 800</th><th class="num">step 1000</th></tr>
+<tr><td>backprop — paper</td><td class="num">0.186±0.0043</td><td class="num">0.252±0.011</td><td class="num">0.363±0.0091</td><td class="num">0.438±0.012</td><td class="num">0.521±0.02</td></tr>
+<tr><td><b>backprop — ours</b></td><td class="num">0.194±0.005</td><td class="num">0.377±0.043</td><td class="num">0.479±0.041</td><td class="num">0.557±0.024</td><td class="num">0.603±0.012</td></tr>
+<tr><td>sgprop / sg_same — paper</td><td class="num">0.223±0.015</td><td class="num">0.361±0.0075</td><td class="num">0.474±0.0065</td><td class="num">0.532±0.013</td><td class="num">0.602±0.027</td></tr>
+<tr><td><b>sg_same, lr 1e-5 — ours</b></td><td class="num">0.238±0.034</td><td class="num">0.275±0.024</td><td class="num">0.313±0.040</td><td class="num">0.425±0.063</td><td class="num">0.511±0.056</td></tr>
+<tr><td><b>sg_same, lr 3e-5 — ours (headline)</b></td><td class="num">0.215±0.017</td><td class="num">0.315±0.017</td><td class="num">0.384±0.026</td><td class="num">0.462±0.046</td><td class="num">0.502±0.046</td></tr>
+<tr><td>sgprop-5 — paper</td><td class="num">0.453±0.035</td><td class="num">0.634±0.017</td><td class="num">0.730±0.015</td><td class="num">0.773±0.01</td><td class="num">0.800±0.018</td></tr>
+<tr><td><b>sg_fresh5, lr 1e-5 — ours</b></td><td class="num">0.431±0.019</td><td class="num">0.654±0.006</td><td class="num">0.733±0.009</td><td class="num">0.785±0.006</td><td class="num">0.814±0.005</td></tr>
+<tr><td>sgprop-10 — paper</td><td class="num">0.503±0.025</td><td class="num">0.693±0.012</td><td class="num">0.753±0.0028</td><td class="num">0.796±0.0058</td><td class="num">0.822±0.0062</td></tr>
+<tr><td><b>sg_fresh10, lr 1e-5 — ours</b></td><td class="num">0.506±0.021</td><td class="num">0.706±0.008</td><td class="num">0.774±0.009</td><td class="num">0.821±0.007</td><td class="num">0.838±0.008</td></tr>
 </table>
 
 <h2>Per-sample gradient-estimation MSE, ×10⁻³ (mean ± SEM over 3 seeds)</h2>
 <table>
-<tr><th>method</th><th>step 200</th><th>step 400</th><th>step 600</th><th>step 800</th><th>step 1000</th></tr>
-<tr><td>backprop — paper</td><td>196±9.6</td><td>222±20</td><td>290±15</td><td>335±28</td><td>380±15</td></tr>
-<tr><td><b>backprop — ours</b></td><td>167.0±7.8</td><td>285.3±18.4</td><td>352.8±31.7</td><td>424.8±34.5</td><td>350.6±47.0</td></tr>
-<tr><td>sgprop / sg_same — paper</td><td>11.5±1.9</td><td>13.6±1.5</td><td>17.2±1.9</td><td>17.4±0.81</td><td>21.0±0.73</td></tr>
-<tr><td><b>sg_same, lr 1e-5 — ours</b></td><td>5.2±0.4</td><td>6.4±1.0</td><td>8.4±0.5</td><td>8.2±0.2</td><td>8.2±0.2</td></tr>
-<tr><td><b>sg_same, lr 3e-5 — ours (headline)</b></td><td>22.6±10.8</td><td>15.1±3.7</td><td>17.2±2.6</td><td>16.6±1.8</td><td>18.0±1.1</td></tr>
-<tr><td>sgprop-5 — paper</td><td>6.86±0.46</td><td>6.30±0.43</td><td>5.80±0.64</td><td>6.04±0.45</td><td>6.31±0.27</td></tr>
-<tr><td><b>sg_fresh5, lr 1e-5 — ours</b></td><td>5.9±0.3</td><td>6.6±0.1</td><td>5.8±0.7</td><td>5.8±0.6</td><td>5.8±0.3</td></tr>
-<tr><td>sgprop-10 — paper</td><td>6.04±0.061</td><td>5.15±0.51</td><td>5.00±0.52</td><td>4.79±0.31</td><td>5.37±0.78</td></tr>
-<tr><td><b>sg_fresh10, lr 1e-5 — ours</b></td><td>5.6±0.4</td><td>6.0±0.4</td><td>5.6±0.3</td><td>4.5±0.5</td><td>5.4±0.5</td></tr>
+<tr><th>method</th><th class="num">step 200</th><th class="num">step 400</th><th class="num">step 600</th><th class="num">step 800</th><th class="num">step 1000</th></tr>
+<tr><td>backprop — paper</td><td class="num">196±9.6</td><td class="num">222±20</td><td class="num">290±15</td><td class="num">335±28</td><td class="num">380±15</td></tr>
+<tr><td><b>backprop — ours</b></td><td class="num">167.0±7.8</td><td class="num">285.3±18.4</td><td class="num">352.8±31.7</td><td class="num">424.8±34.5</td><td class="num">350.6±47.0</td></tr>
+<tr><td>sgprop / sg_same — paper</td><td class="num">11.5±1.9</td><td class="num">13.6±1.5</td><td class="num">17.2±1.9</td><td class="num">17.4±0.81</td><td class="num">21.0±0.73</td></tr>
+<tr><td><b>sg_same, lr 1e-5 — ours</b></td><td class="num">5.2±0.4</td><td class="num">6.4±1.0</td><td class="num">8.4±0.5</td><td class="num">8.2±0.2</td><td class="num">8.2±0.2</td></tr>
+<tr><td><b>sg_same, lr 3e-5 — ours (headline)</b></td><td class="num">22.6±10.8</td><td class="num">15.1±3.7</td><td class="num">17.2±2.6</td><td class="num">16.6±1.8</td><td class="num">18.0±1.1</td></tr>
+<tr><td>sgprop-5 — paper</td><td class="num">6.86±0.46</td><td class="num">6.30±0.43</td><td class="num">5.80±0.64</td><td class="num">6.04±0.45</td><td class="num">6.31±0.27</td></tr>
+<tr><td><b>sg_fresh5, lr 1e-5 — ours</b></td><td class="num">5.9±0.3</td><td class="num">6.6±0.1</td><td class="num">5.8±0.7</td><td class="num">5.8±0.6</td><td class="num">5.8±0.3</td></tr>
+<tr><td>sgprop-10 — paper</td><td class="num">6.04±0.061</td><td class="num">5.15±0.51</td><td class="num">5.00±0.52</td><td class="num">4.79±0.31</td><td class="num">5.37±0.78</td></tr>
+<tr><td><b>sg_fresh10, lr 1e-5 — ours</b></td><td class="num">5.6±0.4</td><td class="num">6.0±0.4</td><td class="num">5.6±0.3</td><td class="num">4.5±0.5</td><td class="num">5.4±0.5</td></tr>
 </table>
 <p class="note">The paper does not state which SG learning rate Table 4 uses. All five LRs per variant are in
 <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/results/table4_comparison.md">results/table4_comparison.md</a>;

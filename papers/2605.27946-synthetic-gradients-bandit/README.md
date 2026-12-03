@@ -44,9 +44,11 @@ lower (paper: 380 ± 15 and 21.0 ± 0.73, about 18 times).
 - c. `modal run modal_app.py::table4`, `::seeds`, `::aggregate`: the full reproduction, about 17 min wall time (the
   whole Modal follow-up cost $5.34).
 
-![Per training step, the paper's reward gap (sgprop minus backprop) next to ours with its 95% interval, over the distribution of the gap in all 3-seed subsets](results/figures/gap_vs_paper.png)
+![Per training step, the paper's reward gap (sgprop minus backprop) with ± 1 SE next to ours with its 95% interval, over the distribution of the gap in all 3-seed subsets](results/figures/gap_vs_paper.svg)
 
-Orange: the paper's gap. Blue: our gap on the held-out seeds 10-39 with its 95% t-interval. Gray: the gap of every
+Orange: the paper's gap ± 1 SE. The SE is that of the difference, sqrt(SEM_sgprop² + SEM_backprop²) from Table 4's
+per-arm SEMs, as in `scripts/paper_sem_check.py` (review item 1.3); with 3 seeds per arm it has only 2 degrees of
+freedom, so it is drawn as ± 1 SE, not as a 95% interval. Blue: our gap on the held-out seeds 10-39 with its 95% t-interval. Gray: the gap of every
 3-seed subset of seeds 0-39 at the same SG lr (9,880 subsets), one step at a time. At a single step 400-1000 the
 paper's gap sits inside this spread (1-5% of subsets reach it), so the overlap of one violin is not "within noise": no
 subset reaches the paper's gap at all four steps 400-1000 together (0 of 9,880). Drawn by [`scripts/plot_gap.py`](scripts/plot_gap.py)
@@ -147,7 +149,7 @@ $3.39, **$8.95 in all** (budget $20).
 | [`falsify.sh`](falsify.sh) | the short Modal check (`quick`) |
 | [`setup.sh`](setup.sh), [`run_all.sh`](run_all.sh) | the first run: the authors' 48-run sweep on one GPU (HF T4 sandbox, ML Intern) |
 | [`env/`](env/) | pinned requirements |
-| [`scripts/`](scripts/) | analysis and helpers: `analysis_seeds.py` (40-seed analysis, committed before the runs), `aggregate.py`, `compare_hf.py`, `recompute_from_csv.py` (level a), `plot_gap.py` (figure), `compare_reruns.py` (rerun parity), `paper_sem_check.py` (our gap against the paper's with its SEMs), `lead_policy_lr.py` (open lead: policy lr 3e-3, decision fixed before the runs), `lead_entropy.py` (policy entropy in the lead runs, descriptive), `cpu_parity.sh` (two CPU runs against the committed rows, no Modal), `stage_space.sh` (Space folder), `modal_attempts.py` (list of Modal app runs); HF follow-up `diag_run.sh`, `diag_aggregate.py`, `pusher.py`; `index_modal_logs.py`, `local_timing.sh` |
+| [`scripts/`](scripts/) | analysis and helpers: `analysis_seeds.py` (40-seed analysis, committed before the runs), `aggregate.py`, `compare_hf.py`, `recompute_from_csv.py` (level a), `plot_gap.py` (gap figure), `plot_mse.py` (MSE figure), `compare_reruns.py` (rerun parity), `paper_sem_check.py` (our gap against the paper's with its SEMs), `lead_policy_lr.py` (open lead: policy lr 3e-3, decision fixed before the runs), `lead_entropy.py` (policy entropy in the lead runs, descriptive), `cpu_parity.sh` (two CPU runs against the committed rows, no Modal), `stage_space.sh` (Space folder), `modal_attempts.py` (list of Modal app runs); HF follow-up `diag_run.sh`, `diag_aggregate.py`, `pusher.py`; `index_modal_logs.py`, `local_timing.sh` |
 | [`results/`](results/) | tables and run summaries; Modal outputs in [`results/modal/`](results/modal/), every Modal app run in [`results/modal/attempts.md`](results/modal/attempts.md), the figure in [`results/figures/`](results/figures/) |
 | [`logs/`](logs/) | driver logs of every Modal launch ([`logs/modal/`](logs/modal/); Modal client output in [`logs/modal/console/`](logs/modal/console/), billing rows in [`logs/modal/billing_report_2026-12-02.json`](logs/modal/billing_report_2026-12-02.json)), indexes of the per-run logs with SHA-256, local timing |
 | [`tasks/`](tasks/) | the task briefs given to the agents |
@@ -657,6 +659,11 @@ both methods):
 | sg_same lr 1e-5 | 6.7 ± 0.2 | 6.4 ± 0.2 | 6.9 ± 0.4 | 6.3 ± 0.2 | 6.9 ± 0.2 |
 | sg_same lr 1e-4 | 127.1 ± 5.2 | 240.4 ± 7.9 | 235.3 ± 9.0 | 246.8 ± 9.1 | 235.7 ± 8.8 |
 
+![Gradient-estimation MSE at step 1000, paper vs ours: backprop 380 and 359.3, sgprop 21.0 and 18.3](results/figures/mse_vs_paper.svg)
+
+Whiskers ± 1 SEM; drawn by [`scripts/plot_mse.py`](scripts/plot_mse.py) from `runs_long.csv` of the 40-seed
+analysis, values in [`results/figures/mse_vs_paper.csv`](results/figures/mse_vs_paper.csv).
+
 The MSE part replicates at lr 3e-5: backprop's MSE is 19.6 times sgprop's at step 1000 (paper: about 18), and
 both rows are close to the paper's. The ratio depends on the SG lr: 52 times at 1e-5, 1.5 times at 1e-4, and
 below 1 at 3e-4 and 1e-3, where sgprop's MSE is 4,327 and 83,999 at step 1000. The lr with the closest MSE
@@ -930,8 +937,8 @@ and the SG learning rate behind Table 4 is not stated.
     earlier runs: [`results/modal/quick_cpu2_modal170_vs_earlier.md`](results/modal/quick_cpu2_modal170_vs_earlier.md)
     ([`scripts/compare_reruns.py`](scripts/compare_reruns.py)).
 - Presentation (award task, Claude Code): [`scripts/recompute_from_csv.py`](scripts/recompute_from_csv.py) (re-run
-  level a), [`scripts/plot_gap.py`](scripts/plot_gap.py) and [`results/figures/`](results/figures/) (the figure, PNG,
-  SVG and the plotted values), [`scripts/stage_space.sh`](scripts/stage_space.sh) (assembles the Space folder),
+  level a), [`scripts/plot_gap.py`](scripts/plot_gap.py), [`scripts/plot_mse.py`](scripts/plot_mse.py) and
+  [`results/figures/`](results/figures/) (the gap and MSE figures, SVG, PNG and the plotted values), [`scripts/stage_space.sh`](scripts/stage_space.sh) (assembles the Space folder),
   [`hub/index.html`](https://github.com/goodboychan/hf-neurips-repro/blob/main/papers/2605.27946-synthetic-gradients-bandit/hub/index.html) (the Space page) and [`hub/space_card_ml_intern.md`](https://github.com/goodboychan/hf-neurips-repro/blob/main/papers/2605.27946-synthetic-gradients-bandit/hub/space_card_ml_intern.md)
   (the Space card before this task), [`logs/recompute_from_csv.log`](logs/recompute_from_csv.log).
 - Agent traces (Hub dataset `chans/neurips26-repro-traces`):
