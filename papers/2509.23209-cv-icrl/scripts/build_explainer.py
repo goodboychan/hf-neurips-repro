@@ -47,7 +47,8 @@ MAX_STEPS = {"sc": 324, "bup": 576}  # Minigrid defaults: 4 * 9**2 (crossing, si
 DS = 10        # trace downsampling for the page
 WINDOW = 1000  # steps per window of the return curve; longer than any episode (see win_ret above)
 N_STEPS = 8000
-ALLOW = {"2509.23209", "4.0", "1,000"}  # arXiv id; CC BY 4.0; window length and the clips' start step
+ALLOW = {"2509.23209", "4.0", "1,000",  # arXiv id; CC BY 4.0; window length and the clips' start step
+         "2605.05755", "2605.27946", "2605.25267", "2508.18741"}  # arXiv ids in the shared repro-nav footer
 
 
 def episode_ends(returns, max_steps):

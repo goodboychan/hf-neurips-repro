@@ -6,6 +6,9 @@ colorTo: gray
 sdk: static
 tags:
 - neurips2026-repro
+- paper-2509.23209
+- explainer
+- reinforcement-learning
 pinned: false
 license: cc-by-4.0
 short_description: Tampering with an RL agent's note to itself, explained
