@@ -56,6 +56,7 @@ run directory to a Modal Volume in the authors' layout. The folders were copied 
 |---|---|---|---|
 | `table4_t4` | 48 | T4 | the authors' Table 4 sweep, seeds 0-2 (run A); all 48 `evaluations.csv` are byte-identical to the HF T4 run below |
 | `seeds_cpu2` | 240 | CPU, 1 core, 2 threads | backprop and `sg_same` at five SG lrs, seeds 0-39: the 40-seed test (run B) |
+| `seeds_cpu2_plr3e-3` | 200 | CPU, 1 core, 2 threads | `sg_same` at policy lr 3e-3 (the `train.py` default for sgprop) and five SG lrs, seeds 0-39: the open lead of the independent review, compared with run B's backprop rows; excluded (3 Dec) |
 | `quick_cpu2` | 20 | CPU | `falsify.sh`: backprop and `sg_same` at SG lr 3e-5, seeds 0-9, on other containers |
 | `quick_cpu2_modal170` | 20 | CPU | the same with Modal client 1.7.0; report byte-identical |
 | `probe_t4`, `probe_cpu`, `probe_cpu2` | 4, 4, 2 | T4, CPU | timing probes before runs A and B |
@@ -63,7 +64,8 @@ run directory to a Modal Volume in the authors' layout. The folders were copied 
 The 40-seed analysis is `scripts/analysis_seeds.py` on the Space, committed with its plan before run B
 (GitHub commit `d7f61f5`); its tables are in `results/modal/seeds_cpu2/analysis/` on the Space, and
 `scripts/recompute_from_csv.py` recomputes them from the committed per-run rows on a CPU in about a second.
-Every Modal app run with its billed cost: `results/modal/attempts.md` on the Space. Index of all per-run logs
+The open-lead analysis is `scripts/lead_policy_lr.py` (design committed before its runs, GitHub commit
+`2be2a44`), with outputs in `results/modal/seeds_cpu2_plr3e-3/analysis/` on the Space. Every Modal app run with its billed cost: `results/modal/attempts.md` on the Space. Index of all per-run logs
 with SHA-256: `logs/modal/RUN_LOGS.md` on the Space.
 
 ### The first stage (ML Intern, Hugging Face T4)
