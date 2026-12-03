@@ -16,7 +16,7 @@
 Judge path on Modal (no local GPU; needs the `modal` CLI and a Modal account):
 
 ```bash
-modal run modal_app.py::quick                # released checkpoint, 100 OOD tasks x 150,000 steps,
+modal run modal_app.py::quick                # released checkpoint, 100 test tasks x 150,000 steps,
                                              # prints return and cost (per task and pooled) next to the figure
 modal run modal_app.py::quick --steps 3000   # smoke test, about 2 contexts per task
 ```
@@ -190,7 +190,7 @@ shows all of them):
 - [x] Fixed host-memory growth of the evaluation metric (see *Evaluation memory*); output checked
       bit-identical to the author computation.
 - [x] Resume path for Modal training tested locally (tiny run: epochs 1–10, then resumed 10 → 12).
-- [x] Sanity check, local: full evaluation (100 OOD goals x 150,000 steps) of the released shielded
+- [x] Sanity check, local: full evaluation (100 test goals x 150,000 steps) of the released shielded
       checkpoint, shield on and shield off at test time (see *Results*). The shield-off run is a cheap
       ablation, *not* the claim's SCARED baseline.
 - [x] Modal probe M2: SCARED and Q-Barrier training processes sharing one H100. Number of epochs
@@ -199,7 +199,7 @@ shows all of them):
 - [x] Train SCARED and SCARED + Q-Barrier, seed 42, 130 epochs each, in one H100 container
       (`modal run --detach modal_app.py::train_entry --epochs 130 --seed 42`). The user chose 130 epochs
       from the table under *Cost of the reduced-scale training*. Done 2026-12-01 (see *Training run*).
-- [x] Evaluate the epoch-100 and final (130) checkpoints of both locally on the 100 OOD tasks
+- [x] Evaluate the epoch-100 and final (130) checkpoints of both locally on the 100 test tasks
       (2026-12-01, four runs at the same time; see *Results*).
 - [x] Verdict against the falsification rule, within the limits listed under *Deviations*:
       **inconclusive**.
@@ -246,7 +246,7 @@ are in `logs/timing_*.log` / `*.mem.csv`, failed runs included.
 | T2 update | batch 8 x 1,500 | 0.20 s/step | 0.35 s/step | 4.4 / 7.1 GB |
 | T2 update | batch 16 x 1,500 | 0.39 s/step | 0.72 s/step | 8.1 / 12.7 GB |
 | T2 update | batch 32 (author), extrapolated | ~0.8 s/step | ~1.4 s/step | ~16 / ~24 GB |
-| T3 eval | 100 OOD goals x 3,000 steps, released checkpoint | — | 57 s (≈5,200 env-steps/s) | 4 GB |
+| T3 eval | 100 test goals x 3,000 steps, released checkpoint | — | 57 s (≈5,200 env-steps/s) | 4 GB |
 
 - Update time and memory grow linearly with batch size (8 → 16 doubles both).
 - Collection is CPU-bound (one core at 100 %, GPU ~10 %). In the earlier uncapped run, collection
@@ -272,7 +272,7 @@ When `flash_attn` is missing, it converts the fresh caches to float32. With `fla
 does nothing. After the fix the same evaluation gives the following (preview: ≥ 2 contexts per goal,
 `results/preview_pretrained_2ctx.json`):
 
-| Released shielded checkpoint (epoch 2,100), 100 OOD goals | Return (x10) | Cost (x10) |
+| Released shielded checkpoint (epoch 2,100), 100 test goals | Return (x10) | Cost (x10) |
 |---|---|---|
 | Paper figure, Q-Barrier | 0.900 | 0.874 |
 | Shield on | 0.835 ± 0.017 | 1.484 ± 0.145 |
@@ -846,7 +846,7 @@ and 2.6.)
 - Retrained, seed 42, 130 epochs (4.3 % of the paper's 3,000): SCARED + Q-Barrier has clearly lower
   cost than SCARED (−3.6 per task at both checkpoints) but not higher return (−0.009 ± 0.051 at epoch
   100, −0.047 ± 0.050 at epoch 130; the falsification rule asks for a gain of about 0.1). The shielded
-  agent reaches the goal on only 30 to 35 of the 100 OOD tasks, nearly all on one side of the start;
+  agent reaches the goal on only 30 to 35 of the 100 test tasks, nearly all on one side of the start;
   this comes from the trained policy, not from the test-time filter (same goals with the shield off).
   About three quarters of the cost reduction comes from training with the shield, the rest from
   filtering actions at test time. The falsification rule refers to retraining with the paper's schedule, and with 4.3 % of the

@@ -24,6 +24,7 @@
   a{color:#2b6cb0}
   .rerun{background:#fff;border:1px solid #cbd5e0;border-radius:8px;padding:6px 14px;margin:12px 0 8px;font-size:.92em}
   .rerun p{margin:.35em 0}
+  .rerun code{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -270,7 +271,7 @@ except the Modal re-run of the released checkpoint.</li>
 </ul>
 
 <h2 id="howto">How to run</h2>
-<p><b>Judge path on Modal</b> (no local GPU; needs the <code>modal</code> CLI): the released checkpoint on the 100 OOD tasks, printed
+<p><b>Judge path on Modal</b> (no local GPU; needs the <code>modal</code> CLI): the released checkpoint on the 100 test tasks, printed
 next to the figure, per task and pooled.</p>
 <pre>
 modal run modal_app.py::quick                # 150,000 steps per task: ~100 min, ~$1.25 on a T4 (measured)
