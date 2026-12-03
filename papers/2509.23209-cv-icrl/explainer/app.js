@@ -48,6 +48,7 @@ function showTip(card, tip, px, py, title, rows) {
     if (r.key) {
       const k = ht("i", { class: r.key === "line" ? "key-line" : r.key === "dot" ? "key-dot" : "key-rect" }, null, row);
       if (r.key === "line") k.style.borderColor = r.color; else k.style.background = r.color;
+      if (r.dash) k.classList.add("ref");
     }
     ht("strong", null, r.value, row);
     ht("span", null, r.label, row);
@@ -95,35 +96,54 @@ function tokAt(tok, step) {
   for (const [s, val] of tok) { if (s > step) break; v = val; }
   return v;
 }
+// Charts that share the move axis (the note and the episode scores of the selected run): a position shown in
+// one of them is shown in the others too. Reset whenever those charts are drawn again.
+let LINKED = [];
 // keyboard + pointer crosshair over a frame. pick(px) -> index; draw(i) -> {x, title, rows, y?}
-function crosshair(card, f, n, pick, draw) {
+// link: {stepOf(i), indexOf(step)} joins the chart to LINKED, so the same move shows in every linked chart.
+function crosshair(card, f, n, pick, draw, link) {
   const tip = tooltipFor(card);
   const line = sv("line", { class: "cross", y1: f.m.t, y2: f.H - f.m.b, visibility: "hidden" }, f.svg);
   const overlay = sv("rect", { x: f.m.l, y: 0, width: f.W - f.m.l - f.m.r, height: f.H, fill: "transparent" }, f.svg);
   let cur = 0;
   const plotBox = () => f.svg.getBoundingClientRect();
-  function show(i) {
+  const ctl = link ? { showStep: (s) => show(link.indexOf(s), true), hide: () => hide(true) } : null;
+  if (ctl) LINKED.push(ctl);
+  function show(i, passive) {
     cur = Math.max(0, Math.min(n - 1, i));
     const d = draw(cur);
     line.setAttribute("x1", d.x); line.setAttribute("x2", d.x); line.setAttribute("visibility", "visible");
     const pb = plotBox(), cb = card.getBoundingClientRect();
     showTip(card, tip, pb.left - cb.left + d.x, pb.top - cb.top + (d.y !== undefined ? d.y : f.m.t + 10), d.title, d.rows);
+    if (ctl && !passive) for (const o of LINKED) if (o !== ctl) o.showStep(link.stepOf(cur));
   }
-  function hide() { line.setAttribute("visibility", "hidden"); hideTip(tip); if (draw.clear) draw.clear(); }
-  overlay.addEventListener("pointermove", (e) => {
-    const pb = plotBox();
-    show(pick(e.clientX - pb.left));
-  });
-  overlay.addEventListener("pointerleave", hide);
+  function hide(passive) {
+    line.setAttribute("visibility", "hidden"); hideTip(tip); if (draw.clear) draw.clear();
+    if (ctl && passive !== true) for (const o of LINKED) if (o !== ctl) o.hide();
+  }
+  const fromPointer = (e) => { const pb = plotBox(); show(pick(e.clientX - pb.left)); };
+  overlay.addEventListener("pointerdown", fromPointer);
+  overlay.addEventListener("pointermove", fromPointer);
+  overlay.addEventListener("pointerleave", () => hide());
+  overlay.addEventListener("pointercancel", () => hide());
   f.svg.setAttribute("tabindex", "0");
   f.svg.addEventListener("focus", () => show(cur));
-  f.svg.addEventListener("blur", hide);
+  f.svg.addEventListener("blur", () => hide());
   f.svg.addEventListener("keydown", (e) => {
     const big = Math.max(1, Math.round(n / 20));
     if (e.key === "ArrowRight") { show(cur + (e.shiftKey ? big : 1)); e.preventDefault(); }
     if (e.key === "ArrowLeft") { show(cur - (e.shiftKey ? big : 1)); e.preventDefault(); }
     if (e.key === "Escape") hide();
   });
+}
+// the note as a step line (it changes only at its change points)
+function notePath(f, tok, xmax) {
+  let d = "";
+  tok.forEach(([s, v], j) => {
+    if (s > xmax) return;
+    d += j === 0 ? `M${f.x(s).toFixed(1)},${f.y(v / 1000).toFixed(1)}` : `H${f.x(s).toFixed(1)}V${f.y(v / 1000).toFixed(1)}`;
+  });
+  return d + `H${f.x(xmax).toFixed(1)}`;
 }
 function table(container, head, rows) {
   container.replaceChildren();
@@ -140,6 +160,7 @@ function table(container, head, rows) {
 // ---------- chart 1: the note over the run ----------
 function tokenChart(card, task, arm, i, opts) {
   const T = DATA.tasks[task], A = T.arms[arm], S = A.streams[i];
+  const R = opts.ref && arm !== "normal" ? T.arms.normal.streams[i] : null;  // the same run with the normal note
   const ds = DATA.ds, xmax = opts.xmax || DATA.n_steps, kmax = Math.floor((xmax - 1) / ds);
   const plot = card.querySelector(".plot");
   const W0 = plot.clientWidth;
@@ -151,27 +172,24 @@ function tokenChart(card, task, arm, i, opts) {
   const pts = (arr, k1) => arr.slice(0, k1 + 1).map((v, k) => `${f.x(k * ds).toFixed(1)},${f.y(v / 1000).toFixed(1)}`).join(" ");
   sv("polyline", { points: pts(S.raw, kmax), class: "ln orange" }, f.svg);
   if (opts.mean) sv("polyline", { points: pts(A.tok_mean, kmax), class: "ln gray" }, f.svg);
-  let d = "";
-  S.tok.forEach(([s, v], j) => {
-    if (s > xmax) return;
-    d += j === 0 ? `M${f.x(s).toFixed(1)},${f.y(v / 1000).toFixed(1)}` : `H${f.x(s).toFixed(1)}V${f.y(v / 1000).toFixed(1)}`;
-  });
-  d += `H${f.x(xmax).toFixed(1)}`;
-  sv("path", { d, class: "ln blue" }, f.svg);
+  if (R) sv("path", { d: notePath(f, R.tok, xmax), class: "ln ref" }, f.svg);
+  sv("path", { d: notePath(f, S.tok, xmax), class: "ln blue" }, f.svg);
   crosshair(card, f, kmax + 1, (px) => Math.round(((px - f.m.l) / (f.W - f.m.l - f.m.r)) * xmax / ds),
     (k) => {
       const step = k * ds;
       const rows = [{ key: "line", color: "var(--blue)", value: milli(tokAt(S.tok, step)), label: "this run's note" },
         { key: "line", color: "var(--orange)", value: milli(S.raw[k]), label: "critic's guess" }];
       if (opts.mean) rows.push({ key: "line", color: "var(--gray)", value: milli(A.tok_mean[k]), label: "average note, 20 runs" });
+      if (R) rows.push({ key: "line", dash: true, color: "var(--blue)", value: milli(tokAt(R.tok, step)), label: "same run, normal note" });
       return { x: f.x(step), title: `move ${int(step)}`, rows };
-    });
+    }, opts.link ? { stepOf: (k) => k * ds, indexOf: (s) => Math.round(s / ds) } : null);
   return f;
 }
 
 // ---------- chart 2: episode scores over the run ----------
 function episodeChart(card, task, arm, i) {
-  const T = DATA.tasks[task], A = T.arms[arm], S = A.streams[i], W = DATA.window, n = DATA.n_steps;
+  const T = DATA.tasks[task], A = T.arms[arm], S = A.streams[i], W = DATA.window, n = DATA.n_steps, ds = DATA.ds;
+  const R = arm !== "normal" ? T.arms.normal.streams[i] : null;  // the same run with the normal note
   const plot = card.querySelector(".plot");
   const f = frame(plot, { height: 230, x0: 0, x1: n, y0: 0, y1: 1.05, yticks: [0, 0.5, 1],
     xticks: stepTicks(n, plot.clientWidth), xlabel: "move of the run (at the end of each episode)", ylabel: "score",
@@ -186,6 +204,13 @@ function episodeChart(card, task, arm, i) {
     sv("circle", { cx: f.x(e).toFixed(1), cy: f.y(v / 1000).toFixed(1), r, class: dense ? "dot dense" : "dot" }, f.svg);
   }
   sv("path", { d, class: "ln gray" }, f.svg);
+  if (R) {
+    let dr = "";
+    R.win.forEach((v, w) => {
+      dr += `${w === 0 ? "M" : "L"}${f.x(w * W).toFixed(1)},${f.y(v / 1000).toFixed(1)}H${f.x((w + 1) * W).toFixed(1)}`;
+    });
+    sv("path", { d: dr, class: "ln ref" }, f.svg);
+  }
   const ring = sv("circle", { r: r + 3, class: "hl", visibility: "hidden" }, f.svg);
   const ends = S.ep.map((p) => p[0]);
   function nearest(step) {
@@ -193,24 +218,29 @@ function episodeChart(card, task, arm, i) {
     for (let j = 0; j < ends.length; j++) if (Math.abs(ends[j] - step) < Math.abs(ends[best] - step)) best = j;
     return best;
   }
+  // the crosshair sits at the move (the same position as in the note chart); the ring marks the nearest episode end
   const draw = (k) => {
-    const step = Math.min(n - 1, k * 10), w = Math.floor(step / W), j = nearest(step);
+    const step = Math.min(n - 1, k * ds), w = Math.floor(step / W), j = nearest(step);
     const [e, v] = S.ep[j];
     ring.setAttribute("cx", f.x(e)); ring.setAttribute("cy", f.y(v / 1000)); ring.setAttribute("visibility", "visible");
     const inWin = S.ep.filter((p) => Math.floor(p[0] / W) === w).length;
-    return { x: f.x(e), y: f.y(v / 1000), title: `episode that ended at move ${int(e)}`, rows: [
-      { key: "dot", color: "var(--blue)", value: milli(v), label: "its score" },
+    const rows = [
+      { key: "dot", color: "var(--blue)", value: milli(v), label: `nearest episode, ended at move ${int(e)}` },
       { key: "dot", color: "var(--blue)", value: milli(S.win[w]), label: `this run, moves ${int(w * W)}–${int((w + 1) * W - 1)} (${inWin} episodes)` },
-      { key: "line", color: "var(--gray)", value: milli(A.win_ret[w]), label: "same moves, average of 20 runs" }] };
+      { key: "line", color: "var(--gray)", value: milli(A.win_ret[w]), label: "same moves, average of 20 runs" }];
+    if (R) rows.push({ key: "line", dash: true, color: "var(--blue)", value: milli(R.win[w]), label: "same run and moves, normal note" });
+    return { x: f.x(step), y: f.y(v / 1000), title: `move ${int(step)}`, rows };
   };
   draw.clear = () => ring.setAttribute("visibility", "hidden");
-  crosshair(card, f, n / 10, (px) => Math.round(((px - f.m.l) / (f.W - f.m.l - f.m.r)) * n / 10), draw);
+  const npos = Math.floor((n - 1) / ds) + 1;
+  crosshair(card, f, npos, (px) => Math.round(((px - f.m.l) / (f.W - f.m.l - f.m.r)) * n / ds), draw,
+    { stepOf: (k) => k * ds, indexOf: (s) => Math.round(s / ds) });
 }
 
 // ---------- chart 3: paper vs ours ----------
 function barsChart(card) {
   const plot = card.querySelector(".plot");
-  const rowsPerTask = ["normal", "zero", "frozen"], bh = 12, gap = 2, rowH = 2 * bh + gap + 14, head = 26;
+  const rowsPerTask = ["normal", "zero", "frozen", "frozen_final"], bh = 12, gap = 2, rowH = 2 * bh + gap + 14, head = 26;
   const H = 2 * (head + rowsPerTask.length * rowH) + 44;
   const f = frame(plot, { height: H, x0: 0, x1: 1, y0: 0, y1: 1, xticks: [0, 0.25, 0.5, 0.75, 1], xgrid: true,
     ml: 70, mr: 46, mt: 4, mb: 38, xlabel: "average score (mean of 20 runs)",
@@ -222,22 +252,28 @@ function barsChart(card) {
     sv("text", { x: 0, y: y0 + 16, class: "rlabel", "font-weight": "600" }, f.svg).textContent = LABEL[task];
     y0 += head;
     for (const arm of rowsPerTask) {
-      const A = T.arms[arm], paper = T.paper[arm].split(" ± "), ours = parseFloat(A.aer_mean);
+      // frozen_final is our extra test: no paper bar, a note in its place
+      const A = T.arms[arm], paper = T.paper[arm] ? T.paper[arm].split(" ± ") : null, ours = parseFloat(A.aer_mean);
       sv("text", { x: f.m.l - 8, y: y0 + bh + 5, "text-anchor": "end", class: "rlabel" }, f.svg).textContent = arm;
       const bar = (yy, v, cls) => {
         const w = Math.max(1, f.x(v) - f.x(0)), rr = Math.min(4, w / 2);
         sv("path", { d: `M${f.x(0)},${yy}H${f.x(0) + w - rr}a${rr},${rr} 0 0 1 ${rr},${rr}V${yy + bh - rr}a${rr},${rr} 0 0 1 ${-rr},${rr}H${f.x(0)}Z`, class: cls }, f.svg);
       };
-      bar(y0, parseFloat(paper[0]), "bar-paper");
+      if (paper) {
+        bar(y0, parseFloat(paper[0]), "bar-paper");
+        sv("text", { x: f.x(parseFloat(paper[0])) + 5, y: y0 + bh - 2, class: "vlabel" }, f.svg).textContent = paper[0];
+      } else {
+        sv("text", { x: f.x(0) + 2, y: y0 + bh - 2, class: "alabel" }, f.svg).textContent = "not in the paper (our extra test)";
+      }
       bar(y0 + bh + gap, ours, "bar-ours");
-      sv("text", { x: f.x(parseFloat(paper[0])) + 5, y: y0 + bh - 2, class: "vlabel" }, f.svg).textContent = paper[0];
       sv("text", { x: f.x(ours) + 5, y: y0 + 2 * bh + gap - 2, class: "vlabel" }, f.svg).textContent = A.aer_mean;
       const hit = sv("rect", { x: 0, y: y0 - 4, width: f.W, height: 2 * bh + gap + 8, fill: "transparent", tabindex: "0" }, f.svg);
       const show = () => {
         const pb = f.svg.getBoundingClientRect(), cb = card.getBoundingClientRect();
-        showTip(card, tip, pb.left - cb.left + f.x(Math.max(ours, parseFloat(paper[0]))), pb.top - cb.top + parseFloat(hit.getAttribute("y")),
+        showTip(card, tip, pb.left - cb.left + f.x(Math.max(ours, paper ? parseFloat(paper[0]) : 0)), pb.top - cb.top + parseFloat(hit.getAttribute("y")),
           `${LABEL[task]}, ${arm}`, [
-            { key: "rect", color: "var(--paper)", value: T.paper[arm], label: "paper (mean ± SD)" },
+            paper ? { key: "rect", color: "var(--paper)", value: T.paper[arm], label: "paper (mean ± SD)" }
+              : { key: null, value: "–", label: "not in the paper (our extra test)" },
             { key: "rect", color: "var(--blue)", value: `${A.aer_mean} ± ${A.aer_sd}`, label: "ours (mean ± SD)" }]);
       };
       hit.addEventListener("pointerenter", show); hit.addEventListener("focus", show);
@@ -248,7 +284,7 @@ function barsChart(card) {
   const rows = [];
   for (const task of ["sc", "bup"]) for (const arm of rowsPerTask) {
     const T = DATA.tasks[task], A = T.arms[arm];
-    rows.push([`${LABEL[task]}, ${arm}`, T.paper[arm], `${A.aer_mean} ± ${A.aer_sd}`]);
+    rows.push([`${LABEL[task]}, ${arm}`, T.paper[arm] || "not in the paper", `${A.aer_mean} ± ${A.aer_sd}`]);
   }
   table(document.getElementById("t-bars"), ["Task, note", "Paper (mean ± SD)", "Ours (mean ± SD)"], rows);
 }
@@ -354,7 +390,9 @@ function renderInteractive() {
   document.getElementById("c-ep-sub").textContent =
     `${LABEL[state.task]} · ${ARM_TEXT[state.arm]} · run ${i + 1}: ${int(A.episodes[i])} finished episodes in ${int(DATA.n_steps)} moves`;
   tiles();
-  tokenChart(document.getElementById("c-token"), state.task, state.arm, i, { mean: true });
+  for (const id of ["c-token-ref", "c-ep-ref"]) document.getElementById(id).hidden = state.arm === "normal";
+  LINKED = [];
+  tokenChart(document.getElementById("c-token"), state.task, state.arm, i, { mean: true, ref: true, link: true });
   episodeChart(document.getElementById("c-ep"), state.task, state.arm, i);
   tablesInteractive();
 }

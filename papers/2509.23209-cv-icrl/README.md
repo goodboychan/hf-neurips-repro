@@ -389,4 +389,8 @@ as expected for a 20-batch model. The fix leaves `results/seed0/summary.json` by
 - Explainer Space for a general audience: [spaces/Neurips-2026-MLIntern-Repro/cvicrl-explainer](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/cvicrl-explainer)
   (static page in `explainer/`; `scripts/build_explainer.py` builds it from the result files and traces,
   `scripts/check_explainer.py` re-derives every value; the clips are an illustrative CPU rollout,
-  `scripts/render_episodes.py`)
+  `scripts/render_episodes.py`). UI pass (3 Dec): the note chart and the episode chart share one hover position
+  (pointer, touch drag or arrow keys), zero / frozen / frozen_final keep the same run's normal curve as a faint
+  dashed line, the start pictures are labelled (agent, what it sees, and the ball, key, door and box in the order
+  the agent needs them), and the paper-vs-ours bars include frozen_final as "not in the paper"
+  (`logs/explainer/build_check.log`)
