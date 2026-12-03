@@ -56,12 +56,12 @@ core.ROOT = explorer/.. (paper folder); numpy 2.5.4, pandas 3.1.2
   OK   decision: app 'excluded' | committed lead_decision.md 'excluded'
 
 [3] plr1e-3: 'Your seeds' (one-subset call) vs the all-subsets table, every 3-seed subset
-  OK   mode 1e-5: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 13 (54 s)
-  OK   mode 3e-5: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 263 (51 s)
-  OK   mode 1e-4: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 1 (68 s)
-  OK   mode 3e-4: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 0 (50 s)
-  OK   mode 1e-3: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 0 (40 s)
-  OK   mode pick: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 262 (37 s)
+  OK   mode 1e-5: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 13 (53 s)
+  OK   mode 3e-5: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 263 (42 s)
+  OK   mode 1e-4: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 1 (44 s)
+  OK   mode 3e-4: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 0 (55 s)
+  OK   mode 1e-3: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 0 (46 s)
+  OK   mode pick: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 262 (47 s)
   OK   4 seeds (0-3), mode 3e-5: lr 3e-5, check False (2 of 4), reach False
   OK   4 seeds (0-3), mode pick: lr 3e-5, check False (2 of 4), reach False
   OK   10 seeds (0-9), mode 3e-5: lr 3e-5, check False (1 of 4), reach False
@@ -70,12 +70,12 @@ core.ROOT = explorer/.. (paper folder); numpy 2.5.4, pandas 3.1.2
   OK   40 seeds (0-39), mode pick: lr 3e-5, check False (1 of 4), reach False
 
 [3] plr3e-3: 'Your seeds' (one-subset call) vs the all-subsets table, every 3-seed subset
-  OK   mode 1e-5: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 0 (44 s)
-  OK   mode 3e-5: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 0 (76 s)
-  OK   mode 1e-4: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 33 (81 s)
-  OK   mode 3e-4: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 0 (74 s)
-  OK   mode 1e-3: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 0 (56 s)
-  OK   mode pick: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 33 (38 s)
+  OK   mode 1e-5: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 0 (31 s)
+  OK   mode 3e-5: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 0 (32 s)
+  OK   mode 1e-4: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 33 (32 s)
+  OK   mode 3e-4: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 0 (38 s)
+  OK   mode 1e-3: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 0 (51 s)
+  OK   mode pick: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 33 (51 s)
   OK   4 seeds (0-3), mode 3e-5: lr 3e-5, check False (0 of 4), reach False
   OK   4 seeds (0-3), mode pick: lr 3e-4, check False (0 of 4), reach False
   OK   10 seeds (0-9), mode 3e-5: lr 3e-5, check False (0 of 4), reach False
@@ -92,10 +92,10 @@ core.ROOT = explorer/.. (paper folder); numpy 2.5.4, pandas 3.1.2
 
 [5] app handlers (this machine; the free CPU Space is slower)
   refresh('plr1e-3', [0, 1, 2], 'pick', 600): 23 ms, 6 outputs
-  refresh('plr1e-3', [3, 15, 20], '3e-5', 1000): 22 ms, 6 outputs
-  refresh('plr3e-3', [11, 13, 15], 'pick', 400): 22 ms, 6 outputs
-  refresh('plr1e-3', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], '1e-4', 800): 23 ms, 6 outputs
-  refresh('plr1e-3', [5], 'pick', 600): 13 ms, 6 outputs
+  refresh('plr1e-3', [3, 15, 20], '3e-5', 1000): 21 ms, 6 outputs
+  refresh('plr3e-3', [11, 13, 15], 'pick', 400): 26 ms, 6 outputs
+  refresh('plr1e-3', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], '1e-4', 800): 25 ms, 6 outputs
+  refresh('plr1e-3', [5], 'pick', 600): 16 ms, 6 outputs
   closest by  gap (plr1e-3, mode pick): seeds [3, 15, 20], lr 3e-5, worst-step margin to the paper's gap -0.0069, RMS to Table 4 0.0229
   closest by rows (plr1e-3, mode pick): seeds [11, 23, 33], lr 3e-5, worst-step margin to the paper's gap -0.0389, RMS to Table 4 0.0164
   closest by  gap (plr1e-3, mode 3e-5): seeds [3, 15, 20], lr 3e-5, worst-step margin to the paper's gap -0.0069, RMS to Table 4 0.0229
@@ -111,5 +111,5 @@ Summary
   PASS test_your_seeds_consistency
   PASS test_figure_values
   PASS test_app_handlers
-5 of 5 checks pass (672 s)
+5 of 5 checks pass (525 s)
 exit status 0

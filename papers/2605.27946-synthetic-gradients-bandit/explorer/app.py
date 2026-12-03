@@ -255,9 +255,8 @@ def panel_held_out(key):
     n = int(t["n"].iloc[0])
     anchor = C.DATASETS[key]["readme_anchor"]
     sel = ", ".join((f"<b>{lr} {v:.3f}</b>" if lr == h["sel"] else f"{lr} {v:.3f}") for lr, v in h["scores"].items())
-    rule = {("plr1e-3", "excluded"): " This is the plan's first rule: the paper's advantage is excluded.",
-            ("plr3e-3", "excluded"): " This is the lead's outcome 3: policy lr 3e-3 does not explain the paper's "
-                                     "numbers."}.get((key, h["code"]), "")
+    rule = {("plr1e-3", "excluded"): " This is the first outcome of the analysis plan.",
+            ("plr3e-3", "excluded"): " This is outcome 3 of the lead's design."}.get((key, h["code"]), "")
     html = (f'<div class="xp"><p>Fixed before the runs: the SG lr is chosen on seeds 0-9 (mean sgprop reward at step '
             f'1000: {sel}), then the gap is estimated on the {n} held-out seeds 10-39, paired by seed. This panel '
             f'changes only with the runs switch above.</p>'
