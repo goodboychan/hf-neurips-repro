@@ -25,4 +25,12 @@ RUN apt-get update \
  && git -C /app/code checkout --quiet --detach "$AUTHOR_COMMIT" \
  && test "$(git -C /app/code rev-parse HEAD)" = "$AUTHOR_COMMIT"
 
+# Single-threaded BLAS/OpenMP, as in the reproduction's run_all.py. In a container, numpy's OpenBLAS
+# otherwise starts one thread per host core (not per allowed CPU); two trainings side by side then
+# run about 8x slower. train.py already sets torch to one thread (--threads 1).
+ENV OPENBLAS_NUM_THREADS=1 \
+    OMP_NUM_THREADS=1 \
+    MKL_NUM_THREADS=1 \
+    NUMEXPR_NUM_THREADS=1
+
 WORKDIR /app

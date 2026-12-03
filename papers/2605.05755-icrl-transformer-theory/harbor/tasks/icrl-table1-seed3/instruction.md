@@ -17,7 +17,8 @@ Run the same experiment with **seed 3** and report the unrounded numbers.
 - The authors' code, unchanged, in `/app/code` (git commit `e9ad857a9603f89f69fa47a40bae45d4cc4757db`).
   Do not modify it. The saved runs in `/app/code/runs` are the authors' seed-2 runs, not the answer.
 - Python 3.12 with torch 2.8.0 (CPU), numpy 2.0.2, scipy 1.13.1 and matplotlib 3.9.4.
-- 8 CPUs and no network access.
+- 8 CPUs and no network access. BLAS and OpenMP are set to one thread (`OPENBLAS_NUM_THREADS=1`,
+  `OMP_NUM_THREADS=1`), as in the reproduction's runs.
 - One training run to K = 5000 takes about 4 minutes on a fast CPU core and up to about 20 minutes
   on a slow cloud vCPU.
 

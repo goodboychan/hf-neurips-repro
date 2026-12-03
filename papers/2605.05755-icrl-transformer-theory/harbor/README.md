@@ -55,7 +55,8 @@ tasks/icrl-table1-seed3/            the task (Harbor schema 1.4)
   instruction.md                    agent prompt: what to compute, output schema, scoring
   task.toml                         no network; 8 CPUs, 16 GiB; agent 7200 s; separate verifier (300 s)
   environment/Dockerfile            python:3.12.16-slim-trixie (multi-arch digest) + CPU torch 2.8.0,
-                                    numpy 2.0.2, scipy 1.13.1, matplotlib 3.9.4; author code at e9ad857a
+                                    numpy 2.0.2, scipy 1.13.1, matplotlib 3.9.4; author code at e9ad857a;
+                                    BLAS/OpenMP set to one thread, as in the reproduction's runs
   environment/constraints.txt       exact versions of every installed package
   solution/solve.sh, table.py       oracle: both trainings side by side, then the float64 table
   tests/Dockerfile                  verifier image (standard library only); holds the reference
@@ -173,6 +174,17 @@ Scrubbed job outputs (configs, logs, artifacts, verifier output) are in
 | | | `seed0` (real training) | **0.0** | 11 s | 249 s | 18 s | 4 min 51 s |
 | | | `malformed` | **0.0** (valid_file 0) | 12 s | 0 s | 17 s | 41 s |
 
+Two checks outside Harbor, in the final image on local arm64 Docker:
+
+- A run the way an agent would type it (`python train.py sarsa --seed 3 --out ...` and the same for
+  `ac`, side by side, no environment exports, then `solution/table.py`) took 245 s and gave exactly
+  the oracle's numbers.
+- Without the image's single-thread BLAS settings, numpy's OpenBLAS started one thread per host core
+  (79 threads for two trainings under an 8-CPU limit). Training was about 8x slower, and the run was
+  stopped. The image now sets `OPENBLAS_NUM_THREADS=1` and `OMP_NUM_THREADS=1`, as the reproduction's
+  `run_all.py` does. The x86 Modal run used the image from before that line was added. The oracle
+  exports the same variables itself, so its numbers are unaffected.
+
 `harbor lint tasks/icrl-table1-seed3` passes. With `--extend-select ALL` the only finding is
 `root-agent` (the agent runs as root): the verifier is a separate container that receives only
 the sanitized `/app/results.json`, so root in the agent's container cannot reach the reward.
@@ -216,4 +228,6 @@ No real agent trial was run (optional; skipped).
 - Local runs: CPU only, about 6 min per oracle trial.
 - x86 check on Modal: estimate written before the run: about $0.40, at most $1.50 (8-CPU / 16 GiB
   sandbox for 10–20 min, image build, 1-CPU verifier; Modal list prices with the ~2x CPU billing
-  factor measured on earlier runs). Approved by the user on 2026-12-03. Measured: pending.
+  factor measured on earlier runs). Approved by the user on 2026-12-03. Measured: **$0.20**
+  (CPU $0.149, memory $0.050, from Modal's hourly billing report for the Harbor app; it was the only
+  Modal usage that hour, so the image build on Modal is included).
