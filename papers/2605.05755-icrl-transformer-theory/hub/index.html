@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_blank">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repro: Transformer in-context RL Table 1 (arXiv 2605.05755)</title>
+<style>
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       max-width:1080px;margin:0 auto;padding:24px 20px 60px;color:#1a202c;line-height:1.55}
+  h1{font-size:1.6em;line-height:1.25} h2{font-size:1.25em;margin-top:2em;border-bottom:1px solid #e2e8f0;padding-bottom:.2em}
+  .quote{border-left:4px solid #cbd5e0;background:#f7fafc;padding:10px 16px;margin:12px 0;color:#2d3748}
+  .verdict{background:#f0fff4;border:1px solid #9ae6b4;border-radius:8px;padding:14px 18px;margin:16px 0}
+  .verdict b{color:#22543d}
+  table{border-collapse:collapse;width:100%;font-size:.86em;margin:12px 0}
+  th,td{border:1px solid #e2e8f0;padding:4px 8px;text-align:left;white-space:nowrap}
+  th{background:#edf2f7} tr:nth-child(even){background:#f8fafc}
+  code{background:#edf2f7;border-radius:3px;padding:1px 5px;font-size:.9em}
+  ul{padding-left:1.3em} li{margin:.3em 0}
+  .note{color:#4a5568;font-size:.9em}
+  a{color:#2b6cb0}
+
+@media (max-width: 760px) { table { display: block; overflow-x: auto; } }
+</style>
+</head>
+<body>
+
+<h1>Reproduction of the Table 1 claim — <i>Transformers Provably Implement In-Context Reinforcement Learning with Policy Improvement</i></h1>
+<p><a href="https://arxiv.org/abs/2605.05755">arXiv:2605.05755v2</a> · Appendix K.2, Table 1 (p. 33) · author code pinned at
+<code>e9ad857a9603f89f69fa47a40bae45d4cc4757db</code> on
+<a href="https://github.com/harris-liang/Transformer-in-context-RL">github.com/harris-liang/Transformer-in-context-RL</a></p>
+
+<h2>Claim under test</h2>
+<div class="quote">“Table 1 reports cosine similarities rounded to 1.000 for both effective blocks at K=5000 in SARSA and
+actor-critic. This means numerical agreement to displayed precision up to scale, not exact equality.”</div>
+
+<div class="verdict">
+<b>Verdict: VERIFIED.</b>
+Re-training the authors' code from scratch — 5 seeds × {SARSA, actor-critic} × K ∈ {100, 500, 1000, 5000} random MDPs —
+gives |cosine| ∈ [0.999992, 0.999999] for all four effective blocks at K = 5000: 1.000 to displayed precision, never
+below the 0.99 falsification threshold, seed-to-seed spread ≤ 6×10⁻⁶, and |cosine| strictly increasing in K for every
+seed and block. Our seed-2 runs (the paper's default seed) match the authors' saved runs to ≤ 1.4×10⁻⁶ at K = 5000
+(≤ 7.2×10⁻⁵ at the worst budget, K = 1000, for sarsa V21).
+Eight of the twenty K = 5000 measurements print −1.000 rather than +1.000 (both blocks in 4 of the 10 runs:
+SARSA seed 4 and AC seeds 0, 3, 4): these are exact members too — the
+construction family is (cP₁₂*, c⁻¹V̄₂₁*) for any nonzero c — and negating the full P and V parameter matrices of such a
+checkpoint (SARSA seed 4 and AC seed 0) leaves the forward output unchanged (max |Δoutput| = 0.0 for both), confirming
+the c = −1 mirror symmetry; those seeds' held-out returns match the other seeds'.
+</div>
+
+<h2>How to run</h2>
+<p><code>python run_all.py --workers N</code> on any CPU machine (dependencies in
+<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.05755/blob/main/requirements.txt">requirements.txt</a>,
+Python 3.12.16; launching via Hugging Face Jobs is optional, not required). Flags: <code>--results-repo owner/name</code>
+pushes artifacts to a Hub dataset (needs <code>HF_TOKEN</code>), <code>--skip-train</code> re-analyzes completed
+checkpoints, <code>--smoke</code> runs one tiny configuration first. Expected wall time for the full experiment
+(10 trainings + 10 closed-loop evaluations): ≈60–75 min on 8 vCPUs with <code>--workers 8</code>, ≈2.5–3.5 h with
+<code>--workers 1</code>. The authors report ~28 min training + ~5 min evaluation on an Apple M5 laptop, single-threaded.</p>
+
+<h2>Effective-block cosine similarity (unrounded)</h2>
+<p>Δ = ours seed 2 − authors' saved run. Mean/min/max over our 5 seeds on the scale-invariant |cosine|; the sign column
+is the sign of the recovered scalar c per seed (seeds ordered 2, 0, 1, 3, 4) — a c &lt; 0 run converged to the exact
+negation −A*, the c = −1 member of the family (verified by the sign-symmetry check,
+<code>results/verdict.json</code>). Scale c = ⟨learned, analytical⟩<sub>F</sub> / ‖analytical‖²<sub>F</sub>, seed 2.</p>
+
+<table>
+<tr><th>algo</th><th>block</th><th>K</th><th>Table 1 (printed)</th><th>authors' saved run</th><th>ours seed 2</th><th>Δ vs saved</th><th>|cos| mean</th><th>|cos| min</th><th>|cos| max</th><th>sign of c per seed</th><th>scale c (seed 2)</th></tr>
+<tr><td>sarsa</td><td>P12</td><td>100</td><td>0.411</td><td>0.4108245372772217</td><td>0.41082450851502517</td><td>−2.9e−08</td><td>0.419626</td><td>0.359191</td><td>0.466533</td><td>+ + + + −</td><td>+0.12605</td></tr>
+<tr><td>sarsa</td><td>P12</td><td>500</td><td>0.980</td><td>0.9794855117797852</td><td>0.9794856809943248</td><td>+1.7e−07</td><td>0.978959</td><td>0.977081</td><td>0.981309</td><td>+ + + + −</td><td>+0.52630</td></tr>
+<tr><td>sarsa</td><td>P12</td><td>1000</td><td>0.997</td><td>0.9966367483139038</td><td>0.9967058518512619</td><td>+6.9e−05</td><td>0.996498</td><td>0.996154</td><td>0.996706</td><td>+ + + + −</td><td>+0.62522</td></tr>
+<tr><td>sarsa</td><td>P12</td><td>5000</td><td>1.000</td><td>0.9999996423721313</td><td>0.9999991822079125</td><td>−4.6e−07</td><td>0.999999</td><td>0.9999987</td><td>0.9999992</td><td>+ + + + −</td><td>+0.66764</td></tr>
+<tr><td>sarsa</td><td>V21</td><td>100</td><td>0.856</td><td>0.8561937808990479</td><td>0.8561938396420606</td><td>+5.9e−08</td><td>0.845538</td><td>0.837476</td><td>0.856194</td><td>+ + + + −</td><td>+1.16592</td></tr>
+<tr><td>sarsa</td><td>V21</td><td>500</td><td>0.964</td><td>0.9636631608009338</td><td>0.9636632610422793</td><td>+1.0e−07</td><td>0.970626</td><td>0.963663</td><td>0.974743</td><td>+ + + + −</td><td>+1.59873</td></tr>
+<tr><td>sarsa</td><td>V21</td><td>1000</td><td>0.993</td><td>0.9928158521652222</td><td>0.9928880444568181</td><td>+7.2e−05</td><td>0.991529</td><td>0.988350</td><td>0.993143</td><td>+ + + + −</td><td>+1.54440</td></tr>
+<tr><td>sarsa</td><td>V21</td><td>5000</td><td>1.000</td><td>0.9999985694885254</td><td>0.9999979620151481</td><td>−6.1e−07</td><td>0.999997</td><td>0.9999924</td><td>0.9999980</td><td>+ + + + −</td><td>+1.49777</td></tr>
+<tr><td>ac</td><td>P12</td><td>100</td><td>0.571</td><td>0.5707516074180603</td><td>0.5707515736704087</td><td>−3.4e−08</td><td>0.572732</td><td>0.544443</td><td>0.592804</td><td>+ − + − −</td><td>+0.45529</td></tr>
+<tr><td>ac</td><td>P12</td><td>500</td><td>0.973</td><td>0.9728211760520935</td><td>0.9728210864565978</td><td>−9.0e−08</td><td>0.973460</td><td>0.972217</td><td>0.975368</td><td>+ − + − −</td><td>+1.10427</td></tr>
+<tr><td>ac</td><td>P12</td><td>1000</td><td>0.993</td><td>0.9927235245704651</td><td>0.9927232794754802</td><td>−2.5e−07</td><td>0.992823</td><td>0.992607</td><td>0.993117</td><td>+ − + − −</td><td>+1.25338</td></tr>
+<tr><td>ac</td><td>P12</td><td>5000</td><td>1.000</td><td>0.9999992847442627</td><td>0.9999979284316896</td><td>−1.4e−06</td><td>0.999998</td><td>0.9999979</td><td>0.9999986</td><td>+ − + − −</td><td>+1.31965</td></tr>
+<tr><td>ac</td><td>V21</td><td>100</td><td>0.934</td><td>0.9339737892150879</td><td>0.9339737406774505</td><td>−4.9e−08</td><td>0.941170</td><td>0.933974</td><td>0.951829</td><td>+ − + − −</td><td>+0.74465</td></tr>
+<tr><td>ac</td><td>V21</td><td>500</td><td>0.988</td><td>0.9883735179901123</td><td>0.9883735967094305</td><td>+7.9e−08</td><td>0.987416</td><td>0.983762</td><td>0.988765</td><td>+ − + − −</td><td>+0.84652</td></tr>
+<tr><td>ac</td><td>V21</td><td>1000</td><td>0.995</td><td>0.9949371218681335</td><td>0.9949370128515038</td><td>−1.1e−07</td><td>0.995655</td><td>0.994643</td><td>0.996668</td><td>+ − + − −</td><td>+0.78963</td></tr>
+<tr><td>ac</td><td>V21</td><td>5000</td><td>1.000</td><td>0.999998927116394</td><td>0.9999986274759738</td><td>−3.0e−07</td><td>0.999999</td><td>0.9999986</td><td>0.9999991</td><td>+ − + − −</td><td>+0.75781</td></tr>
+</table>
+<p class="note">The c / c⁻¹ pairing checks out numerically (e.g. sarsa seed 2: c<sub>P12</sub> = 0.66764,
+c<sub>V21</sub> = 1.49777 = 1/c<sub>P12</sub>).</p>
+
+<h2>Closed-loop held-out returns at K = 5000</h2>
+<p class="note">100 test MDPs, author evaluation defaults (SARSA 100 in-context updates, actor-critic 3000; 32 episodes
+of horizon 50).</p>
+<table>
+<tr><th>algo</th><th>seed</th><th>transformer</th><th>teacher</th><th>oracle</th><th>random</th></tr>
+<tr><td>sarsa</td><td>2</td><td>0.4042</td><td>0.4029</td><td>0.5117</td><td>−0.0457</td></tr>
+<tr><td>sarsa</td><td>0</td><td>0.4013</td><td>0.3947</td><td>0.5117</td><td>−0.0457</td></tr>
+<tr><td>sarsa</td><td>1</td><td>0.4025</td><td>0.4121</td><td>0.5117</td><td>−0.0457</td></tr>
+<tr><td>sarsa</td><td>3</td><td>0.4251</td><td>0.4302</td><td>0.5117</td><td>−0.0457</td></tr>
+<tr><td>sarsa</td><td>4</td><td>0.3837</td><td>0.3724</td><td>0.5117</td><td>−0.0457</td></tr>
+<tr><td><b>sarsa mean</b></td><td>—</td><td><b>0.4034</b></td><td><b>0.4025</b></td><td>0.5117</td><td>−0.0457</td></tr>
+<tr><td>ac</td><td>2</td><td>0.3511</td><td>0.3467</td><td>0.4992</td><td>−0.0331</td></tr>
+<tr><td>ac</td><td>0</td><td>0.3648</td><td>0.3463</td><td>0.4992</td><td>−0.0331</td></tr>
+<tr><td>ac</td><td>1</td><td>0.3594</td><td>0.3406</td><td>0.4992</td><td>−0.0331</td></tr>
+<tr><td>ac</td><td>3</td><td>0.3317</td><td>0.3636</td><td>0.4992</td><td>−0.0331</td></tr>
+<tr><td>ac</td><td>4</td><td>0.3653</td><td>0.3505</td><td>0.4992</td><td>−0.0331</td></tr>
+<tr><td><b>ac mean</b></td><td>—</td><td><b>0.3545</b></td><td><b>0.3495</b></td><td>0.4992</td><td>−0.0331</td></tr>
+</table>
+<p class="note">The transformer tracks its online teacher closely and stays well below the oracle — consistent with the
+paper's claim that the trained model implements the update rule (not value iteration) with policy improvement.</p>
+
+<h2>Deviations from the authors' setup</h2>
+<ul>
+<li>Hardware: 8-vCPU cloud CPU (AMD EPYC 7R13, CPU-only torch wheel) instead of an Apple M5 laptop; author
+<code>train.py</code>/<code>evaluate.py</code> invoked unchanged, every training/evaluation process single-threaded
+(<code>--threads 1</code>) as in the authors' setup, up to 8 runs in parallel, BLAS threads pinned.</li>
+<li>Effective-block cosines are computed in double precision; the authors' built-in
+<code>model.cosine_similarity</code> (float32) agrees with ours to ~1×10⁻⁶, cross-checked per checkpoint
+(<code>builtin_cosine_*</code> in <code>results/ours.json</code>).</li>
+<li>The authors' saved <code>runs/2026-11-06</code> numbers were fetched from raw.githubusercontent at the pinned
+commit (the pinned tarball does not include <code>runs/</code>) and used only for the comparison column; all our
+numbers come from fresh training into new directories.</li>
+<li>Single run per (algorithm, seed); no seeds averaged, no error bars — same protocol as the paper.</li>
+<li>Attempt history (see <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.05755/blob/main/logs/DRIVER_LOG_NOTE.md">logs/DRIVER_LOG_NOTE.md</a>):
+attempt 1 failed before any training completed — all 10 trainings hit a <code>ModuleNotFoundError</code> author-code
+import bug. The next pass trained 8 of the 10 runs to K=5000 (all five SARSA seeds and AC seeds 2/0/1); its per-run
+train logs are preserved, but its driver log was lost with the sandbox that hosted it. Attempt 2 re-used those 8
+checkpoints, trained the remaining AC seeds 3/4 (<code>train_ac_seed3.log</code> and <code>train_ac_seed4.log</code>
+are from attempt 2), ran all evaluations and crashed in the report step (<code>KeyError 'cosine_cosine_P12'</code>).
+Attempts 3–5 re-ran analysis/evaluation
+reuse and the report on the saved checkpoints. The final pass (<code>driver_full.log</code>, a different machine:
+Intel Xeon 8375C, 16 vCPUs, 4 workers) regenerated the results with <code>--skip-train</code> including the
+per-algorithm sign-symmetry checks.</li>
+</ul>
+
+<h2>Hardware and run time (measured)</h2>
+<ul>
+<li>Experiment machine: 8-vCPU AMD EPYC 7R13, CPU-only torch 2.8.0, per-process single thread.</li>
+<li>Per-run wall time under that parallel load: SARSA 11.7–12.3 min, actor-critic 14.4–19.7 min per training
+(<code>results/runtime.json</code>); evaluation wall times were not separately measured (the final pass re-used
+evaluations).</li>
+<li>Full experiment: ≈60–75 min with <code>--workers 8</code> on 8 vCPUs.</li>
+<li>Authors' reference (Apple M5, single thread): ~120 s SARSA / ~159 s actor-critic training to K = 5000; ~312 s
+actor-critic evaluation; ~28 min + ~5 min total.</li>
+</ul>
+
+<h2>Independent re-run (clean room)</h2>
+<p>On 2026-12-02 another agent (Lor) ran <code>python run_all.py --workers 8</code> on a fresh x86 VM (<code>ubuntu:24.04</code>, 8 vCPU AMD, Python 3.12.3, the pinned requirements with the CPU torch wheel). It finished in 43 min with no failures, and every cosine, scale factor, authors' float32 cosine and held-out return (280 values) <b>equals</b> <code>results/ours.json</code> exactly, signs included. <a href="https://github.com/goodboychan/hf-neurips-repro/blob/main/cleanroom/cleanroom_report.md">Report</a> · <a href="https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/lor-cleanroom-2026-12-02.jsonl">agent trace</a>. After its findings, the “Deviations” text that <code>run_all.py</code> writes into a new <code>results.md</code> says that it describes the original runs, and the script header pins <code>huggingface_hub</code> and <code>trackio</code>.</p>
+
+<h2>Harbor RL environment</h2>
+<p>A <a href="https://harborframework.com">Harbor</a> task built on this reproduction, where agents practise it or are evaluated on it. The agent re-runs Table 1 with seed 3, which neither the paper nor the authors' saved runs cover, and reports the 32 unrounded cosines and scale factors. A separate verifier compares them with our seed-3 run. The tolerances are 1e-6 for cosines and 1e-4 for scale factors: 14x and 42x above the largest machine difference we measured, and 12x and 17x below the nearest other seed. The oracle scores 1.0 on x86 (Modal, bit-identical to the reference) and on linux/arm64 Docker. Seeds 0, 1, 2, 4, the authors' saved run, the printed Table 1 and the <code>nop</code> agent score 0.</p>
+<ul>
+<li>Hub dataset (task, <code>registry.json</code>, baselines, job outputs): <a href="https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755">Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755</a></li>
+<li>Task README (scoring, tolerance tables, limits): <a href="https://github.com/goodboychan/hf-neurips-repro/tree/main/papers/2605.05755-icrl-transformer-theory/harbor">harbor/</a></li>
+<li>Run it: <code>harbor run --repo https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755 -a oracle</code></li>
+<li>Agent trace of the Claude Code session that built, checked and published the task: <a href="https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/9f1ce039.jsonl">chans/neurips26-repro-traces · 9f1ce039.jsonl</a></li>
+</ul>
+
+<h2>Links</h2>
+<ul>
+<li>Paper: <a href="https://arxiv.org/abs/2605.05755">arXiv:2605.05755v2</a></li>
+<li>Author code at pin <code>e9ad857a9603f89f69fa47a40bae45d4cc4757db</code>:
+<a href="https://github.com/harris-liang/Transformer-in-context-RL">github.com/harris-liang/Transformer-in-context-RL</a></li>
+<li>Agent trace (the full ML Intern session, tool calls included, Hub dataset):
+<a href="https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/f5a3b010.jsonl">chans/neurips26-repro-traces · f5a3b010.jsonl</a></li>
+<li>Full artifacts (checkpoints, per-run train/eval logs, unrounded JSONs, failed-attempt logs):
+<a href="https://huggingface.co/datasets/chans/transformer-icrl-table1-repro">chans/transformer-icrl-table1-repro</a></li>
+<li>In this Space: <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.05755/blob/main/run_all.py">run_all.py</a> ·
+<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.05755/tree/main/results">results/</a> ·
+<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.05755/tree/main/logs">logs/</a></li>
+</ul>
+
+<p style="margin-top:2em"><a href="https://hf.co/chat?mode=ml-intern"><img
+src="https://hf.co/datasets/huggingface/badges/resolve/main/built-with-ml-intern-lg.svg" alt="Built with ML Intern"></a></p>
+
+<!-- repro-nav -->
+<footer style="margin-top:3em;padding-top:1em;border-top:1px solid rgba(127,127,127,.35);font-size:0.9em">
+<p><strong>Our NeurIPS 2026 reproductions</strong>: <strong>2605.05755</strong> (verified, this page) · <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946">2605.27946</a> (falsified) · <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.25267">2605.25267</a> (inconclusive) · <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2509.23209">2509.23209</a> (verified for our checkpoint) · <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2508.18741">2508.18741</a> (verified) · <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/cvicrl-explainer">explainer for 2509.23209</a><br>
+Code and task files: <a href="https://github.com/goodboychan/hf-neurips-repro">github.com/goodboychan/hf-neurips-repro</a> · agent traces: <a href="https://huggingface.co/datasets/chans/neurips26-repro-traces">chans/neurips26-repro-traces</a></p>
+</footer>
+</body>
+</html>
