@@ -11,6 +11,9 @@ What it runs, unchanged, on those rows instead of on the per-run evaluations.csv
      and with the HF-run copy results/table4_comparison.md: the two sweeps' per-run files are
      byte-identical, so both copies must come out of the script unchanged, verdict lines included);
   4. scripts/plot_gap.py: the figure, drawn from the recomputed files of step 1.
+  5. scripts/mse_baseline.py (analysis stage) on its committed per-run files results/mse_baseline/*_overall.csv:
+     the always-zero estimator next to backprop and sgprop (report.md, summary.csv; added 3 Dec, post hoc);
+  6. scripts/plot_mse.py: the step-1000 MSE figure with the zero estimator (its plotted values).
 Every output is compared with the committed copy: text files byte for byte, CSV files value by
 value (equal text columns, numbers within 1e-12: x86 and ARM builds of numpy can differ in the
 last bit of a float). The script exits 1 if an output does not match.
@@ -36,12 +39,16 @@ PAPER = HERE.parent
 sys.path.insert(0, str(HERE))
 import aggregate  # noqa: E402
 import analysis_seeds  # noqa: E402
+import mse_baseline  # noqa: E402
 import plot_gap  # noqa: E402
+import plot_mse  # noqa: E402
 
 SEEDS_DIR = PAPER / "results/modal/seeds_cpu2/analysis"
 T4_DIR = PAPER / "results/modal/table4_t4/ours/results/analysis"
 QUICK_REPORT = PAPER / "results/modal/quick_cpu2_report.md"
 FIGURE_CSV = PAPER / "results/figures/gap_vs_paper.csv"
+MSE_FIGURE_CSV = PAPER / "results/figures/mse_vs_paper.csv"
+BASELINE_DIR = PAPER / "results/mse_baseline"   # derived per-run files and outputs of mse_baseline.py
 HF_TABLE4 = PAPER / "results/table4_comparison.md"   # written on the HF T4 sweep (ML Intern)
 
 
@@ -120,6 +127,22 @@ def main():
     finally:
         sys.argv = argv
     same(out / "figures" / "gap_vs_paper.csv", FIGURE_CSV, results)
+
+    # 5. The zero-estimator analysis, from its committed per-run files (scope overall, every run, step, estimator).
+    a5 = out / "mse_baseline"
+    mse_baseline.analyze(out=a5, src=BASELINE_DIR)
+    for name in ("report.md", "summary.csv"):
+        same(a5 / name, BASELINE_DIR / name, results)
+
+    # 6. The MSE figure, from the recomputed 40-seed rows of step 1 and the committed per-run file of step 5.
+    sys.argv = ["plot_mse.py", "--analysis-dir", str(a1), "--baseline-dir", str(BASELINE_DIR),
+                "--out", str(out / "figures")]
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            plot_mse.main()
+    finally:
+        sys.argv = argv
+    same(out / "figures" / "mse_vs_paper.csv", MSE_FIGURE_CSV, results)
 
     print(buf.getvalue())
     primary = pd.read_csv(a1 / "primary_test.csv", dtype={"sg_lr": str})
