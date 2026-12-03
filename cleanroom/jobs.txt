@@ -1,0 +1,79 @@
+# jobs.txt as used on the review VM (2026-12-03). runs.sh read /root/jobs.txt; it was replaced twice.
+# Format per line: <run name> <train.py arguments>; runs.sh adds the COMMON arguments (modal_app.py) and --policy-lr 0.001.
+# Version 3 is the file copied to the VM (local copy kept); versions 1-2 are regenerated from the same loops in the session trace.
+#
+# --- version 1 (00:54 UTC): parity runs + one-SG-step runs. Stopped at 01:30 after the 3e-5 seeds and 1e-4 seeds 0-3; the 1e-5 lines never ran
+bp_s0 --variant backprop --seed 0
+bp_s23 --variant backprop --seed 23
+sg2_3e-5_s23 --variant sg_same --seed 23 --sg-lr 3e-5 --same-batch-sg-steps 2
+sg2_3e-5_s37 --variant sg_same --seed 37 --sg-lr 3e-5 --same-batch-sg-steps 2
+sg1_3e-5_s0 --variant sg_same --seed 0 --sg-lr 3e-5 --same-batch-sg-steps 1
+sg1_3e-5_s1 --variant sg_same --seed 1 --sg-lr 3e-5 --same-batch-sg-steps 1
+sg1_3e-5_s2 --variant sg_same --seed 2 --sg-lr 3e-5 --same-batch-sg-steps 1
+sg1_3e-5_s3 --variant sg_same --seed 3 --sg-lr 3e-5 --same-batch-sg-steps 1
+sg1_3e-5_s4 --variant sg_same --seed 4 --sg-lr 3e-5 --same-batch-sg-steps 1
+sg1_3e-5_s5 --variant sg_same --seed 5 --sg-lr 3e-5 --same-batch-sg-steps 1
+sg1_3e-5_s6 --variant sg_same --seed 6 --sg-lr 3e-5 --same-batch-sg-steps 1
+sg1_3e-5_s7 --variant sg_same --seed 7 --sg-lr 3e-5 --same-batch-sg-steps 1
+sg1_3e-5_s8 --variant sg_same --seed 8 --sg-lr 3e-5 --same-batch-sg-steps 1
+sg1_3e-5_s9 --variant sg_same --seed 9 --sg-lr 3e-5 --same-batch-sg-steps 1
+sg1_1e-4_s0 --variant sg_same --seed 0 --sg-lr 1e-4 --same-batch-sg-steps 1
+sg1_1e-4_s1 --variant sg_same --seed 1 --sg-lr 1e-4 --same-batch-sg-steps 1
+sg1_1e-4_s2 --variant sg_same --seed 2 --sg-lr 1e-4 --same-batch-sg-steps 1
+sg1_1e-4_s3 --variant sg_same --seed 3 --sg-lr 1e-4 --same-batch-sg-steps 1
+sg1_1e-4_s4 --variant sg_same --seed 4 --sg-lr 1e-4 --same-batch-sg-steps 1
+sg1_1e-4_s5 --variant sg_same --seed 5 --sg-lr 1e-4 --same-batch-sg-steps 1
+sg1_1e-4_s6 --variant sg_same --seed 6 --sg-lr 1e-4 --same-batch-sg-steps 1
+sg1_1e-4_s7 --variant sg_same --seed 7 --sg-lr 1e-4 --same-batch-sg-steps 1
+sg1_1e-4_s8 --variant sg_same --seed 8 --sg-lr 1e-4 --same-batch-sg-steps 1
+sg1_1e-4_s9 --variant sg_same --seed 9 --sg-lr 1e-4 --same-batch-sg-steps 1
+sg1_1e-5_s0 --variant sg_same --seed 0 --sg-lr 1e-5 --same-batch-sg-steps 1
+sg1_1e-5_s1 --variant sg_same --seed 1 --sg-lr 1e-5 --same-batch-sg-steps 1
+sg1_1e-5_s2 --variant sg_same --seed 2 --sg-lr 1e-5 --same-batch-sg-steps 1
+sg1_1e-5_s3 --variant sg_same --seed 3 --sg-lr 1e-5 --same-batch-sg-steps 1
+sg1_1e-5_s4 --variant sg_same --seed 4 --sg-lr 1e-5 --same-batch-sg-steps 1
+sg1_1e-5_s5 --variant sg_same --seed 5 --sg-lr 1e-5 --same-batch-sg-steps 1
+sg1_1e-5_s6 --variant sg_same --seed 6 --sg-lr 1e-5 --same-batch-sg-steps 1
+sg1_1e-5_s7 --variant sg_same --seed 7 --sg-lr 1e-5 --same-batch-sg-steps 1
+sg1_1e-5_s8 --variant sg_same --seed 8 --sg-lr 1e-5 --same-batch-sg-steps 1
+sg1_1e-5_s9 --variant sg_same --seed 9 --sg-lr 1e-5 --same-batch-sg-steps 1
+#
+# --- version 2 (01:31 UTC): rest of the SG lr selection on seeds 0-9. Stopped at 01:53 after 3e-4 seeds 0-5 (seeds 6-9 never finished)
+sg1_1e-4_s4 --variant sg_same --seed 4 --sg-lr 1e-4 --same-batch-sg-steps 1
+sg1_1e-4_s5 --variant sg_same --seed 5 --sg-lr 1e-4 --same-batch-sg-steps 1
+sg1_1e-4_s6 --variant sg_same --seed 6 --sg-lr 1e-4 --same-batch-sg-steps 1
+sg1_1e-4_s7 --variant sg_same --seed 7 --sg-lr 1e-4 --same-batch-sg-steps 1
+sg1_1e-4_s8 --variant sg_same --seed 8 --sg-lr 1e-4 --same-batch-sg-steps 1
+sg1_1e-4_s9 --variant sg_same --seed 9 --sg-lr 1e-4 --same-batch-sg-steps 1
+sg1_3e-4_s0 --variant sg_same --seed 0 --sg-lr 3e-4 --same-batch-sg-steps 1
+sg1_3e-4_s1 --variant sg_same --seed 1 --sg-lr 3e-4 --same-batch-sg-steps 1
+sg1_3e-4_s2 --variant sg_same --seed 2 --sg-lr 3e-4 --same-batch-sg-steps 1
+sg1_3e-4_s3 --variant sg_same --seed 3 --sg-lr 3e-4 --same-batch-sg-steps 1
+sg1_3e-4_s4 --variant sg_same --seed 4 --sg-lr 3e-4 --same-batch-sg-steps 1
+sg1_3e-4_s5 --variant sg_same --seed 5 --sg-lr 3e-4 --same-batch-sg-steps 1
+sg1_3e-4_s6 --variant sg_same --seed 6 --sg-lr 3e-4 --same-batch-sg-steps 1
+sg1_3e-4_s7 --variant sg_same --seed 7 --sg-lr 3e-4 --same-batch-sg-steps 1
+sg1_3e-4_s8 --variant sg_same --seed 8 --sg-lr 3e-4 --same-batch-sg-steps 1
+sg1_3e-4_s9 --variant sg_same --seed 9 --sg-lr 3e-4 --same-batch-sg-steps 1
+#
+# --- version 3 (01:53 UTC): held-out test of the selected SG lr 1e-4, seeds 10-29 (all 20 finished)
+sg1_1e-4_s10 --variant sg_same --seed 10 --sg-lr 1e-4 --same-batch-sg-steps 1
+sg1_1e-4_s11 --variant sg_same --seed 11 --sg-lr 1e-4 --same-batch-sg-steps 1
+sg1_1e-4_s12 --variant sg_same --seed 12 --sg-lr 1e-4 --same-batch-sg-steps 1
+sg1_1e-4_s13 --variant sg_same --seed 13 --sg-lr 1e-4 --same-batch-sg-steps 1
+sg1_1e-4_s14 --variant sg_same --seed 14 --sg-lr 1e-4 --same-batch-sg-steps 1
+sg1_1e-4_s15 --variant sg_same --seed 15 --sg-lr 1e-4 --same-batch-sg-steps 1
+sg1_1e-4_s16 --variant sg_same --seed 16 --sg-lr 1e-4 --same-batch-sg-steps 1
+sg1_1e-4_s17 --variant sg_same --seed 17 --sg-lr 1e-4 --same-batch-sg-steps 1
+sg1_1e-4_s18 --variant sg_same --seed 18 --sg-lr 1e-4 --same-batch-sg-steps 1
+sg1_1e-4_s19 --variant sg_same --seed 19 --sg-lr 1e-4 --same-batch-sg-steps 1
+sg1_1e-4_s20 --variant sg_same --seed 20 --sg-lr 1e-4 --same-batch-sg-steps 1
+sg1_1e-4_s21 --variant sg_same --seed 21 --sg-lr 1e-4 --same-batch-sg-steps 1
+sg1_1e-4_s22 --variant sg_same --seed 22 --sg-lr 1e-4 --same-batch-sg-steps 1
+sg1_1e-4_s23 --variant sg_same --seed 23 --sg-lr 1e-4 --same-batch-sg-steps 1
+sg1_1e-4_s24 --variant sg_same --seed 24 --sg-lr 1e-4 --same-batch-sg-steps 1
+sg1_1e-4_s25 --variant sg_same --seed 25 --sg-lr 1e-4 --same-batch-sg-steps 1
+sg1_1e-4_s26 --variant sg_same --seed 26 --sg-lr 1e-4 --same-batch-sg-steps 1
+sg1_1e-4_s27 --variant sg_same --seed 27 --sg-lr 1e-4 --same-batch-sg-steps 1
+sg1_1e-4_s28 --variant sg_same --seed 28 --sg-lr 1e-4 --same-batch-sg-steps 1
+sg1_1e-4_s29 --variant sg_same --seed 29 --sg-lr 1e-4 --same-batch-sg-steps 1
