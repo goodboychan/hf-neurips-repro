@@ -5,10 +5,15 @@ files committed in this repository: no training, evaluation or GPU, and no value
 (variant, learning rate, seed, task, arm) and compare their curves.
 
 - Space: [Neurips-2026-MLIntern-Repro/neurips26-repro-trackio](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-trackio)
-  (not created yet)
+  (app: <https://neurips-2026-mlintern-repro-neurips26-repro-trackio.hf.space>); storage: the bucket
+  [Neurips-2026-MLIntern-Repro/neurips26-repro-trackio-bucket](https://huggingface.co/buckets/Neurips-2026-MLIntern-Repro/neurips26-repro-trackio-bucket).
 - Trackio 0.46.0 (current release on 2026-12-01); pinned environment in [`env/requirements.txt`](env/requirements.txt), Python 3.12.
 - Check: [`check_dashboard.py`](check_dashboard.py) reads every value back from the Trackio storage and compares it with
-  its source file. Result: [`logs/check_dashboard.log`](logs/check_dashboard.log).
+  its source file. Result on the local build: [`logs/check_dashboard.log`](logs/check_dashboard.log); on the files
+  downloaded back from the bucket: [`logs/check_dashboard_bucket.log`](logs/check_dashboard_bucket.log). Both: 61,479 of
+  61,479 values identical, 751 runs.
+- Live check of the Space in headless Chromium, 1366 px and 390 px: [`logs/browser_live.log`](logs/browser_live.log)
+  (5 of 5 projects pass).
 
 ## Projects
 
@@ -90,7 +95,13 @@ one stored cosine by 1e-12, adding one extra point and writing a home path into 
 
 [`check_live.py`](check_live.py) opens the dashboard in headless Chromium (playwright 1.55.0) and checks each
 project at 1366 px (project shown, run count equal to the local storage, one run selected on its own appears alone in
-the plots) and at 390 px (loads, no sideways scroll). Local result: [`logs/browser_local.log`](logs/browser_local.log).
+the plots) and at 390 px (loads, no sideways scroll). Results: [`logs/browser_local.log`](logs/browser_local.log)
+(local `trackio show`), [`logs/browser_live.log`](logs/browser_live.log) (the Space):
+
+```bash
+pip install playwright==1.55.0 && playwright install chromium
+python dashboard/check_live.py --url https://neurips-2026-mlintern-repro-neurips26-repro-trackio.hf.space --out shots/
+```
 
 ## Deploying
 
@@ -101,6 +112,14 @@ deprecated in this version. The first call creates the bucket and the Space (Tra
 dashboard only reads, so `deploy.py` skips that unless `--keep-token` is given. It then writes the Space card from
 [`space/README.md`](space/README.md) (Trackio's front-matter keys kept, `license: mit`, tags `neurips2026-repro`,
 `trackio` and `paper-<id>` for each project in the bucket).
+
+Deployed on 2026-12-03 ([`logs/deploy.log`](logs/deploy.log)): Space commit `76f96120ccca01a3057940c989f551c3aec6c864`
+(Trackio's `app.py` and `requirements.txt`, then the card), CPU basic, no Space secrets; variables `TRACKIO_DIR`,
+`TRACKIO_BUCKET_ID`, `GRADIO_MCP_SERVER` (set by Trackio). The bucket holds `trackio/<project>.db` for the five projects;
+the `.db-journal` files next to them are written by SQLite when the Space opens the databases (their headers are zero:
+no pending transaction). The uploaded files differ in bytes from `dashboard/local/trackio` only because `trackio.sync`
+adds a `project_metadata` row (`space_id`) to the local copy after uploading; the bucket check above reads the uploaded
+files.
 
 ## Adding 2603.20103 later
 
