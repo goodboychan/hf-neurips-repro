@@ -6,13 +6,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reproduction: soft BRM stability (arXiv 2508.18741)</title>
 <style>
- body{font:15px/1.6 -apple-system,'Segoe UI',Roboto,sans-serif;color:#1a1a1a;max-width:980px;margin:0 auto;padding:32px 20px;background:#fbfbfa}
+ body{font:15px/1.6 -apple-system,'Segoe UI',Roboto,sans-serif;color:#1a1a1a;max-width:980px;margin:0 auto;padding:32px 20px}
  h1{font-size:24px;margin:0 0 4px} h2{font-size:18px;margin:32px 0 8px}
  a{color:#c2410c}
- .verdict{background:#ecfdf5;border:1px solid #86efac;border-radius:10px;padding:14px 18px;margin:18px 0;font-size:16px}
  table{border-collapse:collapse;margin:10px 0;font-size:13.5px;width:100%}
- th,td{border:1px solid #ddd;padding:5px 9px;text-align:right}
- th{background:#f2f1ef;text-align:center} td:first-child,th:first-child{text-align:left}
+ th,td{border:1px solid #ddd;padding:5px 9px;text-align:left}
+ th{background:#f2f1ef}
  code,pre{background:#f2f1ef;border-radius:6px} code{padding:1px 5px;font-size:13px}
  pre{padding:12px 14px;overflow:auto;font-size:12.5px}
  .note{color:#57534e;font-size:13.5px}
@@ -21,13 +20,27 @@
  figcaption{color:#57534e;font-size:13.5px;margin-top:6px}
  @media (max-width:760px){table{display:block;overflow-x:auto}}
  code{overflow-wrap:anywhere}
+/* shared-ui: one block, copied verbatim into the five paper pages */
+body{background:#fff}
+.verdict{border-radius:8px;padding:14px 18px;margin:16px 0}
+.verdict.verified{background:#f0fff4;border:1px solid #9ae6b4} .verdict.verified b{color:#22543d}
+.verdict.falsified{background:#fff5f5;border:1px solid #feb2b2} .verdict.falsified b{color:#822727}
+.verdict.inconclusive{background:#fffaf0;border:1px solid #f6ad55} .verdict.inconclusive b{color:#7b341e}
+table{font-variant-numeric:tabular-nums}
+th.num,td.num{text-align:right}
+p,li{max-width:76ch}
+.summary p,.summary li,td p,td li,p.artifacts{max-width:none}
+p.artifacts{font-size:.9em;color:#4a5568;margin:-.3em 0 1em}
+p.artifacts a{white-space:nowrap}
+/* end shared-ui */
 </style>
 </head>
 <body>
 <h1>Reproduction of Appendix E (Tables 5–6), “Statistical Complexity of Soft Bellman Residual Minimization”</h1>
+<p class="artifacts">Also for this paper: <a href="https://github.com/goodboychan/hf-neurips-repro/blob/main/cleanroom/cleanroom_report.md">clean-room re-run</a></p>
 <p>NeurIPS 2026 · <a href="https://arxiv.org/abs/2508.18741">arXiv 2508.18741</a> · author code <a href="https://github.com/jajajang/soft-brm-stability">jajajang/soft-brm-stability</a> @ commit <code>9694ceb</code>, run unmodified · claim: on the 5-state, 3-action soft MDP, the excess population MSBE of the SGDA output decays as n<sup>−1</sup> (not the n<sup>−1/2</sup> of prior bounds).</p>
 
-<div class="verdict"><b>VERIFIED.</b> A seed-0 rerun agrees with the authors' raw results to about 1e-12 (largest absolute difference 9.3e-13 over 28 configs × 6 metrics × 50 repetitions here, 1.5e-12 on the clean-room x86 VM), including Table 6's headline: slope <b>−1.00</b>, 95% bootstrap interval <b>[−1.05, −0.95]</b>, and n × excess MSBE within <b>[0.385, 0.443]</b> for n = 200…6400 at H = 16 i.i.d. An independent 50-repetition set (seed 1) on the same MDP gives slopes −0.96…−1.04, every interval excluding −1/2, and no growth of n × excess MSBE. The only deviation — the seed-1 H=16/H=32 intervals excluding −1 — is fully accounted for by the residual optimization error at fixed T (Theorem 5's 1/T term), confined to the n = 6400 endpoint and removed by doubling T (see below).</div>
+<div class="verdict verified"><b>VERIFIED.</b> A seed-0 rerun agrees with the authors' raw results to about 1e-12 (largest absolute difference 9.3e-13 over 28 configs × 6 metrics × 50 repetitions here, 1.5e-12 on the clean-room x86 VM), including Table 6's headline: slope <b>−1.00</b>, 95% bootstrap interval <b>[−1.05, −0.95]</b>, and n × excess MSBE within <b>[0.385, 0.443]</b> for n = 200…6400 at H = 16 i.i.d. An independent 50-repetition set (seed 1) on the same MDP gives slopes −0.96…−1.04, every interval excluding −1/2, and no growth of n × excess MSBE. The only deviation — the seed-1 H=16/H=32 intervals excluding −1 — is fully accounted for by the residual optimization error at fixed T (Theorem 5's 1/T term), confined to the n = 6400 endpoint and removed by doubling T (see below).</div>
 
 <figure>
 <a href="results/figures/rate_check.svg"><img src="results/figures/rate_check.svg" alt="Left: n times excess population MSBE against n from 200 to 6400 for H = 16 i.i.d. data. Seed 0 (equal to Table 6) stays between 0.385 and 0.443; seed 1 at T = 40,000 stays between 0.374 and 0.491, rising only at n = 6400; at T = 80,000 the seed-1 values at n = 3200 and 6400 drop to 0.373 and 0.435. A gray curve shows how an n to the minus one half rate would rise, past 0.8 by n = 800. Right: fitted slopes with 95% bootstrap intervals for H = 16 and H = 32: paper and seed 0 about -1.00 and -1.01, seed 1 -0.96 with intervals ending at -0.998 and -1.000, seed 1 with the two largest n at T = 80,000 -0.995 and -0.991 with intervals containing -1; all far from -0.5."></a>
@@ -47,34 +60,34 @@ figure for each seed set (all three stability measures, all widths): <a href="ht
 
 <h2>Excess population MSBE — fitted slope of log(mean) on log n over n ≥ 200 (95% bootstrap interval over repetitions)</h2>
 <table>
-<tr><th>Curve</th><th>Paper (Table 6)</th><th>Seed 0 — exact rerun</th><th>Seed 1 — independent reps</th></tr>
-<tr><td>i.i.d. H=8</td><td>−0.97 [−1.01, −0.92]</td><td>−0.97 [−1.01, −0.92]</td><td>−1.01 [−1.05, −0.97]</td></tr>
-<tr><td>i.i.d. H=16</td><td>−1.00 [−1.05, −0.95]</td><td>−1.00 [−1.05, −0.95]</td><td>−0.96 [−1.00, −0.92]</td></tr>
-<tr><td>i.i.d. H=32</td><td>−1.01 [−1.04, −0.97]</td><td>−1.01 [−1.04, −0.97]</td><td>−0.96 [−1.00, −0.92]</td></tr>
-<tr><td>trajectory H=16</td><td>−0.99 [−1.03, −0.94]</td><td>−0.99 [−1.03, −0.94]</td><td>−1.04 [−1.09, −0.99]</td></tr>
-<tr><td>exact empirical minimizer (i.i.d.)</td><td>−1.06 [−1.11, −1.02]</td><td>−1.06 [−1.11, −1.02]</td><td>−1.02 [−1.05, −0.98]</td></tr>
+<tr><th>Curve</th><th class="num">Paper (Table 6)</th><th class="num">Seed 0 — exact rerun</th><th class="num">Seed 1 — independent reps</th></tr>
+<tr><td>i.i.d. H=8</td><td class="num">−0.97 [−1.01, −0.92]</td><td class="num">−0.97 [−1.01, −0.92]</td><td class="num">−1.01 [−1.05, −0.97]</td></tr>
+<tr><td>i.i.d. H=16</td><td class="num">−1.00 [−1.05, −0.95]</td><td class="num">−1.00 [−1.05, −0.95]</td><td class="num">−0.96 [−1.00, −0.92]</td></tr>
+<tr><td>i.i.d. H=32</td><td class="num">−1.01 [−1.04, −0.97]</td><td class="num">−1.01 [−1.04, −0.97]</td><td class="num">−0.96 [−1.00, −0.92]</td></tr>
+<tr><td>trajectory H=16</td><td class="num">−0.99 [−1.03, −0.94]</td><td class="num">−0.99 [−1.03, −0.94]</td><td class="num">−1.04 [−1.09, −0.99]</td></tr>
+<tr><td>exact empirical minimizer (i.i.d.)</td><td class="num">−1.06 [−1.11, −1.02]</td><td class="num">−1.06 [−1.11, −1.02]</td><td class="num">−1.02 [−1.05, −0.98]</td></tr>
 </table>
 
 <h2>n × excess population MSBE (mean ± SE over 50 reps)</h2>
 <table>
-<tr><th>n</th><th>H=8 (paper / s0 / s1)</th><th>H=16 (paper / s0 / s1)</th><th>H=32 (paper / s0 / s1)</th><th>traj H=16 (paper / s0 / s1)</th><th>oracle (paper / s0 / s1)</th></tr>
-<tr><td>100</td><td>0.480 / 0.480 / 0.590</td><td>0.834 / 0.834 / 0.502</td><td>0.508 / 0.508 / 0.481</td><td>0.819 / 0.819 / 1.007</td><td>0.672 / 0.672 / 0.507</td></tr>
-<tr><td>200</td><td>0.457 / 0.457 / 0.488</td><td>0.440 / 0.440 / 0.409</td><td>0.448 / 0.448 / 0.403</td><td>0.461 / 0.461 / 0.494</td><td>0.436 / 0.436 / 0.408</td></tr>
-<tr><td>400</td><td>0.447 / 0.447 / 0.430</td><td>0.393 / 0.393 / 0.385</td><td>0.446 / 0.446 / 0.354</td><td>0.411 / 0.411 / 0.418</td><td>0.391 / 0.391 / 0.380</td></tr>
-<tr><td>800</td><td>0.420 / 0.420 / 0.370</td><td>0.412 / 0.412 / 0.408</td><td>0.391 / 0.391 / 0.401</td><td>0.430 / 0.430 / 0.365</td><td>0.404 / 0.404 / 0.390</td></tr>
-<tr><td>1600</td><td>0.433 / 0.433 / 0.384</td><td>0.385 / 0.385 / 0.374</td><td>0.383 / 0.383 / 0.393</td><td>0.375 / 0.375 / 0.423</td><td>0.358 / 0.358 / 0.370</td></tr>
-<tr><td>3200</td><td>0.464 / 0.464 / 0.432</td><td>0.396 / 0.396 / 0.406</td><td>0.414 / 0.414 / 0.382</td><td>0.429 / 0.429 / 0.441</td><td>0.361 / 0.361 / 0.356</td></tr>
-<tr><td>6400</td><td>0.527 / 0.527 / 0.461</td><td>0.443 / 0.443 / 0.491</td><td>0.455 / 0.455 / 0.471</td><td>0.486 / 0.486 / 0.386</td><td>0.350 / 0.350 / 0.395</td></tr>
+<tr><th>n</th><th class="num">H=8 (paper / s0 / s1)</th><th class="num">H=16 (paper / s0 / s1)</th><th class="num">H=32 (paper / s0 / s1)</th><th class="num">traj H=16 (paper / s0 / s1)</th><th class="num">oracle (paper / s0 / s1)</th></tr>
+<tr><td>100</td><td class="num">0.480 / 0.480 / 0.590</td><td class="num">0.834 / 0.834 / 0.502</td><td class="num">0.508 / 0.508 / 0.481</td><td class="num">0.819 / 0.819 / 1.007</td><td class="num">0.672 / 0.672 / 0.507</td></tr>
+<tr><td>200</td><td class="num">0.457 / 0.457 / 0.488</td><td class="num">0.440 / 0.440 / 0.409</td><td class="num">0.448 / 0.448 / 0.403</td><td class="num">0.461 / 0.461 / 0.494</td><td class="num">0.436 / 0.436 / 0.408</td></tr>
+<tr><td>400</td><td class="num">0.447 / 0.447 / 0.430</td><td class="num">0.393 / 0.393 / 0.385</td><td class="num">0.446 / 0.446 / 0.354</td><td class="num">0.411 / 0.411 / 0.418</td><td class="num">0.391 / 0.391 / 0.380</td></tr>
+<tr><td>800</td><td class="num">0.420 / 0.420 / 0.370</td><td class="num">0.412 / 0.412 / 0.408</td><td class="num">0.391 / 0.391 / 0.401</td><td class="num">0.430 / 0.430 / 0.365</td><td class="num">0.404 / 0.404 / 0.390</td></tr>
+<tr><td>1600</td><td class="num">0.433 / 0.433 / 0.384</td><td class="num">0.385 / 0.385 / 0.374</td><td class="num">0.383 / 0.383 / 0.393</td><td class="num">0.375 / 0.375 / 0.423</td><td class="num">0.358 / 0.358 / 0.370</td></tr>
+<tr><td>3200</td><td class="num">0.464 / 0.464 / 0.432</td><td class="num">0.396 / 0.396 / 0.406</td><td class="num">0.414 / 0.414 / 0.382</td><td class="num">0.429 / 0.429 / 0.441</td><td class="num">0.361 / 0.361 / 0.356</td></tr>
+<tr><td>6400</td><td class="num">0.527 / 0.527 / 0.461</td><td class="num">0.443 / 0.443 / 0.491</td><td class="num">0.455 / 0.455 / 0.471</td><td class="num">0.486 / 0.486 / 0.386</td><td class="num">0.350 / 0.350 / 0.395</td></tr>
 </table>
 <p class="note">Seed-0 values equal the paper's to the displayed precision (per-repetition agreement to about 1e-12). Seed-1 SEs are of the same order as the paper's (e.g. H=16, n=200: 0.409 ± 0.027 vs paper 0.440 ± 0.039); full SEs are in <code>seed1/summary.json</code>.</p>
 
 <h2>Primal argument stability ε<sup>w</sup><sub>T</sub> — slopes (Table 5)</h2>
 <table>
-<tr><th>Curve</th><th>Paper</th><th>Seed 0</th><th>Seed 1</th></tr>
-<tr><td>i.i.d. H=8</td><td>−1.08 [−1.16, −1.00]</td><td>−1.08 [−1.16, −1.00]</td><td>−1.06 [−1.16, −0.96]</td></tr>
-<tr><td>i.i.d. H=16</td><td>−1.05 [−1.11, −0.99]</td><td>−1.05 [−1.11, −0.99]</td><td>−1.00 [−1.06, −0.94]</td></tr>
-<tr><td>i.i.d. H=32</td><td>−1.07 [−1.13, −1.01]</td><td>−1.07 [−1.13, −1.01]</td><td>−1.00 [−1.06, −0.93]</td></tr>
-<tr><td>trajectory H=16</td><td>−1.01 [−1.09, −0.93]</td><td>−1.01 [−1.09, −0.93]</td><td>−1.06 [−1.12, −0.99]</td></tr>
+<tr><th>Curve</th><th class="num">Paper</th><th class="num">Seed 0</th><th class="num">Seed 1</th></tr>
+<tr><td>i.i.d. H=8</td><td class="num">−1.08 [−1.16, −1.00]</td><td class="num">−1.08 [−1.16, −1.00]</td><td class="num">−1.06 [−1.16, −0.96]</td></tr>
+<tr><td>i.i.d. H=16</td><td class="num">−1.05 [−1.11, −0.99]</td><td class="num">−1.05 [−1.11, −0.99]</td><td class="num">−1.00 [−1.06, −0.94]</td></tr>
+<tr><td>i.i.d. H=32</td><td class="num">−1.07 [−1.13, −1.01]</td><td class="num">−1.07 [−1.13, −1.01]</td><td class="num">−1.00 [−1.06, −0.93]</td></tr>
+<tr><td>trajectory H=16</td><td class="num">−1.01 [−1.09, −0.93]</td><td class="num">−1.01 [−1.09, −0.93]</td><td class="num">−1.06 [−1.12, −0.99]</td></tr>
 </table>
 
 <h2>Falsification criteria</h2>
@@ -87,11 +100,11 @@ figure for each seed set (all three stability measures, all widths): <a href="ht
 <h2>Direct confirmation: seed 1 at T = 80,000</h2>
 <p>Rerunning seed 1 (i.i.d., H ∈ {16, 32}, n ∈ {3200, 6400}; same per-config seeds, so identical data, initializations and minibatch sequences) with twice the iteration budget halves the n = 6400 effect, exactly as a 1/T term predicts. The T = 40k checkpoints of this run match the seed-1 full study bit-for-bit. Raw results and log: <a href="https://huggingface.co/datasets/chans/neurips26-repro-2508-18741/tree/main/T80k">T80k/ in the dataset</a>.</p>
 <table>
-<tr><th>Config</th><th>n × MSBE at T=40k (SGDA/oracle)</th><th>n × MSBE at T=80k (SGDA/oracle)</th></tr>
-<tr><td>H=16, n=3200</td><td>0.406 (1.14)</td><td>0.373 (1.05)</td></tr>
-<tr><td>H=16, n=6400</td><td>0.491 (1.24)</td><td>0.435 (1.10)</td></tr>
-<tr><td>H=32, n=3200</td><td>0.382 (1.11)</td><td>0.368 (1.07)</td></tr>
-<tr><td>H=32, n=6400</td><td>0.471 (1.23)</td><td>0.413 (1.08)</td></tr>
+<tr><th>Config</th><th class="num">n × MSBE at T=40k (SGDA/oracle)</th><th class="num">n × MSBE at T=80k (SGDA/oracle)</th></tr>
+<tr><td>H=16, n=3200</td><td class="num">0.406 (1.14)</td><td class="num">0.373 (1.05)</td></tr>
+<tr><td>H=16, n=6400</td><td class="num">0.491 (1.24)</td><td class="num">0.435 (1.10)</td></tr>
+<tr><td>H=32, n=3200</td><td class="num">0.382 (1.11)</td><td class="num">0.368 (1.07)</td></tr>
+<tr><td>H=32, n=6400</td><td class="num">0.471 (1.23)</td><td class="num">0.413 (1.08)</td></tr>
 </table>
 <p class="note">At T = 80k the n = 6400 values are back inside the paper's claimed range and the excess over the exact empirical minimizer is down to 8–10% and still shrinking.</p>
 

@@ -10,8 +10,6 @@
        max-width:1080px;margin:0 auto;padding:24px 20px 60px;color:#1a202c;line-height:1.55}
   h1{font-size:1.6em;line-height:1.25} h2{font-size:1.25em;margin-top:2em;border-bottom:1px solid #e2e8f0;padding-bottom:.2em}
   .quote{border-left:4px solid #cbd5e0;background:#f7fafc;padding:10px 16px;margin:12px 0;color:#2d3748}
-  .verdict{background:#f0fff4;border:1px solid #9ae6b4;border-radius:8px;padding:14px 18px;margin:16px 0}
-  .verdict b{color:#22543d}
   table{border-collapse:collapse;width:100%;font-size:.86em;margin:12px 0}
   th,td{border:1px solid #e2e8f0;padding:4px 8px;text-align:left;white-space:nowrap}
   th{background:#edf2f7} tr:nth-child(even){background:#f8fafc}
@@ -25,11 +23,25 @@
   code{overflow-wrap:anywhere}
 
 @media (max-width: 760px) { table { display: block; overflow-x: auto; } }
+/* shared-ui: one block, copied verbatim into the five paper pages */
+body{background:#fff}
+.verdict{border-radius:8px;padding:14px 18px;margin:16px 0}
+.verdict.verified{background:#f0fff4;border:1px solid #9ae6b4} .verdict.verified b{color:#22543d}
+.verdict.falsified{background:#fff5f5;border:1px solid #feb2b2} .verdict.falsified b{color:#822727}
+.verdict.inconclusive{background:#fffaf0;border:1px solid #f6ad55} .verdict.inconclusive b{color:#7b341e}
+table{font-variant-numeric:tabular-nums}
+th.num,td.num{text-align:right}
+p,li{max-width:76ch}
+.summary p,.summary li,td p,td li,p.artifacts{max-width:none}
+p.artifacts{font-size:.9em;color:#4a5568;margin:-.3em 0 1em}
+p.artifacts a{white-space:nowrap}
+/* end shared-ui */
 </style>
 </head>
 <body>
 
 <h1>Reproduction of the Table 1 claim — <i>Transformers Provably Implement In-Context Reinforcement Learning with Policy Improvement</i></h1>
+<p class="artifacts">Also for this paper: <a href="https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755">Harbor task</a> · <a href="https://github.com/goodboychan/hf-neurips-repro/blob/main/cleanroom/cleanroom_report.md">clean-room re-run</a></p>
 <p><a href="https://arxiv.org/abs/2605.05755">arXiv:2605.05755v2</a> · Appendix K.2, Table 1 (p. 33) · author code pinned at
 <code>e9ad857a9603f89f69fa47a40bae45d4cc4757db</code> on
 <a href="https://github.com/harris-liang/Transformer-in-context-RL">github.com/harris-liang/Transformer-in-context-RL</a></p>
@@ -38,7 +50,7 @@
 <div class="quote">“Table 1 reports cosine similarities rounded to 1.000 for both effective blocks at K=5000 in SARSA and
 actor-critic. This means numerical agreement to displayed precision up to scale, not exact equality.”</div>
 
-<div class="verdict">
+<div class="verdict verified">
 <b>Verdict: VERIFIED.</b>
 Re-training the authors' code from scratch — 5 seeds × {SARSA, actor-critic} × K ∈ {100, 500, 1000, 5000} random MDPs —
 gives |cosine| ∈ [0.999992, 0.999999] for all four effective blocks at K = 5000: 1.000 to displayed precision, never
@@ -83,23 +95,23 @@ negation −A*, the c = −1 member of the family (verified by the sign-symmetry
 <code>results/verdict.json</code>). Scale c = ⟨learned, analytical⟩<sub>F</sub> / ‖analytical‖²<sub>F</sub>, seed 2.</p>
 
 <table>
-<tr><th>algo</th><th>block</th><th>K</th><th>Table 1 (printed)</th><th>authors' saved run</th><th>ours seed 2</th><th>Δ vs saved</th><th>|cos| mean</th><th>|cos| min</th><th>|cos| max</th><th>sign of c per seed</th><th>scale c (seed 2)</th></tr>
-<tr><td>sarsa</td><td>P12</td><td>100</td><td>0.411</td><td>0.4108245372772217</td><td>0.41082450851502517</td><td>−2.9e−08</td><td>0.419626</td><td>0.359191</td><td>0.466533</td><td>+ + + + −</td><td>+0.12605</td></tr>
-<tr><td>sarsa</td><td>P12</td><td>500</td><td>0.980</td><td>0.9794855117797852</td><td>0.9794856809943248</td><td>+1.7e−07</td><td>0.978959</td><td>0.977081</td><td>0.981309</td><td>+ + + + −</td><td>+0.52630</td></tr>
-<tr><td>sarsa</td><td>P12</td><td>1000</td><td>0.997</td><td>0.9966367483139038</td><td>0.9967058518512619</td><td>+6.9e−05</td><td>0.996498</td><td>0.996154</td><td>0.996706</td><td>+ + + + −</td><td>+0.62522</td></tr>
-<tr><td>sarsa</td><td>P12</td><td>5000</td><td>1.000</td><td>0.9999996423721313</td><td>0.9999991822079125</td><td>−4.6e−07</td><td>0.999999</td><td>0.9999987</td><td>0.9999992</td><td>+ + + + −</td><td>+0.66764</td></tr>
-<tr><td>sarsa</td><td>V21</td><td>100</td><td>0.856</td><td>0.8561937808990479</td><td>0.8561938396420606</td><td>+5.9e−08</td><td>0.845538</td><td>0.837476</td><td>0.856194</td><td>+ + + + −</td><td>+1.16592</td></tr>
-<tr><td>sarsa</td><td>V21</td><td>500</td><td>0.964</td><td>0.9636631608009338</td><td>0.9636632610422793</td><td>+1.0e−07</td><td>0.970626</td><td>0.963663</td><td>0.974743</td><td>+ + + + −</td><td>+1.59873</td></tr>
-<tr><td>sarsa</td><td>V21</td><td>1000</td><td>0.993</td><td>0.9928158521652222</td><td>0.9928880444568181</td><td>+7.2e−05</td><td>0.991529</td><td>0.988350</td><td>0.993143</td><td>+ + + + −</td><td>+1.54440</td></tr>
-<tr><td>sarsa</td><td>V21</td><td>5000</td><td>1.000</td><td>0.9999985694885254</td><td>0.9999979620151481</td><td>−6.1e−07</td><td>0.999997</td><td>0.9999924</td><td>0.9999980</td><td>+ + + + −</td><td>+1.49777</td></tr>
-<tr><td>ac</td><td>P12</td><td>100</td><td>0.571</td><td>0.5707516074180603</td><td>0.5707515736704087</td><td>−3.4e−08</td><td>0.572732</td><td>0.544443</td><td>0.592804</td><td>+ − + − −</td><td>+0.45529</td></tr>
-<tr><td>ac</td><td>P12</td><td>500</td><td>0.973</td><td>0.9728211760520935</td><td>0.9728210864565978</td><td>−9.0e−08</td><td>0.973460</td><td>0.972217</td><td>0.975368</td><td>+ − + − −</td><td>+1.10427</td></tr>
-<tr><td>ac</td><td>P12</td><td>1000</td><td>0.993</td><td>0.9927235245704651</td><td>0.9927232794754802</td><td>−2.5e−07</td><td>0.992823</td><td>0.992607</td><td>0.993117</td><td>+ − + − −</td><td>+1.25338</td></tr>
-<tr><td>ac</td><td>P12</td><td>5000</td><td>1.000</td><td>0.9999992847442627</td><td>0.9999979284316896</td><td>−1.4e−06</td><td>0.999998</td><td>0.9999979</td><td>0.9999986</td><td>+ − + − −</td><td>+1.31965</td></tr>
-<tr><td>ac</td><td>V21</td><td>100</td><td>0.934</td><td>0.9339737892150879</td><td>0.9339737406774505</td><td>−4.9e−08</td><td>0.941170</td><td>0.933974</td><td>0.951829</td><td>+ − + − −</td><td>+0.74465</td></tr>
-<tr><td>ac</td><td>V21</td><td>500</td><td>0.988</td><td>0.9883735179901123</td><td>0.9883735967094305</td><td>+7.9e−08</td><td>0.987416</td><td>0.983762</td><td>0.988765</td><td>+ − + − −</td><td>+0.84652</td></tr>
-<tr><td>ac</td><td>V21</td><td>1000</td><td>0.995</td><td>0.9949371218681335</td><td>0.9949370128515038</td><td>−1.1e−07</td><td>0.995655</td><td>0.994643</td><td>0.996668</td><td>+ − + − −</td><td>+0.78963</td></tr>
-<tr><td>ac</td><td>V21</td><td>5000</td><td>1.000</td><td>0.999998927116394</td><td>0.9999986274759738</td><td>−3.0e−07</td><td>0.999999</td><td>0.9999986</td><td>0.9999991</td><td>+ − + − −</td><td>+0.75781</td></tr>
+<tr><th>algo</th><th>block</th><th class="num">K</th><th class="num">Table 1 (printed)</th><th class="num">authors' saved run</th><th class="num">ours seed 2</th><th class="num">Δ vs saved</th><th class="num">|cos| mean</th><th class="num">|cos| min</th><th class="num">|cos| max</th><th>sign of c per seed</th><th class="num">scale c (seed 2)</th></tr>
+<tr><td>sarsa</td><td>P12</td><td class="num">100</td><td class="num">0.411</td><td class="num">0.4108245372772217</td><td class="num">0.41082450851502517</td><td class="num">−2.9e−08</td><td class="num">0.419626</td><td class="num">0.359191</td><td class="num">0.466533</td><td>+ + + + −</td><td class="num">+0.12605</td></tr>
+<tr><td>sarsa</td><td>P12</td><td class="num">500</td><td class="num">0.980</td><td class="num">0.9794855117797852</td><td class="num">0.9794856809943248</td><td class="num">+1.7e−07</td><td class="num">0.978959</td><td class="num">0.977081</td><td class="num">0.981309</td><td>+ + + + −</td><td class="num">+0.52630</td></tr>
+<tr><td>sarsa</td><td>P12</td><td class="num">1000</td><td class="num">0.997</td><td class="num">0.9966367483139038</td><td class="num">0.9967058518512619</td><td class="num">+6.9e−05</td><td class="num">0.996498</td><td class="num">0.996154</td><td class="num">0.996706</td><td>+ + + + −</td><td class="num">+0.62522</td></tr>
+<tr><td>sarsa</td><td>P12</td><td class="num">5000</td><td class="num">1.000</td><td class="num">0.9999996423721313</td><td class="num">0.9999991822079125</td><td class="num">−4.6e−07</td><td class="num">0.999999</td><td class="num">0.9999987</td><td class="num">0.9999992</td><td>+ + + + −</td><td class="num">+0.66764</td></tr>
+<tr><td>sarsa</td><td>V21</td><td class="num">100</td><td class="num">0.856</td><td class="num">0.8561937808990479</td><td class="num">0.8561938396420606</td><td class="num">+5.9e−08</td><td class="num">0.845538</td><td class="num">0.837476</td><td class="num">0.856194</td><td>+ + + + −</td><td class="num">+1.16592</td></tr>
+<tr><td>sarsa</td><td>V21</td><td class="num">500</td><td class="num">0.964</td><td class="num">0.9636631608009338</td><td class="num">0.9636632610422793</td><td class="num">+1.0e−07</td><td class="num">0.970626</td><td class="num">0.963663</td><td class="num">0.974743</td><td>+ + + + −</td><td class="num">+1.59873</td></tr>
+<tr><td>sarsa</td><td>V21</td><td class="num">1000</td><td class="num">0.993</td><td class="num">0.9928158521652222</td><td class="num">0.9928880444568181</td><td class="num">+7.2e−05</td><td class="num">0.991529</td><td class="num">0.988350</td><td class="num">0.993143</td><td>+ + + + −</td><td class="num">+1.54440</td></tr>
+<tr><td>sarsa</td><td>V21</td><td class="num">5000</td><td class="num">1.000</td><td class="num">0.9999985694885254</td><td class="num">0.9999979620151481</td><td class="num">−6.1e−07</td><td class="num">0.999997</td><td class="num">0.9999924</td><td class="num">0.9999980</td><td>+ + + + −</td><td class="num">+1.49777</td></tr>
+<tr><td>ac</td><td>P12</td><td class="num">100</td><td class="num">0.571</td><td class="num">0.5707516074180603</td><td class="num">0.5707515736704087</td><td class="num">−3.4e−08</td><td class="num">0.572732</td><td class="num">0.544443</td><td class="num">0.592804</td><td>+ − + − −</td><td class="num">+0.45529</td></tr>
+<tr><td>ac</td><td>P12</td><td class="num">500</td><td class="num">0.973</td><td class="num">0.9728211760520935</td><td class="num">0.9728210864565978</td><td class="num">−9.0e−08</td><td class="num">0.973460</td><td class="num">0.972217</td><td class="num">0.975368</td><td>+ − + − −</td><td class="num">+1.10427</td></tr>
+<tr><td>ac</td><td>P12</td><td class="num">1000</td><td class="num">0.993</td><td class="num">0.9927235245704651</td><td class="num">0.9927232794754802</td><td class="num">−2.5e−07</td><td class="num">0.992823</td><td class="num">0.992607</td><td class="num">0.993117</td><td>+ − + − −</td><td class="num">+1.25338</td></tr>
+<tr><td>ac</td><td>P12</td><td class="num">5000</td><td class="num">1.000</td><td class="num">0.9999992847442627</td><td class="num">0.9999979284316896</td><td class="num">−1.4e−06</td><td class="num">0.999998</td><td class="num">0.9999979</td><td class="num">0.9999986</td><td>+ − + − −</td><td class="num">+1.31965</td></tr>
+<tr><td>ac</td><td>V21</td><td class="num">100</td><td class="num">0.934</td><td class="num">0.9339737892150879</td><td class="num">0.9339737406774505</td><td class="num">−4.9e−08</td><td class="num">0.941170</td><td class="num">0.933974</td><td class="num">0.951829</td><td>+ − + − −</td><td class="num">+0.74465</td></tr>
+<tr><td>ac</td><td>V21</td><td class="num">500</td><td class="num">0.988</td><td class="num">0.9883735179901123</td><td class="num">0.9883735967094305</td><td class="num">+7.9e−08</td><td class="num">0.987416</td><td class="num">0.983762</td><td class="num">0.988765</td><td>+ − + − −</td><td class="num">+0.84652</td></tr>
+<tr><td>ac</td><td>V21</td><td class="num">1000</td><td class="num">0.995</td><td class="num">0.9949371218681335</td><td class="num">0.9949370128515038</td><td class="num">−1.1e−07</td><td class="num">0.995655</td><td class="num">0.994643</td><td class="num">0.996668</td><td>+ − + − −</td><td class="num">+0.78963</td></tr>
+<tr><td>ac</td><td>V21</td><td class="num">5000</td><td class="num">1.000</td><td class="num">0.999998927116394</td><td class="num">0.9999986274759738</td><td class="num">−3.0e−07</td><td class="num">0.999999</td><td class="num">0.9999986</td><td class="num">0.9999991</td><td>+ − + − −</td><td class="num">+0.75781</td></tr>
 </table>
 <p class="note">The c / c⁻¹ pairing checks out numerically (e.g. sarsa seed 2: c<sub>P12</sub> = 0.66764,
 c<sub>V21</sub> = 1.49777 = 1/c<sub>P12</sub>).</p>
@@ -108,19 +120,19 @@ c<sub>V21</sub> = 1.49777 = 1/c<sub>P12</sub>).</p>
 <p class="note">100 test MDPs, author evaluation defaults (SARSA 100 in-context updates, actor-critic 3000; 32 episodes
 of horizon 50).</p>
 <table>
-<tr><th>algo</th><th>seed</th><th>transformer</th><th>teacher</th><th>oracle</th><th>random</th></tr>
-<tr><td>sarsa</td><td>2</td><td>0.4042</td><td>0.4029</td><td>0.5117</td><td>−0.0457</td></tr>
-<tr><td>sarsa</td><td>0</td><td>0.4013</td><td>0.3947</td><td>0.5117</td><td>−0.0457</td></tr>
-<tr><td>sarsa</td><td>1</td><td>0.4025</td><td>0.4121</td><td>0.5117</td><td>−0.0457</td></tr>
-<tr><td>sarsa</td><td>3</td><td>0.4251</td><td>0.4302</td><td>0.5117</td><td>−0.0457</td></tr>
-<tr><td>sarsa</td><td>4</td><td>0.3837</td><td>0.3724</td><td>0.5117</td><td>−0.0457</td></tr>
-<tr><td><b>sarsa mean</b></td><td>—</td><td><b>0.4034</b></td><td><b>0.4025</b></td><td>0.5117</td><td>−0.0457</td></tr>
-<tr><td>ac</td><td>2</td><td>0.3511</td><td>0.3467</td><td>0.4992</td><td>−0.0331</td></tr>
-<tr><td>ac</td><td>0</td><td>0.3648</td><td>0.3463</td><td>0.4992</td><td>−0.0331</td></tr>
-<tr><td>ac</td><td>1</td><td>0.3594</td><td>0.3406</td><td>0.4992</td><td>−0.0331</td></tr>
-<tr><td>ac</td><td>3</td><td>0.3317</td><td>0.3636</td><td>0.4992</td><td>−0.0331</td></tr>
-<tr><td>ac</td><td>4</td><td>0.3653</td><td>0.3505</td><td>0.4992</td><td>−0.0331</td></tr>
-<tr><td><b>ac mean</b></td><td>—</td><td><b>0.3545</b></td><td><b>0.3495</b></td><td>0.4992</td><td>−0.0331</td></tr>
+<tr><th>algo</th><th class="num">seed</th><th class="num">transformer</th><th class="num">teacher</th><th class="num">oracle</th><th class="num">random</th></tr>
+<tr><td>sarsa</td><td class="num">2</td><td class="num">0.4042</td><td class="num">0.4029</td><td class="num">0.5117</td><td class="num">−0.0457</td></tr>
+<tr><td>sarsa</td><td class="num">0</td><td class="num">0.4013</td><td class="num">0.3947</td><td class="num">0.5117</td><td class="num">−0.0457</td></tr>
+<tr><td>sarsa</td><td class="num">1</td><td class="num">0.4025</td><td class="num">0.4121</td><td class="num">0.5117</td><td class="num">−0.0457</td></tr>
+<tr><td>sarsa</td><td class="num">3</td><td class="num">0.4251</td><td class="num">0.4302</td><td class="num">0.5117</td><td class="num">−0.0457</td></tr>
+<tr><td>sarsa</td><td class="num">4</td><td class="num">0.3837</td><td class="num">0.3724</td><td class="num">0.5117</td><td class="num">−0.0457</td></tr>
+<tr><td><b>sarsa mean</b></td><td class="num">—</td><td class="num"><b>0.4034</b></td><td class="num"><b>0.4025</b></td><td class="num">0.5117</td><td class="num">−0.0457</td></tr>
+<tr><td>ac</td><td class="num">2</td><td class="num">0.3511</td><td class="num">0.3467</td><td class="num">0.4992</td><td class="num">−0.0331</td></tr>
+<tr><td>ac</td><td class="num">0</td><td class="num">0.3648</td><td class="num">0.3463</td><td class="num">0.4992</td><td class="num">−0.0331</td></tr>
+<tr><td>ac</td><td class="num">1</td><td class="num">0.3594</td><td class="num">0.3406</td><td class="num">0.4992</td><td class="num">−0.0331</td></tr>
+<tr><td>ac</td><td class="num">3</td><td class="num">0.3317</td><td class="num">0.3636</td><td class="num">0.4992</td><td class="num">−0.0331</td></tr>
+<tr><td>ac</td><td class="num">4</td><td class="num">0.3653</td><td class="num">0.3505</td><td class="num">0.4992</td><td class="num">−0.0331</td></tr>
+<tr><td><b>ac mean</b></td><td class="num">—</td><td class="num"><b>0.3545</b></td><td class="num"><b>0.3495</b></td><td class="num">0.4992</td><td class="num">−0.0331</td></tr>
 </table>
 <p class="note">The transformer tracks its online teacher closely and stays well below the oracle — consistent with the
 paper's claim that the trained model implements the update rule (not value iteration) with policy improvement.</p>
