@@ -1,0 +1,348 @@
+{
+  "task": "2605.05755 Table 1, seed 3",
+  "source": {
+    "file": "papers/2605.05755-icrl-transformer-theory/results/ours.json (keys sarsa/seed3, ac/seed3)",
+    "repo": "https://github.com/goodboychan/hf-neurips-repro",
+    "file_sha256": "6d1d3d46b4b2cdb2c934d3bc5cbe558ff779dea7224164664bb7b6a43ebc9179",
+    "file_last_commit": "1336b93b2199ecf0909bea317eecad33bf90f963",
+    "how_produced": "run_all.py of the reproduction: author train.py (commit e9ad857a), --seed 3, --threads 1, x86_64 AMD EPYC 7R13, Python 3.12.16, torch 2.8.0+cpu, numpy 2.0.2; cosines and scales in float64 from the saved checkpoints",
+    "confirmed_by": [
+      "clean-room re-run (fresh x86 VM, 2026-12-02): all values identical",
+      "this task's oracle on linux/arm64 Docker (2026-12-03): within 7e-8 (cos) and 2.4e-6 (scale)"
+    ]
+  },
+  "runs": [
+    "x86_64 reference run (results/ours.json)"
+  ],
+  "sign_rule": "signed values; a joint sign flip of both blocks is not accepted",
+  "tolerance": {
+    "cos": 1e-06,
+    "scale": 0.0001,
+    "unscored": [
+      "K=5000 cos_P12",
+      "K=5000 cos_V21"
+    ]
+  },
+  "cells": [
+    {
+      "algo": "sarsa",
+      "K": "100",
+      "quantity": "cos_P12",
+      "values": [
+        0.35919127116693367
+      ],
+      "tol": 1e-06,
+      "weight": 1.0
+    },
+    {
+      "algo": "sarsa",
+      "K": "100",
+      "quantity": "cos_V21",
+      "values": [
+        0.848951403481159
+      ],
+      "tol": 1e-06,
+      "weight": 1.0
+    },
+    {
+      "algo": "sarsa",
+      "K": "100",
+      "quantity": "scale_P12",
+      "values": [
+        0.11128134903025953
+      ],
+      "tol": 0.0001,
+      "weight": 1.0
+    },
+    {
+      "algo": "sarsa",
+      "K": "100",
+      "quantity": "scale_V21",
+      "values": [
+        1.1430815333496633
+      ],
+      "tol": 0.0001,
+      "weight": 1.0
+    },
+    {
+      "algo": "sarsa",
+      "K": "500",
+      "quantity": "cos_P12",
+      "values": [
+        0.9770811697606846
+      ],
+      "tol": 1e-06,
+      "weight": 1.0
+    },
+    {
+      "algo": "sarsa",
+      "K": "500",
+      "quantity": "cos_V21",
+      "values": [
+        0.9747425222142634
+      ],
+      "tol": 1e-06,
+      "weight": 1.0
+    },
+    {
+      "algo": "sarsa",
+      "K": "500",
+      "quantity": "scale_P12",
+      "values": [
+        0.5154285418660673
+      ],
+      "tol": 0.0001,
+      "weight": 1.0
+    },
+    {
+      "algo": "sarsa",
+      "K": "500",
+      "quantity": "scale_V21",
+      "values": [
+        1.5805109685914405
+      ],
+      "tol": 0.0001,
+      "weight": 1.0
+    },
+    {
+      "algo": "sarsa",
+      "K": "1000",
+      "quantity": "cos_P12",
+      "values": [
+        0.9964833244537705
+      ],
+      "tol": 1e-06,
+      "weight": 1.0
+    },
+    {
+      "algo": "sarsa",
+      "K": "1000",
+      "quantity": "cos_V21",
+      "values": [
+        0.9922215661706765
+      ],
+      "tol": 1e-06,
+      "weight": 1.0
+    },
+    {
+      "algo": "sarsa",
+      "K": "1000",
+      "quantity": "scale_P12",
+      "values": [
+        0.6179756252732995
+      ],
+      "tol": 0.0001,
+      "weight": 1.0
+    },
+    {
+      "algo": "sarsa",
+      "K": "1000",
+      "quantity": "scale_V21",
+      "values": [
+        1.5609293322623372
+      ],
+      "tol": 0.0001,
+      "weight": 1.0
+    },
+    {
+      "algo": "sarsa",
+      "K": "5000",
+      "quantity": "cos_P12",
+      "values": [
+        0.9999990048153216
+      ],
+      "tol": 1e-06,
+      "weight": 0.0
+    },
+    {
+      "algo": "sarsa",
+      "K": "5000",
+      "quantity": "cos_V21",
+      "values": [
+        0.9999972201476205
+      ],
+      "tol": 1e-06,
+      "weight": 0.0
+    },
+    {
+      "algo": "sarsa",
+      "K": "5000",
+      "quantity": "scale_P12",
+      "values": [
+        0.6604250236733319
+      ],
+      "tol": 0.0001,
+      "weight": 1.0
+    },
+    {
+      "algo": "sarsa",
+      "K": "5000",
+      "quantity": "scale_V21",
+      "values": [
+        1.514262795235771
+      ],
+      "tol": 0.0001,
+      "weight": 1.0
+    },
+    {
+      "algo": "ac",
+      "K": "100",
+      "quantity": "cos_P12",
+      "values": [
+        -0.5928037108748654
+      ],
+      "tol": 1e-06,
+      "weight": 1.0
+    },
+    {
+      "algo": "ac",
+      "K": "100",
+      "quantity": "cos_V21",
+      "values": [
+        -0.9374047830663474
+      ],
+      "tol": 1e-06,
+      "weight": 1.0
+    },
+    {
+      "algo": "ac",
+      "K": "100",
+      "quantity": "scale_P12",
+      "values": [
+        -0.4859938956797123
+      ],
+      "tol": 0.0001,
+      "weight": 1.0
+    },
+    {
+      "algo": "ac",
+      "K": "100",
+      "quantity": "scale_V21",
+      "values": [
+        -0.7385589732527224
+      ],
+      "tol": 0.0001,
+      "weight": 1.0
+    },
+    {
+      "algo": "ac",
+      "K": "500",
+      "quantity": "cos_P12",
+      "values": [
+        -0.9753679630538463
+      ],
+      "tol": 1e-06,
+      "weight": 1.0
+    },
+    {
+      "algo": "ac",
+      "K": "500",
+      "quantity": "cos_V21",
+      "values": [
+        -0.9887088111220471
+      ],
+      "tol": 1e-06,
+      "weight": 1.0
+    },
+    {
+      "algo": "ac",
+      "K": "500",
+      "quantity": "scale_P12",
+      "values": [
+        -1.1276122770811383
+      ],
+      "tol": 0.0001,
+      "weight": 1.0
+    },
+    {
+      "algo": "ac",
+      "K": "500",
+      "quantity": "scale_V21",
+      "values": [
+        -0.8190568464141561
+      ],
+      "tol": 0.0001,
+      "weight": 1.0
+    },
+    {
+      "algo": "ac",
+      "K": "1000",
+      "quantity": "cos_P12",
+      "values": [
+        -0.9927099286045541
+      ],
+      "tol": 1e-06,
+      "weight": 1.0
+    },
+    {
+      "algo": "ac",
+      "K": "1000",
+      "quantity": "cos_V21",
+      "values": [
+        -0.9946426537566198
+      ],
+      "tol": 1e-06,
+      "weight": 1.0
+    },
+    {
+      "algo": "ac",
+      "K": "1000",
+      "quantity": "scale_P12",
+      "values": [
+        -1.2674701276578402
+      ],
+      "tol": 0.0001,
+      "weight": 1.0
+    },
+    {
+      "algo": "ac",
+      "K": "1000",
+      "quantity": "scale_V21",
+      "values": [
+        -0.7681162445693442
+      ],
+      "tol": 0.0001,
+      "weight": 1.0
+    },
+    {
+      "algo": "ac",
+      "K": "5000",
+      "quantity": "cos_P12",
+      "values": [
+        -0.9999979313657122
+      ],
+      "tol": 1e-06,
+      "weight": 0.0
+    },
+    {
+      "algo": "ac",
+      "K": "5000",
+      "quantity": "cos_V21",
+      "values": [
+        -0.9999986315126337
+      ],
+      "tol": 1e-06,
+      "weight": 0.0
+    },
+    {
+      "algo": "ac",
+      "K": "5000",
+      "quantity": "scale_P12",
+      "values": [
+        -1.33286326182516
+      ],
+      "tol": 0.0001,
+      "weight": 1.0
+    },
+    {
+      "algo": "ac",
+      "K": "5000",
+      "quantity": "scale_V21",
+      "values": [
+        -0.750294879074471
+      ],
+      "tol": 0.0001,
+      "weight": 1.0
+    }
+  ]
+}

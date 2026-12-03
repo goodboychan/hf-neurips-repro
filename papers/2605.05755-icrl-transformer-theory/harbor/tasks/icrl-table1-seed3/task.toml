@@ -1,0 +1,43 @@
+schema_version = "1.4"
+# Only the results file goes to the separate verifier container.
+artifacts = ["/app/results.json"]
+
+[task]
+name = "neurips26/icrl-transformer-table1-seed3"
+description = "Reproduce Table 1 (Appendix K.2) of arXiv 2605.05755 for seed 3: train in-context SARSA and actor-critic transformers with the authors' code and report the unrounded cosines and scale factors of the learned effective blocks against the closed-form constructions at K = 100, 500, 1000, 5000."
+keywords = ["reproduction", "in-context-rl", "transformers", "sarsa", "actor-critic", "neurips2026", "cpu"]
+authors = [{ name = "hf-neurips-repro contributors" }]
+
+[metadata]
+paper = "Transformers Provably Implement In-Context Reinforcement Learning with Policy Improvement"
+arxiv = "2605.05755"
+author_code = "https://github.com/harris-liang/Transformer-in-context-RL"
+author_commit = "e9ad857a9603f89f69fa47a40bae45d4cc4757db"
+reproduction = "https://github.com/goodboychan/hf-neurips-repro/tree/main/papers/2605.05755-icrl-transformer-theory"
+reference = "results/ours.json of the reproduction (seed 3, x86); see tests/reference.json for provenance"
+difficulty = "medium"
+difficulty_explanation = "Two CPU training runs with the authors' code (4-20 min each) plus a float64 analysis of the checkpoints; the protocol (configuration, seed, budgets, blocks, sign) must be followed exactly, because tolerances are far below the seed-to-seed spread."
+category = "ml-reproduction"
+
+[verifier]
+timeout_sec = 300.0
+environment_mode = "separate"
+network_mode = "no-network"
+
+[verifier.environment]
+cpus = 1
+memory_mb = 1024
+network_mode = "no-network"
+
+[agent]
+timeout_sec = 7200.0
+
+[environment]
+# No network for the agent: the reference numbers are public (GitHub, Hugging Face Hub).
+# Agents that call their model API from inside the container need that host allowed, e.g.
+# `harbor run ... --allow-agent-host api.anthropic.com`.
+network_mode = "no-network"
+build_timeout_sec = 1800.0
+cpus = 8
+memory_mb = 16384
+os = "linux"
