@@ -18,7 +18,8 @@ code ([jackyzyb/sgprop](https://github.com/jackyzyb/sgprop) at `fb5c6e6`), rerun
 > the figure), but no 3-seed subset of the 40 seeds reaches it at all four steps 400-1000 together (0 of 9,880), and
 > the paper's error bars are 1.2-4.6 times smaller than the median 3-seed SEM of this code. Neither the SG learning rate, the entropy coefficient nor the device explains it, nor
 > one SG step per policy step (the paper's description) instead of the sweep script's two (an independent reviewer's
-> check), and we found no bug in the code that would. The kind of problem: the paper's Table 4 does not match what its released code produces at the
+> check), nor `train.py`'s default policy lr 3e-3 for sgprop (40 seeds: sgprop then falls behind backprop), and we
+> found no bug in the code that would. The kind of problem: the paper's Table 4 does not match what its released code produces at the
 > stated settings, and our runs do not show where the paper's numbers came from.
 
 Reward gap sgprop minus backprop. Ours: sg_same at SG lr 3e-5 (chosen on seeds 0-9 by the author summarizer's rule),
@@ -145,7 +146,7 @@ of `falsify.sh` ($0.22), all Modal work for this paper cost $5.56.
 | [`falsify.sh`](falsify.sh) | the short Modal check (`quick`) |
 | [`setup.sh`](setup.sh), [`run_all.sh`](run_all.sh) | the first run: the authors' 48-run sweep on one GPU (HF T4 sandbox, ML Intern) |
 | [`env/`](env/) | pinned requirements |
-| [`scripts/`](scripts/) | analysis and helpers: `analysis_seeds.py` (40-seed analysis, committed before the runs), `aggregate.py`, `compare_hf.py`, `recompute_from_csv.py` (level a), `plot_gap.py` (figure), `compare_reruns.py` (rerun parity), `paper_sem_check.py` (our gap against the paper's with its SEMs), `cpu_parity.sh` (two CPU runs against the committed rows, no Modal), `stage_space.sh` (Space folder), `modal_attempts.py` (list of Modal app runs); HF follow-up `diag_run.sh`, `diag_aggregate.py`, `pusher.py`; `index_modal_logs.py`, `local_timing.sh` |
+| [`scripts/`](scripts/) | analysis and helpers: `analysis_seeds.py` (40-seed analysis, committed before the runs), `aggregate.py`, `compare_hf.py`, `recompute_from_csv.py` (level a), `plot_gap.py` (figure), `compare_reruns.py` (rerun parity), `paper_sem_check.py` (our gap against the paper's with its SEMs), `lead_policy_lr.py` (open lead: policy lr 3e-3, decision fixed before the runs), `lead_entropy.py` (policy entropy in the lead runs, descriptive), `cpu_parity.sh` (two CPU runs against the committed rows, no Modal), `stage_space.sh` (Space folder), `modal_attempts.py` (list of Modal app runs); HF follow-up `diag_run.sh`, `diag_aggregate.py`, `pusher.py`; `index_modal_logs.py`, `local_timing.sh` |
 | [`results/`](results/) | tables and run summaries; Modal outputs in [`results/modal/`](results/modal/), every Modal app run in [`results/modal/attempts.md`](results/modal/attempts.md), the figure in [`results/figures/`](results/figures/) |
 | [`logs/`](logs/) | driver logs of every Modal launch ([`logs/modal/`](logs/modal/); Modal client output in [`logs/modal/console/`](logs/modal/console/), billing rows in [`logs/modal/billing_report_2026-12-02.json`](logs/modal/billing_report_2026-12-02.json)), indexes of the per-run logs with SHA-256, local timing |
 | [`tasks/`](tasks/) | the task briefs given to the agents |
@@ -197,6 +198,7 @@ is when the commit first reached GitHub (push times from the local reflog of `or
 | Run B, seeds 0-39 (the runs the plan judges) | | launched 01:19:16; runs logged 01:19:29 to 01:29:10 (`logs/modal/seeds_cpu2_*.log`) |
 | First commit with the 40-seed results, and the verdict | [`2c531e1`](https://github.com/goodboychan/hf-neurips-repro/commit/2c531e1ffb726d7733e78eb2353294e724d0dd4a) | 02:10:54; on GitHub 02:13:26 |
 | Open lead (policy lr 3e-3 for sg_same): design, decision rule and [`scripts/lead_policy_lr.py`](scripts/lead_policy_lr.py) (*Open lead*), before any run of it | [`2be2a44`](https://github.com/goodboychan/hf-neurips-repro/commit/2be2a44cb3f5f2c6e917e35fd982fd9d98382e74) | 2026-12-03 04:47:35; one local ARM timing run (not used) had finished at 04:47 |
+| Open-lead runs, 200 sg_same runs at policy lr 3e-3, seeds 0-39 (`modal_app.py::lead_policy_lr`) | | launched 04:49:29; runs logged 04:54:19 to 05:01:58 (`logs/modal/seeds_cpu2_plr3e-3_*.log`) |
 
 What was not fixed in advance, stated plainly:
 
@@ -251,7 +253,8 @@ The task given to ML Intern is in [`ml_intern_task.md`](tasks/ml_intern_task.md)
   top, one rerun of `falsify.sh` with Modal client 1.7.0. Results, decision rule and verdict unchanged.
 - [x] Independent review (Lor, 3 Dec; [`cleanroom/review_report.md`](../../cleanroom/review_report.md)): `aggregate.py` fix (1.2), wording 1.1, 1.3,
   1.4 (agent: Claude Code; task: [`tasks/review_fixes_task.md`](../../tasks/review_fixes_task.md)).
-- [ ] Open lead from the review: sg_same at policy lr 3e-3 (*Open lead*), on Modal after the user's OK.
+- [x] Open lead from the review: sg_same at policy lr 3e-3 (*Open lead*), 200 runs on Modal after the user's
+      OK (3 Dec): excluded, sg_same at 3e-3 is behind backprop; verdict unchanged.
 
 ## Deviations from the paper
 
@@ -676,6 +679,9 @@ In plain words, from the numbers above:
   as the authors' sweep script does; the paper's App. K.1 describes one step on the full batch. An independent
   reviewer's check of the one-step reading, with the same pre-registered design on its own VM, also excludes the
   paper's gap at steps 400-1000 (*Deviations*, "SG steps per policy step").
+- `train.py`'s default policy lr for sgprop (3e-3, "their respective best lrs") does not explain it either. Over
+  40 seeds at that lr, with the same pre-registered design, sgprop is behind backprop at steps 400-800 and level at
+  step 1000, and with small SG lrs the policy collapses (*Open lead*).
 - The kind of problem is therefore a mismatch between the paper's Table 4 and its released code: the table
   cannot be reproduced from the code and settings it names. Our experiments do not show where the paper's
   numbers came from, for example another code version, setting or set of runs. We found no bug in the code
@@ -796,7 +802,61 @@ What it can do is name a likely source of the paper's numbers (*The kind of prob
 
 ### Result
 
-Not run yet.
+Run on 3 Dec 2026 after the user's OK: `modal run modal_app.py::lead_policy_lr` (app `ap-fEUHul11AG5vKL7AbdPRMP`,
+client 1.6.4, launched 04:49:29 UTC, finished 05:01:58 UTC). **200 of 200 runs ok** (exit 0, complete
+`evaluations.csv`), on AMD and Intel CPUs as in run B. Modal preempted two containers (seed 37 at SG lr 3e-4 and
+3e-5) about 6 min in and restarted them with the same input; both restarted runs finished ok, and the preempted
+containers had not written to the Volume, so no partial attempt was kept. Run time: 247.9-625.2 s per run,
+median 462 s. Files: [`results/modal/seeds_cpu2_plr3e-3/analysis/`](results/modal/seeds_cpu2_plr3e-3/analysis/)
+(the outputs of `analysis_seeds.full`, `runs_long.csv` with the 200 new rows, and
+[`lead_decision.md`](results/modal/seeds_cpu2_plr3e-3/analysis/lead_decision.md)),
+[`results/modal/seeds_cpu2_plr3e-3_runs.jsonl`](results/modal/seeds_cpu2_plr3e-3_runs.jsonl), progress log
+[`logs/modal/seeds_cpu2_plr3e-3_2026-12-03T044924Z.log`](logs/modal/seeds_cpu2_plr3e-3_2026-12-03T044924Z.log),
+Modal client output [`logs/modal/console/lead_plr3e-3_console.log`](logs/modal/console/lead_plr3e-3_console.log),
+analysis output [`logs/lead_policy_lr.log`](logs/lead_policy_lr.log); per-run logs indexed in
+[`logs/modal/RUN_LOGS.md`](logs/modal/RUN_LOGS.md).
+
+The rule on seeds 0-9 selects **SG lr 3e-4** (mean reward at step 1000). Gap sg_same at policy lr 3e-3 minus
+backprop at 1e-3, held-out seeds 10-39 (30 seeds, paired by seed):
+
+| | Step 400 | Step 600 | Step 800 | Step 1000 |
+|---|---|---|---|---|
+| gap | -0.064 | -0.065 | -0.033 | -0.021 |
+| 95% t-interval | [-0.087, -0.042] | [-0.091, -0.038] | [-0.063, -0.002] | [-0.049, +0.007] |
+| paper gap | +0.109 | +0.111 | +0.094 | +0.081 |
+
+**Outcome 3, excluded.** The paper's gap is above the upper bound at every step 400-1000; sg_same at policy lr
+3e-3 is *behind* backprop at steps 400-800 (upper bounds below 0) and level at step 1000. Policy lr 3e-3 does not
+explain the paper's numbers. The verdict is unchanged, as fixed in the design.
+
+Secondary checks (descriptive, from `lead_decision.md`):
+
+- The sg_same row at SG lr 3e-4 on the held-out seeds (0.244, 0.360, 0.461, 0.526 at steps 400-1000) is below the
+  paper's sgprop row (0.361, 0.474, 0.532, 0.602) at every step, with the paper's value outside the 95% interval.
+- 3-seed subsets of seeds 0-39: a gap at least the paper's at every step 400-1000 in 0 of 9,880 (SG lr 3e-4) and
+  1 of 9,880 (0.01%, SG lr picked per subset); the claim's own check (ahead by more than the combined SEMs at
+  every step 400-1000) in 0.0% and 0.3%.
+- Over all 40 seeds no SG lr gives an advantage at steps 600-1000; the best, 1e-4, is ahead only at step 200
+  (+0.042 [+0.019, +0.065]) and behind by 0.065-0.083 at steps 800-1000:
+
+  | SG lr | Step 200 | Step 400 | Step 600 | Step 800 | Step 1000 |
+  |---|---|---|---|---|---|
+  | 1e-5 | -0.046 | -0.164 | -0.282 | -0.362 | -0.418 |
+  | 3e-5 | -0.003 | -0.110 | -0.205 | -0.272 | -0.324 |
+  | 1e-4 | +0.042 | +0.017 | -0.033 | -0.065 | -0.083 |
+  | 3e-4 | -0.051 | -0.063 | -0.063 | -0.038 | -0.024 |
+  | 1e-3 | -0.069 | -0.163 | -0.233 | -0.247 | -0.244 |
+  | paper | +0.037 | +0.109 | +0.111 | +0.094 | +0.081 |
+
+Why it falls behind (descriptive, written after the result; [`scripts/lead_entropy.py`](scripts/lead_entropy.py),
+output in [`logs/lead_entropy.log`](logs/lead_entropy.log)): at policy lr 3e-3 with small SG lrs the policy
+collapses. At step 1000 the policy entropy is below 0.1 nats on 38 of 40 seeds at SG lr 1e-5 and on 22 of 40 at
+3e-5 (mean reward 0.128 and 0.223), against 0 of 40 at every SG lr with policy lr 1e-3 (run B). This is the
+collapse the ARM timing run showed (*Timing and cost estimate*). The larger SG lrs avoid it but learn more
+slowly than backprop.
+
+Cost: estimate about $3.30; billed **$3.39 for the hour 04:00-05:00 UTC** by `modal billing report` (CPU $2.52,
+memory $0.86); the last two minutes fall in the next hourly bucket, which closes at 06:00 UTC and is added then.
 
 ## Verdict
 
@@ -813,7 +873,8 @@ rule) is level with backprop at steps 600-1000. On the 30 held-out seeds the 95%
 the median 3-seed SEM of this code. The kind of problem: the paper's Table 4 does not match what its released
 code produces at the stated settings, and seed choice, SG lr, entropy coefficient and device do not explain
 the difference; nor does one SG step per policy step instead of two (an independent reviewer's check on held-out
-seeds 10-29). We cannot tell from our runs where the paper's numbers came from. The gradient-MSE claim
+seeds 10-29), nor `train.py`'s default sgprop policy lr of 3e-3 (40 seeds, test fixed before the runs: sgprop
+falls behind backprop). We cannot tell from our runs where the paper's numbers came from. The gradient-MSE claim
 replicates at SG lr 3e-5 (about 20 times lower than backprop at step 1000; paper about 18), and the sgprop-5 and
 sgprop-10 rows reproduce closely. The Modal Table 4 rerun is byte-identical to the earlier HF T4 sweep.
 

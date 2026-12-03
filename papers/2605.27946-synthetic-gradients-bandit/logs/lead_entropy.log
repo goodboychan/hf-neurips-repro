@@ -1,0 +1,15 @@
+# python scripts/lead_entropy.py (2026-12-03T05:02:45Z; aarch64 CPU, Python 3.12.13 pandas 3.1.2 numpy 2.5.4 scipy 1.18.1)
+| run | policy lr | SG lr | seeds | entropy, step 1000 (mean) | seeds with entropy < 0.1 at step 1000 | reward, step 1000 (mean) |
+|---|---|---|---|---|---|---|
+| run B, backprop | 1e-3 | – | 40 | 0.681 | 0 | 0.547 |
+| run B, sg_same | 1e-3 | 1e-5 | 40 | 0.490 | 0 | 0.479 |
+| run B, sg_same | 1e-3 | 3e-5 | 40 | 0.605 | 0 | 0.546 |
+| run B, sg_same | 1e-3 | 1e-4 | 40 | 0.916 | 0 | 0.527 |
+| run B, sg_same | 1e-3 | 3e-4 | 40 | 1.823 | 0 | 0.288 |
+| run B, sg_same | 1e-3 | 1e-3 | 40 | 2.258 | 0 | 0.134 |
+| lead, sg_same | 3e-3 | 1e-5 | 40 | 0.022 | 38 | 0.128 |
+| lead, sg_same | 3e-3 | 3e-5 | 40 | 0.126 | 22 | 0.223 |
+| lead, sg_same | 3e-3 | 1e-4 | 40 | 0.460 | 1 | 0.463 |
+| lead, sg_same | 3e-3 | 3e-4 | 40 | 0.936 | 0 | 0.523 |
+| lead, sg_same | 3e-3 | 1e-3 | 40 | 1.722 | 0 | 0.303 |
+# exit 0
