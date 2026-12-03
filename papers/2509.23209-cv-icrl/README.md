@@ -189,6 +189,7 @@ shows all of them):
 | [`b242d0e`](https://github.com/goodboychan/hf-neurips-repro/commit/b242d0ecb6f7fdee6aacdb1eb8b0a7072a3807f7) | 2026-12-02 11:25:52 | `scripts/aggregate.py` | three token-state fields: share of steps above the training token maximum, streams that ever exceed it, median first step above it | reporting only; written after the SimpleCrossingS9N3 results existed |
 | [`3b58295`](https://github.com/goodboychan/hf-neurips-repro/commit/3b582958b6d220ec4f6c0a66e1f745af95d0b25f) | 2026-12-02 15:34:52 | `scripts/aggregate.py`, `scripts/plot_results.py` | an arm with no completed episode gives null instead of an error, and no Wilcoxon test | found by the smoke test (`logs/smoke/`); `results/seed0/summary.json` is byte-identical |
 | [`3b58295`](https://github.com/goodboychan/hf-neurips-repro/commit/3b582958b6d220ec4f6c0a66e1f745af95d0b25f) | 2026-12-02 15:34:52 | README, *Decision rule* | the paragraph that records `b242d0e` | |
+| [`7d7ddcb`](https://github.com/goodboychan/hf-neurips-repro/commit/7d7ddcb5d2d891bb7932931d063687e59e8d2fb8) | 2026-12-03 07:52:30 | `scripts/plot_results.py`, `run.sh` (comment) | per-stream dots and value labels in `aer_by_arm`, a training-maximum line and a step-1 label in `token_traces` (with a check that the step-1 prediction is the same in every arm), SVG output | figures only (UI pass); `summary.json` and the verdict unchanged |
 
 The gate, the thresholds T, the cell outcomes and the verdict logic are as committed in `6ec48a6`.
 
