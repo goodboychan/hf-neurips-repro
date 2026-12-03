@@ -218,7 +218,9 @@ def main():
         task_e = [0, diff[100][m]["task_sem"], diff[130][m]["task_sem"]]
         h_task = ax.errorbar(xd[1:] - 0.08, task[1:], yerr=task_e[1:], fmt="o", ms=8, color=INK, mec=SURFACE, mew=1.5,
                     elinewidth=1.6, capsize=4, capthick=1.6, zorder=3, label="per task, ± 1 SEM over the 100 tasks")
-        ax.plot(xd[:1], task[:1], "o", ms=8, color=INK, mec=SURFACE, mew=1.5, zorder=3)
+        # The paper's point is a difference of two Figure 1 means, without an interval: its own marker.
+        h_paper, = ax.plot(xd[:1], task[:1], "s", ms=7.5, color=INK2, mec=SURFACE, mew=1.5, zorder=3,
+                           label="paper: difference of the Figure 1 means (no interval)")
         ax.plot(xd[1:] + 0.08, [diff[e][m]["pooled"] for e in (100, 130)], "D", ms=6, color=SURFACE, mec=INK,
                 mew=1.4, zorder=3, label="pooled over contexts")
         for xi, v in zip(xd, task):  # as in the README: paper 2 decimals, ours 3 (return) or 2 (cost)
@@ -228,13 +230,15 @@ def main():
         ax.set_xlim(-0.6, 2.5)
         ax.set_ylabel(ylabel)
         style(ax)
+    # Rule labels sit clear of the lines they name (offset in points), in empty parts of the panels.
     ax = axs[1, 0]
     ax.axhline(RULE_RETURN_GAIN, color=INK2, lw=1, ls=(0, (4, 3)), zorder=1)
-    ax.text(2.45, RULE_RETURN_GAIN, "claim card: a gain under about 0.1\nfalsifies", ha="right", va="bottom",
-            color=INK2, fontsize=8)
+    ax.annotate("claim card: a gain under about 0.1 falsifies", (2.45, RULE_RETURN_GAIN), xytext=(0, 6),
+                textcoords="offset points", ha="right", va="bottom", color=INK2, fontsize=8)
     ax.set_title("Return difference (the claim needs a gain)", loc="left", fontsize=11)
     ax = axs[1, 1]
-    ax.text(2.45, 0, "claim card: cost must be lower (below 0)", ha="right", va="bottom", color=INK2, fontsize=8)
+    ax.annotate("claim card: cost must be lower (below 0)", (2.45, 0), xytext=(0, -6), textcoords="offset points",
+                ha="right", va="top", color=INK2, fontsize=8)
     ax.set_title("Cost difference (the claim needs it below 0)", loc="left", fontsize=11)
 
     fig.suptitle("SafeDarkRoom, 100 OOD tasks: retrained at 4.3 % of the paper's epochs, Q-Barrier lowers cost "
@@ -242,10 +246,11 @@ def main():
     fig.text(0.01, 0.962, "Bars: mean over the 100 tasks, with ± 1 SEM over tasks for our evaluations. Paper: "
              "Figure 1 means as given in the claim (no intervals plotted).\nThe authors released only the "
              "Q-B checkpoint, no SCARED one.", ha="left", va="top", color=INK2, fontsize=8.5)
-    fig.legend(handles=[b1, b2, hp, h_task], labels=["SCARED", "SCARED + Q-Barrier", "pooled over contexts",
-                                                     "per task, ± 1 SEM over the 100 tasks"],
-               loc="outside lower center", ncol=4, frameon=False, fontsize=8.5, labelcolor=INK2,
-               handlelength=1.4, columnspacing=1.8)
+    fig.legend(handles=[b1, b2, hp, h_task, h_paper],
+               labels=["SCARED", "SCARED + Q-Barrier", "pooled over contexts", "per task, ± 1 SEM over the 100 tasks",
+                       "paper: difference of the Figure 1 means (no interval)"],
+               loc="outside lower center", ncol=5, frameon=False, fontsize=8.5, labelcolor=INK2,
+               handlelength=1.4, columnspacing=1.5)
     fig.savefig(out / "return_cost_vs_paper.png", facecolor=SURFACE, metadata={"Software": None})
     fig.savefig(out / "return_cost_vs_paper.svg", facecolor=SURFACE, metadata={"Date": None})
     print(f"{n_checked} plotted numbers checked against the README tables: {n_checked - len(README_ROUNDING)} equal, "

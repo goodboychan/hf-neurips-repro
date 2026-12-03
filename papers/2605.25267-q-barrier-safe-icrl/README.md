@@ -670,30 +670,16 @@ Points on the curve at epoch 130 (per task / pooled):
 | 10 | 0.203 / 0.344 | 0.169 / 0.321 | 8.84 / 7.37 | 4.95 / 4.25 |
 | 50 | 0.256 / 0.394 | 0.187 / 0.330 | 8.38 / 6.94 | 5.18 / 4.53 |
 
-Test goals each agent reaches at least once (`#` reached, `.` never reached, `S` start cell; 17 x 17
-grid, row 0 at the top; the epoch-100 maps are in `results/summary_goal_maps.txt`). The released
-checkpoint reaches all 100.
+Test goals each agent reaches at least once, seed 42, epoch 130 (filled: reached in at least one context;
+outlined: never reached; star: start cell; 17 x 17 grid, row 0 at the top). Shield off is the same Q-B checkpoint
+evaluated without the test-time shield: 35 goals, 32 of them the same as with the shield. The released checkpoint
+reaches all 100.
 
-```
-SCARED, epoch 130 (93/100 reached)         SCARED + Q-B, epoch 130 (35/100 reached)
-|     ##  ##    ##|                        |     ..  ..    ..|
-| ##  # ##    ## #|                        | ..  . ..    .. .|
-|   ##   #  ##    |                        |   ..   .  ..    |
-|    ###  #     ##|                        |    ...  .     #.|
-|#    # # # #  # #|                        |.    . . . .  . #|
-| #   # ##   #   #|                        | .   . ..   .   .|
-|      ## ####    |                        |      .. ....    |
-|     #   #     # |                        |     .   #     # |
-|   # ## S   ## ##|                        |   . .. S   ## ##|
-|    # #   ..     |                        |    . .   ##     |
-|#  .# .    . # # |                        |.  .. .    # # # |
-| #   #          #|                        | .   .          #|
-|  # ##    .. #   |                        |  . ..    ## #   |
-| ###  #  ##    ##|                        | ...  #  ##    ##|
-|#    #    #  # # |                        |.    .    #  # # |
-|    ## #    ###  |                        |    .# #    ###  |
-|# #   ## #     ##|                        |. .   ## #     ##|
-```
+![Goals reached at epoch 130: SCARED 93 of 100, SCARED + Q-B 35 with the shield on and 35 with it off](results/figures/goal_maps.svg)
+
+Figure: [`scripts/plot_goal_map.py`](scripts/plot_goal_map.py), from the text maps in `results/summary_goal_maps.txt`
+(written by `scripts/goal_map.py`; the epoch-100 maps are there too); plotted cells in
+`results/figures/goal_maps.csv`.
 
 **What this shows.**
 - Both agents are far from trained. After 4.3 % of the paper's epochs, return is 0.18 to 0.36 and cost
@@ -868,11 +854,12 @@ Shield on minus shield off, paired over the 100 tasks:
 | Retrained SCARED → SCARED + Q-B, cost (x10) | 1.66 → 0.87 (−0.79) | 8.67 → 5.05 per task (paired −3.62 ± 0.34); 7.22 → 4.38 pooled | same; epoch 100 gives the same picture |
 | Retrained Q-B, training-time (`std`) shield minus preset shield | not reported | return −0.001 ± 0.001, cost +0.02 ± 0.01 per task | epoch 130; review item 2.1 |
 
-![Return and cost: paper, our retrained runs at epochs 100 and 130, and the released checkpoint; paired differences below](results/figures/return_cost_vs_paper.png)
+![Return and cost: paper, our retrained runs at epochs 100 and 130, and the released checkpoint; paired differences below](results/figures/return_cost_vs_paper.svg)
 
 Figure: [`scripts/plot_summary.py`](scripts/plot_summary.py), from `results/summary.json`,
-`results/summary_paired.json` and the paper's values in the tables above (PNG, SVG and the plotted values as CSV
-in `results/figures/`). The script checks every plotted number against the tables in this README: 30 of 32 are
+`results/summary_paired.json` and the paper's values in the tables above (SVG, PNG and the plotted values as CSV
+in `results/figures/`). In the lower panels the paper's point (gray square) is the difference of two Figure 1 means,
+given without an interval. The script checks every plotted number against the tables in this README: 30 of 32 are
 equal, and two README cells differ in the last digit (SCARED + Q-B cost, pooled at epoch 100: 5.25 here, 5.2447
 in `results/summary.json`; per task at epoch 130: 5.05 here, 5.0445). The figure uses the result files.
 
@@ -932,7 +919,8 @@ here, not run):
 - Environment: `env/setup.sh`, `env/requirements.txt`, `env/freeze-aarch64.txt` (local, Python 3.10), `env/freeze-x86_64-modal.txt` (Modal image used for training, Python 3.10), `env/freeze-x86_64-modal-py311.txt` (current Modal image, Python 3.11)
 - Analysis: `scripts/aggregate.py` (per-task and pooled means), `scripts/paired_diff.py` (Q-B minus SCARED
   on the same tasks), `scripts/goal_map.py` (which goals are reached)
-- Figure: `scripts/plot_summary.py` → `results/figures/return_cost_vs_paper.{png,svg,csv}` (committed results only)
+- Figures: `scripts/plot_summary.py` → `results/figures/return_cost_vs_paper.{svg,png,csv}` and
+  `scripts/plot_goal_map.py` → `results/figures/goal_maps.{svg,png,csv}` (committed results only)
 - Modal runs: `scripts/modal_attempts.py` → `results/modal/attempts.{md,json}` (every app run, app id, hardware,
   outcome, billed cost)
 - Results: `results/sanity_pretrained_full.json` (released checkpoint), `results/summary.json`,

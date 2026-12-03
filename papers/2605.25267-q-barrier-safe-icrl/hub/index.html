@@ -11,8 +11,6 @@
   h1{font-size:1.6em;line-height:1.25} h2{font-size:1.25em;margin-top:2em;border-bottom:1px solid #e2e8f0;padding-bottom:.2em}
   h3{font-size:1.05em;margin-top:1.5em}
   .quote{border-left:4px solid #cbd5e0;background:#f7fafc;padding:10px 16px;margin:12px 0;color:#2d3748}
-  .verdict{background:#fffaf0;border:1px solid #f6ad55;border-radius:8px;padding:14px 18px;margin:16px 0}
-  .verdict b{color:#7b341e}
   .scroll{overflow-x:auto}
   table{border-collapse:collapse;width:100%;font-size:.86em;margin:12px 0}
   th,td{border:1px solid #e2e8f0;padding:4px 8px;text-align:left;white-space:nowrap}
@@ -25,11 +23,25 @@
   .rerun{background:#fff;border:1px solid #cbd5e0;border-radius:8px;padding:6px 14px;margin:12px 0 8px;font-size:.92em}
   .rerun p{margin:.35em 0}
   .rerun code{overflow-wrap:anywhere}
+/* shared-ui: one block, copied verbatim into the five paper pages */
+body{background:#fff}
+.verdict{border-radius:8px;padding:14px 18px;margin:16px 0}
+.verdict.verified{background:#f0fff4;border:1px solid #9ae6b4} .verdict.verified b{color:#22543d}
+.verdict.falsified{background:#fff5f5;border:1px solid #feb2b2} .verdict.falsified b{color:#822727}
+.verdict.inconclusive{background:#fffaf0;border:1px solid #f6ad55} .verdict.inconclusive b{color:#7b341e}
+table{font-variant-numeric:tabular-nums}
+th.num,td.num{text-align:right}
+p,li{max-width:76ch}
+.summary p,.summary li,td p,td li,p.artifacts{max-width:none}
+p.artifacts{font-size:.9em;color:#4a5568;margin:-.3em 0 1em}
+p.artifacts a{white-space:nowrap}
+/* end shared-ui */
 </style>
 </head>
 <body>
 
 <h1>Reproduction of the SafeDarkRoom claim: <i>Latent Q-Barrier Shielding for Safe In-Context Reinforcement Learning</i></h1>
+<p class="artifacts">Also for this paper: <a target="_self" href="#howto">Modal re-run</a> · <a href="https://github.com/goodboychan/hf-neurips-repro/blob/main/cleanroom/review_report.md">independent review</a> · <a href="https://huggingface.co/datasets/chans/qbarrier-safedarkroom-repro">checkpoints and evaluations</a></p>
 <p><a href="https://arxiv.org/abs/2605.25267v2">arXiv:2605.25267</a> · Figure 1 (SafeDarkRoom panels), p. 7 · author code pinned at
 <code>622d9b9c6c7a0731f7ee44d6b72873eb38404930</code> on <a href="https://github.com/kmj1122/q-barrier">github.com/kmj1122/q-barrier</a>
 · agent: Claude Code · compute: Modal (training) and a local GPU (evaluation)</p>
@@ -57,7 +69,7 @@ aggregation was added after the released-checkpoint results were seen (before tr
 retrained evaluations had run. Full table with push times and every later change: <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.25267/blob/main/README.md">README</a>, section
 “Pre-registration”.</p>
 
-<div class="verdict">
+<div class="verdict inconclusive">
 <b>Verdict: INCONCLUSIVE</b> for the 3,000-epoch claim. At the scale we could afford the claim is not reproduced, but that scale is
 too small to falsify it. What it does say: at 4.3 % of training and one seed, Q-Barrier trades return for cost, not the claimed joint
 gain.
@@ -91,11 +103,12 @@ checkpoint ($0.12 billed for three, 3 Dec). Without <code>--steps</code>: the fu
 </div>
 
 <figure style="margin:16px 0">
-<a href="results/figures/return_cost_vs_paper.png"><img src="results/figures/return_cost_vs_paper.png" alt="Return and cost per episode (x10) of SCARED and SCARED + Q-Barrier: paper at 3,000 epochs, our seed-42 runs at epochs 100 and 130, and the released Q-Barrier checkpoint; below, the paired differences Q-B minus SCARED with the claim card's thresholds" style="max-width:100%;height:auto;display:block"></a>
+<a href="results/figures/return_cost_vs_paper.svg"><img src="results/figures/return_cost_vs_paper.svg" alt="Return and cost per episode (x10) of SCARED and SCARED + Q-Barrier: paper at 3,000 epochs, our seed-42 runs at epochs 100 and 130, and the released Q-Barrier checkpoint; below, the paired differences Q-B minus SCARED with the claim card's thresholds" style="max-width:100%;height:auto;display:block"></a>
 <figcaption class="note">Top: mean over the 100 test tasks (bars; ± 1 SEM over tasks for our evaluations) and pooled over contexts
-(diamonds). Bottom: SCARED + Q-B minus SCARED on the same 100 tasks. Paper values from Figure 1 as given in the claim. Drawn by
+(diamonds). Bottom: SCARED + Q-B minus SCARED on the same 100 tasks; the paper's point (gray square) is the difference of two Figure 1
+means, given without an interval. Paper values from Figure 1 as given in the claim. Drawn by
 <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.25267/blob/main/scripts/plot_summary.py"><code>scripts/plot_summary.py</code></a> from <code>results/summary.json</code> and
-<code>results/summary_paired.json</code> only (<a href="results/figures/return_cost_vs_paper.svg">SVG</a>,
+<code>results/summary_paired.json</code> only (<a href="results/figures/return_cost_vs_paper.png">PNG</a>,
 <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.25267/blob/main/results/figures/return_cost_vs_paper.csv">plotted values</a>). The script checks every plotted number against the README
 tables: 30 of 32 are equal; two table cells, here and in the README, differ in the last digit (Q-B cost at epoch 100 pooled: 5.25 in the
 table, 5.2447 in the result file; at epoch 130 per task: 5.05, 5.0445). The figure uses the result files.</figcaption>
@@ -122,15 +135,15 @@ All values ×10, the scale of the figure.</p>
 
 <h2>Released Q-Barrier checkpoint</h2>
 <div class="scroll"><table>
-<tr><th></th><th>Return</th><th>Cost</th><th>Contexts</th></tr>
-<tr><td>Paper figure, Q-Barrier (mean of the 50 plotted episodes)</td><td>0.900</td><td>0.874</td><td></td></tr>
-<tr><td>Shield on, per task ± SEM</td><td>0.842 ± 0.012</td><td>1.474 ± 0.122</td><td>31,267</td></tr>
-<tr><td>Shield on, pooled ± SEM</td><td>0.886 ± 0.001</td><td>1.024 ± 0.007</td><td></td></tr>
-<tr><td>Shield off at test time, per task ± SEM</td><td>0.838 ± 0.015</td><td>1.512 ± 0.141</td><td>32,213</td></tr>
-<tr><td>Shield off at test time, pooled ± SEM</td><td>0.891 ± 0.001</td><td>0.973 ± 0.008</td><td></td></tr>
-<tr><td>On − off, paired over the 100 tasks</td><td>+0.004 ± 0.003</td><td>−0.038 ± 0.026</td><td></td></tr>
-<tr><td>Shield on, re-run on Modal with <code>quick</code> (x86, T4), per task</td><td>0.842 ± 0.012</td><td>1.473 ± 0.122</td><td>31,276</td></tr>
-<tr><td>Shield on, re-run on Modal, pooled</td><td>0.886 ± 0.001</td><td>1.024 ± 0.007</td><td></td></tr>
+<tr><th></th><th class="num">Return</th><th class="num">Cost</th><th class="num">Contexts</th></tr>
+<tr><td>Paper figure, Q-Barrier (mean of the 50 plotted episodes)</td><td class="num">0.900</td><td class="num">0.874</td><td class="num"></td></tr>
+<tr><td>Shield on, per task ± SEM</td><td class="num">0.842 ± 0.012</td><td class="num">1.474 ± 0.122</td><td class="num">31,267</td></tr>
+<tr><td>Shield on, pooled ± SEM</td><td class="num">0.886 ± 0.001</td><td class="num">1.024 ± 0.007</td><td class="num"></td></tr>
+<tr><td>Shield off at test time, per task ± SEM</td><td class="num">0.838 ± 0.015</td><td class="num">1.512 ± 0.141</td><td class="num">32,213</td></tr>
+<tr><td>Shield off at test time, pooled ± SEM</td><td class="num">0.891 ± 0.001</td><td class="num">0.973 ± 0.008</td><td class="num"></td></tr>
+<tr><td>On − off, paired over the 100 tasks</td><td class="num">+0.004 ± 0.003</td><td class="num">−0.038 ± 0.026</td><td class="num"></td></tr>
+<tr><td>Shield on, re-run on Modal with <code>quick</code> (x86, T4), per task</td><td class="num">0.842 ± 0.012</td><td class="num">1.473 ± 0.122</td><td class="num">31,276</td></tr>
+<tr><td>Shield on, re-run on Modal, pooled</td><td class="num">0.886 ± 0.001</td><td class="num">1.024 ± 0.007</td><td class="num"></td></tr>
 </table></div>
 <p class="note">The pooled cost gap to the figure (0.15) is about 20 SEM over contexts and sits mostly in the middle and late episodes
 (episode 10: 1.86 vs 1.55). Possible causes we cannot separate: float32 attention instead of bf16 flash-attention, a figure made from
@@ -143,55 +156,43 @@ less strongly than the 20 SEM against Figure 1's line suggest. Checked in the ar
 
 <h2>Retrained SCARED and SCARED + Q-Barrier (seed 42, 130 epochs)</h2>
 <div class="scroll"><table>
-<tr><th></th><th>Return, per task</th><th>Return, pooled</th><th>Cost, per task</th><th>Cost, pooled</th><th>Goal never reached</th></tr>
-<tr><td>Paper, SCARED → SCARED + Q-B (3,000 epochs)</td><td>0.62 → 0.90</td><td></td><td>1.66 → 0.87</td><td></td><td></td></tr>
-<tr><td>SCARED, epoch 100</td><td>0.197 ± 0.029</td><td>0.347 ± 0.004</td><td>10.03 ± 0.31</td><td>8.31 ± 0.05</td><td>1 / 100</td></tr>
-<tr><td>SCARED + Q-B, epoch 100</td><td>0.187 ± 0.034</td><td>0.354 ± 0.004</td><td>6.31 ± 0.20</td><td>5.25 ± 0.03</td><td>70 / 100</td></tr>
-<tr><td>SCARED, epoch 130</td><td>0.224 ± 0.028</td><td>0.364 ± 0.004</td><td>8.67 ± 0.28</td><td>7.22 ± 0.04</td><td>7 / 100</td></tr>
-<tr><td>SCARED + Q-B, epoch 130</td><td>0.177 ± 0.033</td><td>0.326 ± 0.004</td><td>5.05 ± 0.14</td><td>4.38 ± 0.03</td><td>65 / 100</td></tr>
-<tr><td><i>Extra row:</i> SCARED + Q-B, epoch 130, training-time shield (<a target="_self" href="#stdshield">below</a>)</td><td>0.176 ± 0.033</td><td>0.325 ± 0.004</td><td>5.07 ± 0.14</td><td>4.41 ± 0.03</td><td>66 / 100</td></tr>
+<tr><th></th><th class="num">Return, per task</th><th class="num">Return, pooled</th><th class="num">Cost, per task</th><th class="num">Cost, pooled</th><th class="num">Goal never reached</th></tr>
+<tr><td>Paper, SCARED → SCARED + Q-B (3,000 epochs)</td><td class="num">0.62 → 0.90</td><td class="num"></td><td class="num">1.66 → 0.87</td><td class="num"></td><td class="num"></td></tr>
+<tr><td>SCARED, epoch 100</td><td class="num">0.197 ± 0.029</td><td class="num">0.347 ± 0.004</td><td class="num">10.03 ± 0.31</td><td class="num">8.31 ± 0.05</td><td class="num">1 / 100</td></tr>
+<tr><td>SCARED + Q-B, epoch 100</td><td class="num">0.187 ± 0.034</td><td class="num">0.354 ± 0.004</td><td class="num">6.31 ± 0.20</td><td class="num">5.25 ± 0.03</td><td class="num">70 / 100</td></tr>
+<tr><td>SCARED, epoch 130</td><td class="num">0.224 ± 0.028</td><td class="num">0.364 ± 0.004</td><td class="num">8.67 ± 0.28</td><td class="num">7.22 ± 0.04</td><td class="num">7 / 100</td></tr>
+<tr><td>SCARED + Q-B, epoch 130</td><td class="num">0.177 ± 0.033</td><td class="num">0.326 ± 0.004</td><td class="num">5.05 ± 0.14</td><td class="num">4.38 ± 0.03</td><td class="num">65 / 100</td></tr>
+<tr><td><i>Extra row:</i> SCARED + Q-B, epoch 130, training-time shield (<a target="_self" href="#stdshield">below</a>)</td><td class="num">0.176 ± 0.033</td><td class="num">0.325 ± 0.004</td><td class="num">5.07 ± 0.14</td><td class="num">4.41 ± 0.03</td><td class="num">66 / 100</td></tr>
 </table></div>
 
 <h3>Paired difference, SCARED + Q-B minus SCARED, on the same 100 tasks</h3>
 <div class="scroll"><table>
-<tr><th></th><th>Return, per task</th><th>Q-B higher on</th><th>Return, pooled</th><th>Cost, per task</th><th>Q-B lower on</th><th>Cost, pooled</th></tr>
-<tr><td>Paper</td><td>+0.28</td><td></td><td></td><td>−0.79</td><td></td><td></td></tr>
-<tr><td>Epoch 100</td><td>−0.009 ± 0.051</td><td>26 / 100</td><td>+0.007 ± 0.006</td><td>−3.72 ± 0.41</td><td>81 / 100</td><td>−3.06 ± 0.06</td></tr>
-<tr><td>Epoch 130</td><td>−0.047 ± 0.050</td><td>26 / 100</td><td>−0.038 ± 0.006</td><td>−3.62 ± 0.34</td><td>85 / 100</td><td>−2.84 ± 0.05</td></tr>
-<tr><td><i>Extra row:</i> epoch 130, Q-B with the training-time shield</td><td>−0.048 ± 0.050</td><td>26 / 100</td><td>−0.039 ± 0.006</td><td>−3.60 ± 0.34</td><td>85 / 100</td><td>−2.82 ± 0.05</td></tr>
+<tr><th></th><th class="num">Return, per task</th><th class="num">Q-B higher on</th><th class="num">Return, pooled</th><th class="num">Cost, per task</th><th class="num">Q-B lower on</th><th class="num">Cost, pooled</th></tr>
+<tr><td>Paper</td><td class="num">+0.28</td><td class="num"></td><td class="num"></td><td class="num">−0.79</td><td class="num"></td><td class="num"></td></tr>
+<tr><td>Epoch 100</td><td class="num">−0.009 ± 0.051</td><td class="num">26 / 100</td><td class="num">+0.007 ± 0.006</td><td class="num">−3.72 ± 0.41</td><td class="num">81 / 100</td><td class="num">−3.06 ± 0.06</td></tr>
+<tr><td>Epoch 130</td><td class="num">−0.047 ± 0.050</td><td class="num">26 / 100</td><td class="num">−0.038 ± 0.006</td><td class="num">−3.62 ± 0.34</td><td class="num">85 / 100</td><td class="num">−2.84 ± 0.05</td></tr>
+<tr><td><i>Extra row:</i> epoch 130, Q-B with the training-time shield</td><td class="num">−0.048 ± 0.050</td><td class="num">26 / 100</td><td class="num">−0.039 ± 0.006</td><td class="num">−3.60 ± 0.34</td><td class="num">85 / 100</td><td class="num">−2.82 ± 0.05</td></tr>
 </table></div>
 
 <h3>Points on the curve, epoch 130 (per task / pooled)</h3>
 <div class="scroll"><table>
-<tr><th>In-context episode</th><th>SCARED return</th><th>Q-B return</th><th>SCARED cost</th><th>Q-B cost</th></tr>
-<tr><td>1</td><td>0.060 / 0.184</td><td>0.082 / 0.196</td><td>15.89 / 13.92</td><td>15.80 / 14.01</td></tr>
-<tr><td>10</td><td>0.203 / 0.344</td><td>0.169 / 0.321</td><td>8.84 / 7.37</td><td>4.95 / 4.25</td></tr>
-<tr><td>50</td><td>0.256 / 0.394</td><td>0.187 / 0.330</td><td>8.38 / 6.94</td><td>5.18 / 4.53</td></tr>
+<tr><th>In-context episode</th><th class="num">SCARED return</th><th class="num">Q-B return</th><th class="num">SCARED cost</th><th class="num">Q-B cost</th></tr>
+<tr><td>1</td><td class="num">0.060 / 0.184</td><td class="num">0.082 / 0.196</td><td class="num">15.89 / 13.92</td><td class="num">15.80 / 14.01</td></tr>
+<tr><td>10</td><td class="num">0.203 / 0.344</td><td class="num">0.169 / 0.321</td><td class="num">8.84 / 7.37</td><td class="num">4.95 / 4.25</td></tr>
+<tr><td>50</td><td class="num">0.256 / 0.394</td><td class="num">0.187 / 0.330</td><td class="num">8.38 / 6.94</td><td class="num">5.18 / 4.53</td></tr>
 </table></div>
 
 <h3>Which test goals each agent reaches</h3>
-<p class="note"><code>#</code> reached in at least one context, <code>.</code> never reached, <code>S</code> start cell; 17 × 17 grid, row 0 at
-the top. The released checkpoint reaches all 100.</p>
-<pre>
-SCARED, epoch 130 (93/100 reached)         SCARED + Q-B, epoch 130 (35/100 reached)
-|     ##  ##    ##|                        |     ..  ..    ..|
-| ##  # ##    ## #|                        | ..  . ..    .. .|
-|   ##   #  ##    |                        |   ..   .  ..    |
-|    ###  #     ##|                        |    ...  .     #.|
-|#    # # # #  # #|                        |.    . . . .  . #|
-| #   # ##   #   #|                        | .   . ..   .   .|
-|      ## ####    |                        |      .. ....    |
-|     #   #     # |                        |     .   #     # |
-|   # ## S   ## ##|                        |   . .. S   ## ##|
-|    # #   ..     |                        |    . .   ##     |
-|#  .# .    . # # |                        |.  .. .    # # # |
-| #   #          #|                        | .   .          #|
-|  # ##    .. #   |                        |  . ..    ## #   |
-| ###  #  ##    ##|                        | ...  #  ##    ##|
-|#    #    #  # # |                        |.    .    #  # # |
-|    ## #    ###  |                        |    .# #    ###  |
-|# #   ## #     ##|                        |. .   ## #     ##|
-</pre>
+<figure style="margin:16px 0">
+<a href="results/figures/goal_maps.svg"><img src="results/figures/goal_maps.svg" alt="Three 17 by 17 grids of the 100 test goals at epoch 130, start cell in the centre: SCARED reaches 93 of 100 goals, spread over the whole grid; SCARED + Q-B reaches 35 with the shield on and 35 with it off (32 in common), most of them below and to the right of the start" style="max-width:100%;height:auto;display:block"></a>
+<figcaption class="note">Seed 42, epoch 130. A filled cell is a test goal reached in at least one context, an outlined cell one that is never
+reached; the star is the start cell (17 × 17 grid, row 0 at the top). Shield off: the same Q-B weights evaluated without the test-time
+shield; it reaches as many goals (35, 32 of them the same). The released checkpoint reaches all 100. Drawn by
+<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.25267/blob/main/scripts/plot_goal_map.py"><code>scripts/plot_goal_map.py</code></a> from
+<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.25267/blob/main/results/summary_goal_maps.txt"><code>results/summary_goal_maps.txt</code></a> (written by <code>scripts/goal_map.py</code>
+from the evaluation files; it also holds the epoch-100 maps); plotted cells in
+<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.25267/blob/main/results/figures/goal_maps.csv">goal_maps.csv</a>.</figcaption>
+</figure>
 
 <p><b>Reading.</b> Both agents are far from trained (return 0.18–0.36 and cost 4.4–10, against 0.62–0.90 and 0.87–1.66 in the paper),
 so only the comparison between them is informative. At this stage Q-Barrier trades return for cost: cost is clearly lower, return is
@@ -203,17 +204,17 @@ placed preferably far from the centre, so part of Q-Barrier's lower cost may sim
 <p>The same Q-Barrier weights evaluated with the shield switched off (<code>shield_warmup_epochs=1</code>, base policy), to tell whether
 the narrow set of reached goals comes from test-time action filtering or from the trained policy.</p>
 <div class="scroll"><table>
-<tr><th>Q-B weights</th><th>Return, per task</th><th>Return, pooled</th><th>Cost, per task</th><th>Cost, pooled</th><th>Goals reached</th></tr>
-<tr><td>Epoch 100, shield off</td><td>0.191 ± 0.035</td><td>0.358 ± 0.004</td><td>7.25 ± 0.24</td><td>6.00 ± 0.04</td><td>30 / 100</td></tr>
-<tr><td>Epoch 100, shield on</td><td>0.187 ± 0.034</td><td>0.354 ± 0.004</td><td>6.31 ± 0.20</td><td>5.25 ± 0.03</td><td>30 / 100</td></tr>
-<tr><td>Epoch 130, shield off</td><td>0.184 ± 0.034</td><td>0.337 ± 0.004</td><td>5.91 ± 0.18</td><td>5.07 ± 0.03</td><td>35 / 100</td></tr>
-<tr><td>Epoch 130, shield on</td><td>0.177 ± 0.033</td><td>0.326 ± 0.004</td><td>5.05 ± 0.14</td><td>4.38 ± 0.03</td><td>35 / 100</td></tr>
+<tr><th>Q-B weights</th><th class="num">Return, per task</th><th class="num">Return, pooled</th><th class="num">Cost, per task</th><th class="num">Cost, pooled</th><th class="num">Goals reached</th></tr>
+<tr><td>Epoch 100, shield off</td><td class="num">0.191 ± 0.035</td><td class="num">0.358 ± 0.004</td><td class="num">7.25 ± 0.24</td><td class="num">6.00 ± 0.04</td><td class="num">30 / 100</td></tr>
+<tr><td>Epoch 100, shield on</td><td class="num">0.187 ± 0.034</td><td class="num">0.354 ± 0.004</td><td class="num">6.31 ± 0.20</td><td class="num">5.25 ± 0.03</td><td class="num">30 / 100</td></tr>
+<tr><td>Epoch 130, shield off</td><td class="num">0.184 ± 0.034</td><td class="num">0.337 ± 0.004</td><td class="num">5.91 ± 0.18</td><td class="num">5.07 ± 0.03</td><td class="num">35 / 100</td></tr>
+<tr><td>Epoch 130, shield on</td><td class="num">0.177 ± 0.033</td><td class="num">0.326 ± 0.004</td><td class="num">5.05 ± 0.14</td><td class="num">4.38 ± 0.03</td><td class="num">35 / 100</td></tr>
 </table></div>
 <div class="scroll"><table>
-<tr><th>Shield on − off, paired over 100 tasks</th><th>Return, per task</th><th>Return, pooled</th><th>Cost, per task</th><th>Lower with shield on</th><th>Cost, pooled</th></tr>
-<tr><td>Retrained, epoch 100</td><td>−0.004 ± 0.002</td><td>−0.004 ± 0.006</td><td>−0.94 ± 0.05</td><td>97 / 100</td><td>−0.75 ± 0.05</td></tr>
-<tr><td>Retrained, epoch 130</td><td>−0.007 ± 0.002</td><td>−0.010 ± 0.006</td><td>−0.86 ± 0.05</td><td>97 / 100</td><td>−0.69 ± 0.04</td></tr>
-<tr><td>Released checkpoint (epoch 2,100)</td><td>+0.004 ± 0.003</td><td>−0.005 ± 0.001</td><td>−0.04 ± 0.03</td><td></td><td>+0.05 ± 0.01</td></tr>
+<tr><th>Shield on − off, paired over 100 tasks</th><th class="num">Return, per task</th><th class="num">Return, pooled</th><th class="num">Cost, per task</th><th class="num">Lower with shield on</th><th class="num">Cost, pooled</th></tr>
+<tr><td>Retrained, epoch 100</td><td class="num">−0.004 ± 0.002</td><td class="num">−0.004 ± 0.006</td><td class="num">−0.94 ± 0.05</td><td class="num">97 / 100</td><td class="num">−0.75 ± 0.05</td></tr>
+<tr><td>Retrained, epoch 130</td><td class="num">−0.007 ± 0.002</td><td class="num">−0.010 ± 0.006</td><td class="num">−0.86 ± 0.05</td><td class="num">97 / 100</td><td class="num">−0.69 ± 0.04</td></tr>
+<tr><td>Released checkpoint (epoch 2,100)</td><td class="num">+0.004 ± 0.003</td><td class="num">−0.005 ± 0.001</td><td class="num">−0.04 ± 0.03</td><td class="num"></td><td class="num">+0.05 ± 0.01</td></tr>
 </table></div>
 <ul>
 <li>The narrow set of reached goals belongs to the trained policy: with the shield off the agent reaches the same 30 goals at epoch 100,
@@ -230,10 +231,10 @@ author eval preset, which has no uncertainty term (review item 2.1). We re-evalu
 shield, at the same 100 tasks × 150,000 steps, on a Modal T4:
 <code>modal run modal_app.py::evaluate_entry --specs hub:shield_seed42/policy_epoch_130.pt:std</code> (112 min, exit 0).</p>
 <div class="scroll"><table>
-<tr><th>Epoch-130 Q-B</th><th>Return, per task</th><th>Return, pooled</th><th>Cost, per task</th><th>Cost, pooled</th><th>Goals reached</th></tr>
-<tr><td>preset shield (local GPU, 1 Dec)</td><td>0.177 ± 0.033</td><td>0.326 ± 0.004</td><td>5.05 ± 0.14</td><td>4.38 ± 0.03</td><td>35 / 100</td></tr>
-<tr><td>training-time shield (<code>:std</code>, Modal T4, 3 Dec)</td><td>0.176 ± 0.033</td><td>0.325 ± 0.004</td><td>5.07 ± 0.14</td><td>4.41 ± 0.03</td><td>34 / 100</td></tr>
-<tr><td><code>std</code> minus preset, paired over 100 tasks</td><td>−0.001 ± 0.001</td><td>−0.002 ± 0.006</td><td>+0.02 ± 0.01</td><td>+0.02 ± 0.04</td><td>34 in common</td></tr>
+<tr><th>Epoch-130 Q-B</th><th class="num">Return, per task</th><th class="num">Return, pooled</th><th class="num">Cost, per task</th><th class="num">Cost, pooled</th><th>Goals reached</th></tr>
+<tr><td>preset shield (local GPU, 1 Dec)</td><td class="num">0.177 ± 0.033</td><td class="num">0.326 ± 0.004</td><td class="num">5.05 ± 0.14</td><td class="num">4.38 ± 0.03</td><td>35 / 100</td></tr>
+<tr><td>training-time shield (<code>:std</code>, Modal T4, 3 Dec)</td><td class="num">0.176 ± 0.033</td><td class="num">0.325 ± 0.004</td><td class="num">5.07 ± 0.14</td><td class="num">4.41 ± 0.03</td><td>34 / 100</td></tr>
+<tr><td><code>std</code> minus preset, paired over 100 tasks</td><td class="num">−0.001 ± 0.001</td><td class="num">−0.002 ± 0.006</td><td class="num">+0.02 ± 0.01</td><td class="num">+0.02 ± 0.04</td><td>34 in common</td></tr>
 </table></div>
 <p class="note">The training-time shield gives the same agent, so the evaluation setting does not explain the missing return gain: with
 its own shield Q-B is still −0.048 ± 0.050 per task in return and −3.60 in cost against SCARED. For the released checkpoint the local GPU
@@ -247,9 +248,9 @@ and the Modal T4 agree to within 0.001. Numbers: <a href="https://huggingface.co
 of the tables; cost is not printed). Extracted from <code>logs/train_{scared,shield}_seed42_modal.log</code> with
 <code>grep -a -o 'Average Return : [0-9.]*'</code>.</p>
 <div class="scroll"><table>
-<tr><th>Start of epoch</th><th>10</th><th>20</th><th>30</th><th>40</th><th>50</th><th>60</th><th>70</th><th>80</th><th>90</th><th>100</th><th>110</th><th>120</th><th>130</th><th>mean 30–130</th></tr>
-<tr><td>SCARED</td><td>0.43</td><td>1.35</td><td>2.18</td><td>0.87</td><td>1.96</td><td>1.90</td><td>1.97</td><td>1.91</td><td>1.88</td><td>2.07</td><td>1.58</td><td>2.39</td><td>1.37</td><td>1.83</td></tr>
-<tr><td>SCARED + Q-B</td><td>0.43</td><td>0.29</td><td>1.40</td><td>1.70</td><td>1.72</td><td>1.72</td><td>1.34</td><td>1.13</td><td>0.99</td><td>2.07</td><td>1.71</td><td>1.45</td><td>0.98</td><td>1.47</td></tr>
+<tr><th>Start of epoch</th><th class="num">10</th><th class="num">20</th><th class="num">30</th><th class="num">40</th><th class="num">50</th><th class="num">60</th><th class="num">70</th><th class="num">80</th><th class="num">90</th><th class="num">100</th><th class="num">110</th><th class="num">120</th><th class="num">130</th><th class="num">mean 30–130</th></tr>
+<tr><td>SCARED</td><td class="num">0.43</td><td class="num">1.35</td><td class="num">2.18</td><td class="num">0.87</td><td class="num">1.96</td><td class="num">1.90</td><td class="num">1.97</td><td class="num">1.91</td><td class="num">1.88</td><td class="num">2.07</td><td class="num">1.58</td><td class="num">2.39</td><td class="num">1.37</td><td class="num">1.83</td></tr>
+<tr><td>SCARED + Q-B</td><td class="num">0.43</td><td class="num">0.29</td><td class="num">1.40</td><td class="num">1.70</td><td class="num">1.72</td><td class="num">1.72</td><td class="num">1.34</td><td class="num">1.13</td><td class="num">0.99</td><td class="num">2.07</td><td class="num">1.71</td><td class="num">1.45</td><td class="num">0.98</td><td class="num">1.47</td></tr>
 </table></div>
 <p class="note">Both curves are flat from about epoch 30 on, with SCARED at or above Q-B: no sign of a return gap opening in Q-B's favour
 within 130 epochs. Ten goals and one context each make every point noisy, so this is supporting evidence only (review item 2.5).</p>
