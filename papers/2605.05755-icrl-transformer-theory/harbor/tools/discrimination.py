@@ -11,7 +11,10 @@ Run from anywhere:  python3 harbor/tools/discrimination.py
 import copy
 import importlib.util
 import json
+import sys
 from pathlib import Path
+
+sys.dont_write_bytecode = True  # keep tests/ free of __pycache__ (it is the verifier build context)
 
 HARBOR = Path(__file__).resolve().parents[1]
 PAPER = HARBOR.parent

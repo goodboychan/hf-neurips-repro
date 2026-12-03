@@ -92,3 +92,19 @@ difference in the learned algorithm.
 - Logs: [`logs/`](logs/) (all driver attempts, failed ones included, and per-run train logs)
 - Agent trace: [chans/neurips26-repro-traces · f5a3b010.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/f5a3b010.jsonl) (full ML Intern session, tool calls included)
 - HF Space: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.05755
+
+## Harbor RL environment
+
+A [Harbor](https://harborframework.com) task built on this reproduction ("Best RL environment"):
+the agent re-runs Table 1 with seed 3, which neither the paper nor the authors' saved runs cover,
+and reports the 32 unrounded cosines and scale factors. A separate verifier compares them with our
+seed-3 run from [`results/ours.json`](results/ours.json). The tolerances are 1e-6 for cosines and
+1e-4 for scale factors. That is 14x and 42x above the largest machine difference we measured, and
+12x and 17x below the nearest other seed. The oracle scores 1.0 on x86 (Modal, bit-identical) and on
+linux/arm64 Docker. Seeds 0, 1, 2, 4, the authors' saved run, the printed Table 1 and the `nop`
+agent score 0.
+
+- Task, scoring, tolerance tables and limits: [`harbor/README.md`](harbor/README.md)
+- Hub dataset (task, `registry.json`, baselines, job outputs):
+  [Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755](https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755)
+- Run it: `harbor run --repo https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755 -p tasks/icrl-table1-seed3 -a oracle`

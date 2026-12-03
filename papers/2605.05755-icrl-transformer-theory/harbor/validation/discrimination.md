@@ -10,6 +10,7 @@ Strict signs is the task's rule. The last column accepts a joint sign flip of bo
 | run | reward (strict signs) | sarsa_cos | sarsa_scale | ac_cos | ac_scale | reward if joint sign flips were accepted |
 |---|---|---|---|---|---|---|
 | oracle, arm64 Docker (local) | **1.000** (28/28) | 1.00 | 1.00 | 1.00 | 1.00 | 1.000 (28/28) |
+| oracle, x86 (Modal) | **1.000** (28/28) | 1.00 | 1.00 | 1.00 | 1.00 | 1.000 (28/28) |
 | reproduction seed 0 (x86) | **0.000** (0/28) | 0.00 | 0.00 | 0.00 | 0.00 | 0.000 (0/28) |
 | reproduction seed 1 (x86) | **0.000** (0/28) | 0.00 | 0.00 | 0.00 | 0.00 | 0.000 (0/28) |
 | reproduction seed 2 (x86) | **0.000** (0/28) | 0.00 | 0.00 | 0.00 | 0.00 | 0.000 (0/28) |

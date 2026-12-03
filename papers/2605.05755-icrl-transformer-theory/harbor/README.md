@@ -1,12 +1,219 @@
 # Harbor task: reproduce Table 1 of arXiv 2605.05755 with seed 3
 
-(draft, being written)
+A [Harbor](https://harborframework.com) task (schema 1.4, tested with Harbor 0.27.0) built from our
+[verified reproduction](https://github.com/goodboychan/hf-neurips-repro/tree/main/papers/2605.05755-icrl-transformer-theory)
+of **Transformers Provably Implement In-Context Reinforcement Learning with Policy Improvement**
+([arXiv 2605.05755](https://arxiv.org/abs/2605.05755)), for the
+[NeurIPS 2026 ML Intern reproduction hackathon](https://huggingface.co/Neurips-2026-MLIntern-Repro)
+("Best RL environment" category).
 
-## Cost estimate for the x86 check (written before spending)
+The agent gets the authors' code (pinned commit, no network, 8 CPUs, 2 hours). It must re-run the
+experiment behind the paper's Table 1 with a seed the paper does not report (**seed 3**): train the
+in-context SARSA and actor-critic transformers, and for K = 100, 500, 1000 and 5000 training tasks
+report the cosine and the least-squares scale factor of the two learned effective blocks against the
+closed-form constructions. The paper and the authors' saved runs only cover seed 2, so the answer
+cannot be copied. It has to be produced by running the protocol faithfully. The checker compares
+each number with our seed-3 run. Its tolerances are 14 to 42 times larger than the differences we
+measured between machines, and 12 to 17 times smaller than the distance to the nearest other seed.
+The oracle scores 1.0 on x86 (Modal, bit-identical to the reference) and on linux/arm64 Docker,
+and every other seed, the authors' saved run and the printed Table 1 score 0.
 
-One oracle trial with `harbor run -e modal`: an 8-CPU / 16 GiB agent sandbox for about 10–20 min
-(two single-threaded trainings; 4 min on the local arm64 CPU, 12–20 min per run on the 8-vCPU x86
-machine of the reproduction), the image build, and a 1-CPU / 1 GiB verifier sandbox for under a
-minute. At Modal's list prices, with the ~2x CPU billing factor measured on earlier Modal runs of
-this repo, that is about $0.40, at most $1.50 if the run takes 45 min. Approved by the user on
-2026-12-03.
+```bash
+uv tool install 'harbor==0.27.0'
+
+# from the Hugging Face Hub dataset
+harbor run --repo https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755 \
+  -p tasks/icrl-table1-seed3 -a oracle                     # reference solution: reward 1.0
+
+# from a clone of this repo
+cd papers/2605.05755-icrl-transformer-theory/harbor
+harbor lint tasks/icrl-table1-seed3
+harbor run -p tasks/icrl-table1-seed3 -a oracle            # reward 1.0 (about 6 min on a fast CPU)
+harbor run -p tasks/icrl-table1-seed3 -a nop               # reward 0.0
+harbor run -p tasks/icrl-table1-seed3 -a terminus-2 -m <model>   # evaluate an agent (runs on the host)
+harbor run -p tasks/icrl-table1-seed3 -a claude-code -m <model> \
+  --allow-agent-host api.anthropic.com                    # agents inside the container need their API host
+./make_variants.sh /tmp/icrl-variants && harbor run -p /tmp/icrl-variants -a oracle -n 2   # baselines, all 0.0
+```
+
+## What the agent must do
+
+- Find the two experiments behind Table 1 in `train.py` (`sarsa`, `ac`) and run them with the
+  authors' defaults, changing only the seed. One run per algorithm saves the checkpoints for all four K.
+- Fit two trainings into the time limit (4 min each on a fast core, up to about 20 min on a slow
+  cloud vCPU) and keep the authors' single-threaded default.
+- Load the checkpoints, take the effective blocks P12 and V̄21 that the paper compares, and compute
+  signed float64 cosines and least-squares scale factors against `theoretical_matrices`.
+- Report signed values. In the seed-3 run the actor-critic blocks converge to the negated
+  construction (cosines near -1, scale factors near -1.33 and -0.75), which is a symmetry of the model.
+- Write `/app/results.json` in the schema given in [`instruction.md`](tasks/icrl-table1-seed3/instruction.md).
+
+## Layout
+
+```
+tasks/icrl-table1-seed3/            the task (Harbor schema 1.4)
+  instruction.md                    agent prompt: what to compute, output schema, scoring
+  task.toml                         no network; 8 CPUs, 16 GiB; agent 7200 s; separate verifier (300 s)
+  environment/Dockerfile            python:3.12.16-slim-trixie (multi-arch digest) + CPU torch 2.8.0,
+                                    numpy 2.0.2, scipy 1.13.1, matplotlib 3.9.4; author code at e9ad857a
+  environment/constraints.txt       exact versions of every installed package
+  solution/solve.sh, table.py       oracle: both trainings side by side, then the float64 table
+  tests/Dockerfile                  verifier image (standard library only); holds the reference
+  tests/test.sh, check.py           grading; always writes /logs/verifier/reward.json
+  tests/reference.json              seed-3 reference values, tolerances, weights, provenance
+baselines/                          wrong solutions, graded by the real verifier through make_variants.sh
+  authors_seed2/                    the authors' saved seed-2 run shipped in /app/code/runs
+  paper_table1/                     the cosines printed in Table 1
+  malformed/                        a results file that is not JSON
+  (seed0)                           the oracle with seed 0 instead of 3: a real training run
+make_variants.sh                    copies of the task whose solution/ is each baseline
+registry.json                       dataset "icrl-2605.05755" version 1.0 (for `harbor run --repo ... -d`)
+tools/make_reference.py             builds tests/reference.json from ../results/ours.json (run in the repo)
+tools/discrimination.py             scores other seeds and the oracles with tests/check.py
+tools/save_job.py                   copies a Harbor job into validation/jobs/ with local paths removed
+validation/                         oracle outputs, discrimination tables, Harbor job outputs
+```
+
+## Scoring
+
+`/app/results.json` holds 32 numbers: 2 algorithms × 4 budgets × {cos_P12, cos_V21, scale_P12,
+scale_V21}. A cell passes if it is a finite number within `tol` of the reference:
+
+| cells | tol | scored |
+|---|---|---|
+| cosines at K = 100, 500, 1000 (12) | 1e-6 | yes |
+| scale factors at all K (16) | 1e-4 | yes |
+| cosines at K = 5000 (4) | 1e-6 | no (reported in `details.json` only) |
+
+`reward` = fraction of the 28 scored cells that pass. `reward.json` also has `valid_file` and one
+key per group (`sarsa_cos`, `sarsa_scale`, `ac_cos`, `ac_scale`, each the fraction passing in that
+group). All keys are in [0, 1]. Per-cell errors are in `/logs/verifier/details.json`. A missing
+file, invalid JSON or a non-object gives reward 0 with every key present. `test.sh` also writes a
+zero reward if the checker itself fails. The four K = 5000 cosines are not scored. Every seed gives
+1 - O(1e-6) there, and other runs are within 7e-8 to 5e-6 of the reference, which is about as close
+as float32 rounding (up to 8e-7 at K = 5000). A run that just reports "1.000" would earn them.
+
+### Tolerance: machine differences vs. seed-to-seed spread
+
+From [`validation/discrimination.md`](validation/discrimination.md) (per-cell table there):
+
+| scored cells | tol | largest oracle difference from the reference | nearest other run | margin below the nearest run | margin above the oracle differences |
+|---|---|---|---|---|---|
+| cosines (12) | 1e-6 | 7.0e-8 (arm64); 0 (x86, bit-identical) | 1.2e-5 (seed 0, SARSA P12 at K = 1000) | 12x | 14x |
+| scale factors (16) | 1e-4 | 2.4e-6 (arm64); 0 (x86, bit-identical) | 1.7e-3 (seed 1, SARSA P12 at K = 1000) | 17x | 42x |
+
+"Nearest other run" is the closest value, over every scored cell, among seeds 0, 1, 2 and 4 of the
+reproduction, the authors' saved seed-2 run and the printed Table 1. The cosine tolerance also
+accepts float32 cosines (for example the `metrics.json` that `train.py` writes): at K ≤ 1000 they
+differ from float64 by at most 2.1e-7 across our 10 runs.
+
+### Other runs score 0
+
+Reward each run would get, computed with the task's own `tests/check.py`:
+
+| run | reward | reward if joint sign flips were accepted |
+|---|---|---|
+| oracle, linux/arm64 Docker | **1.000** (28/28) | 1.000 |
+| oracle, x86 (Modal) | **1.000** (28/28) | 1.000 |
+| reproduction seed 0 (x86) | **0.000** (0/28) | 0.000 |
+| reproduction seed 1 (x86) | **0.000** (0/28) | 0.000 |
+| reproduction seed 2 (x86) | **0.000** (0/28) | 0.000 |
+| reproduction seed 4 (x86) | **0.000** (0/28) | 0.000 |
+| authors' saved run, seed 2 (Apple M5) | **0.000** (0/28) | 0.000 |
+| paper Table 1 as printed (seed 2) | **0.000** (0/28) | 0.000 |
+
+No scored cell is close enough to be shared between seeds, so there are no free points among the 28.
+
+### Sign symmetry
+
+Negating the full P and V matrices leaves the model's output unchanged, so (P12, V̄21) and
+(-P12, -V̄21) are the same algorithm (the c = -1 member of the paper's construction family; see the
+[reproduction README](https://github.com/goodboychan/hf-neurips-repro/tree/main/papers/2605.05755-icrl-transformer-theory#results)).
+Which sign a run ends up with depends on the seed: for seed 3, SARSA is positive and actor-critic
+negative. **The checker does not accept a joint sign flip.** The reasons:
+
+- The sign is a deterministic result of the seed-3 run. The x86 reference, the clean-room x86
+  re-run and the arm64 oracle all give the same signs, so a faithful run never loses points to it.
+- The instruction asks for signed values and says that negated constructions occur. Reporting
+  |cos| and |c| does not follow it.
+- Accepting flips would not change any other run's score (last column above, all 0), so it would
+  buy no robustness. It would only forgive a run that drops the sign.
+
+## Reference
+
+`tests/reference.json` holds the seed-3 values from the reproduction's
+[`results/ours.json`](https://github.com/goodboychan/hf-neurips-repro/blob/main/papers/2605.05755-icrl-transformer-theory/results/ours.json)
+(keys `sarsa/seed3`, `ac/seed3`; sha256 `6d1d3d46…c9179`, last changed in commit `1336b93`). It was
+built by `tools/make_reference.py`. Those numbers come from `run_all.py`: the authors' `train.py`
+at `e9ad857a`, `--threads 1`, trained on an 8-vCPU x86_64 AMD EPYC 7R13 with Python 3.12.16,
+torch 2.8.0+cpu and numpy 2.0.2, with float64 cosines and scales from the saved checkpoints.
+Confirmed by:
+
+- the clean-room re-run on a fresh x86 VM (2026-12-02): all 280 values identical;
+- this task's oracle on linux/arm64 Docker: within 7e-8 (cos) and 2.4e-6 (scale);
+- this task's oracle on x86 (Modal sandbox, 2026-12-03): all 32 values identical.
+
+The reference values are only in `tests/` (verifier image), never in the agent's image. The
+verifier runs in a separate container with no network, and only `/app/results.json` is copied
+into it.
+
+## Validation runs
+
+Harbor 0.27.0, with the commands at the top of this page.
+Scrubbed job outputs (configs, logs, artifacts, verifier output) are in
+[`validation/jobs/`](validation/jobs/).
+
+| job | where | solution | reward | environment start | agent | verifier | trial total |
+|---|---|---|---|---|---|---|---|
+| `oracle-arm64` | local Docker, linux/arm64 (20-core Arm CPU, 8-CPU limit) | oracle | **1.0** | 78 s (both images built) | 242 s | 18 s | 5 min 50 s |
+| `oracle-x86-modal` | Modal sandbox, x86_64 (gVisor; CPU model not visible) | oracle | **1.0** | 230 s (image built on Modal) | 459 s | 16 s | 11 min 52 s |
+| `nop-arm64` | local Docker | `nop` agent | **0.0** | 12 s | 0 s | 17 s | 40 s |
+| `baselines-arm64` | local Docker | `authors_seed2` | **0.0** | 12 s | 2 s | 17 s | 43 s |
+| | | `paper_table1` | **0.0** | 12 s | 0 s | 17 s | 41 s |
+| | | `seed0` (real training) | **0.0** | 11 s | 249 s | 18 s | 4 min 51 s |
+| | | `malformed` | **0.0** (valid_file 0) | 12 s | 0 s | 17 s | 41 s |
+
+`harbor lint tasks/icrl-table1-seed3` passes. With `--extend-select ALL` the only finding is
+`root-agent` (the agent runs as root): the verifier is a separate container that receives only
+the sanitized `/app/results.json`, so root in the agent's container cannot reach the reward.
+
+No real agent trial was run (optional; skipped).
+
+## Limits
+
+- **Platform dependence of the SARSA run.** Training is deterministic on one machine, but SARSA
+  can take a different path on a CPU whose float32 matrix products round differently. The teacher
+  picks greedy actions with `np.isclose` ties, so a last-bit difference can change the size of a
+  tie set. `rng.choice` then uses a different number of draws from the shared random stream, and
+  every later MDP differs. Actor-critic samples with one draw per action and stays within 3e-6.
+  What we measured:
+
+  | seed | machines compared | SARSA | actor-critic |
+  |---|---|---|---|
+  | 3 (this task) | x86 reference vs linux/arm64 oracle | same (≤ 2.4e-6) | same (≤ 2.4e-6) |
+  | 3 (this task) | x86 reference vs x86 Modal oracle | bit-identical | bit-identical |
+  | 0 | x86 reproduction vs linux/arm64 (`seed0` baseline) | diverges after K = 100 (scale up to 1.6e-2) | same (≤ 3.1e-6) |
+  | 2 | x86 reproduction vs authors' Apple M5 run | diverges after K = 500 (scale up to 8.3e-3) | same (≤ 2.9e-6) |
+
+  So on hardware we have not tested, a faithful seed-3 run could diverge in SARSA. It would then
+  lose the SARSA cells after the divergence point: with a divergence before K = 500, the worst
+  case is 10 of the 28 cells, for a reward of 0.64. The reference holds for x86_64 (the reference
+  machine, the clean room and Modal) and for the linux/arm64 machine we used. For grading, use x86.
+- **The analysis code is in the image.** `model.py` already computes the (float32) cosines, so the
+  task tests faithful execution of the protocol (configuration, seed, budgets, blocks, sign,
+  precision, time), not new code. That is the skill a reproduction needs, but it is a medium-hard
+  task, not a hard one.
+- **One task, one seed.** Other seeds (0, 1, 2, 4) are public in this repo, so they would not make
+  held-out variants. A new seed needs a new reference run (about 5 min on a fast CPU with
+  `solution/solve.sh` and `SEED=<n>`) and a check that two machines agree.
+- **The reference is public** (GitHub and the Hub). The agent container has no network, and the
+  instruction carries a canary GUID, but a model trained on this repo could have seen the numbers.
+- Agents that run inside the container need `--allow-agent-host <api host>`. `no-network` blocks
+  everything else, and on local Docker Harbor needs `docker buildx` for its egress-control sidecar.
+
+## Cost
+
+- Local runs: CPU only, about 6 min per oracle trial.
+- x86 check on Modal: estimate written before the run: about $0.40, at most $1.50 (8-CPU / 16 GiB
+  sandbox for 10–20 min, image build, 1-CPU verifier; Modal list prices with the ~2x CPU billing
+  factor measured on earlier runs). Approved by the user on 2026-12-03. Measured: pending.
