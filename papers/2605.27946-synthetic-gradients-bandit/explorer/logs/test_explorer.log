@@ -1,0 +1,115 @@
+Seed explorer test (explorer/test_explorer.py)
+core.ROOT = explorer/.. (paper folder); numpy 2.5.4, pandas 3.1.2
+
+[1] plr1e-3: all-subsets panel vs results/modal/seeds_cpu2/analysis/subsets.json (held-out SG lr 3e-5)
+  OK   n_subsets: app 9880 | committed 9880
+  OK   seeds: app 0-39 | committed 0-39
+  OK   selected_ahead_beyond_sems_all_steps: app 0.026619433198380567 | committed 0.026619433198380567  (263 of 9880)
+  OK   selected_gap_ge_paper_all_steps: app 0.0 | committed 0.0  (0 of 9880)
+  OK   per_subset_ahead_beyond_sems_all_steps: app 0.02651821862348178 | committed 0.02651821862348178  (262 of 9880)
+  OK   per_subset_gap_ge_paper_all_steps: app 0.0 | committed 0.0  (0 of 9880)
+  OK   per_subset_lr_counts: app {'1e-5': 600, '3e-5': 6993, '1e-4': 2287, '3e-4': 0, '1e-3': 0} | committed {'1e-5': 600, '3e-5': 6993, '1e-4': 2287, '3e-4': 0, '1e-3': 0}
+
+[1] plr3e-3: all-subsets panel vs results/modal/seeds_cpu2_plr3e-3/analysis/subsets.json (held-out SG lr 3e-4)
+  OK   n_subsets: app 9880 | committed 9880
+  OK   seeds: app 0-39 | committed 0-39
+  OK   selected_ahead_beyond_sems_all_steps: app 0.0 | committed 0.0  (0 of 9880)
+  OK   selected_gap_ge_paper_all_steps: app 0.0 | committed 0.0  (0 of 9880)
+  OK   per_subset_ahead_beyond_sems_all_steps: app 0.0033400809716599192 | committed 0.0033400809716599192  (33 of 9880)
+  OK   per_subset_gap_ge_paper_all_steps: app 0.00010121457489878542 | committed 0.00010121457489878542  (1 of 9880)
+  OK   per_subset_lr_counts: app {'1e-5': 0, '3e-5': 0, '1e-4': 1527, '3e-4': 8353, '1e-3': 0} | committed {'1e-5': 0, '3e-5': 0, '1e-4': 1527, '3e-4': 8353, '1e-3': 0}
+
+[2] plr1e-3: held-out panel vs results/modal/seeds_cpu2/analysis/primary_test.csv
+  OK   columns: ['sg_lr', 'step', 'n', 'backprop', 'backprop_sem', 'sg_same', 'sg_same_sem', 'gap', 'gap_sd', 't_lo', 't_hi', 'boot_lo', 'boot_hi', 'paper_gap']
+  OK   sg_lr: ['3e-5', '3e-5', '3e-5', '3e-5', '3e-5']
+  OK   step: max abs diff 0 (bitwise equal)
+  OK   n: max abs diff 0 (bitwise equal)
+  OK   backprop: max abs diff 0 (bitwise equal)
+  OK   backprop_sem: max abs diff 0 (bitwise equal)
+  OK   sg_same: max abs diff 0 (bitwise equal)
+  OK   sg_same_sem: max abs diff 0 (bitwise equal)
+  OK   gap: max abs diff 0 (bitwise equal)
+  OK   gap_sd: max abs diff 0 (bitwise equal)
+  OK   t_lo: max abs diff 6.94e-18
+  OK   t_hi: max abs diff 1.39e-17
+  OK   boot_lo: max abs diff 0 (bitwise equal)
+  OK   boot_hi: max abs diff 0 (bitwise equal)
+  OK   paper_gap: max abs diff 0 (bitwise equal)
+  OK   decision: app 'the paper's advantage is excluded at every step 400-1000 (upper 95% bound below the paper's gap); no advantage of that size' | committed report.md 'the paper's advantage is excluded at every step 400-1000 (upper 95% bound below the paper's gap); no advantage of that size'
+
+[2] plr3e-3: held-out panel vs results/modal/seeds_cpu2_plr3e-3/analysis/primary_test.csv
+  OK   columns: ['sg_lr', 'step', 'n', 'backprop', 'backprop_sem', 'sg_same', 'sg_same_sem', 'gap', 'gap_sd', 't_lo', 't_hi', 'boot_lo', 'boot_hi', 'paper_gap']
+  OK   sg_lr: ['3e-4', '3e-4', '3e-4', '3e-4', '3e-4']
+  OK   step: max abs diff 0 (bitwise equal)
+  OK   n: max abs diff 0 (bitwise equal)
+  OK   backprop: max abs diff 0 (bitwise equal)
+  OK   backprop_sem: max abs diff 0 (bitwise equal)
+  OK   sg_same: max abs diff 0 (bitwise equal)
+  OK   sg_same_sem: max abs diff 0 (bitwise equal)
+  OK   gap: max abs diff 0 (bitwise equal)
+  OK   gap_sd: max abs diff 0 (bitwise equal)
+  OK   t_lo: max abs diff 0 (bitwise equal)
+  OK   t_hi: max abs diff 0 (bitwise equal)
+  OK   boot_lo: max abs diff 0 (bitwise equal)
+  OK   boot_hi: max abs diff 0 (bitwise equal)
+  OK   paper_gap: max abs diff 0 (bitwise equal)
+  OK   decision: app 'excluded' | committed lead_decision.md 'excluded'
+
+[3] plr1e-3: 'Your seeds' (one-subset call) vs the all-subsets table, every 3-seed subset
+  OK   mode 1e-5: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 13 (54 s)
+  OK   mode 3e-5: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 263 (51 s)
+  OK   mode 1e-4: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 1 (68 s)
+  OK   mode 3e-4: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 0 (50 s)
+  OK   mode 1e-3: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 0 (40 s)
+  OK   mode pick: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 262 (37 s)
+  OK   4 seeds (0-3), mode 3e-5: lr 3e-5, check False (2 of 4), reach False
+  OK   4 seeds (0-3), mode pick: lr 3e-5, check False (2 of 4), reach False
+  OK   10 seeds (0-9), mode 3e-5: lr 3e-5, check False (1 of 4), reach False
+  OK   10 seeds (0-9), mode pick: lr 3e-5, check False (1 of 4), reach False
+  OK   40 seeds (0-39), mode 3e-5: lr 3e-5, check False (1 of 4), reach False
+  OK   40 seeds (0-39), mode pick: lr 3e-5, check False (1 of 4), reach False
+
+[3] plr3e-3: 'Your seeds' (one-subset call) vs the all-subsets table, every 3-seed subset
+  OK   mode 1e-5: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 0 (44 s)
+  OK   mode 3e-5: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 0 (76 s)
+  OK   mode 1e-4: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 33 (81 s)
+  OK   mode 3e-4: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 0 (74 s)
+  OK   mode 1e-3: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 0 (56 s)
+  OK   mode pick: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 33 (38 s)
+  OK   4 seeds (0-3), mode 3e-5: lr 3e-5, check False (0 of 4), reach False
+  OK   4 seeds (0-3), mode pick: lr 3e-4, check False (0 of 4), reach False
+  OK   10 seeds (0-9), mode 3e-5: lr 3e-5, check False (0 of 4), reach False
+  OK   10 seeds (0-9), mode pick: lr 3e-4, check False (0 of 4), reach False
+  OK   40 seeds (0-39), mode 3e-5: lr 3e-5, check False (0 of 4), reach False
+  OK   40 seeds (0-39), mode pick: lr 3e-4, check False (0 of 4), reach False
+
+[4] plr1e-3: per-step shares vs results/figures/gap_vs_paper.csv (SG lr 3e-5, written with 6 decimals)
+  OK   step 200: share >= paper 0.321761 (figure 0.321761), median +0.022867, max +0.131780
+  OK   step 400: share >= paper 0.013158 (figure 0.013158), median +0.034768, max +0.129836
+  OK   step 600: share >= paper 0.009514 (figure 0.009514), median +0.010215, max +0.156195
+  OK   step 800: share >= paper 0.052834 (figure 0.052834), median +0.008123, max +0.166575
+  OK   step 1000: share >= paper 0.041296 (figure 0.041296), median +0.000521, max +0.152994
+
+[5] app handlers (this machine; the free CPU Space is slower)
+  refresh('plr1e-3', [0, 1, 2], 'pick', 600): 23 ms, 6 outputs
+  refresh('plr1e-3', [3, 15, 20], '3e-5', 1000): 22 ms, 6 outputs
+  refresh('plr3e-3', [11, 13, 15], 'pick', 400): 22 ms, 6 outputs
+  refresh('plr1e-3', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], '1e-4', 800): 23 ms, 6 outputs
+  refresh('plr1e-3', [5], 'pick', 600): 13 ms, 6 outputs
+  closest by  gap (plr1e-3, mode pick): seeds [3, 15, 20], lr 3e-5, worst-step margin to the paper's gap -0.0069, RMS to Table 4 0.0229
+  closest by rows (plr1e-3, mode pick): seeds [11, 23, 33], lr 3e-5, worst-step margin to the paper's gap -0.0389, RMS to Table 4 0.0164
+  closest by  gap (plr1e-3, mode 3e-5): seeds [3, 15, 20], lr 3e-5, worst-step margin to the paper's gap -0.0069, RMS to Table 4 0.0229
+  closest by rows (plr1e-3, mode 3e-5): seeds [11, 23, 33], lr 3e-5, worst-step margin to the paper's gap -0.0389, RMS to Table 4 0.0164
+  closest by  gap (plr3e-3, mode pick): seeds [11, 13, 15], lr 1e-4, worst-step margin to the paper's gap +0.0017, RMS to Table 4 0.0258
+  closest by rows (plr3e-3, mode pick): seeds [11, 15, 17], lr 1e-4, worst-step margin to the paper's gap -0.0306, RMS to Table 4 0.0162
+  closest by  gap (plr3e-3, mode 3e-5): seeds [2, 4, 14], lr 3e-5, worst-step margin to the paper's gap -0.1158, RMS to Table 4 0.0583
+  closest by rows (plr3e-3, mode 3e-5): seeds [4, 14, 39], lr 3e-5, worst-step margin to the paper's gap -0.1487, RMS to Table 4 0.0580
+
+Summary
+  PASS test_subsets_json
+  PASS test_held_out
+  PASS test_your_seeds_consistency
+  PASS test_figure_values
+  PASS test_app_handlers
+5 of 5 checks pass (672 s)
+exit status 0
