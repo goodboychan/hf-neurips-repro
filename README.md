@@ -63,8 +63,16 @@ session, and that session's trace is published with the paper.
 - Independent review of the 2605.27946 and 2605.25267 verdicts by the same agent (Lor, 3 Dec) done: no bug that
   changes either verdict; wording fixes, one script bug (`aggregate.py` skipped two summary lines), an
   evaluation-setting gap for Q-Barrier and an open lead (sg_same at policy lr 3e-3)
-  ([`cleanroom/review_report.md`](cleanroom/review_report.md); traces `lor-review-2026-12-03*.jsonl`). Next: apply it
-  (`tasks/review_fixes_task.md`).
+  ([`cleanroom/review_report.md`](cleanroom/review_report.md); traces `lor-review-2026-12-03*.jsonl`).
+- Review fixes (Claude Code, 3 Dec; task `tasks/review_fixes_task.md`) done; both verdicts unchanged. 2605.27946:
+  `aggregate.py` fixed (10 of 10 recomputed outputs match), wording 1.1, 1.3, 1.4, a settings table, and the open
+  lead run with a design committed first: sg_same at policy lr 3e-3 over 40 seeds is *excluded* (it falls behind
+  backprop). 2605.25267: wording 2.1-2.6, validation-return curves, a costed next step ($560, not run), a
+  `hub:<path>` checkpoint spec tested on Modal, and the epoch-130 Q-Barrier re-evaluated with its training-time
+  shield (no change: return −0.001, cost +0.02 per task against the preset shield). Pages, Spaces
+  (`license: mit`) and the 2605.27946 dataset card updated; findings list in
+  [`cleanroom/README.md`](cleanroom/README.md) section 2. Modal: $3.39 for the open lead (2605.27946, $8.95 in
+  all) and $1.53 for the re-evaluation (2605.25267, $68.80 in all).
 
 ## Layout
 
