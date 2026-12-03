@@ -30,8 +30,9 @@ session, and that session's trace is published with the paper.
   $5.34 of Modal (budget $20). Space and results dataset updated (dataset path `modal/`); agent trace published (`881662ec.jsonl`).
 - Reserve: 2508.18741 done (verified, ML Intern, CPU only); submitted only if one of the five
   planned papers is dropped (the hackathon allows 5 papers per person).
-- Claude Code: 2605.25267 (Q-Barrier) done (inconclusive: 130 of 3,000 epochs, one seed; $65.93 of
-  Modal); Space and Hub dataset published; agent trace published (`e20849ef.jsonl`).
+- Claude Code: 2605.25267 (Q-Barrier) done (inconclusive: 130 of 3,000 epochs, one seed; $67.27 of
+  Modal: $65.93 for probes and training, $1.34 for the evaluation runs on 2 Dec); Space and Hub dataset
+  published; agent trace published (`e20849ef.jsonl`).
 - Claude Code: 2509.23209 (CV-ICRL) done (verified for our own seed-0 checkpoint: zero and frozen value tokens
   drop AER by 0.65-0.89 on both tasks, close to Table 11; no author checkpoint is released; local GPU, about
   10 h); Space and Hub dataset published; agent trace published (`6fd7de92.jsonl`).
@@ -47,6 +48,10 @@ session, and that session's trace is published with the paper.
   (`dd6129c0.jsonl`; task in `papers/2509.23209-cv-icrl/award_task.md`).
 - Best RL environment (Claude Code, CPU): a Harbor task built on the 2605.05755 reproduction (task in
   `papers/2605.05755-icrl-transformer-theory/harbor_task.md`).
+- Judging polish (Claude Code, no runs) done: a *Pre-registration* section in the 2605.27946, 2605.25267 and
+  2509.23209 READMEs (rule commit before the results it judges, later changes, what was not fixed in advance),
+  Modal run lists (`results/modal/attempts.md`) for 2605.27946 and 2605.25267, a return/cost figure for
+  2605.25267, the 0-of-9,880 statistic in the 2605.27946 figure, and a shorter 2605.27946 page; Spaces updated.
 - Clean-room re-run by another agent (Lor, fresh x86 VM, 2 Dec) done: 2508.18741 and 2605.05755 re-run with
   largest difference 0, and two 2605.27946 CPU runs agree to 3.05e-8; its four script findings are fixed
   ([`cleanroom/`](cleanroom/); trace `lor-cleanroom-2026-12-02.jsonl`). Next: an independent review of the
