@@ -1,0 +1,77 @@
+✓ Initialized. View run at 
+ap-rl5PAbCm9c3BfR9dfsQwpc
+✓ Created objects.
+├── ✓ Uploaded 
+│   <repo>/papers/2605.27946-synthetic-gradie
+│   nts-bandit/modal_app.py
+├── ✓ Uploaded 
+│   <repo>/papers/2605.27946-synthetic-gradie
+│   nts-bandit/scripts/analysis_seeds.py
+├── ✓ Uploaded 
+│   <repo>/papers/2605.27946-synthetic-gradie
+│   nts-bandit/scripts/compare_hf.py
+├── ✓ Uploaded 
+│   <repo>/papers/2605.27946-synthetic-gradie
+│   nts-bandit/scripts/aggregate.py
+├── ✓ Created Function train_run.
+├── ✓ Created Function init_sweep.
+├── ✓ Created Function aggregate_remote.
+└── ✓ Created Function quick_report.
+[2026-12-02T16:29:14Z] quick: sweep=quick_cpu2_modal170 hw=cpu2 {"gpu": null, "cpu": 1.0, "memory": 4096, "threads": 2} runs=20 skip_done=True
+╭─ Modal Deprecation Warning (2026-03-24) ─────────────────────────────────────╮
+│ The `wrap_returned_exceptions` parameter of `Function.map` no longer has any │
+│ effect and can be removed from your code. Exceptions are no longer wrapped   │
+│ before being returned from `Function.map`.                                   │
+│                                                                              │
+│ Source:                                                                      │
+│ <repo>/papers/2605.27946-synthetic-gradie │
+│ nts-bandit/modal_app.py:348                                                  │
+│   for r in fn.map(specs, kwargs={"skip_done": skip_done},                    │
+│ order_outputs=False,                                                         │
+╰──────────────────────────────────────────────────────────────────────────────╯
+[2026-12-02T16:31:31Z]   1/20 backprop   seed=5  sg_lr=none  ok       wall=129.1s unknown (AuthenticAMD family 25 model 1)
+[2026-12-02T16:31:36Z]   2/20 backprop   seed=2  sg_lr=none  ok       wall=135.0s unknown (AuthenticAMD family 25 model 1)
+[2026-12-02T16:31:39Z]   3/20 backprop   seed=4  sg_lr=none  ok       wall=137.5s unknown (AuthenticAMD family 25 model 1)
+[2026-12-02T16:31:43Z]   4/20 backprop   seed=3  sg_lr=none  ok       wall=143.1s unknown (AuthenticAMD family 25 model 1)
+[2026-12-02T16:31:46Z]   5/20 backprop   seed=7  sg_lr=none  ok       wall=141.1s unknown (GenuineIntel family 6 model 85) avx512
+[2026-12-02T16:32:01Z]   6/20 backprop   seed=9  sg_lr=none  ok       wall=155.2s unknown (GenuineIntel family 6 model 85) avx512
+[2026-12-02T16:32:02Z]   7/20 backprop   seed=8  sg_lr=none  ok       wall=159.4s unknown (AuthenticAMD family 25 model 1)
+[2026-12-02T16:32:03Z]   8/20 backprop   seed=0  sg_lr=none  ok       wall=164.4s unknown (AuthenticAMD family 25 model 1)
+[2026-12-02T16:32:04Z]   9/20 backprop   seed=1  sg_lr=none  ok       wall=164.8s unknown (AuthenticAMD family 25 model 1)
+[2026-12-02T16:32:16Z]  10/20 backprop   seed=6  sg_lr=none  ok       wall=173.7s unknown (AuthenticAMD family 25 model 1)
+[2026-12-02T16:35:57Z]  11/20 sg_same    seed=7  sg_lr=3e-5  ok       wall=395.2s unknown (AuthenticAMD family 25 model 1)
+[2026-12-02T16:36:16Z]  12/20 sg_same    seed=2  sg_lr=3e-5  ok       wall=415.9s unknown (AuthenticAMD family 25 model 1)
+[2026-12-02T16:36:32Z]  13/20 sg_same    seed=6  sg_lr=3e-5  ok       wall=429.8s unknown (AuthenticAMD family 25 model 1)
+[2026-12-02T16:36:35Z]  14/20 sg_same    seed=5  sg_lr=3e-5  ok       wall=434.0s unknown (GenuineIntel family 6 model 106) avx512
+[2026-12-02T16:36:36Z]  15/20 sg_same    seed=0  sg_lr=3e-5  ok       wall=436.8s unknown (AuthenticAMD family 25 model 1)
+[2026-12-02T16:36:59Z]  16/20 sg_same    seed=3  sg_lr=3e-5  ok       wall=457.2s unknown (AuthenticAMD family 25 model 1)
+[2026-12-02T16:36:59Z]  17/20 sg_same    seed=1  sg_lr=3e-5  ok       wall=459.7s unknown (AuthenticAMD family 25 model 1)
+[2026-12-02T16:37:01Z]  18/20 sg_same    seed=4  sg_lr=3e-5  ok       wall=460.9s unknown (AuthenticAMD family 25 model 1)
+[2026-12-02T16:37:04Z]  19/20 sg_same    seed=8  sg_lr=3e-5  ok       wall=459.2s unknown (AuthenticAMD family 25 model 1)
+[2026-12-02T16:37:41Z]  20/20 sg_same    seed=9  sg_lr=3e-5  ok       wall=497.8s unknown (AuthenticAMD family 25 model 1)
+[2026-12-02T16:37:41Z] quick finished in 507s: {'ok': 20}; missing=0 raised=0
+run wall time: min 129.1s median 395.2s max 497.8s; estimated cost of these runs at list price $0.13 (container start-up not included; see `modal billing report`)
+# Quick check: backprop vs sg_same (SG lr 3e-5), seeds 0, 1, 2, 3, 4, 5, 6, 7, 8, 9
+
+| step | n | backprop | sg_same | gap | 95% t-interval | bootstrap 95% | paper gap |
+|---|---|---|---|---|---|---|---|
+| 200 | 10 | 0.190 ± 0.012 | 0.213 ± 0.013 | +0.023 | [-0.023, +0.069] | [-0.012, +0.063] | +0.037 |
+| 400 | 10 | 0.294 ± 0.013 | 0.330 ± 0.014 | +0.036 | [-0.013, +0.085] | [-0.006, +0.075] | +0.109 |
+| 600 | 10 | 0.400 ± 0.015 | 0.426 ± 0.014 | +0.026 | [-0.018, +0.070] | [-0.007, +0.065] | +0.111 |
+| 800 | 10 | 0.482 ± 0.018 | 0.481 ± 0.023 | -0.000 | [-0.070, +0.069] | [-0.057, +0.057] | +0.094 |
+| 1000 | 10 | 0.546 ± 0.016 | 0.538 ± 0.019 | -0.009 | [-0.071, +0.054] | [-0.063, +0.041] | +0.081 |
+
+Claim's falsification rule (sgprop higher than backprop by more than the combined SEMs at steps 400-1000):
+- step 400: gap +0.036, combined SEM 0.027 -> higher (paper: +0.109, combined SEM 0.018)
+- step 600: gap +0.026, combined SEM 0.029 -> NOT higher (paper: +0.111, combined SEM 0.016)
+- step 800: gap -0.000, combined SEM 0.041 -> NOT higher (paper: +0.094, combined SEM 0.025)
+- step 1000: gap -0.009, combined SEM 0.035 -> NOT higher (paper: +0.081, combined SEM 0.047)
+
+**Claim's rule (higher at every step 400-1000): does not hold** (higher at 1 of 4 steps). The paper's gap is above the upper 95% bound at 4 of 4 steps.
+
+Stopping app - local entrypoint completed.
+[modal-client] 2026-12-03T01:38:01+0900 Timed out waiting for final app logs.
+✓ App completed. View run at 
+ap-rl5PAbCm9c3BfR9dfsQwpc
+falsify.sh wall 534.26 s
+exit 0

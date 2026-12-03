@@ -1,0 +1,300 @@
+{
+  "paper": "2605.27946",
+  "modal_app": "sgprop-2605-27946",
+  "written_by": "scripts/modal_attempts.py",
+  "runs": [
+    {
+      "n": 1,
+      "app_id": "ap-kiGt8vDFb3ahk6r9UGgXbc",
+      "entry_point": "probe",
+      "command": "modal run modal_app.py::probe",
+      "launched_utc": "2026-12-02T01:01:50Z",
+      "launch_time_source": "https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/881662ec.jsonl",
+      "runs": 10,
+      "containers": "10 train_run (one per run)",
+      "other_functions": [
+        "init_sweep x3 (0.25 CPU, 512 MiB)"
+      ],
+      "outcome": "completed: probe_t4 {ok: 4}, probe_cpu {ok: 4}, probe_cpu2 {ok: 2}; exit 0",
+      "note": "the image was built first",
+      "console_log": "logs/modal/console/probe_console.log",
+      "sweeps": [
+        {
+          "sweep": "probe_t4",
+          "progress_log": "logs/modal/probe_t4_2026-12-02T010408Z.log",
+          "runs_file": "results/modal/probe_t4_runs.jsonl",
+          "hardware_key": "t4",
+          "requested": "T4, 1 CPU, 1 thread, 3 GiB",
+          "runs": 4,
+          "first_line_utc": "2026-12-02T01:04:14Z",
+          "finished_utc": "2026-12-02T01:08:47Z",
+          "finished_in_s": 273,
+          "missing": 0,
+          "raised": 0,
+          "status": {
+            "ok": 4
+          },
+          "nonzero_exit": 0,
+          "reported_hardware": [
+            "Tesla T4"
+          ]
+        },
+        {
+          "sweep": "probe_cpu",
+          "progress_log": "logs/modal/probe_cpu_2026-12-02T010408Z.log",
+          "runs_file": "results/modal/probe_cpu_runs.jsonl",
+          "hardware_key": "cpu",
+          "requested": "0.5 CPU, 1 thread, 1.5 GiB",
+          "runs": 4,
+          "first_line_utc": "2026-12-02T01:04:14Z",
+          "finished_utc": "2026-12-02T01:44:42Z",
+          "finished_in_s": 2427,
+          "missing": 0,
+          "raised": 0,
+          "status": {
+            "ok": 4
+          },
+          "nonzero_exit": 0,
+          "reported_hardware": [
+            "unknown"
+          ]
+        },
+        {
+          "sweep": "probe_cpu2",
+          "progress_log": "logs/modal/probe_cpu2_2026-12-02T010408Z.log",
+          "runs_file": "results/modal/probe_cpu2_runs.jsonl",
+          "hardware_key": "cpu2",
+          "requested": "1 CPU, 2 threads, 1.5 GiB",
+          "runs": 2,
+          "first_line_utc": "2026-12-02T01:04:17Z",
+          "finished_utc": "2026-12-02T01:11:40Z",
+          "finished_in_s": 443,
+          "missing": 0,
+          "raised": 0,
+          "status": {
+            "ok": 2
+          },
+          "nonzero_exit": 0,
+          "reported_hardware": [
+            "unknown"
+          ]
+        }
+      ],
+      "billed_usd": 0.2343,
+      "billed_source": "logs/modal/billing_report_2026-12-02.json"
+    },
+    {
+      "n": 2,
+      "app_id": "ap-JHnakP1u7rdYpLCsJfBaHw",
+      "entry_point": "table4, run A",
+      "command": "modal run modal_app.py::table4",
+      "launched_utc": "2026-12-02T01:19:14Z",
+      "launch_time_source": "https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/881662ec.jsonl",
+      "runs": 48,
+      "containers": "48 train_run (one per run)",
+      "other_functions": [
+        "init_sweep (0.25 CPU, 512 MiB)"
+      ],
+      "outcome": "completed: table4_t4 {ok: 48}; exit 0",
+      "note": "",
+      "console_log": "logs/modal/console/table4_console.log",
+      "sweeps": [
+        {
+          "sweep": "table4_t4",
+          "progress_log": "logs/modal/table4_t4_2026-12-02T011923Z.log",
+          "runs_file": "results/modal/table4_t4_runs.jsonl",
+          "hardware_key": "t4",
+          "requested": "T4, 1 CPU, 1 thread, 4.5 GiB",
+          "runs": 48,
+          "first_line_utc": "2026-12-02T01:19:28Z",
+          "finished_utc": "2026-12-02T01:35:42Z",
+          "finished_in_s": 975,
+          "missing": 0,
+          "raised": 0,
+          "status": {
+            "ok": 48
+          },
+          "nonzero_exit": 0,
+          "reported_hardware": [
+            "Tesla T4"
+          ]
+        }
+      ],
+      "billed_usd": 1.4039,
+      "billed_source": "logs/modal/billing_report_2026-12-02.json"
+    },
+    {
+      "n": 3,
+      "app_id": "ap-ZvabcYXyRvxKScCjbzrOUv",
+      "entry_point": "seeds, run B",
+      "command": "modal run modal_app.py::seeds",
+      "launched_utc": "2026-12-02T01:19:16Z",
+      "launch_time_source": "https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/881662ec.jsonl",
+      "runs": 240,
+      "containers": "240 train_run (one per run)",
+      "other_functions": [
+        "init_sweep (0.25 CPU, 512 MiB)"
+      ],
+      "outcome": "completed: seeds_cpu2 {ok: 240}; exit 0",
+      "note": "",
+      "console_log": "logs/modal/console/seeds_console.log",
+      "sweeps": [
+        {
+          "sweep": "seeds_cpu2",
+          "progress_log": "logs/modal/seeds_cpu2_2026-12-02T011923Z.log",
+          "runs_file": "results/modal/seeds_cpu2_runs.jsonl",
+          "hardware_key": "cpu2",
+          "requested": "1 CPU, 2 threads, 4 GiB",
+          "runs": 240,
+          "first_line_utc": "2026-12-02T01:19:29Z",
+          "finished_utc": "2026-12-02T01:29:10Z",
+          "finished_in_s": 582,
+          "missing": 0,
+          "raised": 0,
+          "status": {
+            "ok": 240
+          },
+          "nonzero_exit": 0,
+          "reported_hardware": [
+            "unknown",
+            "unknown avx512"
+          ]
+        }
+      ],
+      "billed_usd": 3.4771,
+      "billed_source": "logs/modal/billing_report_2026-12-02.json"
+    },
+    {
+      "n": 4,
+      "app_id": "ap-ifFQKlgmrki6sxzru6hWlx",
+      "entry_point": "aggregate",
+      "command": "modal run modal_app.py::aggregate",
+      "launched_utc": "2026-12-02T01:35:59Z",
+      "launch_time_source": "https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/881662ec.jsonl",
+      "runs": 0,
+      "containers": "",
+      "other_functions": [
+        "aggregate_remote (2 CPU, 4 GiB)"
+      ],
+      "outcome": "completed: wrote 30 files to results/modal/",
+      "note": "",
+      "console_log": "logs/modal/console/aggregate_console.log",
+      "sweeps": [],
+      "billed_usd": 0.0044,
+      "billed_source": "logs/modal/billing_report_2026-12-02.json"
+    },
+    {
+      "n": 5,
+      "app_id": "ap-giEGrpgcUMuYI3Mui9c3qF",
+      "entry_point": "quick",
+      "command": "bash falsify.sh",
+      "launched_utc": "2026-12-02T01:39:11Z",
+      "launch_time_source": "https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/881662ec.jsonl",
+      "runs": 20,
+      "containers": "20 train_run (one per run)",
+      "other_functions": [
+        "init_sweep (0.25 CPU, 512 MiB)",
+        "quick_report (1 CPU, 2 GiB)"
+      ],
+      "outcome": "completed: quick_cpu2 {ok: 20}",
+      "note": "",
+      "console_log": "logs/modal/console/quick_console.log",
+      "sweeps": [
+        {
+          "sweep": "quick_cpu2",
+          "progress_log": "logs/modal/quick_cpu2_2026-12-02T013918Z.log",
+          "runs_file": "results/modal/quick_cpu2_runs.jsonl",
+          "hardware_key": "cpu2",
+          "requested": "1 CPU, 2 threads, 4 GiB",
+          "runs": 20,
+          "first_line_utc": "2026-12-02T01:39:23Z",
+          "finished_utc": "2026-12-02T01:47:28Z",
+          "finished_in_s": 486,
+          "missing": 0,
+          "raised": 0,
+          "status": {
+            "ok": 20
+          },
+          "nonzero_exit": 0,
+          "reported_hardware": [
+            "unknown (AuthenticAMD family 25 model 1)",
+            "unknown (GenuineIntel family 6 model 143) avx512",
+            "unknown (GenuineIntel family 6 model 85) avx512"
+          ]
+        }
+      ],
+      "billed_usd": 0.2122,
+      "billed_source": "logs/modal/billing_report_2026-12-02.json"
+    },
+    {
+      "n": 6,
+      "app_id": "ap-lHQMKcNC2o1yru8zbE5c8D",
+      "entry_point": "aggregate (second)",
+      "command": "modal run modal_app.py::aggregate",
+      "launched_utc": "2026-12-02T01:48:48Z",
+      "launch_time_source": "https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/881662ec.jsonl",
+      "runs": 0,
+      "containers": "",
+      "other_functions": [
+        "aggregate_remote (2 CPU, 4 GiB)"
+      ],
+      "outcome": "completed: wrote 31 files to results/modal/",
+      "note": "",
+      "console_log": "logs/modal/console/aggregate2_console.log",
+      "sweeps": [],
+      "billed_usd": 0.0078,
+      "billed_source": "logs/modal/billing_report_2026-12-02.json"
+    },
+    {
+      "n": 7,
+      "app_id": "ap-rl5PAbCm9c3BfR9dfsQwpc",
+      "entry_point": "quick, client 1.7.0",
+      "command": "uv run --with \"modal==1.7.0\" bash falsify.sh --sweep quick_cpu2_modal170",
+      "launched_utc": "2026-12-02T16:29:05Z",
+      "launch_time_source": "https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/9b21aab5.jsonl",
+      "runs": 20,
+      "containers": "20 train_run (one per run)",
+      "other_functions": [
+        "init_sweep (0.25 CPU, 512 MiB)",
+        "quick_report (1 CPU, 2 GiB)"
+      ],
+      "outcome": "completed: quick_cpu2_modal170 {ok: 20}; exit 0",
+      "note": "",
+      "console_log": "logs/modal/console/quick_m170_console.log",
+      "sweeps": [
+        {
+          "sweep": "quick_cpu2_modal170",
+          "progress_log": "logs/modal/quick_cpu2_modal170_2026-12-02T162910Z.log",
+          "runs_file": "results/modal/quick_cpu2_modal170_runs.jsonl",
+          "hardware_key": "cpu2",
+          "requested": "1 CPU, 2 threads, 4 GiB",
+          "runs": 20,
+          "first_line_utc": "2026-12-02T16:29:14Z",
+          "finished_utc": "2026-12-02T16:37:41Z",
+          "finished_in_s": 507,
+          "missing": 0,
+          "raised": 0,
+          "status": {
+            "ok": 20
+          },
+          "nonzero_exit": 0,
+          "reported_hardware": [
+            "unknown (AuthenticAMD family 25 model 1)",
+            "unknown (GenuineIntel family 6 model 106) avx512",
+            "unknown (GenuineIntel family 6 model 85) avx512"
+          ]
+        }
+      ],
+      "billed_usd": 0.2199,
+      "billed_source": "logs/modal/billing_report_2026-12-02.json"
+    }
+  ],
+  "billed_usd": {
+    "followup_probe_to_final_aggregate": 5.34,
+    "client_1_7_0_rerun": 0.22,
+    "total": 5.56
+  },
+  "notes": [
+    "Every app finished. No run inside an app failed or was retried (status ok for all runs, missing=0, raised=0). The billing export lists exactly these seven apps for the app name, and the agent traces contain no other `modal run` for this paper."
+  ]
+}

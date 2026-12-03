@@ -6,6 +6,8 @@ Built only from the committed 40-seed analysis (results/modal/seeds_cpu2/analysi
   - context: the same gap for every 3-seed subset of seeds 0-39 at that lr (runs_long.csv),
     the subsets of plan item 3 of the README;
   - the paper's gap: Table 4, sgprop minus backprop (analysis_seeds.PAPER_GAP).
+The subtitle gives the joint statistic of plan item 3: how many of those subsets reach the paper's gap at all
+four steps 400-1000 together; it is checked against subsets.json of the same analysis.
 
 Writes gap_vs_paper.png, gap_vs_paper.svg and gap_vs_paper.csv (the plotted values) to --out.
 
@@ -14,6 +16,7 @@ Usage (from the paper folder):
 """
 import argparse
 import itertools
+import json
 import sys
 from pathlib import Path
 
@@ -25,7 +28,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from analysis_seeds import ESTIMATE_SEEDS, PAPER_GAP, STEPS  # noqa: E402
+from analysis_seeds import ESTIMATE_SEEDS, PAPER_GAP, STEPS, TEST_STEPS  # noqa: E402
 
 # Colours (dataviz reference palette, light mode): slot 1 blue for ours, slot 2 orange for the
 # paper; the subset distribution is recessive gray. Orange is below 3:1 on white, so the paper's
@@ -61,6 +64,12 @@ def main():
     gaps, seeds = subset_gaps(runs, lr)
     n_test = int(primary["n"].iloc[0])
     assert n_test == len(ESTIMATE_SEEDS), (n_test, ESTIMATE_SEEDS)
+    # Subsets whose gap reaches the paper's at every step 400-1000 (plan item 3, "selected" lr).
+    ti = [STEPS.index(s) for s in TEST_STEPS]
+    joint = int((gaps[:, ti] >= np.array([PAPER_GAP[s] for s in TEST_STEPS])).all(axis=1).sum())
+    sub = json.loads((src / "subsets.json").read_text())
+    assert sub["n_subsets"] == len(gaps) and joint / len(gaps) == sub["selected_gap_ge_paper_all_steps"], sub
+    assert len(TEST_STEPS) == 4, TEST_STEPS
 
     rows = []
     for j, s in enumerate(STEPS):
@@ -118,14 +127,19 @@ def main():
         ax.spines[side].set_visible(False)
     ax.tick_params(length=0)
     ax.set_title(f"Same-batch sgprop (SG lr {lr}) minus backprop: the paper's gap and ours",
-                 loc="left", fontsize=11.5, pad=24)
+                 loc="left", fontsize=11.5, pad=38)
+    reach = "No 3-seed subset reaches" if joint == 0 else f"{joint:,} 3-seed subsets reach"
     ax.text(0, 1.03, "MNIST bandit, Table 4 settings, Modal CPU runs. Gray: spread of what "
-            "3 seeds of the released code give.", transform=ax.transAxes, color=INK2, fontsize=9)
+            "3 seeds of the released code give.\n"
+            f"{reach} the paper's gap at all four steps {TEST_STEPS[0]}–{TEST_STEPS[-1]} "
+            f"({joint:,} of {len(gaps):,}).", transform=ax.transAxes, color=INK2, fontsize=9,
+            linespacing=1.4)
     fig.legend(handles=[h_paper, h_ours, h_sub], loc="outside lower center", ncol=3,
                frameon=False, fontsize=8.5, labelcolor=INK2, handlelength=1.2, columnspacing=1.6)
     fig.savefig(out / "gap_vs_paper.png", facecolor=SURFACE, metadata={"Software": None})
     fig.savefig(out / "gap_vs_paper.svg", facecolor=SURFACE, metadata={"Date": None})
     print(pd.DataFrame(rows).to_string(index=False, float_format=lambda v: f"{v:+.3f}"))
+    print(f"subsets reaching the paper's gap at all of steps {TEST_STEPS}: {joint} of {len(gaps)}")
     print(f"wrote {out}/gap_vs_paper.png, .svg and .csv")
 
 

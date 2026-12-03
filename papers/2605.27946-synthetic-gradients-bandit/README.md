@@ -66,8 +66,11 @@ python scripts/recompute_from_csv.py
 [`scripts/recompute_from_csv.py`](scripts/recompute_from_csv.py) runs the committed analysis scripts, unchanged, on
 the per-run rows of the 240 runs of the 40-seed sweep and of the 48 Table 4 runs: the 40-seed tables, the primary
 test, the 3-seed subsets, the table of `falsify.sh`, the Table 4 comparison and the figure. It compares every output
-with the committed file and ends with `9 of 9 outputs match the committed files` (two CSV files match to 1.4e-17, the
-last bit of a float, when run on an ARM CPU). Measured: 0.9 s on a local aarch64 CPU, Python 3.12.
+with the committed file and prints `9 of 9 outputs match the committed files` (two CSV files match to 1.4e-17, the
+last bit of a float, when run on an ARM CPU). It ends with a summary from the recomputed files: the claim's own check
+on the `falsify.sh` table (higher at 1 of 4 steps, so the rule does not hold) and the 3-seed subsets (none of 9,880
+reaches the paper's gap at all four steps 400-1000). Measured: 0.9 s on a local aarch64 CPU, Python 3.12; 1.4 s in the current
+[`logs/recompute_from_csv.log`](logs/recompute_from_csv.log).
 
 **b. `bash falsify.sh`: the short Modal check** (20 CPU containers, 1 core and 2 threads each): backprop and sg_same
 at SG lr 3e-5, seeds 0-9, then the gap table and the claim's own check. Measured: 8 min 29 s and $0.13 at list price
@@ -135,9 +138,9 @@ of `falsify.sh` ($0.22), all Modal work for this paper cost $5.56.
 | [`falsify.sh`](falsify.sh) | the short Modal check (`quick`) |
 | [`setup.sh`](setup.sh), [`run_all.sh`](run_all.sh) | the first run: the authors' 48-run sweep on one GPU (HF T4 sandbox, ML Intern) |
 | [`env/`](env/) | pinned requirements |
-| [`scripts/`](scripts/) | analysis and helpers: `analysis_seeds.py` (40-seed analysis, committed before the runs), `aggregate.py`, `compare_hf.py`, `recompute_from_csv.py` (level a), `plot_gap.py` (figure), `compare_reruns.py` (rerun parity), `cpu_parity.sh` (two CPU runs against the committed rows, no Modal), `stage_space.sh` (Space folder); HF follow-up `diag_run.sh`, `diag_aggregate.py`, `pusher.py`; `index_modal_logs.py`, `local_timing.sh` |
-| [`results/`](results/) | tables and run summaries; Modal outputs in [`results/modal/`](results/modal/), the figure in [`results/figures/`](results/figures/) |
-| [`logs/`](logs/) | driver logs of every Modal launch ([`logs/modal/`](logs/modal/)), indexes of the per-run logs with SHA-256, local timing |
+| [`scripts/`](scripts/) | analysis and helpers: `analysis_seeds.py` (40-seed analysis, committed before the runs), `aggregate.py`, `compare_hf.py`, `recompute_from_csv.py` (level a), `plot_gap.py` (figure), `compare_reruns.py` (rerun parity), `cpu_parity.sh` (two CPU runs against the committed rows, no Modal), `stage_space.sh` (Space folder), `modal_attempts.py` (list of Modal app runs); HF follow-up `diag_run.sh`, `diag_aggregate.py`, `pusher.py`; `index_modal_logs.py`, `local_timing.sh` |
+| [`results/`](results/) | tables and run summaries; Modal outputs in [`results/modal/`](results/modal/), every Modal app run in [`results/modal/attempts.md`](results/modal/attempts.md), the figure in [`results/figures/`](results/figures/) |
+| [`logs/`](logs/) | driver logs of every Modal launch ([`logs/modal/`](logs/modal/); Modal client output in [`logs/modal/console/`](logs/modal/console/), billing rows in [`logs/modal/billing_report_2026-12-02.json`](logs/modal/billing_report_2026-12-02.json)), indexes of the per-run logs with SHA-256, local timing |
 | [`tasks/`](tasks/) | the task briefs given to the agents |
 | [`hub/`](hub/) | the Space page (`index.html`) and the earlier Space card |
 
@@ -165,6 +168,56 @@ Source in the paper: Table 4 (Appendix K.1), page 34
 - **The claim is falsified if**: When rerun under the same settings, sgprop's evaluation reward at steps 400-1000 is not higher than backprop's by more than the combined SEMs, or sgprop's gradient-estimation MSE is not clearly below backprop's.
 - **Author code**: https://github.com/jackyzyb/sgprop (pinned at commit fb5c6e6dd6909bb61529f6e5f830e03a9f16f91c)
 - **Compute the authors report**: Selected hardware,walltime,peak memory and storage were not scoped in inspected paper passages. Sparse synthetic gradients add predictor updates and per-example MSE evaluation; same training samples do not imply equal FLOPs. No training or profiling performed.
+
+## Pre-registration
+
+Two decision rules judge this claim: the claim card's falsification rule (*Reproduction details* above), applied
+to the ML Intern runs and to the `falsify.sh` table, and the 40-seed analysis plan with its primary test
+(*Analysis plan for the 40 seeds*), applied to the Modal run B. Commit times are the git commit dates; "on GitHub"
+is when the commit first reached GitHub (push times from the local reflog of `origin/main`). All times UTC.
+
+| Step | Commit | Time (UTC) |
+|---|---|---|
+| Claim card's falsification rule copied into this README | [`195b55d`](https://github.com/goodboychan/hf-neurips-repro/commit/195b55d8fcdf3194b2e978141bc7170b7d95fbe3) | 2026-11-30 16:05:55; on GitHub 16:05:58 |
+| ML Intern task: the same rule, 3 seeds, the sweep's settings; it flags an SG lr picked on the same 3 seeds as post hoc | [`1341f40`](https://github.com/goodboychan/hf-neurips-repro/commit/1341f406c283cd8b92b29219ad3b021b33672dfd) | 2026-11-30 16:08:18; on GitHub 16:08:21 |
+| ML Intern sweep, 48 runs on a HF t4-small | | first attempt from 2026-12-01 01:57:49 (sweep root `20261201-015749`); the sweep used, 06:29:20 to 08:20:07 (`logs/sweep_full.log`, `logs/DRIVER_LOG_NOTE.md`) |
+| First results the rule judges (3 seeds), and the verdict | [`9801045`](https://github.com/goodboychan/hf-neurips-repro/commit/980104504336a1681cc421f29e84020d56405e15) | 2026-12-01 08:58:24; on GitHub 08:58:59 |
+| Follow-up runs (entropy 0.0; seeds 3-5) and the 6-seed verdict wording | [`3129bdb`](https://github.com/goodboychan/hf-neurips-repro/commit/3129bdb8cb6601e9614dc060c958a75403e13f91) | 2026-12-01 09:50:44; on GitHub 09:51:13 |
+| Task for the Modal follow-up, asking for "a gap test fixed before the new seeds are seen" | [`cb30306`](https://github.com/goodboychan/hf-neurips-repro/commit/cb30306fb42924025c80efec4d490c5ea8c44456) | 2026-12-01 23:00:16; on GitHub 2026-12-02 02:13:26 |
+| 40-seed analysis plan in this README and [`scripts/analysis_seeds.py`](scripts/analysis_seeds.py) | [`d7f61f5`](https://github.com/goodboychan/hf-neurips-repro/commit/d7f61f52e7129b929135f926cb66c57ac4eff672) | 2026-12-02 01:01:26; on GitHub 02:13:26 |
+| Modal probe (seed 0 on three hardware types; not part of the analysis) | | launched 01:01:50 |
+| Hardware for run B fixed (CPU, 1 core, 2 threads), memory requests, idle window; analysis unchanged | [`aa603b3`](https://github.com/goodboychan/hf-neurips-repro/commit/aa603b33f0b162e7a9d44b6b54861959ca32f6be) | 01:19:11; on GitHub 02:13:26 |
+| Run B, seeds 0-39 (the runs the plan judges) | | launched 01:19:16; runs logged 01:19:29 to 01:29:10 (`logs/modal/seeds_cpu2_*.log`) |
+| First commit with the 40-seed results, and the verdict | [`2c531e1`](https://github.com/goodboychan/hf-neurips-repro/commit/2c531e1ffb726d7733e78eb2353294e724d0dd4a) | 02:10:54; on GitHub 02:13:26 |
+
+What was not fixed in advance, stated plainly:
+
+- The 40-seed plan (`d7f61f5`) first reached GitHub in the same push as its results (02:13:26). Its order rests on
+  the commit dates and on the published agent trace of that session ([881662ec.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/881662ec.jsonl)): the commit of
+  `d7f61f5` at 01:01:26, the launch of run B at 01:19:16, the push at 02:13:26.
+- The plan was written after results existed. The HF T4 runs of seeds 0-5 (3 seeds of Table 4 and the follow-up
+  seeds 3-5, at the sweep settings) were in this README, and local aarch64 CPU timing runs of seed 0 had run
+  (from 2026-12-02 00:47 UTC, `logs/local_timing/`). The plan's sentence "before any seed 3-39 run was started"
+  holds for the Modal runs only: seeds 3-5 had run on the HF GPU. Run B reran seeds 0-39 on CPU, where a seed
+  follows a different trajectory than on the GPU (*Modal probe*), so no CPU result of the 40-seed sweep was known.
+- The joint statistic in the summary (no 3-seed subset reaches the paper's gap at all four steps 400-1000, 0 of
+  9,880) is computed by `analysis_seeds.py` as committed in `d7f61f5` (`gap_ge_paper_all_steps` in
+  `subsets.json`). Plan item 3 does not name it.
+- ML Intern phase: [`scripts/aggregate.py`](scripts/aggregate.py) was committed with the first results
+  (`9801045`), not before them. The SG lr of the Table 4 comparison is chosen on the same 3 seeds (post hoc, as the
+  task asked to flag). The follow-up (entropy 0.0, seeds 3-5) was decided after the 3-seed results, "because our
+  backprop row first came out above the paper's" (*Plan*).
+
+Later changes to the analysis code (`git diff d7f61f5:papers/2605.27946-synthetic-gradients-bandit/analysis_seeds.py
+HEAD:papers/2605.27946-synthetic-gradients-bandit/scripts/analysis_seeds.py` shows the only change to the 40-seed
+analysis script):
+
+| Commit | Time (UTC) | File | Change | Reason |
+|---|---|---|---|---|
+| [`2c531e1`](https://github.com/goodboychan/hf-neurips-repro/commit/2c531e1ffb726d7733e78eb2353294e724d0dd4a) | 2026-12-02 02:10:54 | `analysis_seeds.py` | `quick` mode prints one line with the claim's rule (holds or not, at how many steps) and at how many steps the paper's gap is above the upper 95% bound | output of `falsify.sh` only; written after the results; the full analysis is unchanged |
+| [`3c49dc1`](https://github.com/goodboychan/hf-neurips-repro/commit/3c49dc1f2f89391786d88b54cebc7da055e75f2f) | 2026-12-02 16:35:18 | `analysis_seeds.py`, `aggregate.py` and other helpers | moved to `scripts/`; contents unchanged | layout |
+| [`b69139c`](https://github.com/goodboychan/hf-neurips-repro/commit/b69139c5d05aa9215a9141cd1c0c87239eece7e7) | 2026-12-02 16:40:01 | `scripts/recompute_from_csv.py`, `scripts/plot_gap.py` (new) | re-run level a and the gap figure, from the committed CSVs | presentation |
+| this commit | 2026-12-03 | `scripts/plot_gap.py`, `scripts/recompute_from_csv.py`, `scripts/modal_attempts.py` (new) | the joint statistic in the figure's subtitle (plotted values unchanged); a closing summary print (claim's check, joint statistic); the Modal run list | presentation only |
 
 ## Plan
 
@@ -564,6 +617,13 @@ Full reproduction: `modal run modal_app.py::table4`, `modal run modal_app.py::se
 `modal run modal_app.py::aggregate` (about 17 min wall time if the two sweeps run at the same time).
 
 ### Cost
+
+Every Modal app run of this paper (seven, none failed or stopped), with app id, hardware, runs, outcome and billed
+cost: [`results/modal/attempts.md`](results/modal/attempts.md) ([`attempts.json`](results/modal/attempts.json)),
+written by [`scripts/modal_attempts.py`](scripts/modal_attempts.py) from the Modal client output
+([`logs/modal/console/`](logs/modal/console/)), the sweeps' progress logs and this app's rows of the billing export
+of 2026-12-02 ([`logs/modal/billing_report_2026-12-02.json`](logs/modal/billing_report_2026-12-02.json),
+`modal billing report --start 2026-12-02 -r h --show-resources --json`, run at about 17:04 UTC that day).
 
 Measured with `modal billing report` for the app `sgprop-2605-27946` (the Modal follow-up, probe to final
 aggregate, 2026-12-02): **$5.34** of the $20 budget. By resource: T4 $1.36, CPU $2.94, memory $1.04,

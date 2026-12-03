@@ -1,4 +1,4 @@
-# python scripts/recompute_from_csv.py (2026-12-02T16:33:08Z; aarch64 CPU, Python 3.12.13 pandas 3.1.2 numpy 2.5.4 scipy 1.18.1 matplotlib 3.11.2)
+# python scripts/recompute_from_csv.py (2026-12-03T01:02:27Z; aarch64 CPU, Python 3.12.13 pandas 3.1.2 numpy 2.5.4 scipy 1.18.1 matplotlib 3.11.2)
 # Quick check: backprop vs sg_same (SG lr 3e-5), seeds 0, 1, 2, 3, 4, 5, 6, 7, 8, 9
 
 | step | n | backprop | sg_same | gap | 95% t-interval | bootstrap 95% | paper gap |
@@ -36,4 +36,9 @@ Recomputed files in local/recompute/; comparison with the committed files:
   identical  gap_vs_paper.csv vs results/figures/gap_vs_paper.csv
 
 9 of 9 outputs match the committed files.
-# wall 0.92 s, exit 0
+
+Summary (from the recomputed files):
+  Claim's own check (sgprop higher than backprop by more than the combined SEMs at every step 400-1000), falsify.sh table, seeds 0-9, SG lr 3e-5: higher at 1 of 4 steps, so the rule does not hold.
+  The same check on all 9,880 3-seed subsets of seeds 0-39: holds in 2.7% of them at SG lr 3e-5 (2.7% with the SG lr picked on the same 3 seeds).
+  Subsets whose gap reaches the paper's at all four steps 400-1000: 0 of 9,880 at SG lr 3e-5 (0 of 9,880 with the SG lr picked on the same 3 seeds).
+# wall 1.43 s, exit 0

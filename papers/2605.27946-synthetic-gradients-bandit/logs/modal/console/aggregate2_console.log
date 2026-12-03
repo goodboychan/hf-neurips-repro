@@ -1,0 +1,70 @@
+✓ Initialized. View run at 
+ap-lHQMKcNC2o1yru8zbE5c8D
+✓ Created objects.
+├── ✓ Uploaded 
+│   <repo>/papers/2605.27946-synthetic-gradie
+│   nts-bandit/modal_app.py
+├── ✓ Uploaded 
+│   <repo>/papers/2605.27946-synthetic-gradie
+│   nts-bandit/analysis_seeds.py
+├── ✓ Uploaded 
+│   <repo>/papers/2605.27946-synthetic-gradie
+│   nts-bandit/aggregate.py
+├── ✓ Uploaded 
+│   <repo>/papers/2605.27946-synthetic-gradie
+│   nts-bandit/compare_hf.py
+├── ✓ Created Function train_run.
+├── ✓ Created Function init_sweep.
+├── ✓ Created Function aggregate_remote.
+└── ✓ Created Function quick_report.
+eeds from seeds 0-39 (same seeds for both methods, as in the authors' sweep).
+
+- sgprop ahead of backprop by more than the combined SEMs at every step 400-1000 (the claim's own check): 2.7% of subsets at lr 3e-5; 2.7% when the SG lr is chosen on the same 3 seeds (authors' pipeline; lr picks: 1e-5 600, 3e-5 6993, 1e-4 2287, 3e-4 0, 1e-3 0).
+- Subset gap at least the paper's gap at every step 400-1000: 0.00% (lr 3e-5); 0.00% (lr chosen per subset).
+
+Paper rows against 3-seed subset means and SEMs (paper percentile = share of subset means below the paper's mean):
+
+| backprop | step | paper mean | 3-seed means: min / 2.5% / 97.5% / max | paper percentile | paper SEM | 3-seed SEM median (5%-95%) | median / paper | share of subsets with SEM <= paper |
+|---|---|---|---|---|---|---|---|---|
+| | 200 | 0.186 | 0.126 / 0.144 / 0.229 / 0.263 | 54.5% | 0.0043 | 0.0196 (0.0058-0.0381) | 4.6x | 2.4% |
+| | 400 | 0.252 | 0.196 / 0.245 / 0.360 / 0.395 | 4.0% | 0.0110 | 0.0260 (0.0078-0.0520) | 2.4x | 10.7% |
+| | 600 | 0.363 | 0.322 / 0.361 / 0.479 / 0.527 | 3.0% | 0.0091 | 0.0262 (0.0076-0.0543) | 2.9x | 7.0% |
+| | 800 | 0.438 | 0.347 / 0.417 / 0.548 / 0.576 | 7.5% | 0.0120 | 0.0281 (0.0078-0.0655) | 2.3x | 11.5% |
+| | 1000 | 0.521 | 0.405 / 0.473 / 0.610 / 0.637 | 23.2% | 0.0200 | 0.0305 (0.0073-0.0656) | 1.5x | 22.6% |
+
+| sgprop (lr 3e-5) | step | paper mean | 3-seed means: min / 2.5% / 97.5% / max | paper percentile | paper SEM | 3-seed SEM median (5%-95%) | median / paper | share of subsets with SEM <= paper |
+|---|---|---|---|---|---|---|---|---|
+| | 200 | 0.223 | 0.137 / 0.163 / 0.251 / 0.279 | 75.2% | 0.0150 | 0.0209 (0.0061-0.0385) | 1.4x | 28.1% |
+| | 400 | 0.361 | 0.245 / 0.282 / 0.401 / 0.446 | 78.4% | 0.0075 | 0.0258 (0.0071-0.0554) | 3.4x | 5.6% |
+| | 600 | 0.474 | 0.290 / 0.354 / 0.485 / 0.514 | 93.8% | 0.0065 | 0.0266 (0.0073-0.0662) | 4.1x | 4.1% |
+| | 800 | 0.532 | 0.365 / 0.425 / 0.566 / 0.615 | 81.5% | 0.0130 | 0.0308 (0.0080-0.0656) | 2.4x | 14.2% |
+| | 1000 | 0.602 | 0.445 / 0.479 / 0.607 / 0.634 | 95.8% | 0.0270 | 0.0312 (0.0091-0.0546) | 1.2x | 39.7% |
+
+| sgprop (lr chosen per subset) | step | paper mean | 3-seed means: min / 2.5% / 97.5% / max | paper percentile | paper SEM | 3-seed SEM median (5%-95%) | median / paper | share of subsets with SEM <= paper |
+|---|---|---|---|---|---|---|---|---|
+| | 200 | 0.223 | 0.117 / 0.126 / 0.254 / 0.289 | 76.0% | 0.0150 | 0.0172 (0.0031-0.0382) | 1.1x | 42.4% |
+| | 400 | 0.361 | 0.189 / 0.218 / 0.401 / 0.446 | 79.6% | 0.0075 | 0.0235 (0.0066-0.0545) | 3.1x | 6.6% |
+| | 600 | 0.474 | 0.286 / 0.326 / 0.485 / 0.514 | 93.9% | 0.0065 | 0.0250 (0.0072-0.0572) | 3.8x | 4.2% |
+| | 800 | 0.532 | 0.382 / 0.431 / 0.565 / 0.615 | 81.8% | 0.0130 | 0.0243 (0.0063-0.0601) | 1.9x | 19.1% |
+| | 1000 | 0.602 | 0.477 / 0.504 / 0.608 / 0.634 | 95.7% | 0.0270 | 0.0252 (0.0072-0.0537) | 0.9x | 53.6% |
+
+## 4. Gradient-estimation MSE (x10^-3), all seeds
+
+| method | step 200 | step 400 | step 600 | step 800 | step 1000 |
+|---|---|---|---|---|---|
+| backprop | 166.6 ± 5.5 | 262.9 ± 6.3 | 349.1 ± 13.0 | 350.7 ± 10.3 | 359.3 ± 11.9 |
+| paper backprop | 196 ± 9.6 | 222 ± 20 | 290 ± 15 | 335 ± 28 | 380 ± 15 |
+| sg_same 1e-5 | 6.7 ± 0.2 | 6.4 ± 0.2 | 6.9 ± 0.4 | 6.3 ± 0.2 | 6.9 ± 0.2 |
+| sg_same 3e-5 | 12.2 ± 0.9 | 14.1 ± 0.6 | 16.2 ± 0.7 | 16.4 ± 0.5 | 18.3 ± 0.5 |
+| sg_same 1e-4 | 127.1 ± 5.2 | 240.4 ± 7.9 | 235.3 ± 9.0 | 246.8 ± 9.1 | 235.7 ± 8.8 |
+| sg_same 3e-4 | 1052.9 ± 39.3 | 3185.5 ± 98.1 | 3425.3 ± 113.2 | 3980.3 ± 149.7 | 4327.1 ± 173.2 |
+| sg_same 1e-3 | 16647.4 ± 730.8 | 105360.3 ± 2913.0 | 61749.3 ± 2221.7 | 72084.6 ± 2315.4 | 83998.9 ± 3574.5 |
+| paper sgprop | 11.5 ± 1.9 | 13.6 ± 1.5 | 17.2 ± 1.9 | 17.4 ± 0.81 | 21.0 ± 0.73 |
+
+Ratio backprop / sg_same of the mean MSE: 1e-5: 24.9x, 40.9x, 50.7x, 55.7x, 51.9x; 3e-5: 13.6x, 18.7x, 21.5x, 21.4x, 19.6x; 1e-4: 1.3x, 1.1x, 1.5x, 1.4x, 1.5x; 3e-4: 0.2x, 0.1x, 0.1x, 0.1x, 0.1x; 1e-3: 0.0x, 0.0x, 0.0x, 0.0x, 0.0x (steps 200-1000; paper about 18x at 1000).
+
+
+wrote 31 files under results/modal/
+Stopping app - local entrypoint completed.
+✓ App completed. View run at 
+ap-lHQMKcNC2o1yru8zbE5c8D

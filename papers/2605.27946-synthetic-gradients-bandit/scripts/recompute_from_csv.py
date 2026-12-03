@@ -21,7 +21,9 @@ import argparse
 import contextlib
 import filecmp
 import io
+import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -128,6 +130,26 @@ def main():
         print(f"  {line}")
     bad = sum(not ok for ok, _ in results)
     print(f"\n{len(results) - bad} of {len(results)} outputs match the committed files.")
+
+    # Summary: the claim's own check and the joint subset statistic, from the recomputed files.
+    rule = re.search(r"\*\*Claim's rule \(higher at every step 400-1000\): (holds|does not hold)\*\* "
+                     r"\(higher at (\d+) of (\d+) steps\)", buf.getvalue())
+    sub = json.loads((a1 / "subsets.json").read_text())
+    n = sub["n_subsets"]
+
+    def count(share):
+        return f"{round(share * n):,} of {n:,}"
+
+    print("\nSummary (from the recomputed files):")
+    print(f"  Claim's own check (sgprop higher than backprop by more than the combined SEMs at every step "
+          f"400-1000), falsify.sh table, seeds 0-9, SG lr 3e-5: higher at {rule.group(2)} of {rule.group(3)} "
+          f"steps, so the rule {rule.group(1)}.")
+    print(f"  The same check on all {n:,} 3-seed subsets of seeds 0-39: holds in "
+          f"{100 * sub['selected_ahead_beyond_sems_all_steps']:.1f}% of them at SG lr 3e-5 "
+          f"({100 * sub['per_subset_ahead_beyond_sems_all_steps']:.1f}% with the SG lr picked on the same 3 seeds).")
+    print(f"  Subsets whose gap reaches the paper's at all four steps 400-1000: "
+          f"{count(sub['selected_gap_ge_paper_all_steps'])} at SG lr 3e-5 "
+          f"({count(sub['per_subset_gap_ge_paper_all_steps'])} with the SG lr picked on the same 3 seeds).")
     sys.exit(1 if bad else 0)
 
 
