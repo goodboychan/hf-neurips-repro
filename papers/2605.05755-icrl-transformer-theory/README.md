@@ -58,6 +58,15 @@ K in [`results/results.md`](results/results.md)):
 | AC P12 | 1.000 | 0.9999993 | 0.9999979 | 0.9999979 |
 | AC V21 | 1.000 | 0.9999989 | 0.9999986 | 0.9999986 |
 
+![1 - |cos| against K for the five seeds, the authors' saved run and Table 1; held-out returns at K = 5000](results/figures/table1_summary.svg)
+
+*Left four panels: 1 − |cos| against the training budget K for each block (log scales): our five seeds (thick line:
+seed 2), the authors' saved run (green diamonds) and Table 1 as printed (orange; the printed 1.000 means 1 − cos ≤
+5e-4). Dashed: the falsification threshold |cos| = 0.99. Right: held-out return at K = 5000 per seed, transformer and
+teacher, with the oracle and a random policy. Drawn by [`scripts/plot_summary.py`](scripts/plot_summary.py) from
+`results/ours.json`, `results/authors_saved_metrics.json` and the Table 1 column of `results/results.md`; plotted
+values in [`results/figures/table1_summary.csv`](results/figures/table1_summary.csv).*
+
 - Seed 2 reproduces the authors' saved run to within 1.4e-6 at K = 5000 and 7.2e-5 at any K.
 - |cos| increases with K for every seed and block; the seed spread at K = 5000 is at most 5.6e-6.
 - 8 of the 20 K = 5000 measurements are -1.000: in 4 of the 10 runs (SARSA seed 4, AC seeds 0, 3,
@@ -84,14 +93,35 @@ for all five seeds, increase with K, and match the authors' saved run. The only 
 is the sign of the learned blocks, which is a symmetry of the model (output unchanged), not a
 difference in the learned algorithm.
 
+## Re-running
+
+```bash
+pip install -r env/requirements.txt   # on Linux, the CPU torch wheel: see the comment in the file
+python run_all.py --workers 8         # 10 trainings + 10 closed-loop evaluations, then the report
+```
+
+About 60–75 min on 8 vCPUs with `--workers 8` (43 min on the clean-room VM), 2.5–3.5 h with `--workers 1`. Options:
+`--skip-train` re-analyzes trainings already in `--out`, `--smoke` runs one tiny configuration first, and
+`--results-repo owner/name` pushes the artifacts to a Hub dataset (needs `HF_TOKEN`). The original runs: 8-vCPU AMD
+EPYC 7R13 for training and evaluation; the final analysis pass (`logs/driver_full.log`, `--skip-train`) ran on a
+16-vCPU Intel Xeon 8375C with 4 workers. The authors report about 2 min (SARSA) and 3 min (actor-critic) per training
+on an Apple M5, single-threaded.
+
+The figure (seconds, CPU, needs only numpy and matplotlib): `python scripts/plot_summary.py`.
+
 ## Artifacts
 
 - Run script: [`run_all.py`](run_all.py) (`python run_all.py --workers N`; about 60–75 min on 8 vCPUs)
+- Figure: [`scripts/plot_summary.py`](scripts/plot_summary.py) writes [`results/figures/`](results/figures/)
+  (`table1_summary.svg`, `.png` and the plotted values as `.csv`) from the committed results
 - Environment: [`env/requirements.txt`](env/requirements.txt) (Python 3.12.16); [`results/environment.json`](results/environment.json)
 - Results: [`results/`](results/)
 - Logs: [`logs/`](logs/) (all driver attempts, failed ones included, and per-run train logs)
 - Agent trace: [chans/neurips26-repro-traces · f5a3b010.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/f5a3b010.jsonl) (full ML Intern session, tool calls included)
 - HF Space: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.05755
+  (page [`hub/index.html`](hub/index.html); `scripts/stage_space.sh` assembles the Space folder: card from this
+  README, page, script, environment, results and logs)
+- Dataset card of [chans/transformer-icrl-table1-repro](https://huggingface.co/datasets/chans/transformer-icrl-table1-repro): [`hub/dataset_card.md`](hub/dataset_card.md)
 
 ## Harbor RL environment
 

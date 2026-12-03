@@ -19,6 +19,10 @@
   ul{padding-left:1.3em} li{margin:.3em 0}
   .note{color:#4a5568;font-size:.9em}
   a{color:#2b6cb0}
+  figure{margin:16px 0 20px}
+  figure img{width:100%;height:auto;border:1px solid #e2e8f0;border-radius:6px}
+  figcaption{color:#4a5568;font-size:.88em;margin-top:6px}
+  code{overflow-wrap:anywhere}
 
 @media (max-width: 760px) { table { display: block; overflow-x: auto; } }
 </style>
@@ -47,6 +51,21 @@ construction family is (cP₁₂*, c⁻¹V̄₂₁*) for any nonzero c — and n
 checkpoint (SARSA seed 4 and AC seed 0) leaves the forward output unchanged (max |Δoutput| = 0.0 for both), confirming
 the c = −1 mirror symmetry; those seeds' held-out returns match the other seeds'.
 </div>
+
+<figure>
+<a href="results/figures/table1_summary.svg"><img src="results/figures/table1_summary.svg" alt="Four log-log panels, one per algorithm and block: 1 minus the absolute cosine falls with the training budget K from 0.05–0.64 at K = 100 to 8e-7–8e-6 at K = 5000 for all five seeds, below the 0.01 falsification line and inside the 5e-4 bound of the printed 1.000; the authors' saved run and Table 1's printed values sit on our seed-2 line. Two more panels: held-out return at K = 5000 per seed, transformer close to its teacher (SARSA mean 0.403 vs 0.402, actor-critic 0.354 vs 0.350), below the oracle (0.512, 0.499)."></a>
+<figcaption>Left four panels: 1 − |cos| between each learned block and the closed-form construction against the training
+budget K (log scales; lower is closer). Blue: our five seeds (thick: seed 2, the paper's seed). Green diamonds: the
+authors' saved run. Orange: Table 1 as printed (a printed 1.000 means 1 − cos ≤ 5×10⁻⁴, the bar at K = 5000). Dashed:
+|cos| = 0.99, the claim card's falsification threshold at K = 5000. At K = 5000 every seed and block is below
+8×10⁻⁶. |cos| is used because four runs converge to the negated construction (a symmetry of the model, see the
+verdict). Right: held-out return at K = 5000 on 100 test MDPs per seed, transformer and teacher, with the oracle and
+a random policy. Drawn by
+<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.05755/blob/main/scripts/plot_summary.py">scripts/plot_summary.py</a>
+from <code>results/ours.json</code>, <code>results/authors_saved_metrics.json</code> and the Table 1 column of
+<code>results/results.md</code>; plotted values in
+<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.05755/blob/main/results/figures/table1_summary.csv">results/figures/table1_summary.csv</a>.</figcaption>
+</figure>
 
 <h2>How to run</h2>
 <p><code>python run_all.py --workers N</code> on any CPU machine (dependencies in
