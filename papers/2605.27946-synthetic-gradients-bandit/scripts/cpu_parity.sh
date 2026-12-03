@@ -4,6 +4,9 @@
 # steps 200-1000 with results/modal/seeds_cpu2/analysis/runs_long.csv. About 6.5 min on an 8-vCPU
 # x86 VM (the two runs side by side, 2 threads each); peak RSS about 3.8 GB per run.
 # Other x86 CPUs agreed with the committed rows to about 1e-7 (the clean-room VM: 3.05e-8).
+# Run it on x86: the committed rows come from x86 CPUs, and on an ARM (aarch64) CPU the runs follow
+# another path from step 1 on (README, "x86 vs ARM CPU"). On our aarch64 machine the script reproduces
+# our earlier aarch64 runs to about 1e-7 but differs from the x86 rows by up to 0.13 in reward.
 #
 # Usage: PYTHON=<python with env/requirements.txt and torch 2.5.1> bash scripts/cpu_parity.sh
 # Install env/requirements.txt in a virtual environment first, e.g.
@@ -74,4 +77,7 @@ for name, variant, lr, est in (("backprop", "backprop", "none", "backprop"),
         worst["mse"] = max(worst["mse"], abs(mse - r.mse))
         print(f"{name:<16}{step:>6}{r.reward:>16.10f}{reward:>16.10f}{r.mse:>14.10f}{mse:>14.10f}")
 print(f"largest absolute difference: reward {worst['reward']:.3g}, mse {worst['mse']:.3g}")
+import platform
+if platform.machine().lower() not in ("x86_64", "amd64"):
+    print(f"note: this is a {platform.machine()} CPU; the committed rows come from x86 CPUs (see the script header)")
 EOF
