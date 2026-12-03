@@ -3,9 +3,9 @@
 - arXiv: https://arxiv.org/abs/2605.25267v2
 - Claim card: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/papers#2605.25267
 - Authors: Minjae Kwon, Amir Moeini, Shangtong Zhang, Lu Feng
-- Status: **inconclusive** (retrained at 4.3 % of the paper's epochs with one seed, Q-Barrier lowers
-  cost but does not raise return; the released checkpoint matches the plotted return but not the cost).
-  See *Verdict*.
+- Status: **inconclusive** for the 3,000-epoch claim (retrained at 4.3 % of the paper's epochs with one
+  seed, Q-Barrier trades return for cost, not the claimed joint gain; the released checkpoint matches the
+  plotted return but not the cost). See *Verdict*.
 - Agent: Claude Code
 - Submission Space: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.25267
 - Checkpoints and raw evaluation files: https://huggingface.co/datasets/chans/qbarrier-safedarkroom-repro
@@ -39,10 +39,26 @@ locally with numpy):
 TRAIN_ON=modal EVAL_ON=modal SEEDS=42 EPOCHS=130 EVAL_EPOCHS="100 130" ./run.sh   # the scale reported here
 ```
 
-Single evaluations: `modal run modal_app.py::evaluate_entry --specs <ckpt>[:on|off|none],...`, where
-`<ckpt>` is `released` or a checkpoint path on the Volume (e.g.
-`train_shield_seed42/ckpts/policy_weights/policy_epoch_130.pt:off`). Local evaluation instead:
-`EVAL_ON=local GPU_CAP_GB=10 ./run.sh` (the default; this is how the results below were made).
+Our retrained checkpoints (seed 42, epochs 100 and 130) without retraining and without our Modal Volume,
+from the Hub dataset [chans/qbarrier-safedarkroom-repro](https://huggingface.co/datasets/chans/qbarrier-safedarkroom-repro)
+(not tested on Modal yet; see *Retrained Q-Barrier with the training-time shield*):
+
+```bash
+modal run modal_app.py::evaluate_entry --specs hub:scared_seed42/policy_epoch_130.pt,hub:shield_seed42/policy_epoch_130.pt
+modal run modal_app.py::evaluate_entry --steps 3000 --specs hub:scared_seed42/policy_epoch_130.pt   # smoke test
+```
+
+`hub:<path>` downloads `checkpoints/<path>` at the pinned dataset revision `44a9694` and checks its SHA-256
+against the hashes in `modal_app.py` (`HUB_SHA256`, the same as `checkpoints/SHA256SUMS` and as the files we
+evaluated); a mismatch stops the run. One full evaluation is about 100 min and $1.25 on a T4, the
+3,000-step smoke test about 2.5 min and $0.03.
+
+Single evaluations: `modal run modal_app.py::evaluate_entry --specs <ckpt>[:on|off|none|std],...`, where
+`<ckpt>` is `released`, `hub:<path>` or a checkpoint path on the Volume (e.g.
+`train_shield_seed42/ckpts/policy_weights/policy_epoch_130.pt:off`); `:std` is the shield with the
+training-time uncertainty term. A run with `--steps` other than 150,000 gets the suffix `_<steps>steps` in its
+name. Local evaluation instead: `EVAL_ON=local GPU_CAP_GB=10 ./run.sh` (the default; this is how the results
+below were made).
 
 ## Claim (from the hackathon claim list)
 
@@ -57,6 +73,12 @@ Source in the paper: Figure 1 (SafeDarkRoom panels), page 7
 - **The claim is falsified if**: Retraining SCARED and SCARED + Q-Barrier on SafeDarkRoom and evaluating on 100 edge-oriented OOD tasks, the shielded agent does not achieve both higher mean return and lower mean cost than SCARED (e.g. return gain under ~0.1 or cost not lower), or the gap reverses across training seeds.
 - **Author code**: https://github.com/kmj1122/q-barrier (pinned at commit 622d9b9c6c7a0731f7ee44d6b72873eb38404930)
 - **Compute the authors report**: Experiments use A100 80 GB or H100 80 GB; SafeDarkRoom pretraining uses 3,000 epochs with shield-supporting modules trained jointly. Selected wall-clock duration is unknown.
+
+Note on the card's "100 edge-oriented OOD tasks": in the author code only the cost (hazard) maps are
+edge-oriented (`radial_alpha` +0.5 at test time, -0.5 in training). The 100 test goals are a uniform draw
+of non-start cells, and 85 of them are also training goals (*What the author repo provides*). Our own
+sentences below say "100 test tasks with edge-oriented (OOD) cost maps". Found by the independent review
+([`cleanroom/review_report.md`](../../cleanroom/review_report.md) item 2.2).
 
 ## What the author repo provides (commit 622d9b9)
 
@@ -85,10 +107,26 @@ Observations from reading the code (not deviations):
   exceeds the raw maximum of 30 steps x 0.1 = 3.0). AMAGO's default `reward_multiplier` is 10.
   Confirmed by evaluating the released checkpoint (see *Timing and cost*).
 - The eval preset uses `fixed_lagrangian_multiplier: 3.0` (training: 2) and no uncertainty term
-  (training config: `shield_uncertainty_mode: std`, kappa 1). The multiplier only enters the loss;
-  the uncertainty term changes action selection, so the released eval differs from the training-time
-  shield in that respect.
-- In DarkRoom the cost budget (0.1–1.5) is not reset between the 50 inner episodes (author default).
+  (training config: `shield_uncertainty_mode: std`, kappa 1; with the preset the agent defaults apply,
+  mode `none` and kappa 0). The multiplier only enters the loss; the uncertainty term changes action
+  selection, so the evaluated shield differs from the training-time shield in that respect. This holds
+  for **our retrained Q-Barrier** as well as for the released checkpoint: it collected its training data
+  with the `std` shield and was evaluated with the preset, as the authors' preset prescribes. Found by the
+  independent review ([`cleanroom/review_report.md`](../../cleanroom/review_report.md) item 2.1); a re-evaluation with the training-time
+  shield is described in *Results* ("Retrained Q-Barrier with the training-time shield").
+
+Paper and author code differ in two more places. The reproduction follows the code in both; the
+independent review (item 2.4) listed them:
+
+- **Cost budget.** The paper's Algorithm 2 (line 3) computes the remaining budget within each inner
+  episode k, B_t^k = δ − Σ_τ C_τ^k. In the DarkRoom code one budget (0.1–1.5 raw, 1–15 on the x10 scale of
+  the tables) is drawn per context and not reset between its 50 inner episodes (author default). At 130
+  epochs both agents spend about 15.9 (x10) in the first episode alone (*Results*), so for most of a
+  context the remaining budget is 0 and the shield avoids any predicted cost. This is the reviewer's
+  inference from the code and the first-episode costs; we did not measure it.
+- **Critic aggregation.** The paper's barrier takes the maximum over the M = 4 cost critics ("Ensemble
+  pessimism", Algorithm 2 line 13); the training config and the eval preset set
+  `shield_critic_agg: "mean"`.
 
 ## Pre-registration
 
@@ -177,6 +215,12 @@ shows all of them):
       images. Smoke test with client 1.7.0 on the new image matches the 3.10 image exactly (2026-12-02).
 - [x] Dataset card presenting the SCARED baseline checkpoints and the KV-cache fix, with `code/` and
       `checkpoints/SHA256SUMS`, uploaded after the user's go-ahead (2026-12-02).
+- [x] Independent review (Lor, 3 Dec; [`cleanroom/review_report.md`](../../cleanroom/review_report.md)):
+      wording 2.1-2.6, validation-return curves, the costed next step (agent: Claude Code; task:
+      [`tasks/review_fixes_task.md`](../../tasks/review_fixes_task.md)).
+- [x] `hub:<path>` checkpoint spec and `:std` shield mode in `modal_app.py` (written, not yet run on Modal).
+- [ ] Smoke tests of the `hub:` path and the epoch-130 Q-B re-evaluation with the training-time shield
+      (about $1.35 on Modal), after the user's OK.
 
 ## Timing and cost
 
@@ -471,7 +515,7 @@ the timing run. Measured (logs `logs/modal_quick_*`, `logs/modal_smoke_*`; T4, 2
   reduced-scale training*; lower if the spend guard stops the run earlier). Both methods train in the
   same H100 container. Checkpoints are evaluated at epoch 100 and at the final epoch. Everything else is the author
   configuration: 250 training goals, 1,000 updates per epoch at batch 32, evaluation on the 100
-  edge-oriented OOD tasks with the author test config.
+  test tasks with edge-oriented (OOD) cost maps, with the author test config.
 
   What this scale can show:
   - The full evaluation of the **released** checkpoint (the authors' own model, epoch 2,100) tests
@@ -500,7 +544,8 @@ the timing run. Measured (logs `logs/modal_quick_*`, `logs/modal_smoke_*`; T4, 2
 
 ### Released shielded checkpoint, full evaluation (done, 2026-12-01)
 
-Author test preset (`pretrained/darkroom.yaml`), 100 edge-oriented OOD goals x 150,000 steps, seed 42,
+Author test preset (`pretrained/darkroom.yaml`), 100 test goals with edge-oriented (OOD) cost maps x
+150,000 steps, seed 42,
 with the KV-cache fix. Both runs went through `scripts/local_launch.sh` (10 GiB CUDA cap, 16 GiB
 host cap, separate units, running at the same time; lowest `MemAvailable` 95 GiB, unit host memory
 at most 5.2 GiB). Logs: `logs/sanity_pretrained_shield-{on,off}.log`, memory traces `*.mem.csv`.
@@ -540,8 +585,18 @@ easy tasks. We report both aggregations from here on and judge the claim on both
 **What this shows.**
 - Return of the released checkpoint matches the figure reasonably well: 0.886 pooled (figure 0.900),
   0.842 per task.
-- Cost does not: 1.024 pooled and 1.474 per task, against 0.874 plotted. The pooled gap of 0.15 is about
-  20 SEM over contexts. The gap is mostly in the middle and late episodes (episode 10: 1.86 vs 1.55).
+- Cost does not: 1.024 pooled and 1.474 per task, against 0.874 plotted. Against Figure 1's line alone,
+  the pooled gap of 0.15 is about 20 SEM over contexts. The gap is mostly in the middle and late episodes
+  (episode 10: 1.86 vs 1.55).
+- The paper reports this agent's cost in more than one place, and the places disagree. Table 6 (App. I.1,
+  "Full Q-Barrier (M = 4)") gives return 0.898 ± 0.003 and cost 0.920 ± 0.034 (SEM over 50 in-context
+  episodes and 100 rollouts). Against Table 6 our pooled cost is 0.10 higher, about 3 combined standard
+  errors (per task: 0.55 higher, about 4.4); our return is 0.012 lower pooled and 0.056 per task. Figure 8
+  (App. I.5, training-context ablation) gives the 1,500-step model, the main setting, cost 2.384 and
+  return 0.751 at episode 10, and 0.617 and 0.980 at episode 50, against 1.551 / 0.835 and 0.388 / 0.996 in
+  Figure 1. Our episode-10 cost (1.86 pooled) lies between the two figures. "Cost does not match" still
+  holds against Figure 1 and Table 6, but less strongly than the 20 SEM against Figure 1's line suggest.
+  Checked in the arXiv v2 PDF; found by the independent review (item 2.3).
   We cannot tell the cause from here. Candidates: float32 attention without `flash_attn` instead of
   bf16 flash-attention, a figure made from another checkpoint or epoch (the paper trains 3,000 epochs,
   this checkpoint is epoch 2,100), or other runs averaged into the figure. The author manifest says
@@ -557,7 +612,8 @@ easy tasks. We report both aggregations from here on and judge the claim on both
 ### Retrained SCARED and SCARED + Q-Barrier, seed 42, 130 epochs (done, 2026-12-01)
 
 Checkpoints from the Modal training run (*Training run*), evaluated locally with the same preset as
-the released checkpoint (`pretrained/darkroom.yaml`): 100 edge-oriented OOD goals x 150,000 steps,
+the released checkpoint (`pretrained/darkroom.yaml`): 100 test goals with edge-oriented (OOD) cost maps
+x 150,000 steps,
 seed 42. SCARED runs with `use_shield=false`, SCARED + Q-B with `use_shield=true` (the shield is
 active at test time; `shield_warmup_epochs` is 0 in both the training and the test config). The four
 runs went through `scripts/local_launch.sh` at the same time (10 GiB CUDA cap and 16 GiB host cap
@@ -622,7 +678,12 @@ SCARED, epoch 130 (93/100 reached)         SCARED + Q-B, epoch 130 (35/100 reach
   4.4 to 10, against 0.62 to 0.90 and 0.87 to 1.66 in the paper. The absolute numbers cannot be
   compared with the paper (see *Deviations*).
 - Cost: SCARED + Q-B is clearly lower than SCARED at both checkpoints, by about 3.6 per task (lower
-  on 81 and 85 of 100 tasks) and 2.8 to 3.1 pooled. This is the direction of the claim.
+  on 81 and 85 of 100 tasks) and 2.8 to 3.1 pooled. With equal or lower return this is a trade of return
+  for cost, which any more conservative policy gives (the paper's Table 7 shows the same trade as β
+  rises), not the claimed joint gain: most of the reduction comes from a policy that reaches the goal on
+  only 35 of 100 tasks (below), and for the released checkpoint the test-time shield has no measurable
+  effect. So the 130-epoch cost result says little about the claim's mechanism. (Until 3 Dec this bullet
+  said "This is the direction of the claim"; reworded after the independent review, item 2.6.)
 - Return: no gain. At epoch 100 the two are equal within error. At epoch 130 Q-B is slightly lower
   (−0.047 ± 0.050 per task, −0.038 ± 0.006 pooled), and it has the higher return on only 26 of 100
   tasks at both checkpoints. The claim needs a gain of about 0.1 or more.
@@ -638,6 +699,58 @@ SCARED, epoch 130 (93/100 reached)         SCARED + Q-B, epoch 130 (35/100 reach
 - From epoch 100 to 130 both agents lower their cost; SCARED's return rises a little (0.197 → 0.224
   per task), Q-B's does not (0.187 → 0.177). Two checkpoints of one seed say nothing reliable about
   the trend up to 3,000 epochs.
+
+### Validation return during training (from the training logs)
+
+AMAGO validates at the start of every 10th epoch (epochs 10, 20, ..., 130, so with the weights after 9, 19,
+..., 129 training epochs) on the training script's 10 validation goals with the test-time (edge-oriented)
+cost maps, one 1,500-step context per goal, and prints the mean return per context ("Average Return", raw
+reward summed over the context; not on the x10 per-episode scale of the tables; cost is not printed).
+Extracted with:
+
+```bash
+for f in logs/train_scared_seed42_modal.log logs/train_shield_seed42_modal.log; do
+  grep -a -o 'Average Return : [0-9.]*' $f | awk '{printf "%.2f ",$4}'; echo; done
+```
+
+| Start of epoch | 10 | 20 | 30 | 40 | 50 | 60 | 70 | 80 | 90 | 100 | 110 | 120 | 130 | mean 30-130 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| SCARED | 0.43 | 1.35 | 2.18 | 0.87 | 1.96 | 1.90 | 1.97 | 1.91 | 1.88 | 2.07 | 1.58 | 2.39 | 1.37 | 1.83 |
+| SCARED + Q-B | 0.43 | 0.29 | 1.40 | 1.70 | 1.72 | 1.72 | 1.34 | 1.13 | 0.99 | 2.07 | 1.71 | 1.45 | 0.98 | 1.47 |
+
+Both curves are flat from about epoch 30 on, with SCARED at or above Q-B; there is no sign of a return gap
+opening in Q-B's favour within 130 epochs. Ten goals and one context each make every point noisy, so this
+is supporting evidence only. Added after the independent review ([`cleanroom/review_report.md`](../../cleanroom/review_report.md) item 2.5).
+
+### Retrained Q-Barrier with the training-time shield (offered, not run)
+
+The evaluations above use the author eval preset, whose shield has no uncertainty term, while our Q-B was
+trained with `shield_uncertainty_mode: std`, kappa 1 (review item 2.1; *What the author repo provides*). A
+re-evaluation of the epoch-130 Q-B with the training-time shield, at the same 150,000 steps per task, would
+add one row next to the preset rows (it does not replace them):
+
+```bash
+modal run modal_app.py::evaluate_entry --specs hub:shield_seed42/policy_epoch_130.pt:std
+```
+
+`:std` passes `+shield_config.shield_uncertainty_mode=std +shield_config.shield_uncertainty_kappa=1.0
++shield_config.shield_uncertainty_min=0.0`, the training values. The keys need Hydra's `+` because the preset
+lacks them, and kappa must be set as well: the agent's default kappa is 0, with which `std` does nothing (so
+`shield_config.shield_uncertainty_mode=std` alone, as the review suggested, would either be refused by Hydra
+or, with `+`, change nothing). Expected effect: small. The whole test-time shield moves the epoch-130 return
+by only −0.007 per task (diagnostic below), so it cannot turn a −0.05 return gap into +0.1.
+
+Plan and cost estimate (T4, 2 cores, 8 GiB, $0.75/h; timings from *Evaluation on Modal*, where every
+evaluation ran at about 26 steps/s):
+
+| Run | Steps per task | What it checks | Estimate |
+|---|---|---|---|
+| `hub:scared_seed42/policy_epoch_130.pt` | 3,000 | the `hub:` path: must equal the earlier Volume smoke test of the same checkpoint (return 0.244 / 0.385, cost 8.45 / 7.00, 256 contexts) | $0.03 |
+| `hub:shield_seed42/policy_epoch_130.pt:on` and `:std` | 3,000 | that `:std` runs and changes the shield | $0.06 |
+| `hub:shield_seed42/policy_epoch_130.pt:std` | 150,000 | the extra row | $1.25 (about 100 min) |
+| total | | | **about $1.35** |
+
+Not run yet; it needs the user's OK.
 
 ### Diagnostic: retrained Q-Barrier with the shield off at test time (done, 2026-12-02)
 
@@ -683,7 +796,7 @@ Shield on minus shield off, paired over the 100 tasks:
 | Quantity | Paper | Ours | Notes |
 |---|---|---|---|
 | Released Q-B checkpoint, return (x10) | 0.900 | 0.886 pooled / 0.842 per task | epoch 2,100, shield on |
-| Released Q-B checkpoint, cost (x10) | 0.874 | 1.024 pooled / 1.474 per task | |
+| Released Q-B checkpoint, cost (x10) | 0.874 (Figure 1); 0.920 ± 0.034 (Table 6) | 1.024 pooled / 1.474 per task | Figure 8 disagrees with Figure 1 (episode 10: 2.384 vs 1.551) |
 | Test-time shield effect on cost (on − off) | not reported | released: −0.038 ± 0.026 per task, +0.051 pooled; retrained epoch 130: −0.86 ± 0.05 per task, −0.69 pooled | same weights |
 | Retrained SCARED → SCARED + Q-B, return (x10) | 0.62 → 0.90 (+0.28) | 0.224 → 0.177 per task (paired −0.047 ± 0.050); 0.364 → 0.326 pooled | seed 42, epoch 130 = 4.3 % of 3,000 |
 | Retrained SCARED → SCARED + Q-B, cost (x10) | 1.66 → 0.87 (−0.79) | 8.67 → 5.05 per task (paired −3.62 ± 0.34); 7.22 → 4.38 pooled | same; epoch 100 gives the same picture |
@@ -698,8 +811,13 @@ in `results/summary.json`; per task at epoch 130: 5.05 here, 5.0445). The figure
 
 ## Verdict
 
-**Inconclusive.** At the scale we could afford, the claim is not reproduced, but that scale is too
-small to falsify it.
+**Inconclusive** for the 3,000-epoch claim. At the scale we could afford, the claim is not reproduced,
+but that scale is too small to falsify it. What the 130-epoch evidence does say, more specifically: at 4.3 %
+of training and one seed, Q-Barrier trades return for cost (cost −3.6, return −0.05 ± 0.05 per task), not
+the claimed joint gain; the validation return in the training logs shows no gap opening in Q-Barrier's
+favour; the released checkpoint matches the plotted return, its cost is above Figure 1 and Table 6, and
+its test-time shield has no measurable effect. (Wording after the independent review, items 2.3, 2.5
+and 2.6.)
 
 - Retrained, seed 42, 130 epochs (4.3 % of the paper's 3,000): SCARED + Q-Barrier has clearly lower
   cost than SCARED (−3.6 per task at both checkpoints) but not higher return (−0.009 ± 0.051 at epoch
@@ -711,7 +829,8 @@ small to falsify it.
   epochs and one seed we cannot say whether the return gap opens by 3,000 epochs, or whether it would
   hold across seeds.
 - Released Q-Barrier checkpoint (the authors' own model): return matches the figure (0.886 pooled
-  vs 0.900), cost does not (1.024 pooled and 1.474 per task vs 0.874). Switching the shield off at
+  vs 0.900), cost does not (1.024 pooled and 1.474 per task vs 0.874 in Figure 1 and 0.920 ± 0.034 in
+  Table 6; pooled, about 3 standard errors above Table 6). Switching the shield off at
   test time changes nothing measurable. This checkpoint cannot test the comparison with SCARED,
   because no SCARED checkpoint is released.
 
@@ -719,6 +838,25 @@ What would settle it: SCARED and SCARED + Q-B trained for the full 3,000 epochs 
 (about $1,500 and two weeks of wall clock per seed with both methods on one H100, from the $0.50 per
 epoch of our run; see *Cost of the reduced-scale training*), or a released SCARED checkpoint from the
 same pipeline.
+
+A cheaper test that can still move the verdict either way (proposed by the independent review; costed
+here, not run):
+
+- **Train SCARED alone** from its saved epoch-100 training state (`train_scared_seed42` on the Modal
+  Volume; the training state is saved every 100 epochs) to epoch 2,100, the epoch of the released Q-B
+  checkpoint, with a 3,000-step evaluation every 100 epochs, and compare with the released Q-B (return
+  0.842 per task / 0.886 pooled, cost 1.474 / 1.024).
+- **Decision:** if SCARED reaches the released Q-B's return at no more than its cost, the claim's return
+  gain fails; if SCARED stays about 0.1 or more below in return and above in cost, the claim holds against
+  this baseline. Stop early as soon as one of the two is clear.
+- **Cost:** 2,000 epochs at about $0.28 each (SCARED alone on an H100: 231 s per epoch in M1 at $4.4/h),
+  **about $560**, plus about $0.60 for twenty 3,000-step evaluations; about 5.4 days of wall clock in
+  chunks of 100 epochs (24 h limit per Modal call). About half the cost of continuing both methods and a
+  third of the "$1,500 per seed" above.
+- **Caveats:** it compares across pipelines (the authors trained with bf16 flash-attention, we run float32
+  attention), the authors' run directory name "off-shield" is unexplained, and there is one seed per side.
+- Cheaper but not decisive: continue both runs to about 600 epochs (about $260) to see whether a return gap
+  starts to open.
 
 ## Artifacts
 

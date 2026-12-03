@@ -25,9 +25,13 @@ Fetch checkpoints and logs for local evaluation:
 Evaluation on Modal (author test preset, 100 OOD goals x 150,000 steps, one T4 per checkpoint):
     modal run modal_app.py::quick                      # judge path: released checkpoint vs figure
     modal run modal_app.py::evaluate_entry --specs released:off,train_scared_seed42/ckpts/policy_weights/policy_epoch_130.pt
-Checkpoints are "released" or paths on the Volume; ":on", ":off" or ":none" sets the shield
-(default "none" for SCARED runs, "on" otherwise). Outputs go to local/modal/eval/ (or --out-dir)
-and to eval/<name>/ on the Volume.
+    modal run modal_app.py::evaluate_entry --specs hub:scared_seed42/policy_epoch_130.pt,hub:shield_seed42/policy_epoch_130.pt
+Checkpoints are "released", "hub:<path>" (our seed-42 checkpoints in the Hub dataset
+chans/qbarrier-safedarkroom-repro under checkpoints/, downloaded at a pinned revision and checked
+against their SHA-256; no Volume or retraining needed) or paths on the Volume. ":on", ":off",
+":none" or ":std" sets the shield (default "none" for SCARED checkpoints, "on" otherwise; "std" is
+the shield with the training-time uncertainty term, see SHIELD_OVERRIDES). Outputs go to
+local/modal/eval/ (or --out-dir) and to eval/<name>/ on the Volume.
 
 Only `modal` and the standard library are imported at top level (`modal run` imports this
 file in the Modal CLI's own environment).
@@ -406,6 +410,23 @@ SHIELD_OVERRIDES = {
     # ShieldedAMAGOAgent skips the shield while epoch < shield_warmup_epochs.
     "off": ["use_shield=true", "shield_config.shield_warmup_epochs=1"],
     "none": ["use_shield=false"],  # plain agent, for SCARED checkpoints
+    # The shield as configured for training (crl2_darkroom_config.yaml): uncertainty radius
+    # Delta_t(a) = kappa * std over the cost critics, kappa 1, clamped below at 0. The eval preset has
+    # no uncertainty keys, so the agent defaults apply there (mode "none", kappa 0). The keys are not
+    # in the preset, hence Hydra's "+"; kappa must be set too, since mode "std" with kappa 0 does nothing.
+    "std": ["use_shield=true", "+shield_config.shield_uncertainty_mode=std",
+            "+shield_config.shield_uncertainty_kappa=1.0", "+shield_config.shield_uncertainty_min=0.0"],
+}
+NAME_SUFFIX = {"off": "_testshieldoff", "std": "_teststd"}
+# Our seed-42 checkpoints (epochs 100 and 130 of both methods) in the Hub dataset, at the revision
+# that holds checkpoints/SHA256SUMS; the hashes are those of the files evaluated in the README.
+HUB_DATASET = "chans/qbarrier-safedarkroom-repro"
+HUB_REVISION = "44a9694f062b5f792fbc372a95e891b608845c66"
+HUB_SHA256 = {
+    "scared_seed42/policy_epoch_100.pt": "707d800b96fa77b37d95c5e49ad25c3ad27335ecd9bc5380a6de11f3961527ee",
+    "scared_seed42/policy_epoch_130.pt": "e3de6a649e6bbdeff6cfd2d1cd8b47e0ba64bbbed22c6cbee8eadf89df1d9efe",
+    "shield_seed42/policy_epoch_100.pt": "fa23a17393ec77960552fb55d3f47363372baa84ea39dd46a6adaeff6f0f3ca9",
+    "shield_seed42/policy_epoch_130.pt": "87608f6bdfdefe8a43078959d903ca4214a1cce9eb225add7bfab39f0ca80bbe",
 }
 # Paper Figure 1, SafeDarkRoom, Q-Barrier: mean of the 50 plotted episodes (x10).
 FIGURE_QB = {"return": 0.900, "cost": 0.874}
@@ -414,7 +435,7 @@ LOCAL_RELEASED = {"per_task": {"return": 0.842, "cost": 1.474}, "pooled": {"retu
 
 
 def _default_shield(ckpt):
-    return "none" if "train_scared" in ckpt else "on"
+    return "none" if "scared" in ckpt else "on"
 
 
 def _eval_name(ckpt, shield):
@@ -423,10 +444,30 @@ def _eval_name(ckpt, shield):
 
     if ckpt == "released":
         return f"sanity_pretrained_shield-{shield}"
-    m = re.fullmatch(r"train_(scared|shield)_seed(\d+)/ckpts/policy_weights/policy_epoch_(\d+)\.pt", ckpt)
-    if m:
-        return f"eval_{m[1]}_seed{m[2]}_epoch{m[3]}" + ("_testshieldoff" if shield == "off" else "")
+    m = (re.fullmatch(r"train_(scared|shield)_seed(\d+)/ckpts/policy_weights/policy_epoch_(\d+)\.pt", ckpt)
+         or re.fullmatch(r"hub:(scared|shield)_seed(\d+)/policy_epoch_(\d+)\.pt", ckpt))
+    if m:  # the same name for the Volume and the Hub copy: the files are identical (HUB_SHA256)
+        return f"eval_{m[1]}_seed{m[2]}_epoch{m[3]}" + NAME_SUFFIX.get(shield, "")
     return re.sub(r"[^A-Za-z0-9_.-]+", "_", ckpt.removesuffix(".pt")) + f"_shield-{shield}"
+
+
+def _hub_checkpoint(rel):
+    """Download checkpoints/<rel> from the Hub dataset at HUB_REVISION and check its SHA-256."""
+    import hashlib
+
+    from huggingface_hub import hf_hub_download
+
+    if rel not in HUB_SHA256:
+        raise ValueError(f"hub:{rel}: not one of {sorted(HUB_SHA256)}")
+    path = hf_hub_download(HUB_DATASET, f"checkpoints/{rel}", repo_type="dataset", revision=HUB_REVISION)
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
+    if h.hexdigest() != HUB_SHA256[rel]:
+        raise ValueError(f"hub:{rel}: SHA-256 {h.hexdigest()} != {HUB_SHA256[rel]}")
+    print(f"hub:{rel}: {HUB_DATASET}@{HUB_REVISION[:7]}, SHA-256 {h.hexdigest()} (matches)", flush=True)
+    return path
 
 
 def _cost(wall_s, gpu):
@@ -440,9 +481,11 @@ def evaluate(ckpt: str, shield: str, run_name: str, steps: int = 150000, goals: 
              seed: int = 42) -> dict:
     """Evaluate one checkpoint on `goals` OOD test goals x `steps` steps (author test preset).
 
-    ckpt: "released" (pretrained/darkroom.pt of the author repo, in the image) or a path
-    relative to the Volume root, e.g. train_shield_seed42/ckpts/policy_weights/policy_epoch_130.pt.
-    shield: "on", "off" (base policy of a shielded checkpoint) or "none" (SCARED checkpoints).
+    ckpt: "released" (pretrained/darkroom.pt of the author repo, in the image), "hub:<path>" (our
+    checkpoints in the Hub dataset, e.g. hub:shield_seed42/policy_epoch_130.pt; see HUB_SHA256) or a
+    path relative to the Volume root, e.g. train_shield_seed42/ckpts/policy_weights/policy_epoch_130.pt.
+    shield: "on", "off" (base policy of a shielded checkpoint), "std" (shield with the training-time
+    uncertainty term) or "none" (SCARED checkpoints).
     Writes metrics.npz, the log and a memory trace to /eval/<run_name>/ on the Volume and returns
     them together with a summary (x10, per task and pooled over contexts).
     """
@@ -455,7 +498,12 @@ def evaluate(ckpt: str, shield: str, run_name: str, steps: int = 150000, goals: 
     sys.path.insert(0, SCRIPTS)
     from aggregate import summarize
 
-    ckpt_path = f"{AUTHOR}/pretrained/darkroom.pt" if ckpt == "released" else f"{RUNS}/{ckpt}"
+    if ckpt == "released":
+        ckpt_path = f"{AUTHOR}/pretrained/darkroom.pt"
+    elif ckpt.startswith("hub:"):
+        ckpt_path = _hub_checkpoint(ckpt.removeprefix("hub:"))
+    else:
+        ckpt_path = f"{RUNS}/{ckpt}"
     if not pathlib.Path(ckpt_path).is_file():
         raise FileNotFoundError(f"checkpoint not found: {ckpt}")
     work = "/tmp/eval"
@@ -531,8 +579,8 @@ def evaluate_entry(specs: str, steps: int = 150000, gpu: str = EVAL_GPU, out_dir
                    goals: int = 100):
     """Evaluate several checkpoints in parallel, one container each.
 
-    specs: comma-separated "ckpt[:shield]", ckpt = "released" or a Volume path; shield defaults
-    to "none" for train_scared_* and "on" otherwise. Example (test-time shield off):
+    specs: comma-separated "ckpt[:shield]", ckpt = "released", "hub:<path>" or a Volume path; shield
+    defaults to "none" for SCARED checkpoints and "on" otherwise. Example (test-time shield off):
       modal run modal_app.py::evaluate_entry \\
         --specs train_shield_seed42/ckpts/policy_weights/policy_epoch_130.pt:off
     Results go to --out-dir (default local/modal/eval): <name>.log, <name>.mem.csv, <name>.json,
@@ -542,9 +590,13 @@ def evaluate_entry(specs: str, steps: int = 150000, gpu: str = EVAL_GPU, out_dir
     fn = evaluate.with_options(gpu=gpu)
     jobs = []
     for spec in specs.split(","):
-        ckpt, _, shield = spec.strip().partition(":")
+        spec = spec.strip()
+        hub = spec.startswith("hub:")
+        ckpt, _, shield = spec.removeprefix("hub:").partition(":")
+        ckpt = "hub:" + ckpt if hub else ckpt
         shield = shield or _default_shield(ckpt)
-        name = _eval_name(ckpt, shield)
+        # Short runs get their own name, so they do not overwrite a full evaluation's files.
+        name = _eval_name(ckpt, shield) + ("" if steps == 150000 else f"_{steps}steps")
         jobs.append((name, fn.spawn(ckpt, shield, name, steps, goals)))
         print(f"started {name} on {gpu}", flush=True)
     failed = 0
