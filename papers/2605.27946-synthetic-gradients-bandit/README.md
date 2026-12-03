@@ -217,7 +217,7 @@ analysis script):
 | [`2c531e1`](https://github.com/goodboychan/hf-neurips-repro/commit/2c531e1ffb726d7733e78eb2353294e724d0dd4a) | 2026-12-02 02:10:54 | `analysis_seeds.py` | `quick` mode prints one line with the claim's rule (holds or not, at how many steps) and at how many steps the paper's gap is above the upper 95% bound | output of `falsify.sh` only; written after the results; the full analysis is unchanged |
 | [`3c49dc1`](https://github.com/goodboychan/hf-neurips-repro/commit/3c49dc1f2f89391786d88b54cebc7da055e75f2f) | 2026-12-02 16:35:18 | `analysis_seeds.py`, `aggregate.py` and other helpers | moved to `scripts/`; contents unchanged | layout |
 | [`b69139c`](https://github.com/goodboychan/hf-neurips-repro/commit/b69139c5d05aa9215a9141cd1c0c87239eece7e7) | 2026-12-02 16:40:01 | `scripts/recompute_from_csv.py`, `scripts/plot_gap.py` (new) | re-run level a and the gap figure, from the committed CSVs | presentation |
-| this commit | 2026-12-03 | `scripts/plot_gap.py`, `scripts/recompute_from_csv.py`, `scripts/modal_attempts.py` (new) | the joint statistic in the figure's subtitle (plotted values unchanged); a closing summary print (claim's check, joint statistic); the Modal run list | presentation only |
+| [`d9812ab`](https://github.com/goodboychan/hf-neurips-repro/commit/d9812abcea59131c870badbb53baa2f903a404af) | 2026-12-03 01:07:41 | `scripts/plot_gap.py`, `scripts/recompute_from_csv.py`, `scripts/modal_attempts.py` (new) | the joint statistic in the figure's subtitle (plotted values unchanged); a closing summary print (claim's check, joint statistic); the Modal run list | presentation only |
 
 ## Plan
 
