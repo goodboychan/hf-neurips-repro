@@ -114,7 +114,8 @@ modal run modal_app.py::aggregate   # needs both sweeps on the Volume
 The two sweeps can run at the same time (about 17 min wall time in all). Billed cost of the Modal follow-up on
 2026-12-02 (probe, both sweeps, `quick`, two aggregations): $5.34 by `modal billing report` (T4 $1.36, CPU $2.94,
 memory $1.04); CPU was billed at about twice the requested core-seconds (*Cost* below). With the client 1.7.0 rerun
-of `falsify.sh` ($0.22), all Modal work for this paper cost $5.56.
+of `falsify.sh` ($0.22), the Modal work up to 2 Dec cost $5.56; the open lead of 3 Dec (*Open lead*) added
+$3.39, **$8.95 in all** (budget $20).
 
 ## Independent re-runs
 
@@ -719,12 +720,15 @@ Full reproduction: `modal run modal_app.py::table4`, `modal run modal_app.py::se
 
 ### Cost
 
-Every Modal app run of this paper (seven, none failed or stopped), with app id, hardware, runs, outcome and billed
-cost: [`results/modal/attempts.md`](results/modal/attempts.md) ([`attempts.json`](results/modal/attempts.json)),
+Every Modal app run of this paper (eight, none failed or stopped; in the eighth, the open lead, Modal restarted
+two preempted containers), with app id, hardware, runs, outcome and billed cost:
+[`results/modal/attempts.md`](results/modal/attempts.md) ([`attempts.json`](results/modal/attempts.json)),
 written by [`scripts/modal_attempts.py`](scripts/modal_attempts.py) from the Modal client output
-([`logs/modal/console/`](logs/modal/console/)), the sweeps' progress logs and this app's rows of the billing export
+([`logs/modal/console/`](logs/modal/console/)), the sweeps' progress logs and this app's rows of the billing exports
 of 2026-12-02 ([`logs/modal/billing_report_2026-12-02.json`](logs/modal/billing_report_2026-12-02.json),
-`modal billing report --start 2026-12-02 -r h --show-resources --json`, run at about 17:04 UTC that day).
+`modal billing report --start 2026-12-02 -r h --show-resources --json`, run at about 17:04 UTC that day) and
+2026-12-03 ([`logs/modal/billing_report_2026-12-03.json`](logs/modal/billing_report_2026-12-03.json), run at
+06:03 UTC, after the last hourly bucket of the open lead had closed). Total: $8.95.
 
 Measured with `modal billing report` for the app `sgprop-2605-27946` (the Modal follow-up, probe to final
 aggregate, 2026-12-02): **$5.34** of the $20 budget. By resource: T4 $1.36, CPU $2.94, memory $1.04,
@@ -857,8 +861,11 @@ collapses. At step 1000 the policy entropy is below 0.1 nats on 38 of 40 seeds a
 collapse the ARM timing run showed (*Timing and cost estimate*). The larger SG lrs avoid it but learn more
 slowly than backprop.
 
-Cost: estimate about $3.30; billed **$3.39 for the hour 04:00-05:00 UTC** by `modal billing report` (CPU $2.52,
-memory $0.86); the last two minutes fall in the next hourly bucket, which closes at 06:00 UTC and is added then.
+Cost: estimate about $3.30; billed **$3.39** by `modal billing report` (CPU $2.53, memory $0.87; both hourly
+buckets closed; [`logs/modal/billing_report_2026-12-03.json`](logs/modal/billing_report_2026-12-03.json)). The run
+folders (`config.json`, `evaluations.csv`, `run.log`, `run_meta.json`) are in the results dataset under
+[`modal/seeds_cpu2_plr3e-3/`](https://huggingface.co/datasets/chans/sgprop-mnist-bandit-repro/tree/main/modal/seeds_cpu2_plr3e-3)
+(dataset commit `043c5a5`).
 
 ## Verdict
 
@@ -917,8 +924,8 @@ and the SG learning rate behind Table 4 is not stated.
     outputs and HF parity (`table4_t4/`), the 40-seed analysis and author summarizer (`seeds_cpu2/`), the quick
     report and the `aggregate.log`.
   - Logs: [`logs/modal/`](logs/modal/) (driver log of every Modal launch) and
-    [`logs/modal/RUN_LOGS.md`](logs/modal/RUN_LOGS.md) (all 338 per-run logs with SHA-256: the 318 runs of the
-    Modal follow-up and the 20 of the client 1.7.0 rerun; the run directories are in the results dataset under
+    [`logs/modal/RUN_LOGS.md`](logs/modal/RUN_LOGS.md) (all 538 per-run logs with SHA-256: the 318 runs of the
+    Modal follow-up, the 20 of the client 1.7.0 rerun and the 200 of the open lead; the run directories are in the results dataset under
     `modal/`); local timing logs in [`logs/local_timing/`](logs/local_timing/). The client 1.7.0 rerun against the
     earlier runs: [`results/modal/quick_cpu2_modal170_vs_earlier.md`](results/modal/quick_cpu2_modal170_vs_earlier.md)
     ([`scripts/compare_reruns.py`](scripts/compare_reruns.py)).

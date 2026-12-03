@@ -287,14 +287,61 @@
       ],
       "billed_usd": 0.2199,
       "billed_source": "logs/modal/billing_report_2026-12-02.json"
+    },
+    {
+      "n": 8,
+      "app_id": "ap-fEUHul11AG5vKL7AbdPRMP",
+      "entry_point": "lead_policy_lr, open lead",
+      "command": "modal run modal_app.py::lead_policy_lr",
+      "launched_utc": "2026-12-03T04:49:24Z",
+      "launch_time_source": "logs/modal/seeds_cpu2_plr3e-3_2026-12-03T044924Z.log (name)",
+      "runs": 200,
+      "containers": "200 train_run (one per run)",
+      "other_functions": [
+        "init_sweep (0.25 CPU, 512 MiB)"
+      ],
+      "outcome": "completed: seeds_cpu2_plr3e-3 {ok: 200}; exit 0",
+      "note": "Modal preempted two containers (seed 37, SG lr 3e-4 and 3e-5) and restarted them with the same input; both runs finished ok",
+      "console_log": "logs/modal/console/lead_plr3e-3_console.log",
+      "sweeps": [
+        {
+          "sweep": "seeds_cpu2_plr3e-3",
+          "progress_log": "logs/modal/seeds_cpu2_plr3e-3_2026-12-03T044924Z.log",
+          "runs_file": "results/modal/seeds_cpu2_plr3e-3_runs.jsonl",
+          "hardware_key": "cpu2",
+          "requested": "1 CPU, 2 threads, 4 GiB",
+          "runs": 200,
+          "first_line_utc": "2026-12-03T04:49:29Z",
+          "finished_utc": "2026-12-03T05:01:58Z",
+          "finished_in_s": 749,
+          "missing": 0,
+          "raised": 0,
+          "status": {
+            "ok": 200
+          },
+          "nonzero_exit": 0,
+          "reported_hardware": [
+            "unknown (AuthenticAMD family 23 model 49)",
+            "unknown (AuthenticAMD family 25 model 1)",
+            "unknown (AuthenticAMD family 25 model 17) avx512",
+            "unknown (GenuineIntel family 6 model 106) avx512",
+            "unknown (GenuineIntel family 6 model 143) avx512",
+            "unknown (GenuineIntel family 6 model 173) avx512",
+            "unknown (GenuineIntel family 6 model 85) avx512"
+          ]
+        }
+      ],
+      "billed_usd": 3.3933,
+      "billed_source": "logs/modal/billing_report_2026-12-03.json"
     }
   ],
   "billed_usd": {
     "followup_probe_to_final_aggregate": 5.34,
     "client_1_7_0_rerun": 0.22,
-    "total": 5.56
+    "open_lead_policy_lr_3e-3": 3.39,
+    "total": 8.95
   },
   "notes": [
-    "Every app finished. No run inside an app failed or was retried (status ok for all runs, missing=0, raised=0). The billing export lists exactly these seven apps for the app name, and the agent traces contain no other `modal run` for this paper."
+    "Every app finished. No run inside an app failed (status ok for all runs, missing=0, raised=0); in app 8 Modal restarted two preempted containers with the same input. The billing exports list exactly these eight apps for the app name, and the agent traces contain no other `modal run` for this paper."
   ]
 }

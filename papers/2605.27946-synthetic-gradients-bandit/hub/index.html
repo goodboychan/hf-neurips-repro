@@ -165,10 +165,11 @@ modal run modal_app.py::aggregate   # author summarizer, Table 4 tables, HF pari
 <p>The two sweeps can run at the same time (about 17 min wall time in all). Billed cost of the Modal follow-up on
 2026-12-02 (probe, both sweeps, <code>quick</code>, two aggregations): <b>$5.34</b> by <code>modal billing report</code> (T4 $1.36,
 CPU $2.94, memory $1.04); CPU was billed at about twice the requested core-seconds. With the client 1.7.0 rerun of
-<code>falsify.sh</code> ($0.22), all Modal work for this paper cost $5.56. Every Modal app run (seven, none failed or stopped)
+<code>falsify.sh</code> ($0.22), the Modal work up to 2 Dec cost $5.56; the <a target="_self" href="#lead">open lead</a> of 3 Dec
+added $3.39 (estimate $3.30), <b>$8.95 in all</b>. Every Modal app run (eight, none failed or stopped; Modal restarted two preempted containers in the eighth)
 with its app id, hardware, runs, outcome and billed cost: <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/results/modal/attempts.md">results/modal/attempts.md</a>
 (<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/results/modal/attempts.json">JSON</a>), written by <code>scripts/modal_attempts.py</code> from the Modal client output
-(<code>logs/modal/console/</code>) and the billing export of 2026-12-02 (<code>logs/modal/billing_report_2026-12-02.json</code>).</p>
+(<code>logs/modal/console/</code>) and the billing exports of 2026-12-02 and 2026-12-03 (<code>logs/modal/billing_report_*.json</code>).</p>
 
 <h2 id="reruns">Independent re-runs</h2>
 <ul>
@@ -329,7 +330,7 @@ code that would explain them.</p>
 <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/scripts/compare_hf.py">compare_hf.py</a> ·
 <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/tree/main/results/modal">results/modal/</a> ·
 <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/tree/main/logs/modal">logs/modal/</a> (driver logs and an
-index of all 338 per-run logs with SHA-256, the 20 of the client 1.7.0 rerun included) · per-run directories in the dataset under
+index of all 538 per-run logs with SHA-256, the 20 of the client 1.7.0 rerun and the 200 of the open lead included) · per-run directories in the dataset under
 <a href="https://huggingface.co/datasets/chans/sgprop-mnist-bandit-repro/tree/main/modal">modal/</a> ·
 full write-up in <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/README.md">README.md</a>.</p>
 
