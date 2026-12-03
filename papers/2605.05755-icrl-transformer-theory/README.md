@@ -144,3 +144,17 @@ agent score 0.
 - Run it: `harbor run --repo https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755 -a oracle`
 - Agent trace of the Claude Code session that built, checked and published the task:
   [chans/neurips26-repro-traces · 9f1ce039.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/9f1ce039.jsonl)
+
+## Workflow app
+
+A Gradio app ("Best workflow app") puts each trained checkpoint next to the classical update it imitates: the
+transformer and the SARSA or actor-critic update run in context on the same MDP with the same random streams, and the
+learned blocks are shown against the closed-form construction for K = 100 to 5000:
+[Neurips-2026-MLIntern-Repro/neurips26-workflow-app-icrl-2605.05755](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-workflow-app-icrl-2605.05755).
+Source, card and test are in [`workflow_app/`](workflow_app/). The test replays all 1000 committed closed-loop test
+MDPs (10 checkpoints × 100). On the same machine, the app equals the authors' `evaluate()` on all of them.
+
+The test also found a cross-machine difference. On an aarch64 machine, 44 of the 500 actor-critic rows differ from
+the committed x86 rows, by up to 0.14 on one MDP, and the authors' `evaluate()` there gives the same 44 rows. As a
+result, the 100-MDP actor-critic means move by at most 4.7e-4. On the live x86 Space, two of those rows match the
+committed ones exactly. The cosines, the verdict and the numbers above are unchanged.

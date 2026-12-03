@@ -41,7 +41,7 @@ p.artifacts a{white-space:nowrap}
 <body>
 
 <h1>Reproduction of the Table 1 claim — <i>Transformers Provably Implement In-Context Reinforcement Learning with Policy Improvement</i></h1>
-<p class="artifacts">Also for this paper: <a href="https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755">Harbor task</a> · <a href="https://github.com/goodboychan/hf-neurips-repro/blob/main/cleanroom/cleanroom_report.md">clean-room re-run</a></p>
+<p class="artifacts">Also for this paper: <a href="https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755">Harbor task</a> · <a href="https://github.com/goodboychan/hf-neurips-repro/blob/main/cleanroom/cleanroom_report.md">clean-room re-run</a> · <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-workflow-app-icrl-2605.05755">workflow app</a></p>
 <p><a href="https://arxiv.org/abs/2605.05755">arXiv:2605.05755v2</a> · Appendix K.2, Table 1 (p. 33) · author code pinned at
 <code>e9ad857a9603f89f69fa47a40bae45d4cc4757db</code> on
 <a href="https://github.com/harris-liang/Transformer-in-context-RL">github.com/harris-liang/Transformer-in-context-RL</a></p>
@@ -194,6 +194,8 @@ actor-critic evaluation; ~28 min + ~5 min total.</li>
 <li>Agent trace of the page polish (summary figure, page and card into git, license; Claude Code):
 <a href="https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/48ad2d37.jsonl">chans/neurips26-repro-traces · 48ad2d37.jsonl</a></li>
 <li>Agent trace of the UI pass (shared page style; Claude Code): <a href="https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/75e34782.jsonl">chans/neurips26-repro-traces · 75e34782.jsonl</a></li>
+<li>Workflow app (Gradio): <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-workflow-app-icrl-2605.05755">neurips26-workflow-app-icrl-2605.05755</a>, the trained transformer next to
+the SARSA / actor-critic update it implements, on the same MDP, and its learned blocks against the construction</li>
 <li>Full artifacts (checkpoints, per-run train/eval logs, unrounded JSONs, failed-attempt logs):
 <a href="https://huggingface.co/datasets/chans/transformer-icrl-table1-repro">chans/transformer-icrl-table1-repro</a></li>
 <li>In this Space: <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.05755/blob/main/run_all.py">run_all.py</a> ·
