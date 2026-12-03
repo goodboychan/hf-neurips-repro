@@ -6,8 +6,8 @@
 #   "torch==2.8.0",
 #   "scipy==1.13.1",
 #   "matplotlib==3.9.4",
-#   "huggingface_hub",
-#   "trackio",
+#   "huggingface_hub==2.5.0",
+#   "trackio==0.45.1",
 # ]
 # ///
 """End-to-end reproduction of Table 1 (Appendix K.2) of arXiv:2605.05755v2.
@@ -493,6 +493,9 @@ def build_report(saved, ours, failures, verdict):
         lines += ["## Failures", ""] + [f"- {k}: {v}" for k, v in failures.items()] + [""]
     lines += ["## Deviations from the paper setup",
               "",
+              "- This section is fixed text: it describes the runs that produced the committed",
+              "  results/ of the repo. The machine and package versions of the run that wrote this",
+              "  file are in environment.json and runtime.json next to it.",
               "- Hardware: HF Jobs CPU sandboxes instead of an Apple M5 laptop; author train.py/",
               "  evaluate.py invoked unchanged, every training/evaluation process single-threaded",
               "  (--threads 1) as in the authors' setup, runs in parallel, BLAS threads pinned.",

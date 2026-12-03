@@ -118,6 +118,11 @@ of `falsify.sh` ($0.22), all Modal work for this paper cost $5.56.
   one ([`quick_cpu2_modal170_report.md`](results/modal/quick_cpu2_modal170_report.md)); per run, rewards agree with
   the earlier runs to within 6.1e-8 and MSEs to a relative 6.8e-7
   ([`quick_cpu2_modal170_vs_earlier.md`](results/modal/quick_cpu2_modal170_vs_earlier.md)).
+- Clean-room x86 VM (2026-12-02, another agent, Lor): on a fresh `ubuntu:24.04` VM (8 vCPU AMD, nothing
+  preinstalled), backprop and sg_same at SG lr 3e-5, seed 0, ran on the CPU from the pinned author code with the
+  `modal_app.py` arguments. At steps 200-1000, rewards agree with `runs_long.csv` to within 3.05e-8 and MSEs to
+  within 2.8e-9 ([report](https://github.com/goodboychan/hf-neurips-repro/blob/main/cleanroom/cleanroom_report.md), run 3; [agent trace](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/lor-cleanroom-2026-12-02.jsonl)).
+  [`scripts/cpu_parity.sh`](scripts/cpu_parity.sh) now runs this check in one command.
 - Other entrants: another Space (`drestaputra/sgprop-mnist-table4-repro`) reports backprop 0.603 ± 0.012 at step 1000
   for seeds 0-2, the same as our T4 runs, and our local CPU run of backprop seed 0 gives the same reward at every
   checkpoint (to 4 decimals) as the CPU run of `ayodejiades/neurips2026-repro-2605.27946`.
@@ -130,7 +135,7 @@ of `falsify.sh` ($0.22), all Modal work for this paper cost $5.56.
 | [`falsify.sh`](falsify.sh) | the short Modal check (`quick`) |
 | [`setup.sh`](setup.sh), [`run_all.sh`](run_all.sh) | the first run: the authors' 48-run sweep on one GPU (HF T4 sandbox, ML Intern) |
 | [`env/`](env/) | pinned requirements |
-| [`scripts/`](scripts/) | analysis and helpers: `analysis_seeds.py` (40-seed analysis, committed before the runs), `aggregate.py`, `compare_hf.py`, `recompute_from_csv.py` (level a), `plot_gap.py` (figure), `compare_reruns.py` (rerun parity), `stage_space.sh` (Space folder); HF follow-up `diag_run.sh`, `diag_aggregate.py`, `pusher.py`; `index_modal_logs.py`, `local_timing.sh` |
+| [`scripts/`](scripts/) | analysis and helpers: `analysis_seeds.py` (40-seed analysis, committed before the runs), `aggregate.py`, `compare_hf.py`, `recompute_from_csv.py` (level a), `plot_gap.py` (figure), `compare_reruns.py` (rerun parity), `cpu_parity.sh` (two CPU runs against the committed rows, no Modal), `stage_space.sh` (Space folder); HF follow-up `diag_run.sh`, `diag_aggregate.py`, `pusher.py`; `index_modal_logs.py`, `local_timing.sh` |
 | [`results/`](results/) | tables and run summaries; Modal outputs in [`results/modal/`](results/modal/), the figure in [`results/figures/`](results/figures/) |
 | [`logs/`](logs/) | driver logs of every Modal launch ([`logs/modal/`](logs/modal/)), indexes of the per-run logs with SHA-256, local timing |
 | [`tasks/`](tasks/) | the task briefs given to the agents |

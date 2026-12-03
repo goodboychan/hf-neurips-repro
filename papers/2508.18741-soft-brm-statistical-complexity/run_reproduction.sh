@@ -1,12 +1,17 @@
 #!/bin/sh
 # End-to-end reproduction of Appendix E (Tables 5-6) of arXiv 2508.18741 (NeurIPS 2026),
 # from the authors' code at the pinned commit. Pure NumPy, CPU only.
-# ~35 min on 8 vCPU for both seed sets plus ~15 min for the T = 80,000 check
-# (scale --procs to your core count); ~1.5 h on 2 cores without the check.
+# ~35 min on 8 vCPU for both seed sets plus ~15 min for the T = 80,000 check (HF CPU sandbox;
+# a fresh 8-vCPU x86 VM took 62 min in all); ~1.5 h on 2 cores without the check. Scale --procs to
+# your core count.
+# Run it inside a virtual environment: it calls `python` and `pip`, which a fresh Ubuntu 24.04 does not
+# provide (no `python` command; the system pip refuses with PEP 668), e.g.
+#   python3 -m venv .venv && . .venv/bin/activate && sh run_reproduction.sh
 set -e
 
 COMMIT=9694ceb6a0213187a74880d7ace3773975bb3f95
-pip install numpy matplotlib
+HERE=$(cd "$(dirname "$0")" && pwd)
+pip install -r "$HERE/env/requirements.txt"   # pinned: numpy==2.5.5, matplotlib==3.11.2
 
 rm -rf soft-brm-stability
 git clone https://github.com/jajajang/soft-brm-stability.git
@@ -33,5 +38,5 @@ python soft-brm-stability/brm_stability.py --widths 16 32 --ns 3200 6400 --seed 
     --out T80k/results_T80000.jsonl --procs 4 > T80k/run.log 2>&1
 echo "=== T = 80,000 check done: T80k/results_T80000.jsonl ==="
 
-echo "Seed 0 reproduces the authors' raw result files to <1e-12;"
+echo "Seed 0 reproduces the authors' raw result files to about 1e-12 (largest absolute difference: 1.5e-12 on an x86 VM);"
 echo "compare with results_iid.jsonl / results_traj.jsonl in the author repo."

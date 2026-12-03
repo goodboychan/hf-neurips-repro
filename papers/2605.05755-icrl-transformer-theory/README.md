@@ -69,6 +69,13 @@ K in [`results/results.md`](results/results.md)):
   teacher 0.403 (oracle 0.512); actor-critic 0.355 vs. 0.350 (oracle 0.499).
 - Side note: Table 1 prints 0.980 for SARSA P12 at K = 500, but the authors' saved run (and our
   seed 2) give 0.97949, which rounds to 0.979. This does not affect the claim.
+- Clean-room re-run (2026-12-02): another agent (Lor) ran `python run_all.py --workers 8` on a fresh x86 VM
+  (`ubuntu:24.04`, 8 vCPU AMD, Python 3.12.3, the pinned requirements with the CPU torch wheel). It finished in
+  43 min with no failures, and every cosine, scale factor, authors' float32 cosine and held-out return (280
+  values) equals `results/ours.json` exactly. Report: [`cleanroom/cleanroom_report.md`](https://github.com/goodboychan/hf-neurips-repro/blob/main/cleanroom/cleanroom_report.md);
+  agent trace: [lor-cleanroom-2026-12-02.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/lor-cleanroom-2026-12-02.jsonl).
+  After its findings, the "Deviations" text that `run_all.py` writes into `results.md` now says that it describes
+  the original runs, and the script header pins `huggingface_hub` and `trackio`.
 
 ## Verdict
 

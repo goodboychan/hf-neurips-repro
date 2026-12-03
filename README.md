@@ -47,6 +47,10 @@ session, and that session's trace is published with the paper.
   (`dd6129c0.jsonl`; task in `papers/2509.23209-cv-icrl/award_task.md`).
 - Best RL environment (Claude Code, CPU): a Harbor task built on the 2605.05755 reproduction (task in
   `papers/2605.05755-icrl-transformer-theory/harbor_task.md`).
+- Clean-room re-run by another agent (Lor, fresh x86 VM, 2 Dec) done: 2508.18741 and 2605.05755 re-run with
+  largest difference 0, and two 2605.27946 CPU runs agree to 3.05e-8; its four script findings are fixed
+  ([`cleanroom/`](cleanroom/); trace `lor-cleanroom-2026-12-02.jsonl`). Next: an independent review of the
+  2605.27946 and 2605.25267 verdicts (`cleanroom/review_task.md`).
 
 ## Layout
 

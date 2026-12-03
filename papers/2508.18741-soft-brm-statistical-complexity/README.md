@@ -76,6 +76,14 @@ Fitted slope of log(excess population MSBE) on log n over n >= 200, with 95% boo
   [-1.032, -0.957] for H = 16 and -0.991 [-1.033, -0.950] for H = 32, both containing -1.
 - Primal-stability slopes (Table 5): paper and seed 0 -1.08, -1.05, -1.07, -1.01; seed 1 -1.06, -1.00, -1.00, -1.06.
 - These numbers were recomputed from the raw JSONL files, independently of the agent's analysis, and match.
+- Clean-room re-run (2026-12-02): another agent (Lor) ran `run_reproduction.sh` unmodified on a fresh x86 VM
+  (`ubuntu:24.04`, 8 vCPU AMD, Python 3.12.3, the pinned requirements in a venv). Both seed sets' `summary.json`
+  and `tables.tex` are identical to the files in `results/` (largest difference 0), and the new seed-0 raw files
+  match the authors' files to 1.5e-12. Wall time: 62 min. Report:
+  [`cleanroom/cleanroom_report.md`](https://github.com/goodboychan/hf-neurips-repro/blob/main/cleanroom/cleanroom_report.md); agent trace:
+  [lor-cleanroom-2026-12-02.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/lor-cleanroom-2026-12-02.jsonl).
+  Its two findings about the script are fixed: `pip install` now uses the pinned `env/requirements.txt`
+  (it installed unpinned `numpy matplotlib`), and the header says to run the script in a virtual environment.
 
 ## Verdict
 

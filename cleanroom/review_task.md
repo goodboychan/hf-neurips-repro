@@ -39,6 +39,8 @@ Folder: `papers/2605.27946-synthetic-gradients-bandit/`.
     from.
   - **Cheap CPU check:** if it helps, re-run one or two runs on CPU, for example backprop and sg_same at
     lr 3e-5, seed 0, with `OMP_NUM_THREADS=2 MKL_NUM_THREADS=2`. Compare with the committed rows.
+    `scripts/cpu_parity.sh` does exactly this; the clean-room re-run (`cleanroom/cleanroom_report.md`, run 3)
+    already found these two runs within 3.05e-8 of the committed rows, so spend the time on other checks.
 
 ### 2. 2605.25267, Q-Barrier (verdict: inconclusive, 130 of 3,000 epochs, one seed)
 
