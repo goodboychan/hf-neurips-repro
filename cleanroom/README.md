@@ -43,6 +43,13 @@ The report's four findings did not stop a run. What we changed:
   (converted to the Hub's trace format; the Lor system prompt, app context and ids were removed).
 - Machine: `ubuntu:24.04` VM, 8 vCPU, 16 GiB, 1 h 41 min; 50 CPU runs of 2605.27946 (4 parity runs, 46 for the
   one-step check), plus reading on Lor's own sandbox.
+- VM scripts and output, as delivered (paths are the VM's): [`runs.sh`](runs.sh) runs the jobs four at a time
+  (its job list, `jobs.txt`, was not kept; the run names in `compare.py` give each job's variant, SG lr, SG steps
+  and seed), [`compare.py`](compare.py) compares them with `runs_long.csv`, and [`compare_out.md`](compare_out.md)
+  is its full output (parity spot checks, and the one-step check at SG lr 3e-5, 1e-4 and 3e-4). The columns
+  taken from the repo (backprop, committed two-step `sg_same`, the parity rows) were recomputed from
+  `runs_long.csv` and match; the one-step columns come from the VM only. The one-step grid has no SG lr 1e-5,
+  and SG lr 3e-4 stopped at seeds 0-5.
 
 | Paper | Verdict | Reviewer's line | Findings |
 |---|---|---|---|

@@ -37,7 +37,9 @@ since (the judging polish), so find each passage by its text.
      (`SG_SAME_STEPS = 2`, from the authors' sweep script), while the paper's App. K.1 describes one SG step on
      the full batch, and give the reviewer's one-step check: SG lr 1e-4 chosen on seeds 0-9 by the same rule,
      held-out seeds 10-29, the paper's gap excluded at steps 400-1000. Their numbers come from their VM, not
-     from this repo: say so and link the report.
+     from this repo: say so and link the report and its full output, `cleanroom/compare_out.md` (scripts:
+     `cleanroom/runs.sh`, `cleanroom/compare.py`). Their one-step grid has no SG lr 1e-5, and 3e-4 stopped at
+     seeds 0-5.
    - 1.3: the paper's gap has its own SEMs. Say that the difference is clear at steps 400-800 and marginal at
      step 1000 (p about 0.035) once they are allowed for. Do not change the pre-registered test.
    - 1.4: the 3-seed headline lr text says "steps 400-1000" but `aggregate.py` averages steps 200-1000; both
@@ -45,6 +47,8 @@ since (the judging polish), so find each passage by its text.
 3. **2605.27946, open lead (report, "Not tested").** `train.py` keeps `DEFAULT_POLICY_LRS = {"backprop": 1e-3,
    "sg_same": 3e-3, ...}`. Test whether `sg_same` at policy lr 3e-3 reproduces the paper's gap. This would name
    where the paper's numbers could come from, the kind of problem a falsification entry should show.
+   - `cleanroom/compare.py` is the reviewer's analysis of a similar check (one SG step): reuse its tables if
+     they fit, but write your own script under the paper folder.
    - Design it before any run and commit the design first: SG lr choice (the grid and rule of the 40-seed test),
      seeds, the comparison with the committed backprop rows, and what counts as reproducing the paper's gap.
    - Run on x86 like the 40-seed rows (Modal CPU, `modal_app.py` style). Do a timing estimate and ask the user
