@@ -1,0 +1,55 @@
+MIT License
+
+Copyright (c) 2026 hf-neurips-repro contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-------------------------------------------------------------------------------
+Files from the papers' authors
+
+The license above covers what was written for this repository. The papers' own
+code is not in it: the run scripts clone each author repository at the pinned
+commit given in the paper README. The files and parts below are copied or
+adapted from that author code and keep their authors' licenses:
+
+- papers/2603.20103-fb-spectral-alignment/env/uv.lock
+  An unchanged copy of uv.lock from github.com/erfi/spectral_alignment
+  (commit 79454f7). MIT License, Copyright (c) 2024 Erfan Azad.
+
+- papers/2605.25267-q-barrier-safe-icrl/scripts/eval_darkroom.py
+  The return and cost computation in save_metrics repeats lines of
+  InnerEpisodeTrendsMetric.save_metrics in test_crl2_darkroom.py of
+  github.com/kmj1122/q-barrier (commit 622d9b9). MIT License,
+  Copyright (c) 2026 Q-Barrier authors.
+
+- papers/2605.05755-icrl-transformer-theory/results/authors_saved_metrics.json
+  Values from the authors' saved runs (runs/2026-11-06/*/metrics.json) in
+  github.com/harris-liang/Transformer-in-context-RL (commit e9ad857).
+  MIT License, Copyright (c) 2026 Haodong Liang.
+
+- papers/2509.23209-cv-icrl/scripts/train_uint8.py
+  The set-up in Uint8MinigridDataset.__init__ follows MinigridDataset.__init__
+  in dataset.py of github.com/Bluixe/CV-ICRL (commit 8b3b44e). That repository
+  has no project license yet (its readme says one is pending the authors'
+  choice), so those lines remain the authors'.
+
+The rest of the code was written for this repository; where it calls or
+subclasses author code, that code is imported from the clone, not copied.
+Data, results and agent traces published on the Hugging Face Hub carry the
+license given on each Hub card.
