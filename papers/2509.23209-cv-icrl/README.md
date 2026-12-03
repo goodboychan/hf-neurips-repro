@@ -257,7 +257,11 @@ returns: `results/eval/seed0/<task>/<arm>.json`.
 In every one of the four cells, all 20 streams lose return (Wilcoxon p = 1.9e-6, the minimum for n = 20).
 Every stream completed at least 13 episodes in every arm.
 
-![AER per arm, paper vs ours](results/seed0/aer_by_arm.png)
+![AER per arm, paper vs ours, with our 20 streams as dots](results/seed0/aer_by_arm.svg)
+
+Bars: mean AER over the 20 streams, with the value on top. Dots: each of our 20 streams. Whiskers: the paper's
+population SD (Table 11 gives no per-stream values). frozen_final is our control, not in the paper
+(`scripts/plot_results.py`, SVG and PNG in `results/seed0/`).
 
 **Evaluation noise** (normal arm, same checkpoint, `--torch-seed` 0 / 1 / 2): SimpleCrossingS9N3 0.9415 /
 0.9416 / 0.9415, BlockedUnlockPickup 0.9450 / 0.9441 / 0.9456. The spread (≤ 0.0015) is tiny next to the
@@ -279,14 +283,19 @@ in the training data.
 
 ### Token-state checks (from the trace `.npz` files)
 
-![Raw critic prediction and written token per arm](results/seed0/token_traces.png)
+![Raw critic prediction and written token per arm](results/seed0/token_traces.svg)
+
+Gray band: the range of value tokens in the training data; dashed line: its maximum (0.953 / 0.963). The
+labelled dip at step 1 is explained under *First prediction* below.
 
 - **Write-back rule, exact in all 12 traces.** The written token equals max(0, running max of the raw
   prediction) under normal (three torch seeds), 0 under zero, and max(0, v̂_0) under frozen. Under
   frozen_final it equals the preset constant. Each was checked element-wise with `np.array_equal`.
 - **First prediction.** v̂_0 is the same in every arm: SimpleCrossingS9N3 mean 0.511 (range 0.326–0.655),
-  BlockedUnlockPickup 0.528 (0.440–0.608). At step 1 the raw prediction falls to ≈ 0.02 / 0.01 in every arm.
-  The first token the model reads is the evaluator's staged leading zero (release alignment, kept as is).
+  BlockedUnlockPickup 0.528 (0.440–0.608). At step 1 the raw prediction falls to ≈ 0.02 / 0.01, bit-identical
+  in all four arms (`plot_results.py` checks this). The newest token the model reads at step 1 is the
+  evaluator's staged leading zero, not yet a written token: `context_arrays` puts a 0 before the first written
+  token, and the model shifts the tokens once more (release alignment, kept as is).
   From step 2 on it returns to ≈ 0.5 under normal and frozen. The running max is unaffected.
 - **Normal.** The written token rises from 0.51 / 0.53 to a final 0.985 / 1.042 (mean over streams). It goes
   above the highest value token in the training data (0.953 / 0.963) in all 20 streams, after a median of

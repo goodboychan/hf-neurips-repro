@@ -13,7 +13,7 @@
 #              on epoch EVAL_EPOCH, normal repeated with --torch-seed 1 and 2, and the exploratory
 #              frozen_final arm (scripts/eval_frozen_at.py)
 #   aggregate  results/seed<S>/summary.{json,md} with the decision rule (scripts/aggregate.py) and
-#              figures token_traces.png, aer_by_arm.png (scripts/plot_results.py)
+#              figures token_traces.{svg,png}, aer_by_arm.{svg,png} (scripts/plot_results.py)
 #
 # Settings used for the reported results: SEEDS=0 EPOCHS=15 EVAL_EPOCH=15 NUM_STEPS=8000 (defaults).
 # LOADER=uint8 (default) keeps observations as uint8 in RAM (~12 GB per task instead of ~58 GB);
