@@ -68,7 +68,8 @@ learning rate is ahead of backprop by about 0.03 at steps 200–400 and level wi
 explain the difference: at one step alone the paper's gap lies inside the spread of three-seed subsets (gray in the figure),
 but <b>no three-seed subset of the 40 seeds reaches it at all four steps 400–1000 together (0 of 9,880)</b>, and the paper's
 error bars are 1.2–4.6× smaller than the median three-seed SEM of this code. Neither the SG
-learning rate, the entropy coefficient nor the device explains it, and we found no bug in the code that would. The kind of
+learning rate, the entropy coefficient, the device, one SG step per policy step nor <code>train.py</code>'s default sgprop policy lr
+of 3e-3 explains it, and we found no bug in the code that would. The kind of
 problem: the paper's Table 4 does not match what its released code produces at the stated settings, and our runs do not
 show where the paper's numbers came from.</p>
 <div class="rerun">
@@ -114,6 +115,7 @@ rule), paired by seed on the held-out seeds 10–39.</p>
 <a target="_self" href="#settings">Settings</a> ·
 <a target="_self" href="#files">Files</a> ·
 <a target="_self" href="#modal">Modal rerun and 40 seeds</a> ·
+<a target="_self" href="#lead">Open lead: policy lr 3e-3</a> ·
 <a target="_self" href="#prereg">Pre-registration</a> ·
 <a target="_self" href="#history">History (earlier verdicts, first T4 run)</a> ·
 <a target="_self" href="#links">Links</a></nav>
@@ -213,15 +215,15 @@ the SG lr (five-lr grid; 5e-3 diverges) and entropy 0.0 (HF follow-up).</p>
 
 <h2 id="files">Files</h2>
 <table class="files">
-<tr><td><a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/modal_app.py">modal_app.py</a></td><td>Modal app; entry points <code>probe</code>, <code>table4</code>, <code>seeds</code>, <code>aggregate</code>, <code>quick</code></td></tr>
+<tr><td><a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/modal_app.py">modal_app.py</a></td><td>Modal app; entry points <code>probe</code>, <code>table4</code>, <code>seeds</code>, <code>aggregate</code>, <code>quick</code>, <code>lead_policy_lr</code> (open lead)</td></tr>
 <tr><td><a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/falsify.sh">falsify.sh</a></td><td>the short Modal check (<code>quick</code>)</td></tr>
 <tr><td><a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/setup.sh">setup.sh</a>, <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/run_all.sh">run_all.sh</a></td><td>the first run: the authors' 48-run sweep on one GPU (HF T4 sandbox, ML Intern)</td></tr>
 <tr><td><a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/tree/main/env">env/</a></td><td>pinned requirements</td></tr>
-<tr><td><a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/tree/main/scripts">scripts/</a></td><td>analysis and helpers: <code>analysis_seeds.py</code> (40-seed analysis, committed before the runs), <code>aggregate.py</code>, <code>compare_hf.py</code>, <code>recompute_from_csv.py</code> (level a), <code>plot_gap.py</code> (figure), <code>compare_reruns.py</code> (rerun parity), <code>cpu_parity.sh</code> (two CPU runs against the committed rows, no Modal), <code>stage_space.sh</code> (this Space's files), <code>modal_attempts.py</code> (list of Modal app runs); HF follow-up <code>diag_run.sh</code>, <code>diag_aggregate.py</code>, <code>pusher.py</code>; <code>index_modal_logs.py</code>, <code>local_timing.sh</code></td></tr>
+<tr><td><a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/tree/main/scripts">scripts/</a></td><td>analysis and helpers: <code>analysis_seeds.py</code> (40-seed analysis, committed before the runs), <code>aggregate.py</code>, <code>compare_hf.py</code>, <code>recompute_from_csv.py</code> (level a), <code>plot_gap.py</code> (figure), <code>paper_sem_check.py</code> (our gap against the paper's with its SEMs), <code>lead_policy_lr.py</code> and <code>lead_entropy.py</code> (open lead), <code>compare_reruns.py</code> (rerun parity), <code>cpu_parity.sh</code> (two CPU runs against the committed rows, no Modal), <code>stage_space.sh</code> (this Space's files), <code>modal_attempts.py</code> (list of Modal app runs); HF follow-up <code>diag_run.sh</code>, <code>diag_aggregate.py</code>, <code>pusher.py</code>; <code>index_modal_logs.py</code>, <code>local_timing.sh</code></td></tr>
 <tr><td><a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/tree/main/results">results/</a></td><td>tables and run summaries; Modal outputs in <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/tree/main/results/modal">results/modal/</a>, every Modal app run in <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/results/modal/attempts.md">results/modal/attempts.md</a>, the figure in <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/tree/main/results/figures">results/figures/</a></td></tr>
 <tr><td><a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/tree/main/logs">logs/</a></td><td>driver logs of every Modal launch (<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/tree/main/logs/modal">logs/modal/</a>; Modal client output in <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/tree/main/logs/modal/console">logs/modal/console/</a>, billing rows in <code>logs/modal/billing_report_2026-12-02.json</code>), indexes of the per-run logs with SHA-256, the 48 per-run logs of the HF sweep, local timing</td></tr>
 <tr><td><a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/tree/main/tasks">tasks/</a></td><td>the task briefs given to the agents</td></tr>
-<tr><td><a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/tree/main/hub">hub/</a></td><td>this page (<code>index.html</code>) and the earlier Space card</td></tr>
+<tr><td><a href="https://github.com/goodboychan/hf-neurips-repro/tree/main/papers/2605.27946-synthetic-gradients-bandit/hub">hub/</a> (GitHub)</td><td>the source of this page (served here as <code>index.html</code>), the earlier Space card and the results dataset's card</td></tr>
 <tr><td><a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/README.md">README.md</a></td><td>the full write-up: plan, deviations, all tables, cost, verdict</td></tr>
 </table>
 
@@ -314,7 +316,8 @@ as small as the paper's.</li>
 
 <p><b>The kind of problem.</b> The paper's Table 4 does not match what its released code produces at the stated settings. Seed
 choice does not explain it (no three-seed subset reproduces the gap), nor does the SG learning rate (none gives an advantage at steps
-600–1000), the entropy coefficient (earlier follow-up) or the device (T4 and CPU runs agree). The paper's error bars are also smaller
+600–1000), the entropy coefficient (earlier follow-up), the device (T4 and CPU runs agree), one SG step per policy step (the reviewer's
+check) or <code>train.py</code>'s default sgprop policy lr of 3e-3 (<a target="_self" href="#lead">open lead</a>). The paper's error bars are also smaller
 than three seeds of this code usually give. Our experiments do not show where the paper's numbers came from; we found no bug in the
 code that would explain them.</p>
 
@@ -329,6 +332,33 @@ code that would explain them.</p>
 index of all 338 per-run logs with SHA-256, the 20 of the client 1.7.0 rerun included) · per-run directories in the dataset under
 <a href="https://huggingface.co/datasets/chans/sgprop-mnist-bandit-repro/tree/main/modal">modal/</a> ·
 full write-up in <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/README.md">README.md</a>.</p>
+
+<h2 id="lead">Open lead: sg_same at policy lr 3e-3</h2>
+<p><code>train.py</code> keeps <code>DEFAULT_POLICY_LRS = {"backprop": 1e-3, "sg_same": 3e-3, ...}</code> (“their respective best
+lrs”); the sweep script passes 1e-3 to every variant, and App. K.1 says 1e-3 for all methods. If Table 4's sgprop row came from runs at
+the default, it compares sgprop at 3e-3 with backprop at 1e-3. Found by the independent review (“Not tested”). The claim fixes the
+learning rate, so the verdict could not change; the test could only name a source of the paper's numbers.</p>
+<p><b>Design, committed before the runs</b> (<a href="https://github.com/goodboychan/hf-neurips-repro/commit/2be2a44cb3f5f2c6e917e35fd982fd9d98382e74"><code>2be2a44</code></a>,
+04:47 UTC): sg_same at policy lr 3e-3, the five SG lrs, seeds 0–39, run B's hardware and arguments otherwise (200 CPU runs); each
+seed paired with the committed backprop row of run B; the pre-registered 40-seed analysis unchanged (SG lr chosen on seeds 0–9, gap
+on seeds 10–39); “reproduces” if the lower bound is above 0 and the paper's gap inside the interval at every step 400–1000,
+“excluded” if the paper's gap is above the upper bound at every step
+(<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/scripts/lead_policy_lr.py">scripts/lead_policy_lr.py</a>).</p>
+<p><b>Result</b> (3 Dec, after the user's OK; 200/200 runs ok, two of them restarted by Modal after preemption; launched 04:49 UTC,
+done 05:02 UTC): the rule selects SG lr <b>3e-4</b>. Gap sg_same at policy lr 3e-3 minus backprop at 1e-3, held-out seeds 10–39:</p>
+<table>
+<tr><th></th><th>step 400</th><th>step 600</th><th>step 800</th><th>step 1000</th></tr>
+<tr><td>gap</td><td>−0.064</td><td>−0.065</td><td>−0.033</td><td>−0.021</td></tr>
+<tr><td>95% t-interval</td><td>[−0.087, −0.042]</td><td>[−0.091, −0.038]</td><td>[−0.063, −0.002]</td><td>[−0.049, +0.007]</td></tr>
+<tr><td>paper gap</td><td>+0.109</td><td>+0.111</td><td>+0.094</td><td>+0.081</td></tr>
+</table>
+<p><b>Outcome: excluded.</b> At policy lr 3e-3 sgprop is <i>behind</i> backprop at steps 400–800 and level at step 1000; no SG lr gives
+an advantage at steps 600–1000 over 40 seeds, and 0 of 9,880 three-seed subsets reach the paper's gap at all four steps (1 when the
+SG lr is picked per subset). Why it falls behind (descriptive, after the result): with small SG lrs the policy collapses, with entropy
+below 0.1 at step 1000 on 38 of 40 seeds at SG lr 1e-5 and 22 of 40 at 3e-5, against none at policy lr 1e-3
+(<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/logs/lead_entropy.log">lead_entropy.log</a>). Tables:
+<a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/results/modal/seeds_cpu2_plr3e-3/analysis/lead_decision.md">lead_decision.md</a>; full write-up in the README,
+section “Open lead”.</p>
 
 <h2 id="prereg">Pre-registration</h2>
 <p>The claim card's falsification rule has been in the README since <a href="https://github.com/goodboychan/hf-neurips-repro/commit/195b55d8fcdf3194b2e978141bc7170b7d95fbe3"><code>195b55d</code></a>
