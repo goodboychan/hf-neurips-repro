@@ -59,8 +59,12 @@ session, and that session's trace is published with the paper.
   (trace `e6a0339a.jsonl`).
 - Clean-room re-run by another agent (Lor, fresh x86 VM, 2 Dec) done: 2508.18741 and 2605.05755 re-run with
   largest difference 0, and two 2605.27946 CPU runs agree to 3.05e-8; its four script findings are fixed
-  ([`cleanroom/`](cleanroom/); trace `lor-cleanroom-2026-12-02.jsonl`). Next: an independent review of the
-  2605.27946 and 2605.25267 verdicts (`cleanroom/review_task.md`).
+  ([`cleanroom/`](cleanroom/); trace `lor-cleanroom-2026-12-02.jsonl`).
+- Independent review of the 2605.27946 and 2605.25267 verdicts by the same agent (Lor, 3 Dec) done: no bug that
+  changes either verdict; wording fixes, one script bug (`aggregate.py` skipped two summary lines), an
+  evaluation-setting gap for Q-Barrier and an open lead (sg_same at policy lr 3e-3)
+  ([`cleanroom/review_report.md`](cleanroom/review_report.md); traces `lor-review-2026-12-03*.jsonl`). Next: apply it
+  (`tasks/review_fixes_task.md`).
 
 ## Layout
 

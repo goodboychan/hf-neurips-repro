@@ -32,7 +32,22 @@ The report's four findings did not stop a run. What we changed:
 4. 2605.27946 had no local script for the CPU runs: [`scripts/cpu_parity.sh`](../papers/2605.27946-synthetic-gradients-bandit/scripts/cpu_parity.sh)
    runs them and compares with the committed rows.
 
-## 2. Independent review of two verdicts (next)
+## 2. Independent review of two verdicts (2026-12-03, done; fixes pending)
 
-[`review_task.md`](review_task.md): look for a bug in our own pipeline that could change the 2605.27946
-(falsified) or 2605.25267 (inconclusive) verdict, as a reviewer.
+- Task: [`review_task.md`](review_task.md): look for a bug in our own pipeline that could change the 2605.27946
+  (falsified) or 2605.25267 (inconclusive) verdict, as a reviewer.
+- Report: [`review_report.md`](review_report.md), as delivered (repo commit `f8e6e43`).
+- Agent traces: [chans/neurips26-repro-traces · lor-review-2026-12-03.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/lor-review-2026-12-03.jsonl)
+  and its sub-agent (the 2605.25267 reading),
+  [lor-review-2026-12-03-subagent.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/lor-review-2026-12-03-subagent.jsonl)
+  (converted to the Hub's trace format; the Lor system prompt, app context and ids were removed).
+- Machine: `ubuntu:24.04` VM, 8 vCPU, 16 GiB, 1 h 41 min; 50 CPU runs of 2605.27946 (4 parity runs, 46 for the
+  one-step check), plus reading on Lor's own sandbox.
+
+| Paper | Verdict | Reviewer's line | Findings |
+|---|---|---|---|
+| [2605.27946](../papers/2605.27946-synthetic-gradients-bandit/) | falsified (reward part) | verdict stands with these changes | 1.1 `sg_same` takes two SG steps per policy step (authors' sweep script) where the paper describes one; the reviewer's one-step check on held-out seeds still excludes the paper's gap at steps 400-1000. 1.2 `scripts/aggregate.py` skips the gap and MSE-ratio lines (`"na"` vs `"none"`). 1.3 allowing for the paper's own SEMs, the gap is clearly excluded at steps 400-800 and marginally at step 1000. 1.4 the lr-choice text says steps 400-1000; the code averages 200-1000 (same pick). Four VM re-runs match `runs_long.csv` to 6.1e-8 and land on the right seeds. Open lead: `train.py` lists policy lr 3e-3 as sg_same's best. |
+| [2605.25267](../papers/2605.25267-q-barrier-safe-icrl/) | inconclusive | verdict stands with these changes | 2.1 the retrained Q-Barrier is evaluated without the `std` uncertainty term it was trained with. 2.2 only the cost maps are edge-oriented, not the goals. 2.3 the released checkpoint's cost is compared only with Figure 1, not with Table 6. 2.4 paper/code differences (budget reset, ensemble max vs mean). 2.5 the training logs' validation returns are not reported. 2.6 lower cost at lower return is not "the direction of the claim". Suggests a cheaper decisive test (SCARED alone to epoch 2,100, about $560). |
+
+All findings were checked against the repo and hold. They are being applied by a separate session:
+[`../tasks/review_fixes_task.md`](../tasks/review_fixes_task.md).
