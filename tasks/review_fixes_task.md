@@ -14,6 +14,9 @@ since (the judging polish), so find each passage by its text.
 - **Verdicts stay** (falsified, reward part; inconclusive) unless a run in step 3 or 4 gives a reason, and then
   only after you show the user the numbers and ask.
 - **Leave out** `papers/2603.20103-fb-spectral-alignment/`. Its session is running and edits that folder.
+- **Another session runs at the same time** ([`polish_task.md`](polish_task.md)) in the same working tree, on
+  2605.05755, 2508.18741, 2509.23209 (and its explainer) and their Hub datasets. Do not edit those. Stage only
+  the files you changed (`git add <paths>`, never `git add -A` or `git commit -a`).
 - **Ask the user before** any Modal run (give a cost estimate first, written into the paper README), any long
   local run, uploading to a Space or Hub dataset, and pushing to GitHub. Commit as you go, one paper at a time.
 - No local GPU: the FB session uses it.
@@ -76,7 +79,39 @@ since (the judging polish), so find each passage by its text.
      *inconclusive* for the 3,000-epoch claim.
    - The reviewer's "cheaper decisive test" (SCARED alone to epoch 2,100, about $560): add it to the README as
      a costed next step. Do not run it.
-6. **Pages.** Update both Space pages (`hub/index.html`) and the top `README.md` (Next) to match, check them
+6. **Added: page, Hub and Modal-path fixes** (from a quality check of the repo and the Hub on 3 Dec by another
+   model; the coordinator checked each item against the live Spaces and datasets). Credit them as "found by a
+   quality check (3 Dec)".
+   - 2605.27946, parameter table: on the README and the page, one table of the settings that decide the result,
+     side by side: the paper (App. K.1 and Table 4), `train.py` defaults, the authors' sweep script, and what
+     our runs passed (`modal_app.py`). Read every value from its source; at least policy lr, SG lr, SG steps per
+     policy step, batch size, entropy coefficient, lambda, steps, evaluation size and seeds. Mark where they
+     differ (SG steps 2 vs the paper's 1, item 1.1; `train.py`'s policy lr 3e-3 for `sg_same` vs the 1e-3 we
+     pass, step 3), so a reader sees in one place that no default we left in place explains the verdict.
+   - 2605.27946, page (`hub/index.html`): add `background:#fff` to `body` (the other pages have it); make the
+     `#history` link open the `<details id="history">` it points to; remove the day-1 line "Our other
+     reproduction in this hackathon (a different paper, arXiv 2605.05755)" (the repro-nav footer covers it).
+   - 2605.27946, Space files: `scripts/stage_space.sh` copies `hub/` as well as `hub/index.html`, so the Space
+     has a second `hub/index.html` and an old `hub/space_card_ml_intern.md`. Stop copying `hub/` and delete
+     `hub/` from the Space in the next upload. Add `license: mit` to the Space front matter.
+   - 2605.27946, `logs/RUN_LOGS.md`: 49 links still point to `huggingface.co/spaces/chans/...` (they redirect);
+     point them to `Neurips-2026-MLIntern-Repro/...`.
+   - 2605.27946, dataset card `chans/sgprop-mnist-bandit-repro`: it describes only the first ML Intern runs.
+     Add the `modal/` folder (1,366 files: what it holds and which script writes it), the 40-seed test, links
+     to the Space, GitHub and the agent traces of this paper (see the traces dataset README), and
+     `license: cc-by-4.0`. Ask before uploading.
+   - 2605.25267, Modal path for our checkpoints: `evaluate`/`evaluate_entry` in `modal_app.py` take only
+     `released` or a path on the Modal Volume, so a judge with a fresh Modal account cannot evaluate our
+     epoch-130 SCARED and Q-Barrier checkpoints without retraining. They are on the Hub
+     (`chans/qbarrier-safedarkroom-repro`, `checkpoints/`, with `SHA256SUMS`). Add a `hub:<path>` spec that
+     downloads at a pinned revision and checks the SHA-256 (as `2605.27946/scripts/compare_hf.py` does), give
+     the judge command in the README, and use it for the step-4 re-evaluation if the user approves that run.
+     Test it with a short `--steps` run on Modal only after a cost estimate and the user's OK.
+   - 2605.25267, page: if the `hub:` path works, add a short re-run box like the 2605.27946 page (CPU recompute
+     from committed files; Modal T4 evaluation of the Hub checkpoints; full retraining), with only levels that
+     were actually run and their measured cost. Change `<a href="README.md">` to the full Hub URL used elsewhere
+     on the page. Add `license: mit` to the Space front matter.
+7. **Pages.** Update both Space pages (`hub/index.html`) and the top `README.md` (Next) to match, check them
    live at 390 px and 1366 px, and ask before each upload.
-7. **Report.** End with a list of what changed per finding (fixed, reworded, run, or left with a reason) and
-   write the same list into `cleanroom/README.md` under section 2.
+8. **Report.** End with a list of what changed per finding and per step-6 item (fixed, reworded, run, or left
+   with a reason) and write the findings part into `cleanroom/README.md` under section 2.
