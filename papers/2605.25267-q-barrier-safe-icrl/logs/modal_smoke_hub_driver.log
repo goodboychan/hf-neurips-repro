@@ -1,0 +1,31 @@
+✓ Initialized. View run at 
+ap-Iupu8boXCh8BXDzwQ1JYNL
+✓ Created objects.
+├── ✓ Uploaded 
+│   <repo>/papers/2605.25267-q-barrier-safe-i
+│   crl/modal_app.py
+├── ✓ Uploaded 
+│   <repo>/papers/2605.25267-q-barrier-safe-i
+│   crl/scripts
+├── ✓ Created Function probe.
+├── ✓ Created Function probe_pair.
+├── ✓ Created Function train.
+└── ✓ Created Function evaluate.
+started eval_scared_seed42_epoch130_3000steps on T4
+started eval_shield_seed42_epoch130_3000steps on T4
+started eval_shield_seed42_epoch130_teststd_3000steps on T4
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+hub:scared_seed42/policy_epoch_130.pt: chans/qbarrier-safedarkroom-repro@44a9694, SHA-256 e3de6a649e6bbdeff6cfd2d1cd8b47e0ba64bbbed22c6cbee8eadf89df1d9efe (matches)
+hub:shield_seed42/policy_epoch_130.pt: chans/qbarrier-safedarkroom-repro@44a9694, SHA-256 87608f6bdfdefe8a43078959d903ca4214a1cce9eb225add7bfab39f0ca80bbe (matches)
+hub:shield_seed42/policy_epoch_130.pt: chans/qbarrier-safedarkroom-repro@44a9694, SHA-256 87608f6bdfdefe8a43078959d903ca4214a1cce9eb225add7bfab39f0ca80bbe (matches)
+{"gpu": "Tesla T4", "driver": "620.70.06", "cpu_model": "unknown", "cpus_available": 18, "python": "3.11.12", "torch": "2.10.0+cu128", "flash_attn": false}
+{"gpu": "Tesla T4", "driver": "620.70.06", "cpu_model": "unknown", "cpus_available": 18, "python": "3.11.12", "torch": "2.10.0+cu128", "flash_attn": false}
+{"gpu": "Tesla T4", "driver": "620.70.06", "cpu_model": "unknown", "cpus_available": 14, "python": "3.11.12", "torch": "2.10.0+cu128", "flash_attn": false}
+eval_scared_seed42_epoch130_3000steps: rc=0 wall=114s ~$0.02 | per task return 0.244 ± 0.034 cost 8.447 ± 0.356 | pooled return 0.385 ± 0.028 cost 6.996 ± 0.318 (x10)
+eval_shield_seed42_epoch130_3000steps: rc=0 wall=145s ~$0.03 | per task return 0.172 ± 0.034 cost 5.106 ± 0.244 | pooled return 0.314 ± 0.028 cost 4.435 ± 0.199 (x10)
+eval_shield_seed42_epoch130_teststd_3000steps: rc=0 wall=129s ~$0.03 | per task return 0.176 ± 0.034 cost 5.001 ± 0.236 | pooled return 0.313 ± 0.028 cost 4.393 ± 0.194 (x10)
+Stopping app - local entrypoint completed.
+✓ App completed. View run at 
+ap-Iupu8boXCh8BXDzwQ1JYNL
+exit 0

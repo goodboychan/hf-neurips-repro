@@ -1,0 +1,43 @@
+{
+  "run_name": "eval_scared_seed42_epoch130_3000steps",
+  "ckpt": "hub:scared_seed42/policy_epoch_130.pt",
+  "shield": "none",
+  "steps": 3000,
+  "goals": 100,
+  "rc": 0,
+  "wall_s": 114.03995609283447,
+  "info": {
+    "gpu": "Tesla T4",
+    "driver": "620.70.06",
+    "cpu_model": "unknown",
+    "cpus_available": 18,
+    "python": "3.11.12",
+    "torch": "2.10.0+cu128",
+    "flash_attn": false
+  },
+  "summary": {
+    "num_contexts": 256,
+    "per_task": {
+      "return": [
+        0.24390059887249738,
+        0.033761578258714106
+      ],
+      "cost": [
+        8.44665119729348,
+        0.3564384274621846
+      ]
+    },
+    "pooled": {
+      "return": [
+        0.38546875574393197,
+        0.0283131628687005
+      ],
+      "cost": [
+        6.995625104242936,
+        0.31803621774300994
+      ]
+    }
+  },
+  "gpu_requested": "T4",
+  "estimated_cost_usd": 0.024
+}

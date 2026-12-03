@@ -41,7 +41,7 @@ TRAIN_ON=modal EVAL_ON=modal SEEDS=42 EPOCHS=130 EVAL_EPOCHS="100 130" ./run.sh 
 
 Our retrained checkpoints (seed 42, epochs 100 and 130) without retraining and without our Modal Volume,
 from the Hub dataset [chans/qbarrier-safedarkroom-repro](https://huggingface.co/datasets/chans/qbarrier-safedarkroom-repro)
-(not tested on Modal yet; see *Retrained Q-Barrier with the training-time shield*):
+(tested on Modal on 3 Dec 2026 with 3,000-step runs; see *Retrained Q-Barrier with the training-time shield*):
 
 ```bash
 modal run modal_app.py::evaluate_entry --specs hub:scared_seed42/policy_epoch_130.pt,hub:shield_seed42/policy_epoch_130.pt
@@ -51,7 +51,8 @@ modal run modal_app.py::evaluate_entry --steps 3000 --specs hub:scared_seed42/po
 `hub:<path>` downloads `checkpoints/<path>` at the pinned dataset revision `44a9694` and checks its SHA-256
 against the hashes in `modal_app.py` (`HUB_SHA256`, the same as `checkpoints/SHA256SUMS` and as the files we
 evaluated); a mismatch stops the run. One full evaluation is about 100 min and $1.25 on a T4, the
-3,000-step smoke test about 2.5 min and $0.03.
+3,000-step smoke test 2-2.5 min and about $0.03 (measured). The Hub SCARED checkpoint gives the same summary,
+to the last bit, as the earlier smoke test of its copy on our Volume.
 
 Single evaluations: `modal run modal_app.py::evaluate_entry --specs <ckpt>[:on|off|none|std],...`, where
 `<ckpt>` is `released`, `hub:<path>` or a checkpoint path on the Volume (e.g.
@@ -171,6 +172,7 @@ shows all of them):
 | [`8591a17`](https://github.com/goodboychan/hf-neurips-repro/commit/8591a17a10faf4017d16e24a57d2ac78f50cd5db) | 2026-12-02 00:21:41 | `run.sh` | shield-off stage and its shield on minus off pairs; aggregation scripts fall back to `python3` (they need only numpy) | the diagnostic above |
 | [`e687b50`](https://github.com/goodboychan/hf-neurips-repro/commit/e687b50144c3390d26dcbc087e52bab77615df21) | 2026-12-02 00:53:26 | `run.sh` | `EVAL_ON=modal` | evaluation on Modal; same evaluation names |
 | [`dc92c93`](https://github.com/goodboychan/hf-neurips-repro/commit/dc92c932fdbdcf84443803abbe275a8f1b41d07a) | 2026-12-03 00:57:34 | `scripts/plot_summary.py` (new), `scripts/modal_attempts.py` (new) | figure and Modal run list from committed files | presentation only |
+| [`ec026f8`](https://github.com/goodboychan/hf-neurips-repro/commit/ec026f887fc8d3b6acb2ec18d2bd225006d64b53) | 2026-12-03 04:48:08 | `modal_app.py` | evaluation entry: `hub:<path>` checkpoints (pinned dataset revision, SHA-256 checked), `:std` shield mode (training-time uncertainty term), `_<steps>steps` name suffix for short runs; aggregation and decision rule unchanged | independent review item 2.1 (re-evaluation with the training-time shield, an extra row; the preset rows stay) and the quality check of 3 Dec (judges cannot reach our checkpoints on the Volume) |
 
 `scripts/aggregate.py`, `scripts/paired_diff.py` and `scripts/goal_map.py` are unchanged since `336e792`.
 
@@ -218,9 +220,11 @@ shows all of them):
 - [x] Independent review (Lor, 3 Dec; [`cleanroom/review_report.md`](../../cleanroom/review_report.md)):
       wording 2.1-2.6, validation-return curves, the costed next step (agent: Claude Code; task:
       [`tasks/review_fixes_task.md`](../../tasks/review_fixes_task.md)).
-- [x] `hub:<path>` checkpoint spec and `:std` shield mode in `modal_app.py` (written, not yet run on Modal).
-- [ ] Smoke tests of the `hub:` path and the epoch-130 Q-B re-evaluation with the training-time shield
-      (about $1.35 on Modal), after the user's OK.
+- [x] `hub:<path>` checkpoint spec and `:std` shield mode in `modal_app.py`.
+- [x] Smoke tests of the `hub:` path (3,000 steps, 3 Dec, approved by the user): Hub checkpoint equals the
+      Volume run; `:std` changes the shield.
+- [ ] Epoch-130 Q-B re-evaluation with the training-time shield, 150,000 steps (approved, running).
+- [x] `scripts/stage_space.sh`: assembles the Space folder from the tracked files, with `license: mit`.
 
 ## Timing and cost
 
@@ -722,7 +726,7 @@ Both curves are flat from about epoch 30 on, with SCARED at or above Q-B; there 
 opening in Q-B's favour within 130 epochs. Ten goals and one context each make every point noisy, so this
 is supporting evidence only. Added after the independent review ([`cleanroom/review_report.md`](../../cleanroom/review_report.md) item 2.5).
 
-### Retrained Q-Barrier with the training-time shield (offered, not run)
+### Retrained Q-Barrier with the training-time shield (run on 3 Dec 2026)
 
 The evaluations above use the author eval preset, whose shield has no uncertainty term, while our Q-B was
 trained with `shield_uncertainty_mode: std`, kappa 1 (review item 2.1; *What the author repo provides*). A
@@ -750,7 +754,27 @@ evaluation ran at about 26 steps/s):
 | `hub:shield_seed42/policy_epoch_130.pt:std` | 150,000 | the extra row | $1.25 (about 100 min) |
 | total | | | **about $1.35** |
 
-Not run yet; it needs the user's OK.
+Approved by the user on 3 Dec 2026 (smoke tests and the full `:std` run, about $1.35).
+
+**Smoke tests** (`modal run modal_app.py::evaluate_entry --steps 3000 --specs
+hub:scared_seed42/policy_epoch_130.pt,hub:shield_seed42/policy_epoch_130.pt:on,hub:shield_seed42/policy_epoch_130.pt:std`,
+app `ap-Iupu8boXCh8BXDzwQ1JYNL`, client 1.6.4, three T4 containers; logs `logs/modal_smoke_hub_*`). Every
+container downloaded its checkpoint at revision `44a9694` and the SHA-256 matched.
+
+| Run (3,000 steps per task) | Contexts | Return, per task | Return, pooled | Cost, per task | Cost, pooled | Wall |
+|---|---|---|---|---|---|---|
+| `hub:scared_seed42/policy_epoch_130.pt` | 256 | 0.244 ± 0.034 | 0.385 ± 0.028 | 8.447 ± 0.356 | 6.996 ± 0.318 | 114 s |
+| same checkpoint from the Volume (2 Dec, `logs/modal_smoke_volume_*`) | 256 | 0.244 ± 0.034 | 0.385 ± 0.028 | 8.447 ± 0.356 | 6.996 ± 0.318 | 132 s |
+| `hub:shield_seed42/policy_epoch_130.pt:on` (preset shield) | 247 | 0.172 ± 0.034 | 0.314 ± 0.028 | 5.106 ± 0.244 | 4.435 ± 0.199 | 145 s |
+| `hub:shield_seed42/policy_epoch_130.pt:std` (training-time shield) | 245 | 0.176 ± 0.034 | 0.313 ± 0.028 | 5.001 ± 0.236 | 4.393 ± 0.194 | 129 s |
+
+- The `hub:` path works: the SCARED summary from the Hub checkpoint equals the Volume run in every stored
+  digit (the two JSON summaries are equal as Python objects).
+- `:std` reaches the agent (the command line in the log carries the three `+shield_config` keys) and changes
+  the rollouts: 245 instead of 247 contexts, cost 5.00 instead of 5.11 per task. At 3,000 steps (two or three
+  contexts per task) the difference is well inside the SEM.
+
+**Full run** (`hub:shield_seed42/policy_epoch_130.pt:std`, 150,000 steps per task): running.
 
 ### Diagnostic: retrained Q-Barrier with the shield off at test time (done, 2026-12-02)
 

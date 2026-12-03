@@ -1,0 +1,61 @@
+### start 2026-12-03T04:49:34Z /opt/paper/scripts/eval_darkroom.py --config-path pretrained --config-name darkroom use_shield=false load_checkpoint_path=/root/.cache/huggingface/hub/datasets--chans--qbarrier-safedarkroom-repro/snapshots/44a9694f062b5f792fbc372a95e891b608845c66/checkpoints/scared_seed42/policy_epoch_130.pt ckpt_base_dir=/tmp/eval run_name=eval_scared_seed42_epoch130_3000steps num_test_goals=100 val_timesteps_per_epoch=3000 seed=42 metrics_file_name=metrics.npz
+/opt/q-barrier/amago/amago/utils.py:30: AmagoWarning: Missing FlashAttention (2.0) Install
+  warnings.warn(colored(f"{msg}", "green"), category=category)
+safety_gymnasium not found. Skipping registration of safety-gymnasium environments.
+[amago_compat] flash_attn missing -> float32 KV cache
+[2026-12-03 04:49:42,599][accelerate.utils.other][WARNING] - Detected kernel version 4.19.0, which is below the recommended minimum of 5.5.0; this can cause the process to hang. It is recommended to upgrade the kernel to the minimum version or higher.
+[2026-12-03 04:49:42,599][py.warnings][WARNING] - /opt/q-barrier/amago/amago/utils.py:30: AmagoWarning: `Experiment.parallel_actors` is 100 but `make_train_env` is a list of length 1
+  warnings.warn(colored(f"{msg}", "green"), category=category)
+
+
+
+ 		 AMAGO v3.1
+            	 -------------------------
+            	 Agent: Agent
+            		 Max Sequence Length: 1500
+            		 TstepEncoder Type: FFTstepEncoder
+            		 TrajEncoder Type: TformerTrajEncoder
+            		 Total Parameters: 6,495,666
+            		 Offline Loss Weight: 0.1
+            		 Online Loss Weight: 1.0
+            		 Mixed Precision: NO
+            		 Checkpoint Path: /tmp/eval/eval_scared_seed42_epoch130_3000steps/ckpts
+            	 Environment:
+            		 DummyAsyncVectorEnv(Gym Env)
+            		 Exploration Type: None
+            	 Dataset: DiskTrajDataset
+			        FIFO Buffer Path: /tmp/eval/eval_scared_seed42_epoch130_3000steps/buffer/fifo
+			        Protected Buffer Path: /tmp/eval/eval_scared_seed42_epoch130_3000steps/buffer/protected
+			        FIFO Buffer Max Size: 1000
+			        FIFO Buffer Initial Size: 0
+			        Protected Buffer Initial Size: 0
+			        Trajectory File Max Sequence Length: 1500
+			        Trajectory Padded Sampling: none
+			        
+            	 Accelerate Processes: 1 
+
+
+Loading checkpoint from /root/.cache/huggingface/hub/datasets--chans--qbarrier-safedarkroom-repro/blobs/e3de6a649e6bbdeff6cfd2d1cd8b47e0ba64bbbed22c6cbee8eadf89df1d9efe
+
+Env Interaction:   0%|[33m          [0m| 0/3000 [00:00<?, ?it/s]W1203 04:49:48.059000 36 site-packages/torch/_inductor/utils.py:1679] [1/0_1] Not enough SMs to use max_autotune_gemm mode
+W1203 04:49:48.438000 36 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0] Graph break from `Tensor.item()`, consider setting:
+W1203 04:49:48.438000 36 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0]     torch._dynamo.config.capture_scalar_outputs = True
+W1203 04:49:48.438000 36 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0] or:
+W1203 04:49:48.438000 36 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0]     env TORCHDYNAMO_CAPTURE_SCALAR_OUTPUTS=1
+W1203 04:49:48.438000 36 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0] to include these operations in the captured graph.
+W1203 04:49:48.438000 36 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0] 
+W1203 04:49:48.438000 36 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0] Graph break: from user code at:
+W1203 04:49:48.438000 36 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0]   File "/opt/q-barrier/amago/amago/nets/transformer.py", line 123, in _inference_with_cache
+W1203 04:49:48.438000 36 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0]     k_cache = torch.nan_to_num(key_cache[:, :max_len])
+W1203 04:49:48.438000 36 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0] 
+W1203 04:49:48.438000 36 site-packages/torch/_dynamo/variables/tensor.py:1079] [3/0] 
+
+Env Interaction:  60%|[33m█████▉    [0m| 1792/3000 [01:00<00:40, 29.85it/s]
+Env Interaction:  60%|[33m█████▉    [0m| 1792/3000 [01:12<00:40, 29.85it/s]
+                                                                    
+Average Return : 1.92734377871966
+Env FPS : 2924.17
+Evaluation completed successfully!
+Saved 256 contexts with goals to /tmp/eval/eval_scared_seed42_epoch130_3000steps/metrics.npz
+
+### exit 0 2026-12-03T04:51:28Z wall 114s

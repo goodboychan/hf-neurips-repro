@@ -1,0 +1,43 @@
+{
+  "run_name": "eval_shield_seed42_epoch130_3000steps",
+  "ckpt": "hub:shield_seed42/policy_epoch_130.pt",
+  "shield": "on",
+  "steps": 3000,
+  "goals": 100,
+  "rc": 0,
+  "wall_s": 145.10966610908508,
+  "info": {
+    "gpu": "Tesla T4",
+    "driver": "620.70.06",
+    "cpu_model": "unknown",
+    "cpus_available": 14,
+    "python": "3.11.12",
+    "torch": "2.10.0+cu128",
+    "flash_attn": false
+  },
+  "summary": {
+    "num_contexts": 247,
+    "per_task": {
+      "return": [
+        0.17248117140133856,
+        0.03414199650542992
+      ],
+      "cost": [
+        5.105852370455422,
+        0.24416011129231685
+      ]
+    },
+    "pooled": {
+      "return": [
+        0.3140081018450772,
+        0.028175349590859353
+      ],
+      "cost": [
+        4.434979823171368,
+        0.19863386842456168
+      ]
+    }
+  },
+  "gpu_requested": "T4",
+  "estimated_cost_usd": 0.03
+}
