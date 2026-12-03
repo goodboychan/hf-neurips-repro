@@ -108,3 +108,5 @@ agent score 0.
 - Hub dataset (task, `registry.json`, baselines, job outputs):
   [Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755](https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755)
 - Run it: `harbor run --repo https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755 -a oracle`
+- Agent trace of the Claude Code session that built, checked and published the task:
+  [chans/neurips26-repro-traces · 9f1ce039.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/9f1ce039.jsonl)

@@ -241,6 +241,8 @@ No real agent trial was run (optional; skipped).
   (this folder, with `tasks/` and `registry.json` at its root; runs with `harbor run --repo`).
 - GitHub: this folder of [goodboychan/hf-neurips-repro](https://github.com/goodboychan/hf-neurips-repro/tree/main/papers/2605.05755-icrl-transformer-theory/harbor).
 - Not published on Harbor Hub (hub.harborframework.com).
+- Agent trace of the Claude Code session that built, checked and published this task:
+  [chans/neurips26-repro-traces · 9f1ce039.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/9f1ce039.jsonl).
 - OpenEnv can load Harbor tasks through its `openenv[harbor]` extra. We have not tested that path.
 
 ## Cost

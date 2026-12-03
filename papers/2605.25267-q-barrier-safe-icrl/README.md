@@ -737,5 +737,8 @@ same pipeline.
 - Agent trace: [chans/neurips26-repro-traces · e20849ef.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/e20849ef.jsonl) (the full Claude Code
   session, tool calls included; held in Korean and kept in the original language; home path, username,
   email, account metadata, unrelated processes and a tracking link removed)
+- Agent trace of the judging polish (pre-registration section, Modal run list, return/cost figure):
+  [chans/neurips26-repro-traces · e6a0339a.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/e6a0339a.jsonl) (Claude Code, in English; the same
+  session did this for 2605.27946 and 2509.23209)
 - HF Space: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.25267
   (page source: `hub/index.html`; the Space's README.md is this README with the card front matter)

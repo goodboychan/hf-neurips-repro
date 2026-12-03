@@ -366,6 +366,8 @@ as expected for a 20-batch model. The fix leaves `results/seed0/summary.json` by
 - Agent trace: [chans/neurips26-repro-traces · 6fd7de92.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/6fd7de92.jsonl) (the full Claude Code
   session, tool calls included; home path, username, machine name and account metadata removed)
 - Agent trace of the award entries (model repo and explainer Space): [chans/neurips26-repro-traces · dd6129c0.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/dd6129c0.jsonl)
+- Agent trace of the pre-registration section: [chans/neurips26-repro-traces · e6a0339a.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/e6a0339a.jsonl) (the same Claude
+  Code session did this for 2605.27946 and 2605.25267)
 - HF Space: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2509.23209
 - Open checkpoints (model repo, CC BY 4.0): [chans/cvicrl-minigrid-seed0](https://huggingface.co/chans/cvicrl-minigrid-seed0),
   the two epoch-15 checkpoints (same SHA-256 as in the dataset) with a model card generated from the result files

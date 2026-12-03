@@ -720,4 +720,9 @@ and the SG learning rate behind Table 4 is not stated.
     the Modal pricing page)
   - [9b21aab5.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/9b21aab5.jsonl): the Claude Code session that prepared this folder for judging (layout, re-run
     levels, the client 1.7.0 rerun, the gap figure), tool calls included
+  - [e6a0339a.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/e6a0339a.jsonl): the Claude Code session that added the pre-registration section, the
+    Modal run list, the figure subtitle, the closing summary of `recompute_from_csv.py` and the shorter page (the same
+    session did this for 2605.25267 and 2509.23209), tool calls included; a list of other local sessions was removed
+  - [lor-cleanroom-2026-12-02.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/lor-cleanroom-2026-12-02.jsonl): the clean-room re-run on a fresh x86 VM by
+    another agent (Lor; run 3 is this paper)
 - HF Space: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946

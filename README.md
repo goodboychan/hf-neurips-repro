@@ -51,11 +51,12 @@ session, and that session's trace is published with the paper.
   (Modal, bit-identical, $0.20) and on linux/arm64 Docker. Other seeds, the authors' run, the printed
   Table 1 and `nop` score 0. Files are in `papers/2605.05755-icrl-transformer-theory/harbor/`, and the Hub
   dataset is [Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755](https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755)
-  (task in `papers/2605.05755-icrl-transformer-theory/harbor_task.md`).
+  (task in `papers/2605.05755-icrl-transformer-theory/harbor_task.md`; trace `9f1ce039.jsonl`).
 - Judging polish (Claude Code, no runs) done: a *Pre-registration* section in the 2605.27946, 2605.25267 and
   2509.23209 READMEs (rule commit before the results it judges, later changes, what was not fixed in advance),
   Modal run lists (`results/modal/attempts.md`) for 2605.27946 and 2605.25267, a return/cost figure for
-  2605.25267, the 0-of-9,880 statistic in the 2605.27946 figure, and a shorter 2605.27946 page; Spaces updated.
+  2605.25267, the 0-of-9,880 statistic in the 2605.27946 figure, and a shorter 2605.27946 page; Spaces updated
+  (trace `e6a0339a.jsonl`).
 - Clean-room re-run by another agent (Lor, fresh x86 VM, 2 Dec) done: 2508.18741 and 2605.05755 re-run with
   largest difference 0, and two 2605.27946 CPU runs agree to 3.05e-8; its four script findings are fixed
   ([`cleanroom/`](cleanroom/); trace `lor-cleanroom-2026-12-02.jsonl`). Next: an independent review of the
