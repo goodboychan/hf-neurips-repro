@@ -1,0 +1,191 @@
+max_turns (f.k.a. max_episodes) artificially limited to 100. Consider removing this limit for better task completion.
+Skipping image OS validation for hb__ece8d8ce6d2cd8b7c7441947669058b0: docker inspect returned 1
+Both tmux and asciinema are already installed
+Starting recording.
+Sending keys: ['asciinema rec --stdin /logs/agent/recording.cast', 'Enter'] min_timeout_sec: 1.0 max_timeout_sec: 180.0
+Sending keys: ['clear', 'Enter'] min_timeout_sec: 0.0 max_timeout_sec: 180.0
+Agent 'terminus-2' exposes no native web search or fetch tools for Harbor to disable; continuing. Sandbox network policy still applies.
+Parser warnings: - Extra text detected before JSON object
+Sending keys: ["cd /app && ls -la && ls -la code && cd code && git log --oneline | head -5 && find . -name '*.py' | head -50 && find . -name '*.md' -o -name '*.yaml' -o -name '*.json' | grep -v .git | head -30\n"] min_timeout_sec: 1.0 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Sending keys: ['cd /app/code && cat train.py\n'] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Sending keys: ['cat model.py\n'] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Parser warnings: - Extra text detected before JSON object
+Sending keys: ["cd /app/code && grep -n 'np.savez_compressed' -A 30 train.py | head -60\n"] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Sending keys: ['head -20 model.py\n'] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Sending keys: ['cat protocol.py\n'] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Sending keys: ['cd /app/code && cat runs/2026-11-06/sarsa/config.json && cat runs/2026-11-06/sarsa/metrics.json && cat runs/2026-11-06/ac/config.json && cat runs/2026-11-06/runtime.json\n'] min_timeout_sec: 0.2 max_timeout_sec: 180.0
+Sending keys: ["grep -n 'class TabularTask' -A 60 environments.py | head -90\n"] min_timeout_sec: 0.2 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Parser warnings: - Extra text detected before JSON object
+Sending keys: ['cat > /app/reproduce.py << \'EOF\'\nimport argparse\nimport json\nimport os\nimport sys\nimport tempfile\n\nsys.dont_write_bytecode = True\nsys.path.insert(0, "/app/code")\n\nimport numpy as np  # noqa: E402\nimport train as T  # noqa: E402\nfrom model import theoretical_matrices  # noqa: E402\n\nBUDGETS = (100, 500, 1000, 5000)\n\n\ndef block_metrics(model, config):\n    d, m = config["d"], config["m"]\n    r = 2 * d + m + 1\n    P, V = theoretical_matrices(config["algorithm"], d, m, config["alpha"], config["beta"])\n    pairs = (\n        (model.P[0][:r, r:], P[:r, r:]),\n        (model.V[0][r + 1:, :r], V[r + 1:, :r]),\n    )\n    result = {}\n    for name, (learned, target) in zip(("P12", "V21"), pairs):\n        L = learned.detach().double().cpu().numpy().ravel()\n        A = target.detach().double().cpu().numpy().ravel()\n        inner = float(np.dot(L, A))\n        nL = float(np.linalg.norm(L))\n        nA = float(np.linalg.norm(A))\n        result["cos_" + name] = inner / (nL * nA)\n        result["scale_" + name] = inner / (nA * nA)\n    return result\n\n\ndef run_algorithm(experiment, seed):\n    config = T.default_config(experiment)\n    config["seed"] = seed\n    work = tempfile.mkdtemp(prefix="repro_" + experiment + "_", dir="/tmp")\n    out_dir = os.path.join(work, "run")\n    T.train(config, out_dir)\n    results = {}\n    for K in BUDGETS:\n        model, cfg = T.load_checkpoint(os.path.join(out_dir, "checkpoint_%d.pt" % K))\n        results[str(K)] = block_metrics(model, cfg)\n    return results\n\n\ndef main():\n    parser = argparse.ArgumentParser()\n    parser.add_argument("--seed", type=int, required=True)\n    parser.add_argument("--out", required=True)\n    args = parser.parse_args()\n    out = {"seed": args.seed}\n    out["sarsa"] = run_algorithm("sarsa", args.seed)\n    out["ac"] = run_algorithm("ac", args.seed)\n    with open(args.out, "w") as f:\n        json.dump(out, f, indent=2)\n        f.write("\\n")\n\n\nif __name__ == "__main__":\n    main()\nEOF\n'] min_timeout_sec: 0.5 max_timeout_sec: 180.0
+Sending keys: ['cd /tmp && time python3 /app/reproduce.py --seed 2 --out /tmp/check_seed2.json > /tmp/check.log 2>&1; tail -3 /tmp/check.log; cat /tmp/check_seed2.json\n'] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Parser warnings: - Extra text detected before JSON object
+Sending keys: [''] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Sending keys: [''] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Sending keys: [''] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Sending keys: [''] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Sending keys: [''] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Sending keys: [''] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Sending keys: [''] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Parser warnings: - Extra text detected before JSON object
+Sending keys: ['cd /tmp && OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python3 /app/reproduce.py --seed 2 --out /tmp/check_seed2_1thr.json > /tmp/check1.log 2>&1; cat /tmp/check_seed2_1thr.json | head -30\n'] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Sending keys: [''] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Sending keys: [''] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Sending keys: [''] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Sending keys: [''] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Sending keys: [''] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Sending keys: [''] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Sending keys: [''] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Sending keys: ['cd /tmp && python3 -c "import sys; sys.path.insert(0,\'/app/code\'); import train as T, os, glob; d=glob.glob(\'/tmp/repro_sarsa_*/run\'); print(d); m,c=T.load_checkpoint(os.path.join(d[-1],\'checkpoint_1000.pt\')); print(m.cosine_similarity(c[\'alpha\'],c[\'beta\']))"\n'] min_timeout_sec: 20.0 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Parser warnings: - Extra text detected before JSON object
+Sending keys: ["cd /app/code && git status --short && grep -n '__main__' -A 40 train.py | head -70\n"] min_timeout_sec: 0.5 max_timeout_sec: 180.0
+Sending keys: ["grep -rn 'set_num_threads\\|use_deterministic\\|set_default_dtype\\|manual_seed\\|default_rng(' --include=*.py . | head -40\n"] min_timeout_sec: 0.5 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Sending keys: ["cd /app/code && sed -n '160,205p' train.py\n"] min_timeout_sec: 0.5 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Parser warnings: - Extra text detected before JSON object
+Sending keys: ["cd /app && python3 - <<'PY'\nsrc = open('/app/reproduce.py').read()\nsrc = src.replace('import numpy as np  # noqa: E402\\n', 'import numpy as np  # noqa: E402\\nimport torch  # noqa: E402\\n', 1)\nsrc = src.replace('from model import theoretical_matrices  # noqa: E402\\n', 'from model import theoretical_matrices  # noqa: E402\\n\\ntorch.set_num_threads(1)\\n', 1)\nopen('/app/reproduce.py', 'w').write(src)\nPY\n"] min_timeout_sec: 0.5 max_timeout_sec: 180.0
+Sending keys: ['python3 -c "import ast,sys; ast.parse(open(\'/app/reproduce.py\').read()); print(\'syntax ok\')" && grep -n \'set_num_threads\\|import torch\' /app/reproduce.py && rm -rf /app/code/__pycache__ && cd /app/code && git status --short && echo clean\n'] min_timeout_sec: 0.5 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Sending keys: ["cd /app/code && git log --oneline --format='%h %ad %s' --date=short -- train.py model.py protocol.py environments.py && git log -1 --format='%h %ad' --date=iso -- runs/2026-11-06\n"] min_timeout_sec: 0.5 max_timeout_sec: 180.0
+Sending keys: ['git log -p --follow -- protocol.py | head -120\n'] min_timeout_sec: 0.5 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Parser warnings: - Extra text detected before JSON object
+Sending keys: ['cd /app/code && git show --stat d4aec50 | head -30\n'] min_timeout_sec: 0.5 max_timeout_sec: 180.0
+Sending keys: ['git show d4aec50 -- train.py model.py environments.py | head -150\n'] min_timeout_sec: 0.5 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Sending keys: ['cd /tmp && ls -d /tmp/repro_sarsa_*/run && python3 -c "import json,glob; saved=json.load(open(\'/app/code/runs/2026-11-06/sarsa/metrics.json\')); import os; [print(K, saved[K][\'loss_last50\'], json.load(open(os.path.join(d,\'metrics.json\')))[K][\'loss_last50\']) for d in glob.glob(\'/tmp/repro_sarsa_*/run\') for K in saved]"\n'] min_timeout_sec: 1.0 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Sending keys: ["cat > /tmp/exp.py << 'EOF'\nimport sys, json, tempfile, os\nsys.dont_write_bytecode = True\nsys.path.insert(0, '/app/code')\nimport torch\ntorch.set_num_threads(1)\ntorch.backends.mkldnn.enabled = False\nimport train as T\nc = T.default_config('sarsa')\nc['tasks'] = 1000\nout = os.path.join(tempfile.mkdtemp(dir='/tmp'), 'run')\nT.train(c, out)\nprint(json.load(open(os.path.join(out, 'metrics.json')))['1000'])\nEOF\ncd /tmp && python3 /tmp/exp.py\n"] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Parser warnings: - Extra text detected before JSON object
+Sending keys: ['cd /tmp && python3 -c "import json; print(json.load(open(\'/app/code/runs/2026-11-06/ac/metrics.json\')))"\n'] min_timeout_sec: 0.5 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Parser warnings: - Extra text detected before JSON object
+- Extra text detected after JSON object
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Sending keys: ["cat > /tmp/exp2.py << 'EOF'\nimport sys, json, tempfile, os\nsys.dont_write_bytecode = True\nsys.path.insert(0, '/app/code')\nimport torch\ntorch.set_num_threads(1)\ntorch.set_flush_denormal(True)\nimport train as T\nc = T.default_config('sarsa')\nc['tasks'] = 1000\nout = os.path.join(tempfile.mkdtemp(dir='/tmp'), 'run')\nT.train(c, out)\nprint(json.load(open(os.path.join(out, 'metrics.json')))['1000'])\nEOF\ncd /tmp && python3 /tmp/exp2.py | tail -1\n"] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Parser warnings: - Extra text detected before JSON object
+Sending keys: ["ls -la /app/code/runs/2026-11-06/sarsa/ && find /app/code/runs -name '*.pt' | head\n"] min_timeout_sec: 0.5 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Sending keys: ['cd /tmp && python3 -c "import numpy as np, glob; a=np.load(\'/app/code/runs/2026-11-06/sarsa/training.npz\'); [print(d, len(a[\'loss\']), (lambda b: (np.where(np.abs(a[\'loss\']-b[\'loss\'])/np.maximum(np.abs(a[\'loss\']),1e-30)>1e-6)[0][:5], (np.abs(a[\'loss\']-b[\'loss\'])/np.maximum(np.abs(a[\'loss\']),1e-30))[:3]))(np.load(d+\'/training.npz\'))) for d in glob.glob(\'/tmp/repro_sarsa_*/run\')]"\n'] min_timeout_sec: 2.0 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Parser warnings: - Extra text detected before JSON object
+Sending keys: ['cd /tmp && python3 -c "import torch,glob; a=torch.load(\'/app/code/runs/2026-11-06/sarsa/checkpoint_1000.pt\',weights_only=True)[\'state_dict\']; import os; [print(d, {k: float((a[k]-b[k]).abs().max()) for k in a}) for d in glob.glob(\'/tmp/repro_sarsa_*/run/checkpoint_1000.pt\') for b in [torch.load(d,weights_only=True)[\'state_dict\']]]"\n'] min_timeout_sec: 5.0 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Parser warnings: - Extra text detected before JSON object
+Sending keys: ['cd /tmp && python3 -c "import torch,glob; A=\'/app/code/runs/2026-11-06/sarsa/\'; [print(K, d, {k: float((torch.load(A+\'checkpoint_%s.pt\'%K,weights_only=True)[\'state_dict\'][k]-torch.load(d,weights_only=True)[\'state_dict\'][k]).abs().max()) for k in (\'P.0\',\'V.0\')}) for K in (100,500) for d in glob.glob(\'/tmp/repro_sarsa_6bk9k6mf/run/checkpoint_%s.pt\'%K)]"\n'] min_timeout_sec: 5.0 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Parser warnings: - Extra text detected before JSON object
+- Extra text detected after JSON object
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Parser warnings: - No valid JSON object found
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Parser warnings: - Extra text detected before JSON object
+- Extra text detected after JSON object
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Parser warnings: - No valid JSON object found
+Parser warnings: - Extra text detected before JSON object
+- Extra text detected after JSON object
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Parser warnings: - No valid JSON object found
+Parser warnings: - Extra text detected before JSON object
+- Extra text detected after JSON object
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Parser warnings: - No valid JSON object found
+Parser warnings: - Extra text detected before JSON object
+- Extra text detected after JSON object
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Parser warnings: - Extra text detected before JSON object
+- Extra text detected after JSON object
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Parser warnings: - Extra text detected before JSON object
+- Extra text detected after JSON object
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Parser warnings: - Extra text detected before JSON object
+- Extra text detected after JSON object
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Parser warnings: - Extra text detected before JSON object
+- Extra text detected after JSON object
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Parser warnings: - No valid JSON object found
+Parser warnings: - Extra text detected before JSON object
+- Extra text detected after JSON object
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Parser warnings: - No valid JSON object found
+Parser warnings: - Extra text detected before JSON object
+- Extra text detected after JSON object
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Parser warnings: - No valid JSON object found
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Parser warnings: - No valid JSON object found
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Parser warnings: - No valid JSON object found
+Parser warnings: - Extra text detected before JSON object
+- Extra text detected after JSON object
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Parser warnings: - No valid JSON object found
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-claude-haiku-5-5-1/icrl-table1-hidden-seed__vxuJDFD/agent/trajectory.json
+Collecting main service artifacts
+Skipping image OS validation for hb__107cbfc728ddc2d7d6337895038a737f: docker inspect returned 1

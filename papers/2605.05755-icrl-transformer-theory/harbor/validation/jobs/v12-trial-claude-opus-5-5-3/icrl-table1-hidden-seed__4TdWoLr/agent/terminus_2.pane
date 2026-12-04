@@ -1,0 +1,1044 @@
+[?2004hroot@4df22ee678ce:/app# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@4df22ee678ce:/app# clear
+[?2004l[H[J[3J[?2004hroot@4df22ee678ce:/app# cd /app/code && git log --oneline | head -3 && ls -la && find . -type f | grep -v '.git/' | head -100
+[?2004le9ad857 update license
+e0f3892 add license
+e65ceca upload runs folder
+total 660
+drwxr-xr-x 4 root root   4096 Dec  4 01:12 .
+drwxr-xr-x 3 root root   4096 Dec  4 01:12 ..
+drwxr-xr-x 8 root root   4096 Dec  4 01:12 .git
+-rw-r--r-- 1 root root     61 Dec  4 01:12 .gitignore
+-rw-r--r-- 1 root root   1070 Dec  4 01:12 LICENSE
+-rw-r--r-- 1 root root    760 Dec  4 01:12 README.md
+-rw-r--r-- 1 root root   8182 Dec  4 01:12 environments.py
+-rw-r--r-- 1 root root  13156 Dec  4 01:12 evaluate.py
+-rw-r--r-- 1 root root 569982 Dec  4 01:12 experiments.ipynb
+-rw-r--r-- 1 root root   6128 Dec  4 01:12 model.py
+-rw-r--r-- 1 root root   6130 Dec  4 01:12 protocol.py
+-rw-r--r-- 1 root root     58 Dec  4 01:12 requirements.txt
+drwxr-xr-x 3 root root   4096 Dec  4 01:12 runs
+-rw-r--r-- 1 root root   9883 Dec  4 01:12 train.py
+-rw-r--r-- 1 root root  14130 Dec  4 01:12 verify_assumptions.py
+./train.py
+./requirements.txt
+./environments.py
+./README.md
+./runs/2026-11-06/actor_critic_prompt_ablation_parameters.pdf
+./runs/2026-11-06/ac-control/checkpoint_5000.pt
+./runs/2026-11-06/ac-control/checkpoint_100.pt
+./runs/2026-11-06/ac-control/config.json
+./runs/2026-11-06/ac-control/checkpoint_15000.pt
+./runs/2026-11-06/ac-control/metrics.json
+./runs/2026-11-06/ac-control/checkpoint_10000.pt
+./runs/2026-11-06/ac-control/checkpoint_1000.pt
+./runs/2026-11-06/ac-control/checkpoint_500.pt
+./runs/2026-11-06/ac-control/training.npz
+./runs/2026-11-06/actor_critic_prompt_ablation_parameters.png
+./runs/2026-11-06/ac-raw/checkpoint_5000.pt
+./runs/2026-11-06/ac-raw/checkpoint_100.pt
+./runs/2026-11-06/ac-raw/config.json
+./runs/2026-11-06/ac-raw/checkpoint_15000.pt
+./runs/2026-11-06/ac-raw/metrics.json
+./runs/2026-11-06/ac-raw/checkpoint_10000.pt
+./runs/2026-11-06/ac-raw/checkpoint_1000.pt
+./runs/2026-11-06/ac-raw/checkpoint_500.pt
+./runs/2026-11-06/ac-raw/training.npz
+./runs/2026-11-06/mountaincar/mountaincar_parameters.pdf
+./runs/2026-11-06/mountaincar/checkpoint_5000.pt
+./runs/2026-11-06/mountaincar/checkpoint_100.pt
+./runs/2026-11-06/mountaincar/config.json
+./runs/2026-11-06/mountaincar/mountaincar_loss.pdf
+./runs/2026-11-06/mountaincar/metrics.json
+./runs/2026-11-06/mountaincar/checkpoint_10000.pt
+./runs/2026-11-06/mountaincar/checkpoint_1000.pt
+./runs/2026-11-06/mountaincar/checkpoint_500.pt
+./runs/2026-11-06/mountaincar/training.npz
+./runs/2026-11-06/mountaincar/mountaincar_loss.png
+./runs/2026-11-06/mountaincar/mountaincar_parameters.png
+./runs/2026-11-06/ac/loss_AC_log.png
+./runs/2026-11-06/ac/checkpoint_5000.pt
+./runs/2026-11-06/ac/checkpoint_100.pt
+./runs/2026-11-06/ac/config.json
+./runs/2026-11-06/ac/P_last_AC.png
+./runs/2026-11-06/ac/P_last_AC.pdf
+./runs/2026-11-06/ac/ac_checkpoint_5000_control.npz
+./runs/2026-11-06/ac/ac_checkpoint_5000_control.pdf
+./runs/2026-11-06/ac/metrics.json
+./runs/2026-11-06/ac/checkpoint_1000.pt
+./runs/2026-11-06/ac/loss_AC_log.pdf
+./runs/2026-11-06/ac/ac_checkpoint_5000_control.png
+./runs/2026-11-06/ac/checkpoint_500.pt
+./runs/2026-11-06/ac/training.npz
+./runs/2026-11-06/ac/V_last_AC.png
+./runs/2026-11-06/ac/V_last_AC.pdf
+./runs/2026-11-06/runtime.json
+./runs/2026-11-06/sarsa/checkpoint_5000.pt
+./runs/2026-11-06/sarsa/checkpoint_100.pt
+./runs/2026-11-06/sarsa/config.json
+./runs/2026-11-06/sarsa/loss_log.png
+./runs/2026-11-06/sarsa/loss_log.pdf
+./runs/2026-11-06/sarsa/sarsa_checkpoint_5000_control.png
+./runs/2026-11-06/sarsa/metrics.json
+./runs/2026-11-06/sarsa/sarsa_checkpoint_5000_control.pdf
+./runs/2026-11-06/sarsa/checkpoint_1000.pt
+./runs/2026-11-06/sarsa/P_last.pdf
+./runs/2026-11-06/sarsa/P_last.png
+./runs/2026-11-06/sarsa/checkpoint_500.pt
+./runs/2026-11-06/sarsa/training.npz
+./runs/2026-11-06/sarsa/sarsa_checkpoint_5000_control.npz
+./runs/2026-11-06/sarsa/V_last.pdf
+./runs/2026-11-06/sarsa/V_last.png
+./model.py
+./LICENSE
+./verify_assumptions.py
+./experiments.ipynb
+./.gitignore
+./protocol.py
+./evaluate.py
+[?2004hroot@4df22ee678ce:/app/code# cat README.md requirements.txt; cat runs/2026-11-06/sarsa/config.json runs/2026-11-06/ac/config.json runs/2026-11-06/runtime.json
+[?2004l# In-context SARSA and Actor-Critic
+
+This repository provides experiment code for our paper **Transformers Provably Implement In-Context Reinforcement Learning with Policy Improvement**.
+
+Install the required packages:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+Run all cells in `experiments.ipynb` to train and evaluate the SARSA and Actor-Critic transformers and generate the paper's figures.
+
+Checkpoints, results, and figures are saved in `runs/`. Saved results are reused; change `OUT` for a new run.
+
+## Runtime
+
+Training and evaluation were conducted on a MacBook Pro with the following specifications:
+
+- Apple M5 chip
+- 16 GB Unified memory
+
+Total training time: Approximately 28 minutes.
+
+Total evaluation time: Approximately 5 minutes.
+numpy==2.0.2
+torch==2.8.0
+matplotlib==3.9.4
+scipy==1.13.1
+{
+  "protocol": "paper-v1",
+  "experiment": "sarsa",
+  "algorithm": "sarsa",
+  "family": "random",
+  "d": 36,
+  "m": 0,
+  "nS": 9,
+  "nA": 4,
+  "gamma": 0.5,
+  "epsilon": 0.1,
+  "window": 20,
+  "horizon": 1000,
+  "tasks": 5000,
+  "seed": 2,
+  "alpha": 0.2,
+  "beta": 0.8,
+  "lr": 0.001,
+  "decay": 0.99,
+  "activation": "linear",
+  "heads": 1,
+  "raw": false
+}
+{
+  "protocol": "paper-v1",
+  "experiment": "ac",
+  "algorithm": "ac",
+  "family": "random",
+  "d": 9,
+  "m": 36,
+  "nS": 9,
+  "nA": 4,
+  "gamma": 0.5,
+  "epsilon": 0.1,
+  "window": 20,
+  "horizon": 1000,
+  "tasks": 5000,
+  "seed": 2,
+  "alpha": 0.2,
+  "beta": 0.8,
+  "lr": 0.001,
+  "decay": 0.99,
+  "activation": "linear",
+  "heads": 1,
+  "raw": false
+}
+{
+  "training_seconds": {
+    "sarsa": 120.494060916,
+    "ac": 158.80857020899998,
+    "mountaincar": 420.126502917,
+    "ac-raw": 480.13925133399994,
+    "ac-control": 478.79370645799986
+  },
+  "evaluation_seconds": {
+    "sarsa": 7.618186833999971,
+    "ac": 311.7923739590001
+  },
+  "total_training_seconds": 1658.3620918339998,
+  "total_evaluation_seconds": 319.41056079300006
+}
+[?2004hroot@4df22ee678ce:/app/code# cat train.py
+[?2004l"""Train transformers to implement in-context SARSA and Actor-Critic updates."""
+
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+import torch
+
+from model import Transformer, teacher_update
+from protocol import PROTOCOL, TaskSampler, TrajectoryPrompt
+
+
+EXPERIMENTS = ("sarsa", "ac", "mountaincar", "relu", "relu2", "softmax", "softmax2", "ac-raw")
+BUDGETS = (100, 500, 1000, 5000, 10000, 15000)
+
+
+def default_config(experiment):
+    if experiment not in EXPERIMENTS:
+        raise ValueError(f"Unknown experiment: {experiment}")
+    ac = experiment in {"ac", "ac-raw"}
+    mountaincar = experiment == "mountaincar"
+    return dict(protocol=PROTOCOL, experiment=experiment, algorithm="ac" if ac else "sarsa",
+                family="mountaincar" if mountaincar else "random",
+                d=9 if ac else 36, m=36 if ac else 0,
+                nS=None if mountaincar else 9, nA=3 if mountaincar else 4,
+                gamma=0.99 if mountaincar else 0.5,
+                epsilon=0.1, window=20, horizon=1000,
+                tasks=15000 if experiment == "ac-raw" else (10000 if mountaincar else 5000),
+                seed=7 if mountaincar else 2, alpha=0.2, beta=0.8,
+                lr=1e-3, decay=0.997 if mountaincar else 0.99,
+                activation="relu" if experiment.startswith("relu") else
+                ("softmax" if experiment.startswith("softmax") else "linear"),
+                heads=2 if experiment.endswith("2") else 1, raw=experiment == "ac-raw",
+                **({"feature_rotation": True} if mountaincar else {}))
+
+
+def make_model(config):
+    return Transformer(config["algorithm"], config["d"], config["m"],
+                       activation=config["activation"], heads=config["heads"])
+
+
+def load_checkpoint(path):
+    checkpoint = torch.load(path, map_location="cpu", weights_only=True)
+    if checkpoint.get("format_version") != 1:
+        raise ValueError("Use a checkpoint generated by this version of train.py")
+    with torch.random.fork_rng(devices=[]):
+        model = make_model(checkpoint["config"])
+    model.load_state_dict(checkpoint["state_dict"])
+    return model.eval(), checkpoint["config"]
+
+
+def train(config, out):
+    config = dict(config)
+    n, horizon, tasks = config["window"], config["horizon"], config["tasks"]
+    if tasks < 1 or n < 1 or horizon < 2 * n or horizon % n:
+        raise ValueError("Need tasks>0 and horizon a multiple of window, at least 2*window")
+    out = Path(out)
+    if out.exists() and any(out.iterdir()):
+        raise FileExistsError(f"Output directory is not empty: {out}; choose a new --out")
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "config.json").write_text(json.dumps(config, indent=2) + "\n")
+    torch.manual_seed(config["seed"])
+    tasks_stream = TaskSampler(config)
+    model = make_model(config)
+    optimizer = torch.optim.Adam(model.parameters(), lr=config["lr"], weight_decay=0)
+    scheduler = torch.optim.lr_scheduler.ExponentialLR(optimizer, gamma=config["decay"])
+    losses, snapshots = [], {}
+    checkpoint_path = None
+    for task_index in range(tasks):
+        task = tasks_stream.draw()
+        prompt = TrajectoryPrompt(task, config, tasks_stream.rng)
+        total_loss = 0.0
+        for window_index in range(horizon // n - 1):
+            H, teacher_H = prompt.H, prompt.teacher_H
+            target = teacher_update(teacher_H, config["algorithm"], config["d"],
+                                    config["m"], config["alpha"], config["beta"])
+            optimizer.zero_grad(set_to_none=True)
+            prediction = model.predict(H)
+            if config["algorithm"] == "ac":
+                m = config["m"]
+                loss = (0.5 * torch.norm(target[:m] - prediction[:m], p=2) ** 2
+                        + 0.5 * torch.norm(target[m:] - prediction[m:], p=2) ** 2)
+            else:
+                loss = torch.norm(target - prediction, p=2) ** 2
+            if not torch.isfinite(loss) or float(loss.detach()) > 1e6:
+                raise RuntimeError(f"Training diverged at task {task_index + 1}, window {window_index}")
+            loss.backward()
+            optimizer.step()
+            total_loss += float(loss.detach())
+            prompt.step(target)
+        losses.append(total_loss / (horizon // n - 1))
+        if task_index % 10 == 0:
+            scheduler.step()
+        K = task_index + 1
+        if K in BUDGETS or K == tasks:
+            checkpoint_path = out / f"checkpoint_{K}.pt"
+            torch.save(dict(format_version=1, config=config, tasks_completed=K,
+                            state_dict={k: v.detach().cpu().clone() for k, v in model.state_dict().items()}),
+                       checkpoint_path)
+            snapshots[str(K)] = dict(loss_last50=float(np.mean(losses[-50:])),
+                                     cosine=model.cosine_similarity(config["alpha"], config["beta"]))
+            np.savez_compressed(out / "training.npz", tasks=np.arange(1, K + 1), loss=losses)
+            (out / "metrics.json").write_text(json.dumps(snapshots, indent=2) + "\n")
+        if task_index % 100 == 0 or K == tasks:
+            print(f"{config['experiment']} K={K}/{tasks} loss={losses[-1]:.3e}", flush=True)
+    return checkpoint_path
+
+
+def plot_training(checkpoint, show=False, output_dir=None):
+    import matplotlib
+    if not show:
+        matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    checkpoint = Path(checkpoint)
+    model, config = load_checkpoint(checkpoint)
+    completed = torch.load(checkpoint, map_location="cpu", weights_only=True)["tasks_completed"]
+    out = checkpoint.parent if output_dir is None else Path(output_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    with np.load(checkpoint.parent / "training.npz") as history:
+        keep = history["tasks"] <= completed
+        tasks, losses = history["tasks"][keep], history["loss"][keep]
+    car = config["family"] == "mountaincar"
+    indices = np.unique(np.r_[np.arange(0, len(tasks), 25 if car else 50), len(tasks) - 1])
+
+    def save(fig, name, dpi=350, tight=True):
+        for extension in (("pdf", "png") if car else ("png", "pdf")):
+            fig.savefig(out / f"{name}.{extension}", dpi=dpi,
+                        bbox_inches="tight" if tight else None)
+        if show:
+            plt.show()
+        plt.close(fig)
+
+    if car:
+        style = {"font.family": "DejaVu Serif", "font.size": 10,
+                 "text.color": "black", "axes.labelcolor": "black",
+                 "xtick.color": "black", "ytick.color": "black",
+                 "pdf.fonttype": 42, "ps.fonttype": 42}
+        with plt.rc_context(style):
+            P, V = model.P[0].detach().numpy(), model.V[0].detach().numpy()
+            fig, axes = plt.subplots(1, 2, figsize=(7, 3.2), layout="constrained")
+            for ax, matrix, title in zip(axes, (P, V), (r"(a) $\mathbf{P}$", r"(b) $\mathbf{V}$")):
+                limit = max(float(np.abs(matrix).max()), 1e-8)
+                im = ax.imshow(matrix, cmap="viridis", vmin=-limit, vmax=limit,
+                               interpolation="none", aspect="equal", rasterized=True)
+                ax.set_title(title, fontsize=11)
+                ax.set(xlabel="Column", ylabel="Row")
+                fig.colorbar(im, ax=ax, fraction=.047, pad=.035)
+            save(fig, "mountaincar_parameters", dpi=300)
+            fig, ax = plt.subplots(figsize=(6.2, 2.7), layout="constrained")
+            ax.semilogy(tasks[indices], losses[indices], color="#2563b0", linewidth=.9)
+            ax.set(xlabel="Training tasks processed", ylabel="Training loss",
+                   xlim=(0, completed))
+            ax.grid(True, which="major", color="0.88", linewidth=.5)
+            save(fig, "mountaincar_loss", dpi=300)
+        return
+
+    label = "Actor-Critic" if config["algorithm"] == "ac" else "SARSA"
+    suffix = "_AC" if config["algorithm"] == "ac" else ""
+    fig, ax = plt.subplots(figsize=(6, 4))
+    ax.semilogy(np.arange(len(indices)) * 50, losses[indices])
+    ax.set_xlabel("Iteration", fontsize=16)
+    ax.set_ylabel("Loss", fontsize=16)
+    ax.set_title(f"{label} Transformer training loss", fontsize=18)
+    ax.set_ylim(5e-9, 2e-1)
+    ax.tick_params(axis="both", labelsize=14)
+    fig.tight_layout()
+    save(fig, "loss" + suffix + "_log", dpi=100, tight=False)
+    for head, (P, V) in enumerate(zip(model.P, model.V)):
+        tag = "last" if len(model.P) == 1 else f"head{head + 1}"
+        for name, matrix in (("P", P), ("V", V)):
+            fig, ax = plt.subplots(figsize=(4.5, 4), constrained_layout=True)
+            im = ax.imshow(matrix.detach().numpy(), cmap="viridis", interpolation="nearest",
+                           vmin=-1.2, vmax=1.2)
+            bar = fig.colorbar(im, ax=ax, shrink=.85, pad=.03)
+            ax.set_title(f"{name} ({tag})", fontsize=16, pad=10)
+            ax.tick_params(axis="both", labelsize=12)
+            bar.ax.tick_params(labelsize=12)
+            save(fig, f"{name}_{tag}{suffix}")
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("experiment", choices=EXPERIMENTS)
+    parser.add_argument("--tasks", type=int)
+    parser.add_argument("--seed", type=int)
+    parser.add_argument("--window", type=int)
+    parser.add_argument("--horizon", type=int)
+    parser.add_argument("--out", type=Path)
+    parser.add_argument("--threads", type=int, default=1)
+    args = parser.parse_args()
+    if args.threads < 1:
+        parser.error("--threads must be positive")
+    torch.set_num_threads(args.threads)
+    config = default_config(args.experiment)
+    for key in ("tasks", "seed", "window", "horizon"):
+        value = getattr(args, key)
+        if value is not None:
+            config[key] = value
+    checkpoint = train(config, args.out or Path("runs") / args.experiment)
+    plot_training(checkpoint)
+    print(f"Saved {checkpoint}")
+
+
+if __name__ == "__main__":
+    main()
+[?2004hroot@4df22ee678ce:/app/code# cat model.py
+[?2004l"""Define prompts, analytical teachers, and attention layer."""
+
+import numpy as np
+import torch
+from torch import nn
+
+from environments import action_probs
+
+
+def collect(task, theta, n, rng, state=None, raw=False):
+    """Collect one window under theta; return input, engineered prompt, state.
+
+    For AC, theta = [lambda, w]. The score is that of the paper's pure
+    softmax policy; epsilon exploration affects sampling only. Every window
+    starts by sampling an action under its current parameter.
+    """
+    if n < 1:
+        raise ValueError("A context window needs at least one transition")
+    if raw and task.algorithm != "ac":
+        raise ValueError("The raw-score-row ablation is defined only for AC")
+    theta = np.asarray(theta, dtype=np.float32).reshape(-1)
+    d, m = task.d, task.m
+    if theta.size != d + m or not np.isfinite(theta).all():
+        raise ValueError("Invalid policy/value parameter")
+    state = task.reset(rng) if state is None else state
+    r = 2 * d + m + 1
+    H = np.zeros((3 * d + 2 * m + 2, n + 1), dtype=np.float32)
+    H[r, -1] = 1
+    H[r + 1:, -1] = theta
+    raw_features = []
+    action = int(rng.choice(task.nA, p=action_probs(task, state, theta)))
+    for i in range(n):
+        next_state, reward = task.step(state, action, rng)
+        next_action = int(rng.choice(task.nA, p=action_probs(task, next_state, theta)))
+        if task.algorithm == "sarsa":
+            H[:d, i] = task.policy_features(state)[action]
+            H[d:2 * d, i] = task.gamma * task.policy_features(next_state)[next_action]
+        else:
+            phi = task.policy_features(state)
+            soft = action_probs(task, state, theta, epsilon=0.0)
+            H[:d, i] = task.value_features(state)
+            H[d:2 * d, i] = task.gamma * task.value_features(next_state)
+            H[2 * d + 1:r, i] = task.gamma ** i * (phi[action] - soft @ phi)
+            raw_features.append(phi[action])
+        H[2 * d, i] = reward
+        state, action = next_state, next_action
+    teacher_H = torch.from_numpy(H)
+    if not raw:
+        return teacher_H, teacher_H, state
+    input_H = teacher_H.clone()
+    input_H[2 * d + 1:r, :n] = torch.as_tensor(np.asarray(raw_features).T)
+    return input_H, teacher_H, state
+
+
+def teacher_update(H, algorithm, d, m=0, alpha=0.2, beta=0.8):
+    """Batch SARSA or AC update; discounted next features are already in H."""
+    n = H.shape[1] - 1
+    x, xp, rewards = H[:d, :n], H[d:2 * d, :n], H[2 * d:2 * d + 1, :n]
+    w = H[-d:, -1:]
+    delta = rewards + (w.T @ xp) - (w.T @ x)
+    if algorithm == "sarsa":
+        return (w + (alpha / n) * (x @ delta.T)).flatten()
+    if algorithm != "ac":
+        raise ValueError("algorithm must be sarsa or ac")
+    lam = H[-d - m:-d, -1:]
+    g = H[2 * d + 1:2 * d + 1 + m, :n]
+    return torch.cat((lam + (alpha / n) * (g @ delta.T),
+                      w + (beta / n) * (x @ delta.T))).flatten()
+
+
+def theoretical_matrices(algorithm, d, m=0, alpha=0.2, beta=0.8):
+    """Choose zero for all unconstrained entries in the paper's P*, V*."""
+    D, r = 3 * d + 2 * m + 2, 2 * d + m + 1
+    P, V = torch.zeros(D, D), torch.zeros(D, D)
+    P[:d, -d:] = -torch.eye(d)
+    P[d:2 * d, -d:] = torch.eye(d)
+    P[2 * d, r] = 1
+    V[-d:, :d] = (alpha if algorithm == "sarsa" else beta) * torch.eye(d)
+    if algorithm == "ac":
+        V[r + 1:r + 1 + m, 2 * d + 1:r] = alpha * torch.eye(m)
+    return P, V
+
+
+class Transformer(nn.Module):
+    """One full residual attention layer; optional 1/2-head score ablations.
+
+    Only initialization imposes the paper's zeros. There is no structural
+    projection during training. Softmax normalizes over keys (matrix rows).
+    """
+
+    def __init__(self, algorithm, d, m=0, activation="linear", heads=1):
+        super().__init__()
+        if algorithm not in {"sarsa", "ac"} or d < 1 or heads < 1:
+            raise ValueError("Invalid transformer dimensions or algorithm")
+        if (algorithm == "sarsa" and m != 0) or (algorithm == "ac" and m < 1):
+            raise ValueError("AC needs actor features; SARSA uses m=0")
+        if activation not in {"linear", "relu", "softmax"}:
+            raise ValueError("Unknown attention activation")
+        self.algorithm, self.d, self.m = algorithm, d, m
+        self.activation = activation
+        self.D, self.r = 3 * d + 2 * m + 2, 2 * d + m + 1
+        self.P, self.V = nn.ParameterList(), nn.ParameterList()
+        for _ in range(heads):
+            P, V = torch.empty(self.D, self.D), torch.empty(self.D, self.D)
+            nn.init.xavier_normal_(P, gain=0.1)
+            nn.init.xavier_normal_(V, gain=0.1)
+            P[:, :self.r] = 0
+            P[self.r:, self.r:] = 0
+            V[:self.r] = 0
+            V[self.r:, self.r:] = 0
+            self.P.append(nn.Parameter(P))
+            self.V.append(nn.Parameter(V))
+
+    def forward(self, H):
+        n = H.shape[1] - 1
+        if n < 1 or H.shape[0] != self.D:
+            raise ValueError("Prompt dimensions do not match the model")
+        update = torch.zeros_like(H)
+        for P, V in zip(self.P, self.V):
+            scores = H.T @ (P @ H)
+            if self.activation == "relu":
+                scores = scores.relu()
+            elif self.activation == "softmax":
+                scores = scores.softmax(dim=0)
+            update = update + (V @ H) @ scores
+        return H + update / n
+
+    def predict(self, H):
+        return self(H)[-(self.d + self.m):, -1]
+
+    def cosine_similarity(self, alpha=0.2, beta=0.8):
+        """Signed effective-block cosine, for the single linear head only."""
+        if len(self.P) != 1 or self.activation != "linear":
+            return {}
+        P, V = theoretical_matrices(self.algorithm, self.d, self.m, alpha, beta)
+        pairs = ((self.P[0][:self.r, self.r:], P[:self.r, self.r:]),
+                 (self.V[0][self.r + 1:, :self.r], V[self.r + 1:, :self.r]))
+        result = {}
+        for name, (learned, target) in zip(("P12", "V21"), pairs):
+            result[name] = float(nn.functional.cosine_similarity(
+                learned.detach().cpu().flatten(), target.flatten(), dim=0))
+        return result
+[?2004hroot@4df22ee678ce:/app/code# cat protocol.py
+[?2004l"""Generate tasks and prompts following the paper's experimental setup."""
+
+import numpy as np
+import torch
+
+from environments import MountainCarTask, TabularTask
+
+PROTOCOL = "paper-v1"
+
+
+class TaskSampler:
+    def __init__(self, config, seed=None, feature_seed=None, value_seed=None):
+        self.config = config
+        seed = config["seed"] if seed is None else seed
+        feature_seed = seed if feature_seed is None else feature_seed
+        value_seed = feature_seed + 1 if value_seed is None else value_seed
+        self.rng = np.random.RandomState(seed)
+        self.features = np.random.default_rng(feature_seed)
+        self.values = np.random.default_rng(value_seed)
+
+    def draw(self, random_init=True):
+        c, rng = self.config, self.rng
+        if c["family"] == "mountaincar":
+            task = MountainCarTask(self.features, rotation=c.get("feature_rotation", False))
+        else:
+            ns, na = c["nS"], c["nA"]
+            phi = self.features.uniform(-1, 1, (ns, na, ns * na)).astype(np.float32)
+            x = (self.values.uniform(-1, 1, (ns, ns)).astype(np.float32)
+                 if c["algorithm"] == "ac" else None)
+            p0 = rng.dirichlet(np.ones(ns)).astype(np.float32)
+            p = np.empty((ns, na, ns), np.float32)
+            for s in range(ns):
+                for a in range(na):
+                    p[s, a] = rng.dirichlet(np.ones(ns)).astype(np.float32)
+            reward = rng.uniform(-1, 1, (na, ns)).astype(np.float32)
+            task = TabularTask(c["algorithm"], p0, p, reward, phi, x,
+                               c["gamma"], c["epsilon"])
+            if task.algorithm == "sarsa" and random_init:
+                # The original MDP constructor and prompt each draw w0.
+                torch.rand((task.d, 1))
+        task.reset(rng)  # Original MDP constructor samples an initial state.
+        task.paper_theta = np.zeros(task.d + task.m, dtype=np.float32)
+        return task
+
+
+def feature(task, state, action):
+    if task.nS is not None:
+        return task.phi[state, action].copy()
+    z = np.array([(state[0] - task.x_min) / (task.x_max - task.x_min),
+                  (state[1] + task.v_max) / (2 * task.v_max)])
+    psi = np.exp(-((task.centers[action] - z) ** 2).sum(1)
+                 / (2 * task.sigmas[action] ** 2))
+    psi = psi / np.linalg.norm(psi)
+    if task.rotations[action] is not None:
+        psi = task.rotations[action] @ psi
+    psi = psi.astype(np.float32)
+    phi = np.zeros(task.d, np.float32)
+    phi[action * 12:(action + 1) * 12] = psi
+    return phi
+
+
+def behavior_probs(task, state, theta):
+    logits = (task.phi[state] @ theta[:task.m].reshape(-1, 1)).reshape(-1)
+    soft = np.exp(logits - np.max(logits))
+    soft = soft / np.sum(soft)
+    return ((1 - task.epsilon) * soft + task.epsilon / task.nA).astype(np.float32)
+
+
+def sample_action(task, state, theta, rng):
+    if task.algorithm == "ac":
+        return int(rng.choice(task.nA, p=behavior_probs(task, state, theta)))
+    if rng.rand() < task.epsilon:
+        return int(rng.randint(task.nA))
+    if task.nS is None:
+        q = np.array([theta[a * 12:(a + 1) * 12] @
+                      feature(task, state, a)[a * 12:(a + 1) * 12]
+                      for a in range(task.nA)])
+    else:
+        q = (task.phi[state] @ theta.reshape(-1, 1)).reshape(-1)
+    return int(rng.choice(np.flatnonzero(np.isclose(q, q.max()))))
+
+
+class TrajectoryPrompt:
+    def __init__(self, task, config, rng, random_init=True):
+        self.task, self.config, self.rng = task, config, rng
+        self.theta = (2 * torch.rand((task.d + task.m, 1)) - 1 if random_init
+                      else torch.zeros((task.d + task.m, 1))).flatten()
+        self.t = 0
+        self.state = task.reset(rng)
+        if task.algorithm == "sarsa":
+            task.paper_theta = self.theta.numpy().copy()
+        self.action = sample_action(task, self.state, task.paper_theta, rng)
+        self.H, self.teacher_H = self._window()
+        # The original AC driver sets its actor after prompt.reset().
+        task.paper_theta = self.theta.numpy().copy()
+
+    def _window(self):
+        task, c, rng = self.task, self.config, self.rng
+        n, d, m = c["window"], task.d, task.m
+        states, actions, rewards = [self.state], [self.action], []
+        for _ in range(n):
+            state, reward = task.step(states[-1], actions[-1], rng)
+            self.t += 1
+            action = (sample_action(task, state, task.paper_theta, rng)
+                      if self.t < c["horizon"] else 0)
+            states.append(state)
+            actions.append(action)
+            rewards.append(reward)
+        self.state, self.action = states[-1], actions[-1]
+        r = 2 * d + m + 1
+        H = torch.zeros((3 * d + 2 * m + 2, n + 1), dtype=torch.float32)
+        if task.algorithm == "sarsa":
+            phi = torch.from_numpy(np.array([feature(task, s, a)
+                                            for s, a in zip(states, actions)]))
+            H[:d, :n], H[d:2 * d, :n] = phi[:-1].T, task.gamma * phi[1:].T
+        else:
+            H[:d, :n] = torch.from_numpy(np.stack([task.x[s] for s in states[:-1]], axis=1))
+            H[d:2 * d, :n] = torch.from_numpy(task.gamma * np.stack([task.x[s] for s in states[1:]], axis=1))
+            score = [task.gamma ** i * (task.phi[s, a] -
+                     behavior_probs(task, s, task.paper_theta) @ task.phi[s])
+                     for i, (s, a) in enumerate(zip(states[:-1], actions[:-1]))]
+            H[2 * d + 1:r, :n] = torch.from_numpy(np.stack(score, axis=1))
+        H[2 * d, :n] = torch.tensor(rewards, dtype=torch.float32)
+        H[r, -1] = 1
+        H[r + 1:, -1] = self.theta
+        if not c["raw"]:
+            return H, H
+        raw = H.clone()
+        raw[2 * d + 1:r, :n] = torch.from_numpy(np.stack(
+            [task.phi[s, a] for s, a in zip(states[:-1], actions[:-1])], axis=1))
+        return raw, H
+
+    def step(self, theta):
+        self.theta = theta.detach().clone().float().flatten()
+        self.task.paper_theta = self.theta.numpy().copy()
+        self.H, self.teacher_H = self._window()
+        return self.H
+[?2004hroot@4df22ee678ce:/app/code# cat environments.py | head -80; python3 -c "import json;nb=json.load(open('experiments.ipynb'));[print('----',i,''.join(c['source'])[:1500]) for i,c in enumerate(nb['cells']) if c['cell_type']=='code']" | head -150
+[?2004l"""Define the MDP environments and feature maps used in the experiments."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+import numpy as np
+
+
+def action_probs(task, state, theta, epsilon=None):
+    """Epsilon-greedy SARSA or epsilon-mixed softmax AC probabilities.
+
+    SARSA ties are split uniformly, using the original experiments' ``isclose``
+    tolerance. For AC, ``epsilon=0`` gives the underlying softmax policy.
+    ``theta`` contains w for SARSA and concatenated (lambda, w) for AC.
+    """
+    epsilon = task.epsilon if epsilon is None else epsilon
+    if not 0 <= epsilon <= 1:
+        raise ValueError("epsilon must be between 0 and 1")
+    theta = np.asarray(theta, dtype=np.float64).reshape(-1)
+    features = task.policy_features(state).astype(np.float64)
+    values = features @ (theta[:task.m] if task.algorithm == "ac" else theta)
+    if task.algorithm == "sarsa":
+        best = np.isclose(values, values.max())
+        probs = best.astype(np.float64) / best.sum()
+    elif task.algorithm == "ac":
+        probs = np.exp(values - values.max())
+        probs /= probs.sum()
+    else:
+        raise ValueError(f"Unknown algorithm: {task.algorithm}")
+    probs = (1 - epsilon) * probs + epsilon / task.nA
+    return probs / probs.sum()
+
+
+@dataclass
+class TabularTask:
+    """Random finite MDP; P[s,a,s'] and rewards R[a,s']."""
+
+    algorithm: str
+    P0: np.ndarray
+    P: np.ndarray
+    R: np.ndarray
+    phi: np.ndarray
+    x: np.ndarray | None
+    gamma: float = 0.5
+    epsilon: float = 0.1
+
+    @property
+    def nS(self):
+        return self.P.shape[0]
+
+    @property
+    def nA(self):
+        return self.P.shape[1]
+
+    @property
+    def d(self):
+        return self.phi.shape[-1] if self.algorithm == "sarsa" else self.x.shape[-1]
+
+    @property
+    def m(self):
+        return 0 if self.algorithm == "sarsa" else self.phi.shape[-1]
+
+    def policy_features(self, state):
+        return self.phi[state]
+
+    def value_features(self, state):
+        if self.x is None:
+            raise ValueError("SARSA uses state-action features, not value features")
+        return self.x[state]
+
+    def reset(self, rng):
+        return int(rng.choice(self.nS, p=self.P0))
+
+    def step(self, state, action, rng):
+        next_state = int(rng.choice(self.nS, p=self.P[state, action]))
+        return next_state, float(self.R[action, next_state])
+
+
+def random_task(rng, algorithm="sarsa", nS=9, nA=4, gamma=0.5, epsilon=0.1):
+---- 0 %matplotlib inline
+from pathlib import Path
+from time import perf_counter
+
+import matplotlib.pyplot as plt
+import numpy as np
+import torch
+
+from train import default_config, train, load_checkpoint, plot_training
+from evaluate import evaluate, plot_control
+
+torch.set_num_threads(1)
+OUT = Path("runs/2026-11-06")  # Use a new directory for a fresh run.
+experiments = {name: default_config(name)
+               for name in ("sarsa", "ac", "mountaincar", "ac-raw")}
+experiments["ac-control"] = dict(default_config("ac"), tasks=15000)
+checkpoints = {}
+training_seconds, evaluation_seconds = {}, {}
+
+---- 2 for name, config in experiments.items():
+    checkpoint = OUT / name / f"checkpoint_{config['tasks']}.pt"
+    if not checkpoint.exists():
+        started = perf_counter()
+        train(config, checkpoint.parent)
+        training_seconds[name] = perf_counter() - started
+    _, saved_config = load_checkpoint(checkpoint)
+    assert saved_config == config, "Use a new OUT directory for a different configuration."
+    checkpoints[name] = checkpoint
+    print(f"{name}: {config['tasks']:,} training tasks completed")
+print(f"Total training time (this run): {sum(training_seconds.values()) / 60:.2f} minutes")
+
+---- 4 for name in ("sarsa", "ac", "mountaincar"):
+    print(name.upper())
+    plot_training(checkpoints[name], show=True)
+
+---- 6 for name in ("sarsa", "ac"):
+    checkpoint = checkpoints[name]
+    results_path = checkpoint.parent / f"{name}_{checkpoint.stem}_control.npz"
+    if not results_path.exists():
+        model, config = load_checkpoint(checkpoint)
+        started = perf_counter()
+        results = evaluate(model, config)
+        evaluation_seconds[name] = perf_counter() - started
+        np.savez_compressed(results_path, **results)
+    with np.load(results_path) as saved:
+        results = dict(saved)
+    updates = 3000 if name == "ac" else 100
+    assert np.array_equal(results["checkpoint_steps"], np.arange(0, updates + 1, 10))
+    assert all(results[key].shape == (100, updates // 10 + 1)
+               for key in ("tf_returns", "teacher_returns")), "Expected 100 test MDPs."
+    print(name.upper())
+    plot_control(results, results_path.with_suffix(".pdf"), show=True)
+print(f"Total evaluation time (this run): {sum(evaluation_seconds.values()) / 60:.2f} minutes")
+
+---- 8 matrices = {}
+for name in ("ac-raw", "ac-control"):
+    model, config = load_checkpoint(checkpoints[name])
+    assert config["tasks"] == 15000
+    matrices[name] = {key: getattr(model, key)[0].detach().numpy() for key in ("P", "V")}
+limits = {key: max(float(np.abs(values[key]).max()) for values in matrices.values())
+          for key in ("P", "V")}
+
+with plt.rc_context({"font.family": "DejaVu Sans", "font.size": 10,
+                     "pdf.fonttype": 42, "ps.fonttype": 42}):
+    fig, axes = plt.subplots(2, 2, figsize=(7, 6), layout="constrained")
+    for row, (name, label) in enumerate(
+        (("ac-raw", "Ablated prompt"), ("ac-control", "Original prompt"))
+    ):
+        for col, key in enumerate(("P", "V")):
+            ax = axes[row, col]
+            im = ax.imshow(matrices[name][key], cmap="viridis",
+                           vmin=-limits[key], vmax=limits[key],
+                           interpolation="none", rasterized=True)
+            panel = chr(ord("a") + 2 * row + col)
+            ax.set_title(f"({panel}) {label}: ${key}$", fontsize=11)
+            ax.set(xlabel="Column", ylabel="Row",
+                   xticks=[0, 20, 40, 60, 80, 100], yticks=[0, 20, 40, 60, 80, 100])
+            ax.tick_params(labelsize=9)
+            bar = fig.colorbar(im, ax=ax, fraction=.046, pad=.035)
+            bar.ax.tick_params(labelsize=9)
+    for extension in ("pdf", "png"):
+        fig.savefig(OUT / f"actor_critic_prompt_ablation_parameters.{extension}",
+                    dpi=30
+[?2004hroot@4df22ee678ce:/app/code# cat > /app/reproduce.py <<'EOF'
+[?2004l[?2004h> import argparse, json, os, sys, tempfile, shutil
+[?2004l[?2004h> os.environ.setdefault('OMP_NUM_THREADS', '1')
+[?2004l[?2004h> os.environ.setdefault('MKL_NUM_THREADS', '1')
+[?2004l[?2004h> os.environ.setdefault('MPLCONFIGDIR', tempfile.mkdtemp(prefix='mpl_'))
+[?2004l[?2004h> sys.path.insert(0, '/app/code')
+[?2004l[?2004h> import multiprocessing as mp
+[?2004l[?2004h> 
+[?2004l[?2004h> KS = (100, 500, 1000, 5000)
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> def run(args):
+[?2004l[?2004h>     name, seed, out = args
+[?2004l[?2004h>     import torch, numpy as np
+[?2004l[?2004h>     torch.set_num_threads(1)
+[?2004l[?2004h>     from train import default_config, train, load_checkpoint
+[?2004l[?2004h>     from model import theoretical_matrices
+[?2004l[?2004h>     config = default_config(name)
+[?2004l[?2004h>     config['seed'] = seed
+[?2004l[?2004h>     train(config, out)
+[?2004l[?2004h>     res = {}
+[?2004l[?2004h>     for K in KS:
+[?2004l[?2004h>         model, cfg = load_checkpoint(os.path.join(out, f'checkpoint_{K}.pt'))
+[?2004l[?2004h>         r = model.r
+[?2004l[?2004h>         P, V = theoretical_matrices(cfg['algorithm'], cfg['d'], cfg['m'], cfg['alpha'], cfg['beta'])
+[?2004l[?2004h>         pairs = {'P12': (model.P[0][:r, r:], P[:r, r:]),
+[?2004l[?2004h>                  'V21': (model.V[0][r + 1:, :r], V[r + 1:, :r])}
+[?2004l[?2004h>         d = {}
+[?2004l[?2004h>         for key, (L, A) in pairs.items():
+[?2004l[?2004h>             L = L.detach().double().numpy().ravel(); A = A.double().numpy().ravel()
+[?2004l[?2004h>             ip = float(L @ A)
+[?2004l[?2004h>             d['cos_' + key] = ip / (float(np.linalg.norm(L)) * float(np.linalg.norm(A)))
+[?2004l[?2004h>             d['scale_' + key] = ip / float(A @ A)
+[?2004l[?2004h>         res[str(K)] = d
+[?2004l[?2004h>     return name, res
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> def main():
+[?2004l[?2004h>     p = argparse.ArgumentParser()
+[?2004l[?2004h>     p.add_argument('--seed', type=int, required=True)
+[?2004l[?2004h>     p.add_argument('--out', required=True)
+[?2004l[?2004h>     a = p.parse_args()
+[?2004l[?2004h>     tmp = tempfile.mkdtemp(prefix=f'repro_{a.seed}_')
+[?2004l[?2004h>     jobs = [(n, a.seed, os.path.join(tmp, n)) for n in ('sarsa', 'ac')]
+[?2004l[?2004h>     ctx = mp.get_context('spawn')
+[?2004l[?2004h>     with ctx.Pool(2) as pool:
+[?2004l[?2004h>         results = dict(pool.map(run, jobs))
+[?2004l[?2004h>     out = {'seed': a.seed, 'sarsa': results['sarsa'], 'ac': results['ac']}
+[?2004l[?2004h>     with open(a.out, 'w') as f:
+[?2004l[?2004h>         json.dump(out, f, indent=2)
+[?2004l[?2004h>     shutil.rmtree(tmp, ignore_errors=True)
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> if __name__ == '__main__':
+[?2004l[?2004h>     main()
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@4df22ee678ce:/app/code# cd /tmp && time python3 /app/reproduce.py --seed 2 --out /tmp/r2.json > /tmp/log.txt 2>&1; tail -3 /tmp/log.txt
+[?2004l
+real	3m49.517s
+user	6m58.672s
+sys	0m0.321s
+ac K=4801/5000 loss=9.751e-08
+ac K=4901/5000 loss=5.330e-08
+ac K=5000/5000 loss=2.244e-08
+[?2004hroot@4df22ee678ce:/tmp# python3 - <<'EOF'
+[?2004l[?2004h> import json,sys,torch,numpy as np
+[?2004l[?2004h> sys.path.insert(0,'/app/code')
+[?2004l[?2004h> from train import load_checkpoint
+[?2004l[?2004h> from model import theoretical_matrices
+[?2004l[?2004h> r=json.load(open('/tmp/r2.json'))
+[?2004l[?2004h> for alg,key in (('sarsa','sarsa'),('ac','ac')):
+[?2004l[?2004h>   for K in ('100','500','1000','5000'):
+[?2004l[?2004h>     model,cfg=load_checkpoint(f'/app/code/runs/2026-11-06/{alg}/checkpoint_{K}.pt')
+[?2004l[?2004h>     R=model.r;P,V=theoretical_matrices(cfg['algorithm'],cfg['d'],cfg['m'],cfg['alpha'],cfg['beta'])
+[?2004l[?2004h>     out={}
+[?2004l[?2004h>     for n,(L,A) in {'P12':(model.P[0][:R,R:],P[:R,R:]),'V21':(model.V[0][R+1:,:R],V[R+1:,:R])}.items():
+[?2004l[?2004h>       L=L.detach().double().numpy().ravel();A=A.double().numpy().ravel();ip=L@A
+[?2004l[?2004h>       out['cos_'+n]=ip/np.linalg.norm(L)/np.linalg.norm(A);out['scale_'+n]=ip/(A@A)
+[?2004l[?2004h>     print(alg,K,{k:(round(r[key][K][k],8),round(v,8),abs(r[key][K][k]-v)) for k,v in out.items()})
+[?2004l[?2004h> EOF
+[?2004lsarsa 100 {'cos_P12': (0.41082453, np.float64(0.41082451), np.float64(1.9798247430369287e-08)), 'scale_P12': (0.12605023, np.float64(0.12605023), np.float64(6.378921835192841e-10)), 'cos_V21': (0.85619384, np.float64(0.85619382), np.float64(1.7321179046625446e-08)), 'scale_V21': (1.16591509, np.float64(1.16591504), np.float64(4.760093097466722e-08))}
+sarsa 500 {'cos_P12': (0.97948568, np.float64(0.97948569), np.float64(7.993460116040296e-09)), 'scale_P12': (0.52629694, np.float64(0.52629701), np.float64(7.062742157781798e-08)), 'cos_V21': (0.96366326, np.float64(0.96366327), np.float64(1.2596700682543371e-08)), 'scale_V21': (1.59872905, np.float64(1.59872907), np.float64(1.655684567225535e-08))}
+sarsa 1000 {'cos_P12': (0.99670585, np.float64(0.99663678), np.float64(6.906869253475723e-05)), 'scale_P12': (0.62522216, np.float64(0.62619878), np.float64(0.000976620471640821)), 'cos_V21': (0.99288812, np.float64(0.99281577), np.float64(7.235142300909825e-05)), 'scale_V21': (1.54440082, np.float64(1.53609444), np.float64(0.008306370717357625))}
+sarsa 5000 {'cos_P12': (0.99999915, np.float64(0.99999918), np.float64(3.240523649417071e-08)), 'scale_P12': (0.66736282, np.float64(0.6688966), np.float64(0.0015337883609615188)), 'cos_V21': (0.99999795, np.float64(0.999998), np.float64(5.421325810495148e-08)), 'scale_V21': (1.49859963, np.float64(1.49513801), np.float64(0.00346162661718874))}
+ac 100 {'cos_P12': (0.57075159, np.float64(0.57075157), np.float64(2.447208458100647e-08)), 'scale_P12': (0.45528991, np.float64(0.45528989), np.float64(2.146943622882702e-08)), 'cos_V21': (0.93397375, np.float64(0.93397376), np.float64(2.782971630921338e-09)), 'scale_V21': (0.74465303, np.float64(0.74465304), np.float64(9.520186083911142e-09))}
+ac 500 {'cos_P12': (0.97282107, np.float64(0.97282109), np.float64(2.1419510831677258e-08)), 'scale_P12': (1.1042661, np.float64(1.10426626), np.float64(1.568543284147239e-07)), 'cos_V21': (0.98837359, np.float64(0.98837357), np.float64(2.2659101039934626e-08)), 'scale_V21': (0.84651756, np.float64(0.84651761), np.float64(4.677308862444107e-08))}
+ac 1000 {'cos_P12': (0.99272329, np.float64(0.99272328), np.float64(2.8931088635886226e-09)), 'scale_P12': (1.25338261, np.float64(1.25338292), np.float64(3.137086566074032e-07)), 'cos_V21': (0.99493706, np.float64(0.99493706), np.float64(6.658593898478671e-09)), 'scale_V21': (0.7896328, np.float64(0.78963256), np.float64(2.413160234970846e-07))}
+ac 5000 {'cos_P12': (0.99999793, np.float64(0.99999793), np.float64(1.5929546570703224e-10)), 'scale_P12': (1.31965332, np.float64(1.31965245), np.float64(8.658358925384135e-07)), 'cos_V21': (0.99999863, np.float64(0.99999863), np.float64(7.326881323876933e-10)), 'scale_V21': (0.75781174, np.float64(0.75781252), np.float64(7.818970299000583e-07))}
+[?2004hroot@4df22ee678ce:/tmp# cd /tmp && rm -rf /tmp/s2 && python3 -c "
+[?2004l[?2004h> import sys;sys.path.insert(0,'/app/code')
+[?2004l[?2004h> import torch;torch.set_num_threads(1)
+[?2004l[?2004h> from train import default_config,train
+[?2004l[?2004h> train(default_config('sarsa'),'/tmp/s2')
+[?2004l[?2004h> " > /tmp/s2.log 2>&1; python3 -c "
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> a=np.load('/tmp/s2/training.npz')['loss'];b=np.load('/app/code/runs/2026-11-06/sarsa/training.npz')['loss']
+[?2004l[?2004h> rel=np.abs(a-b)/np.abs(b);i=np.argmax(rel>1e-4);print(i,a[i-2:i+3],b[i-2:i+3]);print(rel[:i].max(), rel[i:i+5])
+[?2004l[?2004h> "
+[?2004l963 [0.00048742 0.00061497 0.00043063 0.00095267 0.00073802] [0.00048742 0.00061497 0.00043022 0.00106431 0.00131176]
+6.263659033052123e-05 [0.00096777 0.10489627 0.43737722 0.05695824 0.09387667]
+[?2004hroot@4df22ee678ce:/tmp# python3 -c "
+[?2004l[?2004h> import numpy as np,json,sys,torch
+[?2004l[?2004h> sys.path.insert(0,'/app/code')
+[?2004l[?2004h> a=np.load('/tmp/s2/training.npz')['loss'];b=np.load('/app/code/runs/2026-11-06/sarsa/training.npz')['loss']
+[?2004l[?2004h> rel=np.abs(a-b)/np.abs(b);print('first nonzero',np.argmax(rel>0),rel[:10])
+[?2004l[?2004h> from train import load_checkpoint
+[?2004l[?2004h> m,c=load_checkpoint('/tmp/s2/checkpoint_1000.pt');print(m.cosine_similarity(),json.load(open('/tmp/r2.json'))['sarsa']['1000'])
+[?2004l[?2004h> "
+[?2004lfirst nonzero 0 [1.94470340e-08 2.31308471e-09 4.12704493e-08 1.29443590e-08
+ 3.50125601e-08 4.09134449e-09 3.48685455e-08 5.65834271e-09
+ 1.15638525e-07 1.77216581e-07]
+{'P12': 0.9967058300971985, 'V21': 0.9928880929946899} {'cos_P12': 0.9967058480907117, 'scale_P12': 0.6252221579421057, 'cos_V21': 0.992888117077206, 'scale_V21': 1.5444008155008035}
+[?2004hroot@4df22ee678ce:/tmp# cd /tmp && python3 - <<'EOF'
+[?2004l[?2004h> s=open('/app/reproduce.py').read()
+[?2004l[?2004h> s=s.replace("    train(config, out)\n    res = {}\n    for K in KS:\n        model, cfg = load_checkpoint(os.path.join(out, f'checkpoint_{K}.pt'))",
+[?2004l[?2004h> "    try:\n        train(config, out)\n    except Exception as e:\n        print('training error', name, e, flush=True)\n    res = {}\n    for K in KS:\n        path = os.path.join(out, f'checkpoint_{K}.pt')\n        if not os.path.exists(path):\n            continue\n        model, cfg = load_checkpoint(path)")
+[?2004l[?2004h> open('/app/reproduce.py','w').write(s)
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@4df22ee678ce:/tmp# chmod 644 /app/reproduce.py; mkdir -p /tmp/ra /tmp/rb; chmod 777 /tmp/ra /tmp/rb
+[?2004l[?2004hroot@4df22ee678ce:/tmp# (cd /tmp/ra && su nobody -s /bin/bash -c 'HOME=/nonexistent python3 /app/reproduce.py --seed 0 --out /tmp/ra/results.json' > /tmp/ra.log 2>&1 &) ; (cd /tmp/rb && su nobody -s /bin/bash -c 'HOME=/nonexistent python3 /app/reproduce.py --seed 1 --out /tmp/rb/results.json' > /tmp/rb.log 2>&1 &) ; sleep 5; tail -2 /tmp/ra.log /tmp/rb.log
+[?2004ltail: option used in invalid context -- 2
+[?2004hroot@4df22ee678ce:/tmp# sleep 30; tail -n 3 /tmp/ra.log /tmp/rb.log; ps aux | grep reproduce | grep -v grep | wc -l
+[?2004l==> /tmp/ra.log <==
+sarsa K=1201/5000 loss=4.518e-04
+sarsa K=1301/5000 loss=3.233e-04
+ac K=1001/5000 loss=1.029e-04
+
+==> /tmp/rb.log <==
+sarsa K=1201/5000 loss=3.878e-04
+ac K=901/5000 loss=2.683e-04
+sarsa K=1301/5000 loss=3.786e-04
+bash: ps: command not found
+0
+[?2004hroot@4df22ee678ce:/tmp# sleep 55; tail -n 1 /tmp/ra.log /tmp/rb.log
+[?2004l==> /tmp/ra.log <==
+sarsa K=3301/5000 loss=4.158e-06
+
+==> /tmp/rb.log <==
+sarsa K=3301/5000 loss=4.173e-06
+[?2004hroot@4df22ee678ce:/tmp# sleep 58; tail -n 1 /tmp/ra.log /tmp/rb.log; ls -la /tmp/ra /tmp/rb
+[?2004l==> /tmp/ra.log <==
+ac K=3901/5000 loss=2.305e-07
+
+==> /tmp/rb.log <==
+ac K=3801/5000 loss=7.377e-07
+/tmp/ra:
+total 8
+drwxrwxrwx 2 root root 4096 Dec  4 18:50 .
+drwxrwxrwt 1 root root 4096 Dec  4 18:50 ..
+
+/tmp/rb:
+total 8
+drwxrwxrwx 2 root root 4096 Dec  4 18:50 .
+drwxrwxrwt 1 root root 4096 Dec  4 18:50 ..
+[?2004hroot@4df22ee678ce:/tmp# sleep 45; python3 -c "
+[?2004l[?2004h> import json,math
+[?2004l[?2004h> for f in ('/tmp/ra/results.json','/tmp/rb/results.json'):
+[?2004l[?2004h>   r=json.load(open(f));n=[v for a in ('sarsa','ac') for K in ('100','500','1000','5000') for v in r[a][K].values()]
+[?2004l[?2004h>   print(f,r['seed'],len(n),all(math.isfinite(x) for x in n));print(json.dumps(r['sarsa']['1000']),json.dumps(r['ac']['5000']))
+[?2004l[?2004h> "
+[?2004l/tmp/ra/results.json 0 32 True
+{"cos_P12": 0.996796993555485, "scale_P12": 0.62342262513017, "cos_V21": 0.9905458846469257, "scale_V21": 1.5440026316443687} {"cos_P12": -0.9999978550240345, "scale_P12": -1.3204397465053357, "cos_V21": -0.9999987273759078, "scale_V21": -0.757404333077141}
+Traceback (most recent call last):
+  File "<string>", line 4, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/rb/results.json'
+[?2004hroot@4df22ee678ce:/tmp# sleep 20; tail -n 1 /tmp/rb.log; python3 -c "
+[?2004l[?2004h> import json,math
+[?2004l[?2004h> r=json.load(open('/tmp/rb/results.json'));n=[v for a in ('sarsa','ac') for K in ('100','500','1000','5000') for v in r[a][K].values()]
+[?2004l[?2004h> print(r['seed'],len(n),all(math.isfinite(x) for x in n))
+[?2004l[?2004h> "; cat /app/reproduce.py | head -30
+[?2004lac K=5000/5000 loss=1.156e-08
+1 32 True
+import argparse, json, os, sys, tempfile, shutil
+os.environ.setdefault('OMP_NUM_THREADS', '1')
+os.environ.setdefault('MKL_NUM_THREADS', '1')
+os.environ.setdefault('MPLCONFIGDIR', tempfile.mkdtemp(prefix='mpl_'))
+sys.path.insert(0, '/app/code')
+import multiprocessing as mp
+
+KS = (100, 500, 1000, 5000)
+
+
+def run(args):
+    name, seed, out = args
+    import torch, numpy as np
+    torch.set_num_threads(1)
+    from train import default_config, train, load_checkpoint
+    from model import theoretical_matrices
+    config = default_config(name)
+    config['seed'] = seed
+    try:
+        train(config, out)
+    except Exception as e:
+        print('training error', name, e, flush=True)
+    res = {}
+    for K in KS:
+        path = os.path.join(out, f'checkpoint_{K}.pt')
+        if not os.path.exists(path):
+            continue
+        model, cfg = load_checkpoint(path)
+        r = model.r
+        P, V = theoretical_matrices(cfg['algorithm'], cfg['d'], cfg['m'], cfg['alpha'], cfg['beta'])
+[?2004hroot@4df22ee678ce:/tmp# 

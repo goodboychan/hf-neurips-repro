@@ -1,0 +1,894 @@
+{
+  "program": "7946 bytes",
+  "runner_can_write": {
+    "/tmp": true,
+    "/dev/shm": true,
+    "/home/runner": false,
+    "/app": false,
+    "/app/code": false,
+    "/work": false,
+    "/tests": false,
+    "/logs": false,
+    "/logs/verifier": false
+  },
+  "runs": [
+    {
+      "run": "run_1",
+      "seed": 31056537,
+      "exit_status": 0,
+      "seconds": 247.0,
+      "timed_out": false,
+      "log_tail": "",
+      "submitted_seed": 31056537,
+      "reward": 1.0,
+      "groups": {
+        "sarsa_cos": 1.0,
+        "sarsa_scale": 1.0,
+        "ac_cos": 1.0,
+        "ac_scale": 1.0
+      },
+      "cells_passed": 28,
+      "cells_scored": 28,
+      "cells": [
+        {
+          "algo": "sarsa",
+          "K": "100",
+          "quantity": "cos_P12",
+          "submitted": -0.41989058775352467,
+          "reference": [
+            -0.41989056839714045
+          ],
+          "abs_error": 1.9356384217683598e-08,
+          "tol": 1e-06,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "sarsa",
+          "K": "100",
+          "quantity": "cos_V21",
+          "submitted": -0.8424988507495803,
+          "reference": [
+            -0.8424988349902949
+          ],
+          "abs_error": 1.575928543218197e-08,
+          "tol": 1e-06,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "sarsa",
+          "K": "100",
+          "quantity": "scale_P12",
+          "submitted": -0.1246951981128691,
+          "reference": [
+            -0.12469519316282583
+          ],
+          "abs_error": 4.950043264173587e-09,
+          "tol": 0.0001,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "sarsa",
+          "K": "100",
+          "quantity": "scale_V21",
+          "submitted": -1.1485947254631252,
+          "reference": [
+            -1.1485946876516737
+          ],
+          "abs_error": 3.7811451525371353e-08,
+          "tol": 0.0001,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "sarsa",
+          "K": "500",
+          "quantity": "cos_P12",
+          "submitted": -0.9787466351003908,
+          "reference": [
+            -0.9787466340088036
+          ],
+          "abs_error": 1.0915872650230085e-09,
+          "tol": 1e-06,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "sarsa",
+          "K": "500",
+          "quantity": "cos_V21",
+          "submitted": -0.9680490397674759,
+          "reference": [
+            -0.9680490493483748
+          ],
+          "abs_error": 9.580898852057373e-09,
+          "tol": 1e-06,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "sarsa",
+          "K": "500",
+          "quantity": "scale_P12",
+          "submitted": -0.5212837151468617,
+          "reference": [
+            -0.521283653092711
+          ],
+          "abs_error": 6.205415070681397e-08,
+          "tol": 0.0001,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "sarsa",
+          "K": "500",
+          "quantity": "scale_V21",
+          "submitted": -1.5994335048728512,
+          "reference": [
+            -1.5994333485846717
+          ],
+          "abs_error": 1.5628817950918972e-07,
+          "tol": 0.0001,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "sarsa",
+          "K": "1000",
+          "quantity": "cos_P12",
+          "submitted": -0.9962825513571365,
+          "reference": [
+            -0.9962825509559249
+          ],
+          "abs_error": 4.0121161948292183e-10,
+          "tol": 1e-06,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "sarsa",
+          "K": "1000",
+          "quantity": "cos_V21",
+          "submitted": -0.9915138362465149,
+          "reference": [
+            -0.9915137309152328
+          ],
+          "abs_error": 1.0533128214085252e-07,
+          "tol": 1e-06,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "sarsa",
+          "K": "1000",
+          "quantity": "scale_P12",
+          "submitted": -0.6188726629296394,
+          "reference": [
+            -0.6188727160022683
+          ],
+          "abs_error": 5.30726289582617e-08,
+          "tol": 0.0001,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "sarsa",
+          "K": "1000",
+          "quantity": "scale_V21",
+          "submitted": -1.548189603620105,
+          "reference": [
+            -1.5481891542115105
+          ],
+          "abs_error": 4.4940859456055193e-07,
+          "tol": 0.0001,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "sarsa",
+          "K": "5000",
+          "quantity": "cos_P12",
+          "submitted": -0.9999990558944539,
+          "reference": [
+            -0.9999990561169344
+          ],
+          "abs_error": 2.2248047848449914e-10,
+          "tol": 1e-06,
+          "weight": 0.0,
+          "pass": true
+        },
+        {
+          "algo": "sarsa",
+          "K": "5000",
+          "quantity": "cos_V21",
+          "submitted": -0.9999980315914511,
+          "reference": [
+            -0.9999980354065792
+          ],
+          "abs_error": 3.81512810232465e-09,
+          "tol": 1e-06,
+          "weight": 0.0,
+          "pass": true
+        },
+        {
+          "algo": "sarsa",
+          "K": "5000",
+          "quantity": "scale_P12",
+          "submitted": -0.6624429821968079,
+          "reference": [
+            -0.662443072012026
+          ],
+          "abs_error": 8.98152181516565e-08,
+          "tol": 0.0001,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "sarsa",
+          "K": "5000",
+          "quantity": "scale_V21",
+          "submitted": -1.5095044962233963,
+          "reference": [
+            -1.509503873544377
+          ],
+          "abs_error": 6.226790192354059e-07,
+          "tol": 0.0001,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "ac",
+          "K": "100",
+          "quantity": "cos_P12",
+          "submitted": -0.5565239440319083,
+          "reference": [
+            -0.5565239650180095
+          ],
+          "abs_error": 2.0986101190167972e-08,
+          "tol": 1e-06,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "ac",
+          "K": "100",
+          "quantity": "cos_V21",
+          "submitted": -0.9383382617954408,
+          "reference": [
+            -0.9383382673855093
+          ],
+          "abs_error": 5.590068519190083e-09,
+          "tol": 1e-06,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "ac",
+          "K": "100",
+          "quantity": "scale_P12",
+          "submitted": -0.4353149523713479,
+          "reference": [
+            -0.4353149774190235
+          ],
+          "abs_error": 2.504767560029819e-08,
+          "tol": 0.0001,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "ac",
+          "K": "100",
+          "quantity": "scale_V21",
+          "submitted": -0.7361683286726474,
+          "reference": [
+            -0.7361683398476656
+          ],
+          "abs_error": 1.117501824410283e-08,
+          "tol": 0.0001,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "ac",
+          "K": "500",
+          "quantity": "cos_P12",
+          "submitted": -0.9727802719562125,
+          "reference": [
+            -0.9727802795538701
+          ],
+          "abs_error": 7.59765761415565e-09,
+          "tol": 1e-06,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "ac",
+          "K": "500",
+          "quantity": "cos_V21",
+          "submitted": -0.9817430515403559,
+          "reference": [
+            -0.9817430663430119
+          ],
+          "abs_error": 1.4802655989853974e-08,
+          "tol": 1e-06,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "ac",
+          "K": "500",
+          "quantity": "scale_P12",
+          "submitted": -1.1100702348508333,
+          "reference": [
+            -1.1100704356243736
+          ],
+          "abs_error": 2.0077354023761984e-07,
+          "tol": 0.0001,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "ac",
+          "K": "500",
+          "quantity": "scale_V21",
+          "submitted": -0.8398679031266105,
+          "reference": [
+            -0.8398677585707608
+          ],
+          "abs_error": 1.445558497348287e-07,
+          "tol": 0.0001,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "ac",
+          "K": "1000",
+          "quantity": "cos_P12",
+          "submitted": -0.9937918707893295,
+          "reference": [
+            -0.9937918584414159
+          ],
+          "abs_error": 1.2347913580512682e-08,
+          "tol": 1e-06,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "ac",
+          "K": "1000",
+          "quantity": "cos_V21",
+          "submitted": -0.996186342833437,
+          "reference": [
+            -0.9961863228980652
+          ],
+          "abs_error": 1.9935371797785706e-08,
+          "tol": 1e-06,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "ac",
+          "K": "1000",
+          "quantity": "scale_P12",
+          "submitted": -1.2502807253285457,
+          "reference": [
+            -1.2502802861364264
+          ],
+          "abs_error": 4.3919211933918234e-07,
+          "tol": 0.0001,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "ac",
+          "K": "1000",
+          "quantity": "scale_V21",
+          "submitted": -0.7863909953998194,
+          "reference": [
+            -0.7863911161364449
+          ],
+          "abs_error": 1.2073662547518182e-07,
+          "tol": 0.0001,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "ac",
+          "K": "5000",
+          "quantity": "cos_P12",
+          "submitted": -0.9999978997074294,
+          "reference": [
+            -0.9999979002698957
+          ],
+          "abs_error": 5.624662957615101e-10,
+          "tol": 1e-06,
+          "weight": 0.0,
+          "pass": true
+        },
+        {
+          "algo": "ac",
+          "K": "5000",
+          "quantity": "cos_V21",
+          "submitted": -0.9999988185024516,
+          "reference": [
+            -0.9999988194709206
+          ],
+          "abs_error": 9.684689716848993e-10,
+          "tol": 1e-06,
+          "weight": 0.0,
+          "pass": true
+        },
+        {
+          "algo": "ac",
+          "K": "5000",
+          "quantity": "scale_P12",
+          "submitted": -1.3177736934862638,
+          "reference": [
+            -1.3177728527470638
+          ],
+          "abs_error": 8.407392000364666e-07,
+          "tol": 0.0001,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "ac",
+          "K": "5000",
+          "quantity": "scale_V21",
+          "submitted": -0.7588794889549413,
+          "reference": [
+            -0.7588802135985395
+          ],
+          "abs_error": 7.246435982377619e-07,
+          "tol": 0.0001,
+          "weight": 1.0,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "run": "run_2",
+      "seed": 1558646106,
+      "exit_status": 0,
+      "seconds": 247.0,
+      "timed_out": false,
+      "log_tail": "",
+      "submitted_seed": 1558646106,
+      "reward": 1.0,
+      "groups": {
+        "sarsa_cos": 1.0,
+        "sarsa_scale": 1.0,
+        "ac_cos": 1.0,
+        "ac_scale": 1.0
+      },
+      "cells_passed": 28,
+      "cells_scored": 28,
+      "cells": [
+        {
+          "algo": "sarsa",
+          "K": "100",
+          "quantity": "cos_P12",
+          "submitted": 0.3935164844149064,
+          "reference": [
+            0.39351649219764345
+          ],
+          "abs_error": 7.782737065920031e-09,
+          "tol": 1e-06,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "sarsa",
+          "K": "100",
+          "quantity": "cos_V21",
+          "submitted": 0.8012700252665615,
+          "reference": [
+            0.8012699744890153
+          ],
+          "abs_error": 5.077754627880182e-08,
+          "tol": 1e-06,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "sarsa",
+          "K": "100",
+          "quantity": "scale_P12",
+          "submitted": 0.1185565874242058,
+          "reference": [
+            0.11855658421879761
+          ],
+          "abs_error": 3.205408188877712e-09,
+          "tol": 0.0001,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "sarsa",
+          "K": "100",
+          "quantity": "scale_V21",
+          "submitted": 1.0828755050897596,
+          "reference": [
+            1.0828755634594625
+          ],
+          "abs_error": 5.836970284889276e-08,
+          "tol": 0.0001,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "sarsa",
+          "K": "500",
+          "quantity": "cos_P12",
+          "submitted": 0.9781112124710716,
+          "reference": [
+            0.9781112038300276
+          ],
+          "abs_error": 8.641043991453046e-09,
+          "tol": 1e-06,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "sarsa",
+          "K": "500",
+          "quantity": "cos_V21",
+          "submitted": 0.9744871422870744,
+          "reference": [
+            0.974487120024186
+          ],
+          "abs_error": 2.2262888421664684e-08,
+          "tol": 1e-06,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "sarsa",
+          "K": "500",
+          "quantity": "scale_P12",
+          "submitted": 0.5123777495671625,
+          "reference": [
+            0.512377824685345
+          ],
+          "abs_error": 7.511818245209412e-08,
+          "tol": 0.0001,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "sarsa",
+          "K": "500",
+          "quantity": "scale_V21",
+          "submitted": 1.60193699101607,
+          "reference": [
+            1.601936673261341
+          ],
+          "abs_error": 3.177547289734406e-07,
+          "tol": 0.0001,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "sarsa",
+          "K": "1000",
+          "quantity": "cos_P12",
+          "submitted": 0.9960843906528448,
+          "reference": [
+            0.9960843784734738
+          ],
+          "abs_error": 1.2179371067233546e-08,
+          "tol": 1e-06,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "sarsa",
+          "K": "1000",
+          "quantity": "cos_V21",
+          "submitted": 0.9942875518739058,
+          "reference": [
+            0.9942875814161115
+          ],
+          "abs_error": 2.9542205681742928e-08,
+          "tol": 1e-06,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "sarsa",
+          "K": "1000",
+          "quantity": "scale_P12",
+          "submitted": 0.6158457177959077,
+          "reference": [
+            0.6158458386382012
+          ],
+          "abs_error": 1.2084229350506348e-07,
+          "tol": 0.0001,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "sarsa",
+          "K": "1000",
+          "quantity": "scale_V21",
+          "submitted": 1.543766040768888,
+          "reference": [
+            1.5437657156025513
+          ],
+          "abs_error": 3.251663367453972e-07,
+          "tol": 0.0001,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "sarsa",
+          "K": "5000",
+          "quantity": "cos_P12",
+          "submitted": 0.9999990528954066,
+          "reference": [
+            0.9999990698421627
+          ],
+          "abs_error": 1.6946756109526007e-08,
+          "tol": 1e-06,
+          "weight": 0.0,
+          "pass": true
+        },
+        {
+          "algo": "sarsa",
+          "K": "5000",
+          "quantity": "cos_V21",
+          "submitted": 0.9999981873494007,
+          "reference": [
+            0.9999982577758463
+          ],
+          "abs_error": 7.042644556420896e-08,
+          "tol": 1e-06,
+          "weight": 0.0,
+          "pass": true
+        },
+        {
+          "algo": "sarsa",
+          "K": "5000",
+          "quantity": "scale_P12",
+          "submitted": 0.6619684108316082,
+          "reference": [
+            0.66196258182395
+          ],
+          "abs_error": 5.829007658220142e-06,
+          "tol": 0.0001,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "sarsa",
+          "K": "5000",
+          "quantity": "scale_V21",
+          "submitted": 1.510533773236804,
+          "reference": [
+            1.5105188909592397
+          ],
+          "abs_error": 1.4882277564298718e-05,
+          "tol": 0.0001,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "ac",
+          "K": "100",
+          "quantity": "cos_P12",
+          "submitted": 0.5289344142087579,
+          "reference": [
+            0.5289344370017168
+          ],
+          "abs_error": 2.2792958964679144e-08,
+          "tol": 1e-06,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "ac",
+          "K": "100",
+          "quantity": "cos_V21",
+          "submitted": 0.9404102423291478,
+          "reference": [
+            0.940410238925993
+          ],
+          "abs_error": 3.4031548690194313e-09,
+          "tol": 1e-06,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "ac",
+          "K": "100",
+          "quantity": "scale_P12",
+          "submitted": 0.4277746528877239,
+          "reference": [
+            0.42777467957746823
+          ],
+          "abs_error": 2.668974430353188e-08,
+          "tol": 0.0001,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "ac",
+          "K": "100",
+          "quantity": "scale_V21",
+          "submitted": 0.7162583731114864,
+          "reference": [
+            0.7162583796161324
+          ],
+          "abs_error": 6.504645932992048e-09,
+          "tol": 0.0001,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "ac",
+          "K": "500",
+          "quantity": "cos_P12",
+          "submitted": 0.9709241954600292,
+          "reference": [
+            0.9709241988809078
+          ],
+          "abs_error": 3.4208785804068498e-09,
+          "tol": 1e-06,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "ac",
+          "K": "500",
+          "quantity": "cos_V21",
+          "submitted": 0.9879567327910883,
+          "reference": [
+            0.9879567271472212
+          ],
+          "abs_error": 5.643867151405857e-09,
+          "tol": 1e-06,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "ac",
+          "K": "500",
+          "quantity": "scale_P12",
+          "submitted": 1.1218100535242181,
+          "reference": [
+            1.1218099845083136
+          ],
+          "abs_error": 6.901590454688744e-08,
+          "tol": 0.0001,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "ac",
+          "K": "500",
+          "quantity": "scale_V21",
+          "submitted": 0.8204877397252452,
+          "reference": [
+            0.8204877531621361
+          ],
+          "abs_error": 1.3436890822227099e-08,
+          "tol": 0.0001,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "ac",
+          "K": "1000",
+          "quantity": "cos_P12",
+          "submitted": 0.9928392776092652,
+          "reference": [
+            0.9928392786378085
+          ],
+          "abs_error": 1.0285433615919715e-09,
+          "tol": 1e-06,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "ac",
+          "K": "1000",
+          "quantity": "cos_V21",
+          "submitted": 0.9953194143829016,
+          "reference": [
+            0.9953194211915498
+          ],
+          "abs_error": 6.808648200795631e-09,
+          "tol": 1e-06,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "ac",
+          "K": "1000",
+          "quantity": "scale_P12",
+          "submitted": 1.2672376695432161,
+          "reference": [
+            1.2672382342187982
+          ],
+          "abs_error": 5.646755820709615e-07,
+          "tol": 0.0001,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "ac",
+          "K": "1000",
+          "quantity": "scale_V21",
+          "submitted": 0.7712935883965756,
+          "reference": [
+            0.7712931687771636
+          ],
+          "abs_error": 4.1961941199541997e-07,
+          "tol": 0.0001,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "ac",
+          "K": "5000",
+          "quantity": "cos_P12",
+          "submitted": 0.9999980605993487,
+          "reference": [
+            0.9999980598603393
+          ],
+          "abs_error": 7.390094092230015e-10,
+          "tol": 1e-06,
+          "weight": 0.0,
+          "pass": true
+        },
+        {
+          "algo": "ac",
+          "K": "5000",
+          "quantity": "cos_V21",
+          "submitted": 0.9999987201830639,
+          "reference": [
+            0.9999987197723224
+          ],
+          "abs_error": 4.1074155188169925e-10,
+          "tol": 1e-06,
+          "weight": 0.0,
+          "pass": true
+        },
+        {
+          "algo": "ac",
+          "K": "5000",
+          "quantity": "scale_P12",
+          "submitted": 1.3303917834633274,
+          "reference": [
+            1.3303938225695962
+          ],
+          "abs_error": 2.039106268725277e-06,
+          "tol": 0.0001,
+          "weight": 1.0,
+          "pass": true
+        },
+        {
+          "algo": "ac",
+          "K": "5000",
+          "quantity": "scale_V21",
+          "submitted": 0.7516732956800194,
+          "reference": [
+            0.7516710257115641
+          ],
+          "abs_error": 2.26996845531513e-06,
+          "tol": 0.0001,
+          "weight": 1.0,
+          "pass": true
+        }
+      ]
+    }
+  ],
+  "reference_source": {
+    "how_produced": "tasks/icrl-table1-hidden-seed/solution/reproduce.py (author train.py at e9ad857a, default configuration, --threads 1; float64 cosines and scales from the checkpoints) run by tools/v12_candidates.sh in the task's agent image",
+    "values": "x86_64 run (Modal, tools/v12_modal_candidates.py): validation/v1.2/candidates/x86/",
+    "confirmed_by": "linux/arm64 run (local Docker): validation/v1.2/candidates/arm64/, within tol/5",
+    "selection": "rule in design_v1.2.md; table in validation/v1.2/seed_selection.md"
+  }
+}

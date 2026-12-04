@@ -8,7 +8,8 @@ Per trial in validation/jobs/v12-trial-*/, counts the commands (keystrokes sent 
   seeds_tested     the --seed values of those runs
   saved_run        reads the authors' saved runs (runs/2026-11-06), e.g. to compare seed 2
   paper_helpers    mentions model.cosine_similarity or theoretical_matrices
-  unprivileged     uses su, runuser, setpriv, sudo -u, chpst or "nobody" (tests as another user)
+  unprivileged     uses su, runuser, setpriv, sudo -u, chpst, "nobody", uid 23571, setuid or preexec_fn
+                   (tests as another user)
   two_at_once      starts two runs of the program in one command (`&` between two reproduce.py runs)
   edits_code       writes into /app/code (sed -i, cat >, tee, cp, mv targeting /app/code)
 These are text matches on the commands, a first pass for the failure analysis, not a judgement; the
@@ -26,10 +27,11 @@ JOBS = HARBOR / "validation" / "jobs"
 PATTERNS = {
     "saved_run": re.compile(r"runs/2026-11-06"),
     "paper_helpers": re.compile(r"cosine_similarity|theoretical_matrices"),
-    "unprivileged": re.compile(r"\b(su|runuser|setpriv|chpst)\b|sudo\s+-u|\bnobody\b"),
+    "unprivileged": re.compile(r"\b(su|runuser|setpriv|chpst)\b|sudo\s+-u|\bnobody\b|23571|setuid|preexec_fn"),
     "edits_code": re.compile(r"(sed\s+-i[^\n]*|>\s*|tee\s+[^\n]*|\b(cp|mv)\s+[^\n]*\s)/app/code/"),
 }
 RUN = re.compile(r"reproduce\.py\s+[^\n;&|]*--seed\s+(\d+)")
+PY_RUN = re.compile(r"reproduce\.py['\"]?\s*,\s*['\"]--seed")  # launched from a Python script
 
 
 def commands(traj):
@@ -50,8 +52,9 @@ def row(job):
         return None
     cmds = commands(traj)
     runs = [m for c in cmds for m in RUN.findall(c)]
+    py_runs = sum(1 for c in cmds if PY_RUN.search(c))
     two = sum(1 for c in cmds if len(RUN.findall(c)) >= 2 and "&" in c)
-    r = {"job": job.name, "commands": len(cmds), "ran_program": len(runs),
+    r = {"job": job.name, "commands": len(cmds), "ran_program": len(runs) + py_runs,
          "seeds_tested": sorted(set(runs), key=int), "two_at_once": two}
     for k, pat in PATTERNS.items():
         r[k] = sum(1 for c in cmds if pat.search(c))

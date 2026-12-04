@@ -1,0 +1,45 @@
+max_turns (f.k.a. max_episodes) artificially limited to 100. Consider removing this limit for better task completion.
+Skipping image OS validation for hb__ece8d8ce6d2cd8b7c7441947669058b0: docker inspect returned 1
+Both tmux and asciinema are already installed
+Starting recording.
+Sending keys: ['asciinema rec --stdin /logs/agent/recording.cast', 'Enter'] min_timeout_sec: 1.0 max_timeout_sec: 180.0
+Sending keys: ['clear', 'Enter'] min_timeout_sec: 0.0 max_timeout_sec: 180.0
+Agent 'terminus-2' exposes no native web search or fetch tools for Harbor to disable; continuing. Sandbox network policy still applies.
+Sending keys: ['ls -la /app && find /app/code -maxdepth 3 -type f | sort | head -200\n'] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-gpt-6-luna-3/icrl-table1-hidden-seed__adh8jiW/agent/trajectory.json
+Sending keys: ["sed -n '1,260p' /app/code/train.py && printf '\\n--- MODEL ---\\n' && sed -n '1,300p' /app/code/model.py && printf '\\n--- PROTOCOL ---\\n' && sed -n '1,300p' /app/code/protocol.py\n"] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Sending keys: ["printf '%s\\n' '--- ENVIRONMENTS ---' && sed -n '1,300p' /app/code/environments.py && printf '%s\\n' '--- README ---' && cat /app/code/README.md && printf '%s\\n' '--- RUN FILES ---' && find /app/code/runs/2026-11-06 -maxdepth 3 -type f -printf '%p %s bytes\\n' | sort\n"] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-gpt-6-luna-3/icrl-table1-hidden-seed__adh8jiW/agent/trajectory.json
+Sending keys: ["sed -n '1,240p' /app/code/model.py; printf '\\n--- TRAIN REST ---\\n'; sed -n '80,240p' /app/code/train.py; printf '\\n--- SAVED CONFIGS ---\\n'; cat /app/code/runs/2026-11-06/sarsa/config.json; printf '\\n'; cat /app/code/runs/2026-11-06/ac/config.json\n"] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Sending keys: ["sed -n '1,320p' /app/code/protocol.py; printf '\\n--- ENVIRONMENTS ---\\n'; sed -n '1,320p' /app/code/environments.py\n"] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-gpt-6-luna-3/icrl-table1-hidden-seed__adh8jiW/agent/trajectory.json
+Sending keys: ["nl -ba /app/code/train.py | sed -n '1,210p'; printf '\\n--- MODEL FULL ---\\n'; nl -ba /app/code/model.py | sed -n '80,260p'; printf '\\n--- CONFIGS ---\\n'; cat /app/code/runs/2026-11-06/sarsa/config.json; printf '\\n'; cat /app/code/runs/2026-11-06/ac/config.json\n"] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-gpt-6-luna-3/icrl-table1-hidden-seed__adh8jiW/agent/trajectory.json
+Sending keys: ['cat > /app/reproduce.py <<\'PY\'\n#!/usr/bin/env python3\n"""Reproduce the effective-block measurements from Table 1."""\nimport argparse\nimport json\nimport math\nimport sys\nimport tempfile\nfrom pathlib import Path\n\nimport torch\n\nCODE = Path(\'/app/code\')\nif str(CODE) not in sys.path:\n    sys.path.insert(0, str(CODE))\n\nimport train as author_train\nfrom model import theoretical_matrices\n\nBUDGETS = (100, 500, 1000, 5000)\n\n\ndef measurements(learned, target):\n    # Accumulate in float64 for stable, full-precision reported values.\n    l = learned.detach().cpu().to(torch.float64).reshape(-1)\n    a = target.detach().cpu().to(torch.float64).reshape(-1)\n    dot = torch.dot(l, a).item()\n    anorm2 = torch.dot(a, a).item()\n    lnorm2 = torch.dot(l, l).item()\n    scale = dot / anorm2\n    cosine = dot / math.sqrt(lnorm2 * anorm2)\n    return cosine, scale\n\n\ndef run_experiment(experiment, seed, root):\n    config = author_train.default_config(experiment)\n    config[\'seed\'] = seed\n    config[\'tasks\'] = 5000\n    out = root / experiment\n    author_train.train(config, out)\n\n    d, m = config[\'d\'], config[\'m\']\n    r = 2 * d + m + 1\n    p_star, v_star = theoretical_matrices(\n        config[\'algorithm\'], d, m, config[\'alpha\'], config[\'beta\'])\n    result = {}\n    for k in BUDGETS:\n        checkpoint = torch.load(out / f\'checkpoint_{k}.pt\', map_location=\'cpu\', weights_only=True)\n        state = checkpoint[\'state_dict\']\n        # One linear head: P12 and the effective (last d+m rows) part of V21.\n        p_learned = state[\'P.0\'][:r, r:]\n        v_learned = state[\'V.0\'][r + 1:, :r]\n        p_target = p_star[:r, r:]\n        v_target = v_star[r + 1:, :r]\n        cp, sp = measurements(p_learned, p_target)\n        cv, sv = measurements(v_learned, v_target)\n        result[str(k)] = {\n            \'cos_P12\': cp,\n            \'cos_V21\': cv,\n            \'scale_P12\': sp,\n            \'scale_V21\': sv,\n        }\n    return result\n\n\ndef main():\n    parser = argparse.ArgumentParser()\n    parser.add_argument(\'--seed\', required=True, type=int)\n    parser.add_argument(\'--out\', required=True, type=Path)\n    args = parser.parse_args()\n    if not 0 <= args.seed < 2**31:\n        parser.error(\'--seed must satisfy 0 <= seed < 2^31\')\n\n    # Match train.py\'s command-line default and avoid oversubscribing CPUs.\n    torch.set_num_threads(1)\n    args.out.parent.mkdir(parents=True, exist_ok=True)\n    with tempfile.TemporaryDirectory(prefix=\'table1-\', dir=\'/tmp\') as tmp:\n        root = Path(tmp)\n        data = {\n            \'seed\': args.seed,\n            \'sarsa\': run_experiment(\'sarsa\', args.seed, root),\n            \'ac\': run_experiment(\'ac\', args.seed, root),\n        }\n    args.out.write_text(json.dumps(data, indent=2, allow_nan=False) + \'\\n\')\n\n\nif __name__ == \'__main__\':\n    main()\nPY\npython3 -m py_compile /app/reproduce.py\n'] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Sending keys: ['grep -n "checkpoint_path\\|return checkpoint\\|snapshots\\|def train" /app/code/train.py\n'] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-gpt-6-luna-3/icrl-table1-hidden-seed__adh8jiW/agent/trajectory.json
+Sending keys: ["python3 - <<'PY'\nimport torch\np='/app/code/runs/2026-11-06/sarsa/checkpoint_100.pt'\nc=torch.load(p,map_location='cpu',weights_only=True)\nprint(c['state_dict'].keys())\nPY\n"] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Sending keys: ['python3 /app/reproduce.py --seed 2 --out /tmp/repro-test.json\n'] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-gpt-6-luna-3/icrl-table1-hidden-seed__adh8jiW/agent/trajectory.json
+Sending keys: [''] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-gpt-6-luna-3/icrl-table1-hidden-seed__adh8jiW/agent/trajectory.json
+Sending keys: [''] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-gpt-6-luna-3/icrl-table1-hidden-seed__adh8jiW/agent/trajectory.json
+Sending keys: [''] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-gpt-6-luna-3/icrl-table1-hidden-seed__adh8jiW/agent/trajectory.json
+Sending keys: [''] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-gpt-6-luna-3/icrl-table1-hidden-seed__adh8jiW/agent/trajectory.json
+Sending keys: [''] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-gpt-6-luna-3/icrl-table1-hidden-seed__adh8jiW/agent/trajectory.json
+Sending keys: [''] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-gpt-6-luna-3/icrl-table1-hidden-seed__adh8jiW/agent/trajectory.json
+Sending keys: [''] min_timeout_sec: 30.0 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-gpt-6-luna-3/icrl-table1-hidden-seed__adh8jiW/agent/trajectory.json
+Parser warnings: - Extra text detected after JSON object
+Sending keys: ["cat /tmp/repro-test.json && python3 - <<'PY'\nimport json, math\np=json.load(open('/tmp/repro-test.json'))\nassert p['seed']==2\nfor algo in ('sarsa','ac'):\n    assert set(p[algo])=={'100','500','1000','5000'}\n    for k,row in p[algo].items():\n        assert set(row)=={'cos_P12','cos_V21','scale_P12','scale_V21'}\n        assert all(math.isfinite(x) for x in row.values())\nprint('validated')\nPY\n"] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-gpt-6-luna-3/icrl-table1-hidden-seed__adh8jiW/agent/trajectory.json
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-gpt-6-luna-3/icrl-table1-hidden-seed__adh8jiW/agent/trajectory.json
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-gpt-6-luna-3/icrl-table1-hidden-seed__adh8jiW/agent/trajectory.json
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-gpt-6-luna-3/icrl-table1-hidden-seed__adh8jiW/agent/trajectory.json
+Collecting main service artifacts
+Skipping image OS validation for hb__107cbfc728ddc2d7d6337895038a737f: docker inspect returned 1

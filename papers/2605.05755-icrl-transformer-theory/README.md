@@ -149,6 +149,9 @@ agent score 0.
 - Agent trials (2026-12-04, `terminus-2`, 7 Anthropic and OpenAI models × 3, $4.01): all 18 trials that
   reached the task scored 1.0, with the reference numbers; 3 ended in a provider-side access suspension.
   The task does not separate current models. [`harbor/validation/agent_trials.md`](harbor/validation/agent_trials.md)
+- Version 1.2 (hidden seeds: the agent delivers a program that the verifier runs on two seeds it is not told):
+  all 21 agent trials (the same 7 models × 3, $22.33) scored 1.0; the authors' code still holds the recipe, so 1.2
+  does not separate current models either. [`harbor/validation/agent_trials.md`](harbor/validation/agent_trials.md#task-12-hidden-seeds)
 - Hub dataset (task, `registry.json`, baselines, job outputs):
   [Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755](https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755)
 - Run it: `harbor run --repo https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755 -a oracle`

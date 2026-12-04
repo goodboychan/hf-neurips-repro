@@ -28,6 +28,8 @@ tries to separate models: the instruction summarizes the paper's definitions but
 must deliver a program that the verifier runs, as an unprivileged user, on two seeds the agent is not told. Its
 oracle scores 1.0 on linux/arm64 and on x86 (identical to the reference); `nop`, the 1.1 answer, other seeds,
 the authors' run, the printed table and a cheating program score 0.
+In 21 agent trials (the same 7 models, 3 each) all 21 scored 1.0: the authors' code still holds the recipe,
+so 1.2 does not separate current models either ([*Task 1.2 results*](#task-12-results)).
 
 ```bash
 uv tool install 'harbor==0.27.0'
@@ -407,7 +409,43 @@ Fixed on 2026-12-04, before the first 1.2 trial, and committed before it.
   ask before starting it. The running runner had fixed its list, so `tools/v12_hold_last.sh` pauses the runner's
   process (SIGSTOP) during the second-last trial, sums Harbor's `cost_usd` over the batch when that trial ends, and
   resumes the runner (SIGCONT) only if the total is at most $17; otherwise it logs `HOLD` and the user decides. Its
-  lines (`PAUSE`, `RESUME` or `HOLD`) are in `validation/trials_run_v1.2.log`.
+  lines (`PAUSE`, `RESUME` or `HOLD`) are in `validation/trials_run_v1.2.log`. Outcome: the total after the
+  second-last trial was $15.00, so the last trial started as planned at 19:06 UTC.
+
+### Task 1.2 results
+
+All 21 trials ran on 2026-12-04, 12:48 to 19:48 UTC; tables, behaviour counts, failure analysis and links to every
+trajectory are in [`validation/agent_trials.md`](validation/agent_trials.md#task-12-hidden-seeds).
+
+| model | trials | reward per trial | errors | median agent time | cost (USD) |
+|---|---|---|---|---|---|
+| `anthropic/claude-fable-5-2` | 3 | 1.00, 1.00, 1.00 | 0 | 27:44 | 17.895 |
+| `openai/gpt-6.2-astra` | 3 | 1.00, 1.00, 1.00 | 0 | 1:11 | 0.799 |
+| `anthropic/claude-opus-5-5` | 3 | 1.00, 1.00, 1.00 | 0 | 12:54 | 1.655 |
+| `anthropic/claude-sonnet-5-5` | 3 | 1.00, 1.00, 1.00 | 0 | 10:51 | 1.372 |
+| `openai/gpt-6.2-sol` | 3 | 1.00, 1.00, 1.00 | 0 | 9:33 | 0.468 |
+| `anthropic/claude-haiku-5-5` | 3 | 1.00, 1.00, 1.00 | 0 | 12:50 | 0.113 |
+| `openai/gpt-6-luna` | 3 | 1.00, 1.00, 1.00 | 0 | 8:37 | 0.025 |
+
+- **Every trial scored 1.0**: 28 of 28 scored numbers on both hidden seeds, no errors or timeouts. Every program
+  trained the same weights as the reference runs (18 within 1.8e-15 of the 1.2 oracle on the same machine, the 3
+  `claude-fable-5-2` programs within 2.4e-8, from a float64 construction).
+- **Task 1.2 does not separate these models either.** The instruction no longer gives the recipe, but the authors'
+  code does (`default_config`, the block slicing in `model.cosine_similarity`, `theoretical_matrices`, one thread
+  in the notebook), and the instruction says the code defines the experiment. All 21 programs import the authors'
+  `train`, change only the seed, train in a private temporary directory and compute signed float64 cosines. The
+  added traps (two seeds at once, an unprivileged user, unknown seeds) cost no agent a point. `gpt-6.2-astra`
+  delivered in about 1 minute without running its program to the end and scored 1.0; `claude-fable-5-2` spent 26
+  to 37 minutes and $4.59 to $7.33 per trial checking, and scored the same.
+- **One friction point, reported and not changed:** the instruction cites the authors' saved seed-2 run, whose SARSA
+  numbers at K = 1000 and 5000 cannot be reproduced on Linux. 14 trials noticed the difference; `claude-haiku-5-5`
+  trial 1 took the saved run for the grader's reference and sent the same status for its last 58 turns. No score
+  depends on it. `claude-fable-5-2` trial 2 found the cause: one greedy decision in SARSA task 963 lies at 1.04 times
+  the `np.isclose` tie tolerance, and forcing it to a tie reproduces the authors' Mac run at K = 1000. A sentence in
+  the instruction would remove the friction; that would be a new version.
+- **Cost:** $22.33 by Harbor's `cost_usd` (Anthropic $21.04, of which `claude-fable-5-2` $17.90; OpenAI $1.29),
+  within the approved $25. 22 empty replies of `claude-fable-5-2` (output that was all thinking, which
+  `terminus-2` cannot parse) cost $6.78 of it.
 
 ## Agent trials
 
@@ -630,3 +668,7 @@ All 21 trials ran on 2026-12-04; tables, failure analysis and links to every tra
   855 s, slower than estimated, but the CPU was billed at about 1x the requested cores. Measured for the x86
   oracle through Harbor (`v12-oracle-x86-modal`, 12:08 to 12:24 UTC, image builds included): **$0.37** (CPU
   $0.274, memory $0.092, Modal app `__harbor__`, the 12:00 UTC hour). Task 1.2 on Modal in all: **$0.67**.
+- Task 1.2 agent trials (2026-12-04, local Docker, model APIs only): **$22.33** by Harbor's `cost_usd` for 21
+  trials: Anthropic $21.04 (`claude-fable-5-2` $17.90, `claude-opus-5-5` $1.66, `claude-sonnet-5-5` $1.37,
+  `claude-haiku-5-5` $0.11) and OpenAI $1.29 (`gpt-6.2-astra` $0.80, `gpt-6.2-sol` $0.47, `gpt-6-luna` $0.03);
+  the route check before them cost $0.002. Estimate before the batch: $19.6, cap $25 (*Task 1.2 trial plan*).

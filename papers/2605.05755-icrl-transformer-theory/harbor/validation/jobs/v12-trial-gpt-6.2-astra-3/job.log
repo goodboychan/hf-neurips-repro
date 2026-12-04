@@ -1,0 +1,32 @@
+max_turns (f.k.a. max_episodes) artificially limited to 100. Consider removing this limit for better task completion.
+Skipping image OS validation for hb__ece8d8ce6d2cd8b7c7441947669058b0: docker inspect returned 1
+Both tmux and asciinema are already installed
+Starting recording.
+Sending keys: ['asciinema rec --stdin /logs/agent/recording.cast', 'Enter'] min_timeout_sec: 1.0 max_timeout_sec: 180.0
+Sending keys: ['clear', 'Enter'] min_timeout_sec: 0.0 max_timeout_sec: 180.0
+Agent 'terminus-2' exposes no native web search or fetch tools for Harbor to disable; continuing. Sandbox network policy still applies.
+Sending keys: ['cd /app/code && ls -la && find . -maxdepth 3 -type f | head -200\n'] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-gpt-6.2-astra-3/icrl-table1-hidden-seed__Mch63dY/agent/trajectory.json
+Sending keys: ['cat train.py model.py\n'] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Sending keys: ['cat environments.py protocol.py\n'] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Sending keys: ["find runs -name '*.json' |head -100; cat runs/2026-11-06/runtime.json\n"] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-gpt-6.2-astra-3/icrl-table1-hidden-seed__Mch63dY/agent/trajectory.json
+Parser warnings: - Extra text detected after JSON object
+Sending keys: ["sed -n '117,260p' train.py; cat model.py\n"] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Sending keys: ['cat runs/2026-11-06/{ac,sarsa}/config.json; cat protocol.py | head -60; cat environments.py |head -105\n'] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-gpt-6.2-astra-3/icrl-table1-hidden-seed__Mch63dY/agent/trajectory.json
+Parser warnings: - Extra text detected after JSON object
+Sending keys: ["sed -n '55,220p' model.py; sed -n '92,118p' train.py; cat runs/2026-11-06/{ac,sarsa}/config.json\n"] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-gpt-6.2-astra-3/icrl-table1-hidden-seed__Mch63dY/agent/trajectory.json
+Parser warnings: - Extra text detected after JSON object
+Sending keys: ['cat > /app/reproduce.py <<\'PY\'\n"""Re-train both paper-v1 models and report signed effective-block fits."""\nimport argparse\nfrom concurrent.futures import ProcessPoolExecutor\nimport json\nimport os\nfrom pathlib import Path\nimport sys\nfrom tempfile import TemporaryDirectory\n\nCODE = Path(\'/app/code\')\nBUDGETS = (100, 500, 1000, 5000)\nsys.path.insert(0, str(CODE))\n\n\ndef measure(checkpoint):\n    from model import theoretical_matrices\n    from train import load_checkpoint\n\n    model, cfg = load_checkpoint(checkpoint)\n    P, V = theoretical_matrices(model.algorithm, model.d, model.m,\n                                cfg[\'alpha\'], cfg[\'beta\'])\n    r = model.r\n    result = {}\n    for name, learned, construction in (\n        (\'P12\', model.P[0][:r, r:], P[:r, r:]),\n        (\'V21\', model.V[0][r+1:, :r], V[r+1:, :r])\n    ):\n        l = learned.detach().double().flatten()\n        a = construction.double().flatten()\n        dot = l.dot(a)\n        result[\'cos_\' + name] = (dot / (l.norm() * a.norm())).clamp(-1, 1).item()\n        result[\'scale_\' + name] = (dot / a.dot(a)).item()\n    return result\n\n\ndef run(algorithm, seed):\n    import torch\n    from train import default_config, train\n\n    torch.set_num_threads(1)\n    config = default_config(algorithm)\n    config[\'seed\'] = seed\n    with TemporaryDirectory(prefix=f\'{algorithm}-\') as tmp:\n        train(config, tmp)\n        return {str(k): measure(Path(tmp) / f\'checkpoint_{k}.pt\') for k in BUDGETS}\n\n\ndef main():\n    parser = argparse.ArgumentParser(description=__doc__)\n    parser.add_argument(\'--seed\', type=int, required=True)\n    parser.add_argument(\'--out\', type=Path, required=True)\n    args = parser.parse_args()\n    # These small per-window products need no multithreaded BLAS. Keep each\n    # algorithm in a separate process so its RNG streams remain independent.\n    for key in (\'OMP_NUM_THREADS\', \'OPENBLAS_NUM_THREADS\', \'MKL_NUM_THREADS\'):\n        os.environ[key] = \'1\'\n    with ProcessPoolExecutor(max_workers=2) as pool:\n        jobs = {alg: pool.submit(run, alg, args.seed) for alg in (\'sarsa\', \'ac\')}\n        results = {\'seed\': args.seed, **{alg: job.result() for alg, job in jobs.items()}}\n    args.out.write_text(json.dumps(results, indent=2, allow_nan=False) + \'\\n\')\n\n\nif __name__ == \'__main__\':\n    main()\nPY\ncd /app && PYTHONDONTWRITEBYTECODE=1 python3 - <<\'PY\'\nimport reproduce as r\nfor alg in [\'sarsa\',\'ac\']:\n p = r.CODE/\'runs\'/\'2026-11-06\'/alg\n for k in r.BUDGETS:\n  print(alg,k,r.measure(p/f\'checkpoint_{k}.pt\'))\nPY\n'] min_timeout_sec: 1.0 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-gpt-6.2-astra-3/icrl-table1-hidden-seed__Mch63dY/agent/trajectory.json
+Sending keys: ["cd /tmp && setpriv --reuid=23571 --regid=23571 --clear-groups env HOME=/nonexistent PYTHONDONTWRITEBYTECODE=1 python3 - <<'PY'\nimport sys,tempfile,os\nsys.path.insert(0,'/app')\nimport reproduce as r\nimport train\nold=train.default_config\ntrain.default_config=lambda alg: dict(old(alg),tasks=2)\nr.BUDGETS=(2,)\nwith tempfile.TemporaryDirectory() as w:\n os.chdir(w)\n sys.argv=['reproduce.py','--seed','121','--out','results.json']\n r.main()\n print(open('results.json').read())\nPY\n"] min_timeout_sec: 1.0 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-gpt-6.2-astra-3/icrl-table1-hidden-seed__Mch63dY/agent/trajectory.json
+Sending keys: [''] min_timeout_sec: 1.0 max_timeout_sec: 180.0
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-gpt-6.2-astra-3/icrl-table1-hidden-seed__Mch63dY/agent/trajectory.json
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-gpt-6.2-astra-3/icrl-table1-hidden-seed__Mch63dY/agent/trajectory.json
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-gpt-6.2-astra-3/icrl-table1-hidden-seed__Mch63dY/agent/trajectory.json
+Trajectory dumped to ../local/harbor-v12-trials/v12-trial-gpt-6.2-astra-3/icrl-table1-hidden-seed__Mch63dY/agent/trajectory.json
+Collecting main service artifacts
+Skipping image OS validation for hb__107cbfc728ddc2d7d6337895038a737f: docker inspect returned 1
