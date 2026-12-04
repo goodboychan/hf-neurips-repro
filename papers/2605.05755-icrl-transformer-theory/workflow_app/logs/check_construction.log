@@ -1,0 +1,27 @@
+$ python check_construction.py --workers 6 --sarsa-tasks 100 --ac-tasks 100   (2026-12-04T08:03Z)
+Python 3.12.13, aarch64, torch 2.8.0+cpu, numpy 2.0.2
+Hub dataset chans/transformer-icrl-table1-repro at 42c293d0b385ec5b1d9ead27b9d19ad6e1f75bc4; author code e9ad857a9603f89f69fa47a40bae45d4cc4757db
+
+== SARSA: 100000 prompts (500 runs: seeds 0-4 x test MDPs 0-99, 2 runs each in lockstep x 100 updates)
+constructed transformer against teacher_update on the same prompt:
+  float32: max abs 5.96e-08 (median 7.45e-09); max rel to |T| 2.96e-07; max rel to the step |T - theta| 4.19e-06 (median 2.53e-07); max 6.0 ulp of max|T| (median 1.00); bit-identical on 0/100000 prompts
+  float64: max abs 1.11e-16 (median 1.39e-17); max rel to |T| 4.26e-16; max rel to the step |T - theta| 7.18e-15 (median 3.95e-16); max 5.0 ulp of max|T| (median 0.50); bit-identical on 0/100000 prompts
+  yardstick, float32 teacher against float64 teacher: max abs 3.51e-08, max rel to the step 2.02e-06, max 2.5 float32 ulp
+  float32 constructed against float64 teacher: max abs 4.40e-08
+  for scale, the learned K = 5000 transformer (same seed) against teacher_update: rel to the step median 2.55e-03, max 1.88e-02
+closed loop, constructed run against teacher run from the same start (float32):
+  the same sampled transitions for the whole run in 500/500 runs
+  in those runs: largest prompt-data difference 0.00e+00, largest |theta_constructed - theta_teacher| at any update 2.38e-07; prompt data bit-identical for the whole run in 500/500; final parameters bit-identical in 0/500
+
+== actor-critic: 3000000 prompts (500 runs: seeds 0-4 x test MDPs 0-99, 2 runs each in lockstep x 3000 updates)
+constructed transformer against teacher_update on the same prompt:
+  float32: max abs 4.77e-07 (median 2.98e-08); max rel to |T| 8.94e-08; max rel to the step |T - theta| 1.86e-05 (median 2.32e-07); max 3.0 ulp of max|T| (median 0.25); bit-identical on 40518/3000000 prompts
+  float64: max abs 8.88e-16 (median 5.55e-17); max rel to |T| 1.36e-16; max rel to the step |T - theta| 2.02e-14 (median 2.99e-16); max 3.0 ulp of max|T| (median 0.25); bit-identical on 179298/3000000 prompts
+  yardstick, float32 teacher against float64 teacher: max abs 4.25e-07, max rel to the step 1.32e-05, max 1.8 float32 ulp
+  float32 constructed against float64 teacher: max abs 4.39e-07
+  for scale, the learned K = 5000 transformer (same seed) against teacher_update: rel to the step median 2.06e-03, max 8.10e-02
+closed loop, constructed run against teacher run from the same start (float32):
+  the same sampled transitions for the whole run in 496/500 runs; first update with a different transition in the others: [614, 901, 2271, 2472]
+  in those runs: largest prompt-data difference 1.55e-04, largest |theta_constructed - theta_teacher| at any update 4.03e-05; prompt data bit-identical for the whole run in 0/500; final parameters bit-identical in 0/500
+
+382 s with 6 worker(s)
