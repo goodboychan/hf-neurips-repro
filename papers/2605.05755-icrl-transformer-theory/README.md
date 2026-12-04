@@ -166,6 +166,9 @@ Source, graph, card and test are in [`workflow_app/`](workflow_app/). The test c
 does and replays all 1000 committed closed-loop test MDPs (10 checkpoints × 100): the nodes equal the earlier app's
 function and the authors' `evaluate()` on the same machine on all of them, and the block nodes give the committed
 cosines (within 1.1e-15) and scale factors (bit for bit).
+On the free CPU Space, an uncached SARSA selection ran in 1.3-5.1 s and an actor-critic one in 20-27 s (its two runs of
+3000 updates must run one after the other, as in the earlier version); a repeated selection comes from the cache
+(0.6 s).
 
 The test also found a cross-machine difference. On an aarch64 machine, 44 of the 500 actor-critic rows differ from
 the committed x86 rows, by up to 0.14 on one MDP, and the authors' `evaluate()` there gives the same 44 rows. As a

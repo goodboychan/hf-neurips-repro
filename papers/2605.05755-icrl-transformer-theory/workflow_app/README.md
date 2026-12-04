@@ -7,6 +7,7 @@ sdk: gradio
 sdk_version: 6.33.0
 python_version: "3.12"
 app_file: app.py
+hf_oauth: true
 pinned: false
 license: mit
 short_description: "Trained transformer next to the RL update it implements"
@@ -91,6 +92,9 @@ Choices in the design:
   file, so every node passes a JSON object without such a key and accepts it as an object or as text. Arrays travel
   as float32 values, which JSON carries exactly; non-finite values travel as `null`.
 - **No interactive plots.** Figures are PNG images on image outputs.
+- **Sign-in.** On a Space, the canvas asks the author to turn on sign-in (`hf_oauth: true`) so that visitors can run
+  model nodes on their own inference quota, and shows every visitor a notice until it is on. This graph has no model
+  nodes and nobody needs to sign in; the card turns sign-in on only to remove that notice.
 - **A global random stream.** The authors' actor-critic protocol draws the initial parameters from torch's global
   random stream. Each run node replays those draws under one lock, so two visitors' runs cannot interleave them.
 
@@ -145,9 +149,22 @@ Each run node runs single-threaded. Actor-critic is two runs of 3000 in-context 
 needs the transformer's final policy, so the two cannot run in parallel; most of the time goes to the authors'
 Python loop that collects each window of transitions. SARSA is 100 updates.
 
-On the test machine (aarch64, the local server), a selection that has not run before took 1.4 s in the app view for
-SARSA and 5.5 s for actor-critic (transformer 2.4-2.8 s, teacher 2.0-2.2 s). Times on the free CPU Space follow
-after the upload.
+Measured on this Space (free CPU) in a headless browser after the upload of 2026-12-04, from the click on Run to the
+last output, for selections that had not run on the server before:
+
+| Selection | View | Run | Transformer node | Teacher node |
+|---|---|---|---|---|
+| SARSA, K = 5000, seed 2, test MDP 3 (blocks of this checkpoint cached at start-up) | app | 1.3 s | 0.3 s | 0.2 s |
+| SARSA, K = 1000, seed 4, test MDP 12 (new checkpoint) | canvas | 5.1 s | 0.3 s | 0.2 s |
+| Actor-critic, K = 5000, seed 2, test MDP 8 | app | 23.3 s | 10.8 s | 9.3 s |
+| Actor-critic, K = 5000, seed 0, test MDP 31 | app | 23.2 s | 10.5 s | 9.7 s |
+| Actor-critic, K = 5000, seed 3, test MDP 20 | canvas | 26.5 s | 12.0 s | 9.5 s |
+| Actor-critic, K = 5000, seed 2, test MDP 8, second time (cache) | app | 0.6 s | | |
+
+SARSA finishes well within 10 s. Actor-critic does not: its two runs of 3000 updates take about 20 s here, as in the
+earlier version of the app (22-23 s), because they must run one after the other and the app keeps the authors'
+computation unchanged. On the aarch64 test machine the same actor-critic selection takes about 5.5 s (transformer
+2.4-2.8 s, teacher 2.0-2.2 s).
 
 The app keeps the last 48 results of each node. The default selection (SARSA, K = 5000, seed 2, test MDP 0) is
 computed at start-up, and a selection that already ran on the server comes back from this cache in well under a
