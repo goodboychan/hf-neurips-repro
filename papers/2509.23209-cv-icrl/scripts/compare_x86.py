@@ -16,8 +16,10 @@ Reported without a rule: whether the traces are bit-identical, the first step at
 differ, and how many streams have the same episode returns on both machines.
 
 Usage:
-  python scripts/compare_x86.py --x86-traces DIR [--ours-traces DIR | --ours-traces hub] [--out results/x86_check]
-DIR holds <task>/<arm>.npz. "hub" downloads our traces from the Hub dataset at a pinned revision.
+  python scripts/compare_x86.py --x86-traces DIR [--ours-traces DIR | --ours-traces hub] [--out results_x86]
+DIR holds <task>/<arm>.npz. "hub" downloads our traces from the Hub dataset at a pinned revision. The x86 outputs
+live in results_x86/ (the layout of `RESULTS=results_x86 ./run.sh`), apart from results/, which the explainer's
+input check covers.
 """
 import argparse
 import json
@@ -71,12 +73,12 @@ def first_diff_step(a, b, tol=0.0):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ours-eval", default=str(PAPER / "results/eval/seed0"))
-    ap.add_argument("--x86-eval", default=str(PAPER / "results/eval/seed0_x86"))
+    ap.add_argument("--x86-eval", default=str(PAPER / "results_x86/eval/seed0"))
     ap.add_argument("--ours-summary", default=str(PAPER / "results/seed0/summary.json"))
-    ap.add_argument("--x86-summary", default=str(PAPER / "results/seed0_x86/summary.json"))
+    ap.add_argument("--x86-summary", default=str(PAPER / "results_x86/seed0/summary.json"))
     ap.add_argument("--ours-traces", default=str(PAPER / "local/eval/seed0"))
     ap.add_argument("--x86-traces", required=True)
-    ap.add_argument("--out", default=str(PAPER / "results/x86_check"))
+    ap.add_argument("--out", default=str(PAPER / "results_x86"))
     a = ap.parse_args()
     ours_sum = json.loads(Path(a.ours_summary).read_text())
     x86_sum = json.loads(Path(a.x86_summary).read_text())

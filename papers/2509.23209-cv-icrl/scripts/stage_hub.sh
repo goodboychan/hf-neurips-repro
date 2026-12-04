@@ -2,7 +2,7 @@
 # Assemble the Hugging Face Space and Hub dataset folders for this paper (no upload).
 # Usage: scripts/stage_hub.sh SPACE_REPO DATASET_REPO [OUT_DIR]
 #   e.g. scripts/stage_hub.sh Neurips-2026-MLIntern-Repro/neurips26-repro-2509.23209 chans/cvicrl-minigrid-table11-repro
-# Writes OUT_DIR/space (static Space: README.md with front matter, index.html, run.sh, env/, scripts/,
+# Writes OUT_DIR/space (static Space: README.md with front matter, index.html, run.sh, modal_app.py, env/, scripts/, results_x86/,
 # results/, logs/, task.md) and OUT_DIR/dataset (epoch-15 checkpoints, SHA256SUMS, training metrics,
 # evaluator JSON and trace .npz). Text files come from the committed, scrubbed copies in results/ and logs/;
 # the checkpoints and .npz files (no paths inside) come from local/. Fails if a private string remains.
@@ -19,7 +19,7 @@ s="$OUT/space"
   cat "$PAPER/README.md"
 } > "$s/README.md"
 sed "s#__DATASET__#$DATASET#g" "$PAPER/hub/index.html" > "$s/index.html"
-cp -r "$PAPER/run.sh" "$PAPER/task.md" "$PAPER/env" "$PAPER/scripts" "$PAPER/results" "$PAPER/logs" "$s/"
+cp -r "$PAPER/run.sh" "$PAPER/modal_app.py" "$PAPER/task.md" "$PAPER/env" "$PAPER/scripts" "$PAPER/results" "$PAPER/results_x86" "$PAPER/logs" "$s/"
 find "$s" -name __pycache__ -prune -exec rm -rf {} +
 
 # Dataset

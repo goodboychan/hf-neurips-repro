@@ -138,6 +138,7 @@ batch 32, lr 1e-3, seed 0) on SimpleCrossingS9N3 and BlockedUnlockPickup. Observ
 This gives bit-identical batches, checked on 60 batches and the saved checkpoint; RAM drops from 58 GB to 12 GB.</li>
 <li>Evaluation: release evaluator <code>eval_cv_minigrid.py</code> with the flags of <code>scripts/run_minigrid_feedback.sh</code>, one arm per process,
 traces of raw prediction and written token kept for every step and stream.</li>
+<li>x86 check (4 Dec): our two checkpoints, downloaded from the model repo, evaluated again in every arm on an x86 T4 with the authors' torch 2.6.0 (CUDA 12.4): the episode returns of all 240 streams equal ours, so every number on this page is the same (<code>results_x86/compare.md</code>; README, <i>Re-running</i>).</li>
 </ul>
 
 <h2>Deviations from the paper</h2>
@@ -151,6 +152,7 @@ traces of raw prediction and written token kept for every step and stream.</li>
 
 <h2>How to run</h2>
 <pre>./run.sh                                    # x86 CUDA: setup, download (~22 GB), train both tasks, all arms, aggregate (~10 h, one GPU)
+STAGES="setup fetch eval aggregate" ./run.sh   # x86 CUDA: our checkpoints from the model repo, all arms and the verdict, no training (~1.4 GPU h)
 python scripts/aggregate.py results/eval/seed0 /tmp/check    # decision rule from the published JSON only (seconds)</pre>
 
 <h2>Files and links</h2>

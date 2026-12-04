@@ -1,0 +1,259 @@
+✓ Initialized. View run at 
+https://modal.com/apps/<workspace>/main/ap-fZmgwqM7glKvK2SGLqsJwF
+✓ Created objects.
+├── ✓ Uploaded 
+│   <repo>/papers/2509.23209-cv-icrl/modal_ap
+│   p.py
+├── ✓ Created Function probe_remote.
+├── ✓ Created Function eval_task.
+└── ✓ Created Function aggregate_remote.
+$ nvidia-smi || true
+Fri Dec  4 11:00:28 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 620.70.06              KMD Version: 620.70.06     CUDA UMD Version: 13.5     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  Tesla T4                       On  |   00000000:00:1B.0 Off |                    0 |
+| N/A   35C    P8             15W /   70W |       3MiB /  15360MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+
+### exit 0 after 0s
+$ lscpu
+Architecture:        x86_64
+CPU op-mode(s):      32-bit, 64-bit
+Address sizes:       46 bits physical, 48 bits virtual
+Byte Order:          Little Endian
+CPU(s):              18
+On-line CPU(s) list: 0-17
+Vendor ID:           GenuineIntel
+Model name:          unknown
+CPU family:          6
+Model:               85
+Thread(s) per core:  1
+Core(s) per socket:  18
+Socket(s):           1
+Stepping:            unknown
+BogoMIPS:            3104.90
+Flags:               fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm pni pclmulqdq monitor ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid mpx avx512f avx512dq rdseed adx smap clwb avx512cd avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves pku ospke avx512_vnni
+Hypervisor vendor:   KVM
+Virtualization type: full
+NUMA node(s):        1
+NUMA node0 CPU(s):   0-17
+
+### exit 0 after 0s
+$ uname -m
+x86_64
+
+### exit 0 after 0s
+$ nvidia-smi || true
+Fri Dec  4 11:00:29 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 620.70.06              KMD Version: 620.70.06     CUDA UMD Version: 13.5     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  Tesla T4                       On  |   00000000:00:1D.0 Off |                    0 |
+| N/A   35C    P8             13W /   70W |       4MiB /  15360MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+
+### exit 0 after 0s
+$ lscpu
+Architecture:        x86_64
+CPU op-mode(s):      32-bit, 64-bit
+Address sizes:       46 bits physical, 48 bits virtual
+Byte Order:          Little Endian
+CPU(s):              18
+On-line CPU(s) list: 0-17
+Vendor ID:           GenuineIntel
+Model name:          unknown
+CPU family:          6
+Model:               85
+Thread(s) per core:  1
+Core(s) per socket:  18
+Socket(s):           1
+Stepping:            unknown
+BogoMIPS:            3097.07
+Flags:               fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm pni pclmulqdq monitor ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid mpx avx512f avx512dq rdseed adx smap clwb avx512cd avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves pku ospke avx512_vnni
+Hypervisor vendor:   KVM
+Virtualization type: full
+NUMA node(s):        1
+NUMA node0 CPU(s):   0-17
+
+### exit 0 after 0s
+$ uname -m
+x86_64
+
+### exit 0 after 0s
+$ /opt/hf-neurips-repro/papers/2509.23209-cv-icrl/.venv/bin/python -c 'import sys, torch; print(sys.version); print(torch.__version__, torch.version.cuda, torch.cuda.is_available(), torch.cuda.get_device_name(0) if torch.cuda.is_available() else None, torch.backends.cudnn.version())'
+3.9.15 (main, Nov  6 2022, 02:21:58) 
+[Clang 14.0.3 ]
+2.6.0+cu124 12.4 True Tesla T4 90100
+
+### exit 0 after 4s
+$ git -C /opt/hf-neurips-repro rev-parse HEAD
+07e31819f302cc9d8dee7f763510d64ee3f217eb
+
+### exit 0 after 0s
+$ git -C external/CV-ICRL rev-parse HEAD
+8b3b44e85ef652678691dba3c4c0a5912b8f1207
+
+### exit 0 after 0s
+$ /opt/hf-neurips-repro/papers/2509.23209-cv-icrl/.venv/bin/python -c 'import sys, torch; print(sys.version); print(torch.__version__, torch.version.cuda, torch.cuda.is_available(), torch.cuda.get_device_name(0) if torch.cuda.is_available() else None, torch.backends.cudnn.version())'
+3.9.15 (main, Nov  6 2022, 02:21:58) 
+[Clang 14.0.3 ]
+2.6.0+cu124 12.4 True Tesla T4 90100
+
+### exit 0 after 5s
+$ git -C /opt/hf-neurips-repro rev-parse HEAD
+07e31819f302cc9d8dee7f763510d64ee3f217eb
+
+### exit 0 after 0s
+$ git -C external/CV-ICRL rev-parse HEAD
+8b3b44e85ef652678691dba3c4c0a5912b8f1207
+
+### exit 0 after 0s
+$ STAGES='setup fetch eval' TASKS=MiniGrid-BlockedUnlockPickup-v0 NUM_STEPS=8000 RESULTS=/tmp/x86/results LOGS=/tmp/x86/logs ./run.sh
+[run.sh 2026-12-04T11:00:33Z] setup done: author code at 8b3b44e85ef652678691dba3c4c0a5912b8f1207, venv /opt/hf-neurips-repro/papers/2509.23209-cv-icrl/.venv
+[run.sh 2026-12-04T11:00:36Z] MiniGrid-BlockedUnlockPickup-v0: checkpoint from chans/cvicrl-minigrid-seed0@508db86, SHA-256 39926706d35dfa22d7a646ec600a24e7c0e63d70c135d3e8a5c344524de27271 matches
+[run.sh 2026-12-04T11:00:36Z] MiniGrid-BlockedUnlockPickup-v0: training token range from logs/download/val_split_MiniGrid-BlockedUnlockPickup-v0.log
+[run.sh 2026-12-04T11:00:36Z] eval MiniGrid-BlockedUnlockPickup-v0 seed 0 normal (condition normal, torch seed 0)
+[run.sh 2026-12-04T11:07:39Z] eval MiniGrid-BlockedUnlockPickup-v0 seed 0 zero (condition zero, torch seed 0)
+[run.sh 2026-12-04T11:14:31Z] eval MiniGrid-BlockedUnlockPickup-v0 seed 0 frozen (condition frozen, torch seed 0)
+[run.sh 2026-12-04T11:21:23Z] eval MiniGrid-BlockedUnlockPickup-v0 seed 0 normal_ts1 (condition normal, torch seed 1)
+[run.sh 2026-12-04T11:28:22Z] eval MiniGrid-BlockedUnlockPickup-v0 seed 0 normal_ts2 (condition normal, torch seed 2)
+[run.sh 2026-12-04T11:35:21Z] eval MiniGrid-BlockedUnlockPickup-v0 seed 0 frozen_final (condition frozen, torch seed 0)
+[run.sh 2026-12-04T11:42:24Z] done: setup fetch eval
+
+### exit 0 after 2512s
+$ STAGES='setup fetch eval' TASKS=MiniGrid-SimpleCrossingS9N3-v0 NUM_STEPS=8000 RESULTS=/tmp/x86/results LOGS=/tmp/x86/logs ./run.sh
+[run.sh 2026-12-04T11:00:34Z] setup done: author code at 8b3b44e85ef652678691dba3c4c0a5912b8f1207, venv /opt/hf-neurips-repro/papers/2509.23209-cv-icrl/.venv
+[run.sh 2026-12-04T11:00:36Z] MiniGrid-SimpleCrossingS9N3-v0: checkpoint from chans/cvicrl-minigrid-seed0@508db86, SHA-256 130bb86455ad5f4bbd03f9595e715e4c560593b890a485db934359459f8195c7 matches
+[run.sh 2026-12-04T11:00:36Z] MiniGrid-SimpleCrossingS9N3-v0: training token range from logs/download/val_split_MiniGrid-SimpleCrossingS9N3-v0.log
+[run.sh 2026-12-04T11:00:36Z] eval MiniGrid-SimpleCrossingS9N3-v0 seed 0 normal (condition normal, torch seed 0)
+[run.sh 2026-12-04T11:07:55Z] eval MiniGrid-SimpleCrossingS9N3-v0 seed 0 zero (condition zero, torch seed 0)
+[run.sh 2026-12-04T11:15:12Z] eval MiniGrid-SimpleCrossingS9N3-v0 seed 0 frozen (condition frozen, torch seed 0)
+[run.sh 2026-12-04T11:22:25Z] eval MiniGrid-SimpleCrossingS9N3-v0 seed 0 normal_ts1 (condition normal, torch seed 1)
+[run.sh 2026-12-04T11:29:43Z] eval MiniGrid-SimpleCrossingS9N3-v0 seed 0 normal_ts2 (condition normal, torch seed 2)
+[run.sh 2026-12-04T11:37:00Z] eval MiniGrid-SimpleCrossingS9N3-v0 seed 0 frozen_final (condition frozen, torch seed 0)
+[run.sh 2026-12-04T11:44:17Z] done: setup fetch eval
+
+### exit 0 after 2623s
+<repo>/papers/2509.23209-cv-icrl/modal_app.py:187: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.
+  tar.extractall(dest)
+MiniGrid-SimpleCrossingS9N3-v0: rc=0 wall=43.7 min ~$0.61
+MiniGrid-BlockedUnlockPickup-v0: rc=0 wall=41.9 min ~$0.59
+$ nvidia-smi || true
+bash: line 1: nvidia-smi: command not found
+
+### exit 0 after 0s
+$ lscpu
+Architecture:        x86_64
+CPU op-mode(s):      32-bit, 64-bit
+Address sizes:       46 bits physical, 48 bits virtual
+Byte Order:          Little Endian
+CPU(s):              18
+On-line CPU(s) list: 0-17
+Vendor ID:           AuthenticAMD
+Model name:          unknown
+CPU family:          25
+Model:               1
+Thread(s) per core:  1
+Core(s) per socket:  18
+Socket(s):           1
+Stepping:            unknown
+BogoMIPS:            3093.95
+Flags:               fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw topoext perfctr_core fsgsbase bmi1 avx2 smep bmi2 erms invpcid rdseed adx smap clwb sha_ni xsaveopt xsavec xgetbv1 xsaves umip vaes vpclmulqdq rdpid fsrm
+Hypervisor vendor:   Microsoft
+Virtualization type: full
+
+### exit 0 after 0s
+$ uname -m
+x86_64
+
+### exit 0 after 0s
+$ /opt/hf-neurips-repro/papers/2509.23209-cv-icrl/.venv/bin/python -c 'import sys, torch; print(sys.version); print(torch.__version__, torch.version.cuda, torch.cuda.is_available(), torch.cuda.get_device_name(0) if torch.cuda.is_available() else None, torch.backends.cudnn.version())'
+3.9.15 (main, Nov  6 2022, 02:21:58) 
+[Clang 14.0.3 ]
+2.6.0+cu124 12.4 False None 90100
+
+### exit 0 after 6s
+$ git -C /opt/hf-neurips-repro rev-parse HEAD
+07e31819f302cc9d8dee7f763510d64ee3f217eb
+
+### exit 0 after 0s
+$ git -C external/CV-ICRL rev-parse HEAD
+8b3b44e85ef652678691dba3c4c0a5912b8f1207
+
+### exit 0 after 0s
+$ STAGES='fetch aggregate' RESULTS=/tmp/x86/results LOGS=/tmp/x86/logs ./run.sh
+[run.sh 2026-12-04T11:52:39Z] MiniGrid-SimpleCrossingS9N3-v0: checkpoint from chans/cvicrl-minigrid-seed0@508db86, SHA-256 130bb86455ad5f4bbd03f9595e715e4c560593b890a485db934359459f8195c7 matches
+[run.sh 2026-12-04T11:52:39Z] MiniGrid-SimpleCrossingS9N3-v0: training token range from logs/download/val_split_MiniGrid-SimpleCrossingS9N3-v0.log
+[run.sh 2026-12-04T11:52:39Z] MiniGrid-BlockedUnlockPickup-v0: checkpoint from chans/cvicrl-minigrid-seed0@508db86, SHA-256 39926706d35dfa22d7a646ec600a24e7c0e63d70c135d3e8a5c344524de27271 matches
+[run.sh 2026-12-04T11:52:39Z] MiniGrid-BlockedUnlockPickup-v0: training token range from logs/download/val_split_MiniGrid-BlockedUnlockPickup-v0.log
+| Task | Arm | Paper AER | Ours AER (mean ± pop. SD) | Episodes/stream | Paired drop vs normal [95% CI] | Rule |
+|---|---|---|---|---|---|---|
+| SimpleCrossingS9N3 | normal | 0.942 ± 0.020 | 0.942 ± 0.019 | 410.9 | – | – |
+| SimpleCrossingS9N3 | zero | 0.090 ± 0.152 | 0.079 ± 0.138 | 26.6 | 0.863 [0.800, 0.926] | holds |
+| SimpleCrossingS9N3 | frozen | 0.286 ± 0.296 | 0.293 ± 0.289 | 44.0 | 0.649 [0.515, 0.783] | holds |
+| SimpleCrossingS9N3 | normal_ts1 | – | 0.942 ± 0.020 | 413.3 | – | – |
+| SimpleCrossingS9N3 | normal_ts2 | – | 0.941 ± 0.020 | 412.9 | – | – |
+| SimpleCrossingS9N3 | frozen_final | – | 0.950 ± 0.016 | 478.1 | -0.009 [-0.011, -0.007] | exploratory |
+| BlockedUnlockPickup | normal | 0.936 ± 0.027 | 0.945 ± 0.015 | 241.8 | – | – |
+| BlockedUnlockPickup | zero | 0.097 ± 0.124 | 0.054 ± 0.094 | 14.1 | 0.891 [0.844, 0.937] | holds |
+| BlockedUnlockPickup | frozen | 0.241 ± 0.219 | 0.264 ± 0.239 | 22.2 | 0.681 [0.565, 0.798] | holds |
+| BlockedUnlockPickup | normal_ts1 | – | 0.944 ± 0.013 | 236.3 | – | – |
+| BlockedUnlockPickup | normal_ts2 | – | 0.946 ± 0.012 | 240.4 | – | – |
+| BlockedUnlockPickup | frozen_final | – | 0.943 ± 0.017 | 236.4 | 0.002 [-0.001, 0.006] | exploratory |
+
+Gate: {"MiniGrid-SimpleCrossingS9N3-v0": {"normal_aer": 0.9415000675482906, "all_streams_completed": true, "same_checkpoint": true, "passes": true}, "MiniGrid-BlockedUnlockPickup-v0": {"normal_aer": 0.9449637152093617, "all_streams_completed": true, "same_checkpoint": true, "passes": true}}
+
+Verdict by the fixed rule: **verified (for our checkpoint)**
+[run.sh 2026-12-04T11:52:43Z] done: fetch aggregate
+
+### exit 0 after 484s
+| Task | Arm | Paper AER | Ours AER (mean ± pop. SD) | Episodes/stream | Paired drop vs normal [95% CI] | Rule |
+|---|---|---|---|---|---|---|
+| SimpleCrossingS9N3 | normal | 0.942 ± 0.020 | 0.942 ± 0.019 | 410.9 | – | – |
+| SimpleCrossingS9N3 | zero | 0.090 ± 0.152 | 0.079 ± 0.138 | 26.6 | 0.863 [0.800, 0.926] | holds |
+| SimpleCrossingS9N3 | frozen | 0.286 ± 0.296 | 0.293 ± 0.289 | 44.0 | 0.649 [0.515, 0.783] | holds |
+| SimpleCrossingS9N3 | normal_ts1 | – | 0.942 ± 0.020 | 413.3 | – | – |
+| SimpleCrossingS9N3 | normal_ts2 | – | 0.941 ± 0.020 | 412.9 | – | – |
+| SimpleCrossingS9N3 | frozen_final | – | 0.950 ± 0.016 | 478.1 | -0.009 [-0.011, -0.007] | exploratory |
+| BlockedUnlockPickup | normal | 0.936 ± 0.027 | 0.945 ± 0.015 | 241.8 | – | – |
+| BlockedUnlockPickup | zero | 0.097 ± 0.124 | 0.054 ± 0.094 | 14.1 | 0.891 [0.844, 0.937] | holds |
+| BlockedUnlockPickup | frozen | 0.241 ± 0.219 | 0.264 ± 0.239 | 22.2 | 0.681 [0.565, 0.798] | holds |
+| BlockedUnlockPickup | normal_ts1 | – | 0.944 ± 0.013 | 236.3 | – | – |
+| BlockedUnlockPickup | normal_ts2 | – | 0.946 ± 0.012 | 240.4 | – | – |
+| BlockedUnlockPickup | frozen_final | – | 0.943 ± 0.017 | 236.4 | 0.002 [-0.001, 0.006] | exploratory |
+
+Gate: {"MiniGrid-SimpleCrossingS9N3-v0": {"normal_aer": 0.9415000675482906, "all_streams_completed": true, "same_checkpoint": true, "passes": true}, "MiniGrid-BlockedUnlockPickup-v0": {"normal_aer": 0.9449637152093617, "all_streams_completed": true, "same_checkpoint": true, "passes": true}}
+
+Verdict by the fixed rule: **verified (for our checkpoint)**
+
+Stopping app - local entrypoint completed.
+✓ App completed. View run at 
+https://modal.com/apps/<workspace>/main/ap-fZmgwqM7glKvK2SGLqsJwF
+rc=0

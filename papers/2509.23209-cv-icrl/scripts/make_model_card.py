@@ -53,6 +53,21 @@ def model_index(f, name):
     return "\n".join(lines)
 
 
+def x86_facts():
+    """The x86 check (README, Re-running): results_x86/compare.json (scripts/compare_x86.py) and the x86 aggregation.
+
+    Kept here, not in hub_facts.py, which is an input of the explainer build."""
+    c = json.loads((HERE.parent / "results_x86/compare.json").read_text())
+    x = json.loads((HERE.parent / "results_x86/seed0/summary.json").read_text())
+    total = 20 * len(c["identity"])
+    identical = sum(v["streams_with_identical_episode_returns"] for v in c["identity"].values())
+    # the card says that every AER is the same: true only if every stream matched and every level agreed
+    assert identical == total and all(v["delta"] == 0 for v in c["noise"].values()) and c["exact_all"] \
+        and c["close_all"] and c["conclusion_same"], "rewrite the x86-check line of hub/model_card.md for this outcome"
+    return {"x86_verdict": x["verdict_by_rule"], "x86_streams_total": str(total),
+            "x86_v0_max_diff": f"{max(v['max_abs_diff'] for v in c['close'].values()):.1e}"}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("out")
@@ -70,6 +85,7 @@ def main():
         f.update({k: "DRAFT" for k in ("card_test_eval_seconds", "card_test_load_seconds", "card_test_threads",
                                        "card_test_arch", "card_test_torch")})
         f.update({"card_test_streams": "2", "card_test_steps": "200"})
+    f.update(x86_facts())
     text = (HERE.parent / "hub/model_card.md").read_text()
     text = hub_facts.render(text, f, allow=ALLOW)
     if not a.explainer:

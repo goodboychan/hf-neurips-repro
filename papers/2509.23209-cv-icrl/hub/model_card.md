@@ -169,6 +169,11 @@ pass took @@card_test_load_seconds@@ s.
 The Table 11 setting is @@n_streams@@ streams × @@n_steps@@ steps per arm. Run it on a GPU: it took 7 to 14 minutes per arm and task on
 ours. Different hardware samples different actions, so expect AER close to, not identical with, the table above.
 
+**x86 check:** these two files, downloaded from this repo, were evaluated again in every arm above on an x86 GPU
+(Tesla T4, torch 2.6.0+cu124, the authors' version), and the episode returns of all @@x86_streams_total@@ streams equal ours, so
+every AER in the table is the same (verdict *@@x86_verdict@@*; first value prediction within @@x86_v0_max_diff@@ of
+ours; [comparison](__GITHUB__/results_x86/compare.md)).
+
 ```bash
 for task in MiniGrid-SimpleCrossingS9N3-v0 MiniGrid-BlockedUnlockPickup-v0; do
   for arm in normal zero frozen; do

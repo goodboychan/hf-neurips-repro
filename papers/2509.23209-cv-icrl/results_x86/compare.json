@@ -1,0 +1,467 @@
+{
+  "plan": {
+    "tol_v0": 1e-05,
+    "normal_yardstick": 0.0045,
+    "se_factor": 2.0
+  },
+  "exact": {
+    "MiniGrid-SimpleCrossingS9N3-v0:normal": {
+      "checkpoint_sha256_ok": true,
+      "write_back_rule_exact": true
+    },
+    "MiniGrid-SimpleCrossingS9N3-v0:zero": {
+      "checkpoint_sha256_ok": true,
+      "write_back_rule_exact": true
+    },
+    "MiniGrid-SimpleCrossingS9N3-v0:frozen": {
+      "checkpoint_sha256_ok": true,
+      "write_back_rule_exact": true
+    },
+    "MiniGrid-SimpleCrossingS9N3-v0:normal_ts1": {
+      "checkpoint_sha256_ok": true,
+      "write_back_rule_exact": true
+    },
+    "MiniGrid-SimpleCrossingS9N3-v0:normal_ts2": {
+      "checkpoint_sha256_ok": true,
+      "write_back_rule_exact": true
+    },
+    "MiniGrid-SimpleCrossingS9N3-v0:frozen_final": {
+      "checkpoint_sha256_ok": true,
+      "write_back_rule_exact": true
+    },
+    "MiniGrid-BlockedUnlockPickup-v0:normal": {
+      "checkpoint_sha256_ok": true,
+      "write_back_rule_exact": true
+    },
+    "MiniGrid-BlockedUnlockPickup-v0:zero": {
+      "checkpoint_sha256_ok": true,
+      "write_back_rule_exact": true
+    },
+    "MiniGrid-BlockedUnlockPickup-v0:frozen": {
+      "checkpoint_sha256_ok": true,
+      "write_back_rule_exact": true
+    },
+    "MiniGrid-BlockedUnlockPickup-v0:normal_ts1": {
+      "checkpoint_sha256_ok": true,
+      "write_back_rule_exact": true
+    },
+    "MiniGrid-BlockedUnlockPickup-v0:normal_ts2": {
+      "checkpoint_sha256_ok": true,
+      "write_back_rule_exact": true
+    },
+    "MiniGrid-BlockedUnlockPickup-v0:frozen_final": {
+      "checkpoint_sha256_ok": true,
+      "write_back_rule_exact": true
+    }
+  },
+  "close": {
+    "MiniGrid-SimpleCrossingS9N3-v0": {
+      "v0_ours": [
+        0.3820946216583252,
+        0.44915932416915894,
+        0.3820946216583252,
+        0.4588466286659241,
+        0.5912160873413086,
+        0.4042053818702698,
+        0.5912160873413086,
+        0.6219103336334229,
+        0.5912160873413086,
+        0.4246237576007843,
+        0.5458874106407166,
+        0.6538575887680054,
+        0.616289496421814,
+        0.4297783374786377,
+        0.45486247539520264,
+        0.654578685760498,
+        0.5912160873413086,
+        0.4586692452430725,
+        0.5967610478401184,
+        0.32619708776474
+      ],
+      "v0_x86": [
+        0.38209453225135803,
+        0.4491596519947052,
+        0.38209453225135803,
+        0.4588465690612793,
+        0.5912160873413086,
+        0.40420570969581604,
+        0.5912160873413086,
+        0.6219104528427124,
+        0.5912160873413086,
+        0.4246238172054291,
+        0.5458873510360718,
+        0.6538574695587158,
+        0.6162894368171692,
+        0.42977821826934814,
+        0.45486247539520264,
+        0.654578685760498,
+        0.5912160873413086,
+        0.45866942405700684,
+        0.5967607498168945,
+        0.3261971175670624
+      ],
+      "max_abs_diff": 3.2782554626464844e-07,
+      "mean_abs_diff": 9.685754776000977e-08,
+      "bit_identical": false,
+      "within_tol": true,
+      "x86_v0_same_in_all_arms": true
+    },
+    "MiniGrid-BlockedUnlockPickup-v0": {
+      "v0_ours": [
+        0.49701988697052,
+        0.5324005484580994,
+        0.5123314261436462,
+        0.5457119345664978,
+        0.5436179041862488,
+        0.5507712960243225,
+        0.529033899307251,
+        0.4982503056526184,
+        0.5861469507217407,
+        0.5350952744483948,
+        0.565609335899353,
+        0.5485026240348816,
+        0.5196306109428406,
+        0.5142921209335327,
+        0.49536681175231934,
+        0.5125069618225098,
+        0.6080724596977234,
+        0.5398931503295898,
+        0.48691582679748535,
+        0.4398958086967468
+      ],
+      "v0_x86": [
+        0.49701976776123047,
+        0.5324005484580994,
+        0.5123313665390015,
+        0.5457119941711426,
+        0.5436179637908936,
+        0.5507712364196777,
+        0.5290340185165405,
+        0.49825042486190796,
+        0.586146891117096,
+        0.5350952744483948,
+        0.565609335899353,
+        0.5485027432441711,
+        0.5196307897567749,
+        0.5142920017242432,
+        0.4953666925430298,
+        0.5125070214271545,
+        0.6080723404884338,
+        0.5398933291435242,
+        0.4869157671928406,
+        0.4398958683013916
+      ],
+      "max_abs_diff": 1.7881393432617188e-07,
+      "mean_abs_diff": 8.344650268554687e-08,
+      "bit_identical": false,
+      "within_tol": true,
+      "x86_v0_same_in_all_arms": true
+    }
+  },
+  "conclusion": {
+    "gate_x86": {
+      "MiniGrid-SimpleCrossingS9N3-v0": true,
+      "MiniGrid-BlockedUnlockPickup-v0": true
+    },
+    "cells_ours": {
+      "MiniGrid-SimpleCrossingS9N3-v0:zero": "holds",
+      "MiniGrid-SimpleCrossingS9N3-v0:frozen": "holds",
+      "MiniGrid-BlockedUnlockPickup-v0:zero": "holds",
+      "MiniGrid-BlockedUnlockPickup-v0:frozen": "holds"
+    },
+    "cells_x86": {
+      "MiniGrid-SimpleCrossingS9N3-v0:zero": "holds",
+      "MiniGrid-SimpleCrossingS9N3-v0:frozen": "holds",
+      "MiniGrid-BlockedUnlockPickup-v0:zero": "holds",
+      "MiniGrid-BlockedUnlockPickup-v0:frozen": "holds"
+    },
+    "verdict_ours": "verified (for our checkpoint)",
+    "verdict_x86": "verified (for our checkpoint)",
+    "paired_x86": {
+      "MiniGrid-SimpleCrossingS9N3-v0:zero": {
+        "mean_drop": 0.8629180319535299,
+        "sd_drop": 0.13465922388972668,
+        "ci95": [
+          0.7998955752158138,
+          0.925940488691246
+        ],
+        "threshold_half_paper_drop": 0.426,
+        "streams_with_drop": 20,
+        "wilcoxon_p": 1.9073486328125e-06,
+        "outcome": "holds"
+      },
+      "MiniGrid-SimpleCrossingS9N3-v0:frozen": {
+        "mean_drop": 0.6487804953830394,
+        "sd_drop": 0.2858810688713608,
+        "ci95": [
+          0.5149840366285202,
+          0.7825769541375586
+        ],
+        "threshold_half_paper_drop": 0.32799999999999996,
+        "streams_with_drop": 20,
+        "wilcoxon_p": 1.9073486328125e-06,
+        "outcome": "holds"
+      },
+      "MiniGrid-BlockedUnlockPickup-v0:zero": {
+        "mean_drop": 0.8905556515931128,
+        "sd_drop": 0.09881417673222555,
+        "ci95": [
+          0.8443091933239082,
+          0.9368021098623174
+        ],
+        "threshold_half_paper_drop": 0.41950000000000004,
+        "streams_with_drop": 20,
+        "wilcoxon_p": 1.9073486328125e-06,
+        "outcome": "holds"
+      },
+      "MiniGrid-BlockedUnlockPickup-v0:frozen": {
+        "mean_drop": 0.6812713261161322,
+        "sd_drop": 0.24923462989877226,
+        "ci95": [
+          0.5646259287447725,
+          0.7979167234874919
+        ],
+        "threshold_half_paper_drop": 0.34750000000000003,
+        "streams_with_drop": 20,
+        "wilcoxon_p": 1.9073486328125e-06,
+        "outcome": "holds"
+      }
+    }
+  },
+  "noise": {
+    "MiniGrid-SimpleCrossingS9N3-v0:normal": {
+      "aer_ours": 0.9415000675482906,
+      "aer_x86": 0.9415000675482906,
+      "delta": 0.0,
+      "yardstick": 0.0045,
+      "yardstick_kind": "3 x torch-seed range",
+      "within_noise": true,
+      "paired_delta_ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "MiniGrid-SimpleCrossingS9N3-v0:zero": {
+      "aer_ours": 0.07858203559476047,
+      "aer_x86": 0.07858203559476047,
+      "delta": 0.0,
+      "yardstick": 0.06329447369677106,
+      "yardstick_kind": "2 x SE over 20 streams",
+      "within_noise": true,
+      "paired_delta_ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "MiniGrid-SimpleCrossingS9N3-v0:frozen": {
+      "aer_ours": 0.2927195721652512,
+      "aer_x86": 0.2927195721652512,
+      "delta": 0.0,
+      "yardstick": 0.13251970185030765,
+      "yardstick_kind": "2 x SE over 20 streams",
+      "within_noise": true,
+      "paired_delta_ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "MiniGrid-SimpleCrossingS9N3-v0:normal_ts1": {
+      "aer_ours": 0.9416287336466848,
+      "aer_x86": 0.9416287336466848,
+      "delta": 0.0,
+      "yardstick": 0.0045,
+      "yardstick_kind": "3 x torch-seed range",
+      "within_noise": true,
+      "paired_delta_ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "MiniGrid-SimpleCrossingS9N3-v0:normal_ts2": {
+      "aer_ours": 0.9414781069021227,
+      "aer_x86": 0.9414781069021227,
+      "delta": 0.0,
+      "yardstick": 0.0045,
+      "yardstick_kind": "3 x torch-seed range",
+      "within_noise": true,
+      "paired_delta_ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "MiniGrid-SimpleCrossingS9N3-v0:frozen_final": {
+      "aer_ours": 0.9502378170467015,
+      "aer_x86": 0.9502378170467015,
+      "delta": 0.0,
+      "yardstick": 0.007371627174379544,
+      "yardstick_kind": "2 x SE over 20 streams",
+      "within_noise": true,
+      "paired_delta_ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "MiniGrid-BlockedUnlockPickup-v0:normal": {
+      "aer_ours": 0.9449637152093617,
+      "aer_x86": 0.9449637152093617,
+      "delta": 0.0,
+      "yardstick": 0.0045,
+      "yardstick_kind": "3 x torch-seed range",
+      "within_noise": true,
+      "paired_delta_ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "MiniGrid-BlockedUnlockPickup-v0:zero": {
+      "aer_ours": 0.05440806361624882,
+      "aer_x86": 0.05440806361624882,
+      "delta": 0.0,
+      "yardstick": 0.0431803922204923,
+      "yardstick_kind": "2 x SE over 20 streams",
+      "within_noise": true,
+      "paired_delta_ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "MiniGrid-BlockedUnlockPickup-v0:frozen": {
+      "aer_ours": 0.26369238909322956,
+      "aer_x86": 0.26369238909322956,
+      "delta": 0.0,
+      "yardstick": 0.1096930560692625,
+      "yardstick_kind": "2 x SE over 20 streams",
+      "within_noise": true,
+      "paired_delta_ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "MiniGrid-BlockedUnlockPickup-v0:normal_ts1": {
+      "aer_ours": 0.9440860576660052,
+      "aer_x86": 0.9440860576660052,
+      "delta": 0.0,
+      "yardstick": 0.0045,
+      "yardstick_kind": "3 x torch-seed range",
+      "within_noise": true,
+      "paired_delta_ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "MiniGrid-BlockedUnlockPickup-v0:normal_ts2": {
+      "aer_ours": 0.9455621181310987,
+      "aer_x86": 0.9455621181310987,
+      "delta": 0.0,
+      "yardstick": 0.0045,
+      "yardstick_kind": "3 x torch-seed range",
+      "within_noise": true,
+      "paired_delta_ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "MiniGrid-BlockedUnlockPickup-v0:frozen_final": {
+      "aer_ours": 0.9426254663797922,
+      "aer_x86": 0.9426254663797922,
+      "delta": 0.0,
+      "yardstick": 0.007918358906026036,
+      "yardstick_kind": "2 x SE over 20 streams",
+      "within_noise": true,
+      "paired_delta_ci95": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "identity": {
+    "MiniGrid-SimpleCrossingS9N3-v0:normal": {
+      "raw_bit_identical": false,
+      "written_bit_identical": false,
+      "first_step_raw_differs": 0,
+      "first_step_raw_differs_by_more_than_tol": 91,
+      "streams_with_identical_episode_returns": 20
+    },
+    "MiniGrid-SimpleCrossingS9N3-v0:zero": {
+      "raw_bit_identical": false,
+      "written_bit_identical": true,
+      "first_step_raw_differs": 0,
+      "first_step_raw_differs_by_more_than_tol": null,
+      "streams_with_identical_episode_returns": 20
+    },
+    "MiniGrid-SimpleCrossingS9N3-v0:frozen": {
+      "raw_bit_identical": false,
+      "written_bit_identical": false,
+      "first_step_raw_differs": 0,
+      "first_step_raw_differs_by_more_than_tol": null,
+      "streams_with_identical_episode_returns": 20
+    },
+    "MiniGrid-SimpleCrossingS9N3-v0:normal_ts1": {
+      "raw_bit_identical": false,
+      "written_bit_identical": false,
+      "first_step_raw_differs": 0,
+      "first_step_raw_differs_by_more_than_tol": null,
+      "streams_with_identical_episode_returns": 20
+    },
+    "MiniGrid-SimpleCrossingS9N3-v0:normal_ts2": {
+      "raw_bit_identical": false,
+      "written_bit_identical": false,
+      "first_step_raw_differs": 0,
+      "first_step_raw_differs_by_more_than_tol": null,
+      "streams_with_identical_episode_returns": 20
+    },
+    "MiniGrid-SimpleCrossingS9N3-v0:frozen_final": {
+      "raw_bit_identical": false,
+      "written_bit_identical": false,
+      "first_step_raw_differs": 0,
+      "first_step_raw_differs_by_more_than_tol": null,
+      "streams_with_identical_episode_returns": 20
+    },
+    "MiniGrid-BlockedUnlockPickup-v0:normal": {
+      "raw_bit_identical": false,
+      "written_bit_identical": false,
+      "first_step_raw_differs": 0,
+      "first_step_raw_differs_by_more_than_tol": null,
+      "streams_with_identical_episode_returns": 20
+    },
+    "MiniGrid-BlockedUnlockPickup-v0:zero": {
+      "raw_bit_identical": false,
+      "written_bit_identical": true,
+      "first_step_raw_differs": 0,
+      "first_step_raw_differs_by_more_than_tol": null,
+      "streams_with_identical_episode_returns": 20
+    },
+    "MiniGrid-BlockedUnlockPickup-v0:frozen": {
+      "raw_bit_identical": false,
+      "written_bit_identical": false,
+      "first_step_raw_differs": 0,
+      "first_step_raw_differs_by_more_than_tol": null,
+      "streams_with_identical_episode_returns": 20
+    },
+    "MiniGrid-BlockedUnlockPickup-v0:normal_ts1": {
+      "raw_bit_identical": false,
+      "written_bit_identical": false,
+      "first_step_raw_differs": 0,
+      "first_step_raw_differs_by_more_than_tol": null,
+      "streams_with_identical_episode_returns": 20
+    },
+    "MiniGrid-BlockedUnlockPickup-v0:normal_ts2": {
+      "raw_bit_identical": false,
+      "written_bit_identical": false,
+      "first_step_raw_differs": 0,
+      "first_step_raw_differs_by_more_than_tol": null,
+      "streams_with_identical_episode_returns": 20
+    },
+    "MiniGrid-BlockedUnlockPickup-v0:frozen_final": {
+      "raw_bit_identical": false,
+      "written_bit_identical": false,
+      "first_step_raw_differs": 0,
+      "first_step_raw_differs_by_more_than_tol": null,
+      "streams_with_identical_episode_returns": 20
+    }
+  },
+  "exact_all": true,
+  "close_all": true,
+  "conclusion_same": true,
+  "noise_all": true
+}

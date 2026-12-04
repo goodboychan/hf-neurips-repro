@@ -9,7 +9,8 @@
 - Agent: Claude Code
 - Submission Space: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2509.23209
 - Checkpoints and trace files: https://huggingface.co/datasets/chans/cvicrl-minigrid-table11-repro
-- Compute: local GPU workstation (NVIDIA GB10, aarch64); no Modal
+- Compute: local GPU workstation (NVIDIA GB10, aarch64). The x86 check of the evaluation (4 Dec) ran on Modal
+  (T4; *Re-running*).
 
 ## Claim (from the hackathon claim list)
 
@@ -227,8 +228,10 @@ Task for the Claude Code session: [`task.md`](task.md).
   - [x] smoke test of the chain on the CPU (`logs/smoke_fetch/cpu/`)
   - [ ] smoke test on the local GPU with `LOCAL_GUARD=1` (after the FB runs end)
   - [x] Modal: authors' tests and timing on x86 (two probes; the first found the libGL gap), cost estimate
-  - [ ] user's approval of the full run
-  - [ ] full x86 evaluation, comparison, README / model card / Space page lines
+  - [x] user's approval of the full run
+  - [x] full x86 evaluation and comparison: all four levels agree, the scored results are identical (*x86 check: result*)
+  - [x] model card and Space page lines in the repo (`hub/model_card.md`, `hub/index.html`); uploads only with the
+    user's approval
 
 ## Deviations from the paper
 
@@ -237,7 +240,9 @@ Task for the Claude Code session: [`task.md`](task.md).
    claim's mechanism on a policy trained with their code and data, not on their weights.
 2. **Validation stand-in**: last 1,000 rows of each training file; validation losses are in-sample.
 3. **Checkpoint epoch**: not stated for Table 11; we use epoch 15 (the release README's example).
-4. **Local torch 2.7.1+cu128** instead of 2.6.0 (aarch64 / GB10); the x86 environment pins 2.6.0.
+4. **Local torch 2.7.1+cu128** instead of 2.6.0 (aarch64 / GB10); the x86 environment pins 2.6.0. Every arm of
+   the evaluation was re-run with 2.6.0+cu124 on an x86 T4, and the episode returns are identical in all 240
+   streams (*Re-running*, *x86 check: result*).
 5. **uint8 loader** for training (bit-identical batches, checked above). `LOADER=author ./run.sh` uses the
    author loader.
 6. **Evaluation arms one process each**: `run.sh` runs the three arms with the same command line as
@@ -357,7 +362,7 @@ Limits of this verdict:
 python scripts/aggregate.py results/eval/seed0 /tmp/cvicrl-check    # needs numpy and scipy
 # Full reproduction on an x86 CUDA machine (~22 GB download, ~10 h on one GPU, 64 GB RAM):
 ./run.sh                                   # setup, data, train, eval, aggregate
-# Evaluation of our published checkpoints only (no training data, no training; one GPU):
+# Evaluation of our published checkpoints only (no training data, no training; about 1.4 h on one T4):
 STAGES="setup fetch eval aggregate" OUT=/tmp/cvicrl-x86 RESULTS=/tmp/cvicrl-x86/results \
   LOGS=/tmp/cvicrl-x86/logs ./run.sh
 # Smoke test of the chain (minutes, after the data stage):
@@ -443,16 +448,58 @@ comes from the reported runs under the rule fixed in `6ec48a6`.
   With T4's run-to-run variation (about 15% in earlier runs) and idle time, **about $1.5**, with a hard stop at
   $2.5.
 
+### x86 check: result (4 Dec)
+
+**The verdict re-runs on x86 in the judges' environment with the same numbers.** `modal run modal_app.py::full`
+ran `STAGES="setup fetch eval" TASKS=<task> ./run.sh` on two T4s (43.7 and 41.9 min) with the settings of the
+reported results. `STAGES="fetch aggregate" ./run.sh` then ran on a CPU container (8 min). Outputs:
+`results_x86/eval/seed0/` and `results_x86/seed0/`, the layout of `RESULTS=results_x86 ./run.sh`. The plan named
+`results/eval/seed0_x86/`, `results/seed0_x86/` and `results/x86_check/`. After the run they were moved out of
+`results/`, because `scripts/check_explainer.py` treats any change under `results/` as a changed input of the
+explainer, and the explainer was to stay as it is. Logs, pip freeze (the same as `env/freeze-x86_64.txt`),
+`nvidia-smi` and `lscpu` in `logs/x86/full/`. The comparison was written by `python scripts/compare_x86.py
+--x86-traces <x86 traces> --ours-traces hub`, which downloads our traces from the dataset at a pinned revision.
+Its output: [`results_x86/compare.md`](results_x86/compare.md) and `compare.json`.
+
+| Level (plan above) | Result | Plan's outcome |
+|---|---|---|
+| Exact | both checkpoint SHA-256 match in all 12 arms; write-back rule exact in all 12 x86 traces | agrees |
+| Close | v̂_0 within **3.3e-7** (SimpleCrossingS9N3) and **1.8e-7** (BlockedUnlockPickup) of ours in every stream (tolerance 1e-5); the same v̂_0 in every x86 arm | agrees |
+| Same conclusion | gate passes on both tasks, all four cells hold, verdict *verified (for our checkpoint)* | agrees |
+| Within noise | AER x86 minus ours **= 0 exactly** in all 12 arms (yardsticks 0.0045 and 2 SE) | agrees |
+
+**Everything that is scored is identical, though the floats are not.**
+
+- In all 240 streams (12 arms × 20), the x86 list of episode returns equals ours. `results_x86/seed0/summary.md`
+  is byte-identical to `results/seed0/summary.md`, so every AER, drop and interval equals the reported one.
+- The raw value predictions are not bit-identical: they differ at float level from step 0 in every arm. The
+  largest difference is 1.3e-5, above 1e-5 at only 5 steps, all in the SimpleCrossingS9N3 normal arm, the first
+  at step 91. The token statistics in `summary.json` differ by at most 3.6e-7, and none of its counts differ.
+- Differences that small mean the contexts were the same: one different action or observation would change the
+  predictions by far more. So no sampled action changed. `torch.multinomial` draws them on the GPU from the same
+  torch seed, and probability differences of about 1e-6 moved none of the 1.92 million draws (2 tasks × 6 arms ×
+  20 streams × 8,000 steps) across a category boundary.
+
+We had not assumed this. It holds for this T4 and torch 2.6.0+cu124 against our GB10 and torch 2.7.1+cu128. On
+another GPU or build the draws may diverge, and then the plan's noise yardsticks are the test.
+
+**Modal cost** (billing report, app `cvicrl-2509-23209-x86`): the full run billed **$1.06** (T4 $0.80, CPU $0.15,
+memory $0.10; estimate $1.5), and the two probes $0.14, so **$1.19** for the x86 check in all. CPU and memory
+were billed at about the requested amounts (2 CPUs, 8 GiB), not at the double rate seen for CPU-only containers
+in earlier runs.
+
 ## Artifacts
 
-- Run script: `run.sh` (stages setup, data, parity, train, eval, aggregate). On an x86 CUDA machine,
+- Run script: `run.sh` (stages setup, data, fetch, parity, train, eval, aggregate). On an x86 CUDA machine,
   `./run.sh` runs setup, download, training of both tasks, all evaluation arms and the aggregation with the
   settings reported here (about 10 h on one GPU; 64 GB RAM is enough with the default uint8 loader).
-- Environment: `env/` (`setup.sh`, `requirements.txt`, `freeze-aarch64.txt`)
+- Environment: `env/` (`setup.sh`, `requirements.txt`, `freeze-aarch64.txt`, `freeze-x86_64.txt`)
 - Helper scripts: `scripts/` (uint8 loader, validation split, parity check, aggregation and decision rule,
   frozen_final control, figures, local launch with memory caps and watchdog, log scrubbing)
 - Results: `results/seed0/` (summary, figures), `results/eval/seed0/` (evaluator JSON per arm, per-stream
   episode returns), `results/train/seed0/` (training metrics and run manifests), `results/loader_parity.json`
+- x86 check (4 Dec): `modal_app.py` (Modal image and runs), `scripts/compare_x86.py`, `results_x86/` (evaluator
+  JSON, summary, figures, comparison), `logs/x86/` (both probes and the full run)
 - Logs: `logs/` (scrubbed of machine paths; every job's log and memory trace)
 - Checkpoints (`epoch_*.pt`) and evaluation traces (`.npz`, raw critic prediction and written token per
   step and stream): epoch-15 checkpoints and all traces in

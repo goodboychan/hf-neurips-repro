@@ -28,7 +28,7 @@
 # Smoke test (after the data stage): STAGES="train eval aggregate" MAX_BATCHES=20 EPOCHS=1 EVAL_EPOCH=1 \
 #   NUM_STEPS=200 DATA=local/datasets OUT=/tmp/cvicrl-smoke RESULTS=/tmp/cvicrl-smoke/results \
 #   LOGS=logs/smoke ./run.sh
-# Evaluation of our published checkpoints only (about 1 GPU hour, no training data; README, Re-running):
+# Evaluation of our published checkpoints only (about 1.4 h on one T4, no training data; README, Re-running):
 #   STAGES="setup fetch eval aggregate" OUT=/tmp/cvicrl-x86 RESULTS=/tmp/cvicrl-x86/results \
 #   LOGS=/tmp/cvicrl-x86/logs ./run.sh
 set -euo pipefail
