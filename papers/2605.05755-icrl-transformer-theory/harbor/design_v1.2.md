@@ -199,4 +199,23 @@ Baselines, all graded by the real verifier through `make_variants.sh` (expected 
 
 ## Changes after this file was first committed
 
-None yet.
+All before the first agent trial, found with the oracle, `nop`, the cheater and the independent review of the
+instruction. None changes the challenge (A + B), the scoring rule, the tolerances or the seed rule.
+
+1. **Tests are in the verifier image.** When `tests/` has a Dockerfile, Harbor 0.27.0 builds the verifier image from
+   `tests/` and does not upload the tests at verification time (`bundled_tests`). The first oracle dry run failed with
+   `/tests/test.sh: No such file or directory` (`RewardFileNotFoundError`). The verifier image now copies `tests/` to
+   `/tests` (as in 1.1) and makes it root-only at build time; `test.sh` repeats the lock-down before the agent's
+   program runs. The agent's container never sees the verifier image.
+2. **`/logs` is closed with `chmod 700 /logs`** (its parent) instead of chowning `/logs/verifier`, which is a bind
+   mount on Docker that Harbor reads right after `test.sh`.
+3. **`test.sh` empties `/tmp`** before the agent's program runs: on Modal, Harbor stages uploads in `/tmp`
+   (`runtime_upload_<id>.tar.gz`, removed after extraction); nothing there is needed.
+4. **The verifier records where `runner` can write** (`runner_can_write` in `details.json`): `/tmp` and `/dev/shm`
+   yes; HOME, `/app`, `/app/code`, `/work`, `/tests`, `/logs`, `/logs/verifier` no. The second dry run showed `/app`
+   writable: Harbor creates the artifact's parent directory with mode 777. `test.sh` now resets `/app` to root, 755.
+5. **Instruction**, after the independent review (`validation/v1.2/instruction_review.md`): the K = 5000 sentence
+   says |cos| (half the seeds converge to the negated construction); the prompt has n + 1 columns; a note on the one
+   printed cell that differs from the authors' saved run; "where this summary and the code differ, the code defines
+   the experiment"; the file may use `/app/code`; the CPU quota, the user's uid, `/dev/shm` among the writable places
+   (it was always writable), HOME not writable, the file made readable; what counts as an invalid number or file.

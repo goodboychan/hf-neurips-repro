@@ -1,6 +1,10 @@
 """Run the planned agent trials one at a time, with the stop rules of the trial plan.
 
-    python3 harbor/tools/run_trials.py --jobs-dir DIR --batch-cap USD [--dry-run] [--only MODEL ...]
+    python3 harbor/tools/run_trials.py --jobs-dir DIR --batch-cap USD [--version 1.1|1.2] [--dry-run] [--only MODEL ...]
+
+--version 1.1 (default) is the plan of task 1.1 (tasks/icrl-table1-seed3, jobs trial-<model>-<i>, log
+validation/trials_run.log). --version 1.2 is the plan of task 1.2 (tasks/icrl-table1-hidden-seed, jobs
+v12-trial-<model>-<i>, log validation/trials_run_v1.2.log, its own estimates and order).
 
 For each planned trial (PLAN below, in order) whose job is not yet saved in validation/jobs/:
   1. waits while the 5-minute load average is above 18; stops if available memory is below 20 GiB;
@@ -9,7 +13,7 @@ For each planned trial (PLAN below, in order) whose job is not yet saved in vali
   3. saves the job with tools/save_job.py (scrub + secrets check; a failed check stops the batch);
   4. stops if the trial cost more than twice its estimate, or the batch total passes --batch-cap.
 Every trial is kept, whatever its result; nothing is re-run. Progress lines go to stdout and to
-validation/trials_run.log (no paths, no keys).
+the run log (no paths, no keys).
 """
 
 import argparse
@@ -51,15 +55,34 @@ PLAN = [(m, i) for m, n in [
     ("openai/gpt-6.2-astra", (1, 2, 3)),
 ] for i in n]
 
+# Task 1.2 (README, "Task 1.2 trial plan"): estimate = 3x the model's mean cost per completed 1.1 trial,
+# at least $0.10; order: trial 1 of every model, then trial 2, then trial 3.
+ESTIMATE_V12 = {
+    "anthropic/claude-haiku-5-5": 0.10,
+    "openai/gpt-6-luna": 0.10,
+    "anthropic/claude-sonnet-5-5": 0.50,
+    "openai/gpt-6.2-sol": 0.20,
+    "anthropic/claude-opus-5-5": 0.70,
+    "openai/gpt-6.2-astra": 0.65,
+    "anthropic/claude-fable-5-2": 4.30,
+}
+PLAN_V12 = [(m, i) for i in (1, 2, 3) for m in ESTIMATE_V12]
+VERSIONS = {
+    "1.1": {"task": TASK, "prefix": "trial-", "log": RUN_LOG, "estimate": ESTIMATE, "plan": PLAN},
+    "1.2": {"task": "tasks/icrl-table1-hidden-seed", "prefix": "v12-trial-",
+            "log": HARBOR / "validation" / "trials_run_v1.2.log", "estimate": ESTIMATE_V12, "plan": PLAN_V12},
+}
+V = dict(VERSIONS["1.1"])  # the selected version (a copy; main() fills it from --version)
+
 
 def job_name(model, i):
-    return f"trial-{model.split('/', 1)[1]}-{i}"
+    return f"{V['prefix']}{model.split('/', 1)[1]}-{i}"
 
 
 def log(msg):
     line = f"{datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')} {msg}"
     print(line, flush=True)
-    with RUN_LOG.open("a") as f:
+    with V["log"].open("a") as f:
         f.write(line + "\n")
 
 
@@ -88,10 +111,13 @@ def main():
     ap.add_argument("--batch-cap", type=float, required=True)
     ap.add_argument("--only", nargs="*", default=None)
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--version", choices=sorted(VERSIONS), default="1.1")
     args = ap.parse_args()
-    todo = [(m, i) for m, i in PLAN if not (JOBS_SAVED / job_name(m, i)).exists()
+    V.clear()
+    V.update(VERSIONS[args.version])
+    todo = [(m, i) for m, i in V["plan"] if not (JOBS_SAVED / job_name(m, i)).exists()
             and (args.only is None or m in args.only)]
-    log(f"batch start: {len(todo)} trials, cap ${args.batch_cap:.2f}: " + ", ".join(job_name(m, i) for m, i in todo)
+    log(f"batch start (task {args.version}): {len(todo)} trials, cap ${args.batch_cap:.2f}: " + ", ".join(job_name(m, i) for m, i in todo)
         + (" (dry run)" if args.dry_run else ""))
     if args.dry_run:
         return
@@ -106,7 +132,7 @@ def main():
             sys.exit(2)
         log(f"start {name} (load5 {load5():.1f}, available {avail_gib():.0f} GiB)")
         harbor = " ".join(shlex.quote(x) for x in
-                          ["harbor", "run", "-p", TASK, "-m", model, *FLAGS, "-o", str(args.jobs_dir), "--job-name", name])
+                          ["harbor", "run", "-p", V["task"], "-m", model, *FLAGS, "-o", str(args.jobs_dir), "--job-name", name])
         console = args.jobs_dir / f"{name}.console.log"
         cmd = f"set -a; . {shlex.quote(str(KEYS_FILE))}; set +a; exec {harbor} > {shlex.quote(str(console))} 2>&1"
         rc = subprocess.run(["bash", "-c", cmd], cwd=HARBOR).returncode
@@ -128,8 +154,8 @@ def main():
         if saved.returncode != 0:
             log(f"STOP after {name}: secrets check or save failed")
             sys.exit(4)
-        if cost > 2 * ESTIMATE[model]:
-            log(f"STOP after {name}: cost ${cost:.3f} > 2 x estimate ${ESTIMATE[model]:.2f}")
+        if cost > 2 * V["estimate"][model]:
+            log(f"STOP after {name}: cost ${cost:.3f} > 2 x estimate ${V['estimate'][model]:.2f}")
             sys.exit(5)
         if spent > args.batch_cap:
             log(f"STOP after {name}: batch total ${spent:.2f} > cap ${args.batch_cap:.2f}")

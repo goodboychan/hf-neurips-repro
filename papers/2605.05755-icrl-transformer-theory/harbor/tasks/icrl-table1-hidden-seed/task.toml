@@ -1,0 +1,44 @@
+schema_version = "1.4"
+# Only the agent's program goes to the separate verifier container, which runs it on hidden seeds.
+artifacts = ["/app/reproduce.py"]
+
+[task]
+name = "neurips26/icrl-transformer-table1-hidden-seed"
+version = "1.2"
+description = "Write a reusable reproduction of Table 1 (Appendix K.2) of arXiv 2605.05755: a program that re-runs the in-context SARSA and actor-critic transformer experiment with the authors' code for any seed and reports the cosines and scale factors of the learned effective blocks against the closed-form constructions at K = 100, 500, 1000, 5000. The verifier runs it on two hidden seeds."
+keywords = ["reproduction", "in-context-rl", "transformers", "sarsa", "actor-critic", "neurips2026", "cpu", "hidden-seed"]
+authors = [{ name = "hf-neurips-repro contributors" }]
+
+[metadata]
+paper = "Transformers Provably Implement In-Context Reinforcement Learning with Policy Improvement"
+arxiv = "2605.05755"
+author_code = "https://github.com/harris-liang/Transformer-in-context-RL"
+author_commit = "e9ad857a9603f89f69fa47a40bae45d4cc4757db"
+reproduction = "https://github.com/goodboychan/hf-neurips-repro/tree/main/papers/2605.05755-icrl-transformer-theory"
+reference = "x86_64 runs of the oracle pipeline for the hidden seeds, confirmed on linux/arm64; see tests/reference.json for provenance"
+previous_version = "1.1 (tasks/icrl-table1-seed3): seed 3, the agent reports the numbers itself"
+difficulty = "medium"
+difficulty_explanation = "The agent must find the Table 1 protocol in the authors' code (configuration, seed, checkpoints, blocks) from the paper's definitions, and deliver a program that reproduces it for unseen seeds when run by someone else: unprivileged, two runs at once, nothing from the session kept. Tolerances are far below the seed-to-seed spread."
+category = "ml-reproduction"
+
+[verifier]
+# Two hidden seeds run at the same time, each with a 50-minute limit, then grading.
+timeout_sec = 3600.0
+environment_mode = "separate"
+network_mode = "no-network"
+
+[verifier.environment]
+cpus = 8
+memory_mb = 16384
+network_mode = "no-network"
+
+[agent]
+timeout_sec = 7200.0
+
+[environment]
+# No network for the agent: the reproduction and its numbers are public (GitHub, Hugging Face Hub).
+network_mode = "no-network"
+build_timeout_sec = 1800.0
+cpus = 8
+memory_mb = 16384
+os = "linux"

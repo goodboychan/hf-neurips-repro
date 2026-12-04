@@ -432,3 +432,12 @@ All 21 trials ran on 2026-12-04; tables, failure analysis and links to every tra
   `gpt-6.2-sol` $0.20, `gpt-6-luna` $0.02); the route checks before them cost about $0.003. Estimate
   before the main batch: about $11, cap $25. LiteLLM does not count OpenAI's cache-write price, so the
   OpenAI bill can be somewhat higher than `cost_usd`.
+- Task 1.2, x86 runs on Modal: estimate written before the run (2026-12-04), from the local timing run
+  (the 1.2 oracle's seed-3 run, two trainings side by side: 246 s on linux/arm64) and 1.1's measured
+  $0.20 for one 12-min 8-CPU / 16 GiB Modal sandbox (image build included):
+  - candidate hidden seeds (`tools/v12_modal_candidates.py`): 8 seeds, 16 trainings in one 8-CPU /
+    16 GiB container, 4 seeds at a time; 1.1's Modal run took 459 s for two trainings, so about two
+    rounds of 8 to 10 min plus the image build: **about $0.35**;
+  - the 1.2 oracle through Harbor on Modal (agent sandbox with the seed-3 self-check, about 8 min;
+    verifier sandbox training the two hidden seeds, about 8 to 10 min; two image builds): **about $0.40**;
+  - in all about $0.75 (cap $2); a second set of 8 candidates, if the first gives no pair, about $0.35 more.
