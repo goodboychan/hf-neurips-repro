@@ -5,7 +5,8 @@ our repository at REPO_COMMIT (from GitHub), then `STAGES=setup ./run.sh` in the
 author code at its pinned commit and runs env/setup.sh (uv, Python 3.9.15, torch 2.6.0 from the CUDA 12.4
 index, the author pins). The container's own Python (3.11) runs only this file; every experiment command runs
 in the 3.9.15 venv that env/setup.sh builds. The checkpoints come from the model repo through run.sh's
-`fetch` stage (public download, no token).
+`fetch` stage (public download, no token). The only system packages added to debian-slim are git and the
+libGL / glib libraries that opencv-python needs (README, Environment).
 
     modal run modal_app.py::probe        # author tests, timing of the normal arm, 200-step chain smoke test
     modal run modal_app.py::full         # 2 tasks x 6 arms, 20 streams x 8,000 steps, epoch 15, then aggregate
@@ -42,7 +43,9 @@ CPU_RATE, MEM_RATE, CPU_FACTOR = 0.0473, 0.008, 2.0
 
 image = (
     modal.Image.debian_slim(python_version="3.11")
-    .apt_install("git")
+    # libGL and glib: opencv-python (author pin) needs them; without them `pytest -q tests` and
+    # scripts/eval_frozen_at.py fail with "libGL.so.1: cannot open shared object file" (first probe, 4 Dec)
+    .apt_install("git", "libgl1", "libglib2.0-0")
     .pip_install("uv==0.11.11")
     .run_commands(
         f"git init -q {REPO}",

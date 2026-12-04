@@ -62,10 +62,15 @@ Source in the paper: Table 11
 - x86 (judges): torch **2.6.0** (CUDA 12.4 wheel), as the authors. Local aarch64: torch **2.7.1+cu128**
   (no aarch64 CUDA wheel of 2.6.0 exists, and the GB10, compute capability 12.1, needs CUDA ≥ 12.8;
   2.7.1 is the closest release with a Python 3.9 aarch64 CUDA wheel). Frozen local environment:
-  `env/freeze-aarch64.txt`.
+  `env/freeze-aarch64.txt`; x86 (Modal T4, 4 Dec, *x86 check*): `env/freeze-x86_64.txt`.
 - Added to the author pins: `pandas==2.2.3` and `cloudpickle==3.1.1` (dependencies of the vendored SB3, which
   the author requirements leave out; SB3 fails to import without pandas) and `huggingface_hub==0.36.0` (for
   the authors' `download_data.py`).
+- System libraries: opencv-python (author pin 4.7.0.72) needs libGL and glib. A desktop has them. A minimal
+  Linux image needs `apt-get install libgl1 libglib2.0-0`. Without them, on x86 (Modal, debian-slim, 4 Dec),
+  `pytest -q tests` fails at collection and `scripts/eval_frozen_at.py` fails at import, both with `ImportError:
+  libGL.so.1`, while `eval_cv_minigrid.py` itself runs (`logs/x86/probe1_no_libgl/`). The Python environment
+  is the same either way.
 - Author checks in this environment: `pytest -q tests` **62 passed** (as in the release notes;
   `logs/setup/pytest.log`); `tests/smoke_release.py` **23 commands passed** (core smoke without Procgen;
   `logs/setup/smoke_release.log`).
@@ -221,7 +226,8 @@ Task for the Claude Code session: [`task.md`](task.md).
   - [x] `fetch` stage in `run.sh`, comparison plan and `scripts/compare_x86.py` committed before any x86 run
   - [x] smoke test of the chain on the CPU (`logs/smoke_fetch/cpu/`)
   - [ ] smoke test on the local GPU with `LOCAL_GUARD=1` (after the FB runs end)
-  - [ ] Modal: authors' tests and timing on x86, cost estimate, user's approval
+  - [x] Modal: authors' tests and timing on x86 (two probes; the first found the libGL gap), cost estimate
+  - [ ] user's approval of the full run
   - [ ] full x86 evaluation, comparison, README / model card / Space page lines
 
 ## Deviations from the paper
@@ -416,6 +422,26 @@ and still float32 scale (one float32 step at 0.5 is 6e-8). Also reported, with n
 bit-identical, the first step at which the raw predictions differ, and how many streams have the same episode
 returns. A disagreement at any level would be reported here as a finding. It would not change the verdict, which
 comes from the reported runs under the rule fixed in `6ec48a6`.
+
+**x86 probes (4 Dec, Modal T4, image from `07e3181`).**
+
+- Probe 1 (`logs/x86/probe1_no_libgl/`). `STAGES=setup ./run.sh` built the environment in 69 s: Python 3.9.15,
+  torch 2.6.0+cu124, CUDA 12.4, cuDNN 9.1. But `pytest -q tests` failed at collection, and the frozen_final arm
+  of the smoke run failed at import, both on `libGL.so.1` (*Environment*).
+- Probe 2 (`logs/x86/probe2/`), with `libgl1` and `libglib2.0-0` added to the image: the authors' tests give
+  **62 passed**, fetch found both SHA-256 matching, and the 200-step chain (12 arms, aggregation, figures) ran in
+  6 min.
+- The pip freeze ([`env/freeze-x86_64.txt`](env/freeze-x86_64.txt)) equals the aarch64 one except for torch
+  2.6.0+cu124, triton 3.2.0 and the nvidia packages, and three unpinned dependencies resolved at a later date
+  (setuptools, sympy, wcwidth).
+- Timing, normal arm, 20 streams, both tasks, both probes: 400 steps took 22.3–22.7 s and 1,200 steps 61.3–64.1 s.
+  That is about 0.05 s per step once the 400-step context is full, so **about 6.7 min per 8,000-step arm**, the
+  same as our GPU running alone.
+- Estimate for the full evaluation: 6 arms per task is about 41 min. One T4 per task runs in parallel, then the
+  aggregation runs on the CPU. Per container: T4 $0.59/h, plus 2 CPUs (billed at about twice the request in
+  earlier runs) $0.19/h, plus 8 GiB $0.06/h, which is $0.84/h. Two containers of about 45 min come to about $1.3.
+  With T4's run-to-run variation (about 15% in earlier runs) and idle time, **about $1.5**, with a hard stop at
+  $2.5.
 
 ## Artifacts
 

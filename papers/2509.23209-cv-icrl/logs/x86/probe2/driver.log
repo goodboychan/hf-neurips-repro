@@ -1,0 +1,47 @@
+pytest rc=0 12s
+fetch rc=0 4s
+[run.sh 2026-12-04T10:51:10Z] setup done: author code at 8b3b44e85ef652678691dba3c4c0a5912b8f1207, venv /opt/hf-neurips-repro/papers/2509.23209-cv-icrl/.venv
+[run.sh 2026-12-04T10:51:14Z] MiniGrid-SimpleCrossingS9N3-v0: checkpoint from chans/cvicrl-minigrid-seed0@508db86, SHA-256 130bb86455ad5f4bbd03f9595e715e4c560593b890a485db934359459f8195c7 matches
+[run.sh 2026-12-04T10:51:14Z] MiniGrid-SimpleCrossingS9N3-v0: training token range from logs/download/val_split_MiniGrid-SimpleCrossingS9N3-v0.log
+[run.sh 2026-12-04T10:51:14Z] MiniGrid-BlockedUnlockPickup-v0: checkpoint from chans/cvicrl-minigrid-seed0@508db86, SHA-256 39926706d35dfa22d7a646ec600a24e7c0e63d70c135d3e8a5c344524de27271 matches
+[run.sh 2026-12-04T10:51:14Z] MiniGrid-BlockedUnlockPickup-v0: training token range from logs/download/val_split_MiniGrid-BlockedUnlockPickup-v0.log
+[run.sh 2026-12-04T10:51:14Z] done: setup fetch
+
+smoke rc=0 179s
+[run.sh 2026-12-04T10:54:09Z] MiniGrid-SimpleCrossingS9N3-v0: checkpoint from chans/cvicrl-minigrid-seed0@508db86, SHA-256 130bb86455ad5f4bbd03f9595e715e4c560593b890a485db934359459f8195c7 matches
+[run.sh 2026-12-04T10:54:09Z] MiniGrid-SimpleCrossingS9N3-v0: training token range from logs/download/val_split_MiniGrid-SimpleCrossingS9N3-v0.log
+[run.sh 2026-12-04T10:54:09Z] MiniGrid-BlockedUnlockPickup-v0: checkpoint from chans/cvicrl-minigrid-seed0@508db86, SHA-256 39926706d35dfa22d7a646ec600a24e7c0e63d70c135d3e8a5c344524de27271 matches
+[run.sh 2026-12-04T10:54:09Z] MiniGrid-BlockedUnlockPickup-v0: training token range from logs/download/val_split_MiniGrid-BlockedUnlockPickup-v0.log
+[run.sh 2026-12-04T10:54:09Z] eval MiniGrid-SimpleCrossingS9N3-v0 seed 0 normal (condition normal, torch seed 0)
+[run.sh 2026-12-04T10:54:24Z] eval MiniGrid-SimpleCrossingS9N3-v0 seed 0 zero (condition zero, torch seed 0)
+[run.sh 2026-12-04T10:54:38Z] eval MiniGrid-SimpleCrossingS9N3-v0 seed 0 frozen (condition frozen, torch seed 0)
+[run.sh 2026-12-04T10:54:53Z] eval MiniGrid-SimpleCrossingS9N3-v0 seed 0 normal_ts1 (condition normal, torch seed 1)
+[run.sh 2026-12-04T10:55:07Z] eval MiniGrid-SimpleCrossingS9N3-v0 seed 0 normal_ts2 (condition normal, torch seed 2)
+[run.sh 2026-12-04T10:55:21Z] eval MiniGrid-SimpleCrossingS9N3-v0 seed 0 frozen_final (condition frozen, torch seed 0)
+[run.sh 2026-12-04T10:55:35Z] eval MiniGrid-BlockedUnlockPickup-v0 seed 0 normal (condition normal, torch seed 0)
+[run.sh 2026-12-04T10:55:50Z] eval MiniGrid-BlockedUnlockPickup-v0 seed 0 zero (condition zero, torch seed 0)
+[run.sh 2026-12-04T10:56:04Z] eval MiniGrid-BlockedUnlockPickup-v0 seed 0 frozen (condition frozen, torch seed 0)
+[run.sh 2026-12-04T10:56:18Z] eval MiniGrid-BlockedUnlockPickup-v0 seed 0 normal_ts1 (condition normal, torch seed 1)
+[run.sh 2026-12-04T10:56:32Z] eval MiniGrid-BlockedUnlockPickup-v0 seed 0 normal_ts2 (condition normal, torch seed 2)
+[run.sh 2026-12-04T10:56:47Z] eval MiniGrid-BlockedUnlockPickup-v0 seed 0 frozen_final (condition frozen, torch seed 0)
+| Task | Arm | Paper AER | Ours AER (mean ± pop. SD) | Episodes/stream | Paired drop vs normal [95% CI] | Rule |
+|---|---|---|---|---|---|---|
+| SimpleCrossingS9N3 | normal | 0.942 ± 0.020 | 0.752 ± 0.147 | 0.8 | – | – |
+| SimpleCrossingS9N3 | zero | 0.090 ± 0.152 | 0.711 ± 0.019 | 0.1 | nan [nan, nan] | unclear |
+| SimpleCrossingS9N3 | frozen | 0.286 ± 0.296 | 0.764 ± 0.115 | 0.5 | nan [nan, nan] | unclear |
+| SimpleCrossingS9N3 | normal_ts1 | – | 0.725 ± 0.122 | 0.7 | – | – |
+| SimpleCrossingS9N3 | normal_ts2 | – | 0.710 ± 0.125 | 0.8 | – | – |
+| SimpleCrossingS9N3 | frozen_final | – | 0.761 ± 0.105 | 0.9 | nan [nan, nan] | exploratory |
+| BlockedUnlockPickup | normal | 0.936 ± 0.027 | 0.800 ± 0.081 | 1.4 | – | – |
+| BlockedUnlockPickup | zero | 0.097 ± 0.124 | nan ± nan | 0.0 | nan [nan, nan] | unclear |
+| BlockedUnlockPickup | frozen | 0.241 ± 0.219 | 0.785 ± 0.061 | 0.4 | nan [nan, nan] | unclear |
+| BlockedUnlockPickup | normal_ts1 | – | 0.818 ± 0.079 | 1.4 | – | – |
+| BlockedUnlockPickup | normal_ts2 | – | 0.822 ± 0.077 | 1.8 | – | – |
+| BlockedUnlockPickup | frozen_final | – | 0.887 ± 0.047 | 2.5 | nan [nan, nan] | exploratory |
+
+Gate: {"MiniGrid-SimpleCrossingS9N3-v0": {"normal_aer": 0.7521990711490313, "all_streams_completed": false, "same_checkpoint": true, "passes": false}, "MiniGrid-BlockedUnlockPickup-v0": {"normal_aer": 0.7997395809118947, "all_streams_completed": false, "same_checkpoint": true, "passes": false}}
+
+Verdict by the fixed rule: **inconclusive (gate failed: normal arm not comparable to the paper)**
+/opt/hf-neurips-repro/papers/2509.23209-cv-icrl/scripts/plot_results.py:90: UserWarning: Tight layout not applied. tight_layout cannot make axes width small enough to accommodate all axes decorations
+  fig.tight_layout(rect=(0, 0, 1, 0.93))
+[run.sh 2026-12-04T10:57:04Z] done: fetch eval aggregate

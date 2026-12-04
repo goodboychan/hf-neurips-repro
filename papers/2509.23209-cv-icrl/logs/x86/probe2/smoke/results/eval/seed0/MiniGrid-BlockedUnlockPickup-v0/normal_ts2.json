@@ -1,0 +1,317 @@
+{
+  "args": {
+    "checkpoint": "/tmp/x86/smoke/out/train/seed0/MiniGrid-BlockedUnlockPickup-v0/epoch_15.pt",
+    "eval_env": "MiniGrid-BlockedUnlockPickup-v0",
+    "output_json": "/tmp/x86/smoke/out/eval/seed0/MiniGrid-BlockedUnlockPickup-v0/normal_ts2.json",
+    "method": "cv",
+    "condition": "normal",
+    "num_envs": 20,
+    "num_steps": 200,
+    "seed_start": 0,
+    "torch_seed": 2,
+    "H": 400,
+    "embd": 256,
+    "layer": 4,
+    "head": 4,
+    "device": "cuda",
+    "trace_npz": "/tmp/x86/smoke/out/eval/seed0/MiniGrid-BlockedUnlockPickup-v0/normal_ts2.npz"
+  },
+  "checkpoint_sha256": "39926706d35dfa22d7a646ec600a24e7c0e63d70c135d3e8a5c344524de27271",
+  "alignment": "archived leading zero plus model causal shift",
+  "unfinished_episode_returns": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "aggregate": {
+    "aer_mean": 0.8221860530751723,
+    "aer_std": 0.07740185242573473,
+    "aer_valid_streams": 18,
+    "ler_mean": 0.8664062519868215,
+    "ler_std": 0.10679782217644253,
+    "ler_valid_streams": 18,
+    "if_mean": 0.013888888888888888,
+    "if_std": 0.0572653559113564,
+    "if_valid_streams": 18,
+    "success_rate_mean": 1.0,
+    "success_rate_std": 0.0,
+    "success_rate_valid_streams": 18,
+    "episodes_mean": 1.75,
+    "episodes_std": 1.0428326807307104,
+    "no_completed_episode_streams": 2,
+    "if_percent_mean": 1.3888888888888888,
+    "if_percent_std": 5.72653559113564
+  },
+  "per_stream": [
+    {
+      "episodes": 1,
+      "aer": 0.7484375238418579,
+      "ler": 0.7484375238418579,
+      "if": 0.0,
+      "success_rate": 1.0,
+      "episode_returns": [
+        0.7484375238418579
+      ],
+      "stream_index": 0,
+      "seed": 0
+    },
+    {
+      "episodes": 3,
+      "aer": 0.8958333333333334,
+      "ler": 0.9375,
+      "if": 0.0,
+      "success_rate": 1.0,
+      "episode_returns": [
+        0.848437488079071,
+        0.901562511920929,
+        0.9375
+      ],
+      "stream_index": 1,
+      "seed": 1
+    },
+    {
+      "episodes": 0,
+      "aer": null,
+      "ler": null,
+      "if": null,
+      "success_rate": null,
+      "episode_returns": [],
+      "stream_index": 2,
+      "seed": 2
+    },
+    {
+      "episodes": 2,
+      "aer": 0.8820312321186066,
+      "ler": 0.887499988079071,
+      "if": 0.0,
+      "success_rate": 1.0,
+      "episode_returns": [
+        0.8765624761581421,
+        0.887499988079071
+      ],
+      "stream_index": 3,
+      "seed": 3
+    },
+    {
+      "episodes": 2,
+      "aer": 0.859375,
+      "ler": 0.9437500238418579,
+      "if": 0.0,
+      "success_rate": 1.0,
+      "episode_returns": [
+        0.7749999761581421,
+        0.9437500238418579
+      ],
+      "stream_index": 4,
+      "seed": 4
+    },
+    {
+      "episodes": 2,
+      "aer": 0.8523437678813934,
+      "ler": 0.9593750238418579,
+      "if": 0.0,
+      "success_rate": 1.0,
+      "episode_returns": [
+        0.745312511920929,
+        0.9593750238418579
+      ],
+      "stream_index": 5,
+      "seed": 5
+    },
+    {
+      "episodes": 1,
+      "aer": 0.692187488079071,
+      "ler": 0.692187488079071,
+      "if": 0.0,
+      "success_rate": 1.0,
+      "episode_returns": [
+        0.692187488079071
+      ],
+      "stream_index": 6,
+      "seed": 6
+    },
+    {
+      "episodes": 2,
+      "aer": 0.8460937440395355,
+      "ler": 0.949999988079071,
+      "if": 0.0,
+      "success_rate": 1.0,
+      "episode_returns": [
+        0.7421875,
+        0.949999988079071
+      ],
+      "stream_index": 7,
+      "seed": 7
+    },
+    {
+      "episodes": 2,
+      "aer": 0.84765625,
+      "ler": 0.956250011920929,
+      "if": 0.0,
+      "success_rate": 1.0,
+      "episode_returns": [
+        0.739062488079071,
+        0.956250011920929
+      ],
+      "stream_index": 8,
+      "seed": 8
+    },
+    {
+      "episodes": 4,
+      "aer": 0.9296875,
+      "ler": 0.953125,
+      "if": 0.25,
+      "success_rate": 1.0,
+      "episode_returns": [
+        0.9437500238418579,
+        0.8765624761581421,
+        0.9453125,
+        0.953125
+      ],
+      "stream_index": 9,
+      "seed": 9
+    },
+    {
+      "episodes": 4,
+      "aer": 0.9269531220197678,
+      "ler": 0.964062511920929,
+      "if": 0.0,
+      "success_rate": 1.0,
+      "episode_returns": [
+        0.854687511920929,
+        0.942187488079071,
+        0.9468749761581421,
+        0.964062511920929
+      ],
+      "stream_index": 10,
+      "seed": 10
+    },
+    {
+      "episodes": 2,
+      "aer": 0.8765625059604645,
+      "ler": 0.885937511920929,
+      "if": 0.0,
+      "success_rate": 1.0,
+      "episode_returns": [
+        0.8671875,
+        0.885937511920929
+      ],
+      "stream_index": 11,
+      "seed": 11
+    },
+    {
+      "episodes": 2,
+      "aer": 0.8664062321186066,
+      "ler": 0.9468749761581421,
+      "if": 0.0,
+      "success_rate": 1.0,
+      "episode_returns": [
+        0.785937488079071,
+        0.9468749761581421
+      ],
+      "stream_index": 12,
+      "seed": 12
+    },
+    {
+      "episodes": 2,
+      "aer": 0.8492187559604645,
+      "ler": 0.942187488079071,
+      "if": 0.0,
+      "success_rate": 1.0,
+      "episode_returns": [
+        0.7562500238418579,
+        0.942187488079071
+      ],
+      "stream_index": 13,
+      "seed": 13
+    },
+    {
+      "episodes": 1,
+      "aer": 0.7015625238418579,
+      "ler": 0.7015625238418579,
+      "if": 0.0,
+      "success_rate": 1.0,
+      "episode_returns": [
+        0.7015625238418579
+      ],
+      "stream_index": 14,
+      "seed": 14
+    },
+    {
+      "episodes": 1,
+      "aer": 0.723437488079071,
+      "ler": 0.723437488079071,
+      "if": 0.0,
+      "success_rate": 1.0,
+      "episode_returns": [
+        0.723437488079071
+      ],
+      "stream_index": 15,
+      "seed": 15
+    },
+    {
+      "episodes": 1,
+      "aer": 0.7109375,
+      "ler": 0.7109375,
+      "if": 0.0,
+      "success_rate": 1.0,
+      "episode_returns": [
+        0.7109375
+      ],
+      "stream_index": 16,
+      "seed": 16
+    },
+    {
+      "episodes": 1,
+      "aer": 0.737500011920929,
+      "ler": 0.737500011920929,
+      "if": 0.0,
+      "success_rate": 1.0,
+      "episode_returns": [
+        0.737500011920929
+      ],
+      "stream_index": 17,
+      "seed": 17
+    },
+    {
+      "episodes": 2,
+      "aer": 0.8531249761581421,
+      "ler": 0.9546874761581421,
+      "if": 0.0,
+      "success_rate": 1.0,
+      "episode_returns": [
+        0.7515624761581421,
+        0.9546874761581421
+      ],
+      "stream_index": 18,
+      "seed": 18
+    },
+    {
+      "episodes": 0,
+      "aer": null,
+      "ler": null,
+      "if": null,
+      "success_rate": null,
+      "episode_returns": [],
+      "stream_index": 19,
+      "seed": 19
+    }
+  ]
+}

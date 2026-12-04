@@ -8,6 +8,9 @@
 # local GPU (GB10, compute capability 12.1) needs CUDA >= 12.8, so aarch64 gets torch 2.7.1
 # (CUDA 12.8), the closest release with a Python 3.9 aarch64 CUDA wheel (README, Deviations).
 # TORCH_INDEX / TORCH_VERSION override both.
+# System libraries: opencv-python (author pin) needs libGL and glib. A desktop has them; a minimal image
+# (e.g. debian-slim) needs `apt-get install libgl1 libglib2.0-0`, or `pytest -q tests` and
+# scripts/eval_frozen_at.py fail with "libGL.so.1: cannot open shared object file" (README, Environment).
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 PAPER="$(dirname "$HERE")"
