@@ -1,0 +1,41 @@
+Traceback (most recent call last):
+  File "<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/trial/trial.py", line 613, in run
+    await self._prepare()
+  File "<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/trial/trial.py", line 663, in _prepare
+    await self._setup_agent()
+  File "<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/trial/trial.py", line 1915, in _setup_agent
+    await asyncio.wait_for(
+  File "<home>/.local/share/uv/python/cpython-3.12.13-linux-aarch64-gnu/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/agents/installed/base.py", line 1196, in setup
+    await self.install(environment)
+  File "<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/agents/installed/codex.py", line 653, in install
+    await self.ensure_system_dependencies(
+  File "<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/agents/installed/base.py", line 854, in ensure_system_dependencies
+    await self.exec_as_root(environment, command=command, env=env)
+  File "<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/agents/installed/base.py", line 1113, in exec_as_root
+    return await self._exec(
+           ^^^^^^^^^^^^^^^^^
+  File "<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/agents/installed/base.py", line 1093, in _exec
+    raise self._classify_exec_error(command, result)
+harbor.agents.installed.base.NonZeroAgentExitCodeError: Command failed (exit 100): apt-get update && apt-get install -y curl nodejs npm ripgrep
+stdout: Ign:1 http://deb.debian.org/debian trixie InRelease
+Ign:2 http://deb.debian.org/debian trixie-updates InRelease
+Ign:3 http://deb.debian.org/debian-security trixie-security InRelease
+Ign:3 http://deb.debian.org/debian-security trixie-security InReleas ... [555 chars truncated] ... nRelease
+  Connection failed [IP: <ip> 80]
+Reading package lists...
+W: Failed to fetch http://deb.debian.org/debian/dists/trixie/InRelease  Connection failed [IP: <ip> 80]
+W: Failed to fetch http://deb.debian.org/debian/dists/trixie-updates/InRelease  Connection failed [IP: <ip> 80]
+W: Failed to fetch http://deb.debian.org/debian-security/dists/trixie-security/InRelease  Connection failed [IP: <ip> 80]
+W: Some index files failed to download. They have been ignored, or old ones used instead.
+Reading package lists...
+Building dependency tree...
+Reading state information...
+E: Unable to locate package curl
+E: Unable to locate package nodejs
+E: Unable to locate package npm
+E: Unable to locate package ripgrep
+
+stderr: None

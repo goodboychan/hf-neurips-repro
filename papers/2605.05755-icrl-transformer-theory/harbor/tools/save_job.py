@@ -1,8 +1,11 @@
 """Copy a Harbor job directory into validation/jobs/<name>/ with local details scrubbed.
 
 Text files get absolute paths, the local user name and the host name replaced by placeholders
-(<repo>, <jobs-dir>, <home>, <user>, <host>); then the copy is searched again and the script fails if
-any of them is left. Binary files are copied unchanged.
+(<repo>, <jobs-dir>, <home>, <user>, <host>), and IPv4 addresses other than 127.0.0.1 and 0.0.0.0 by
+<ip>. Binary files are copied unchanged. Then tools/secrets_check.py searches the copy for the API key
+values, sk-/sk-ant- tokens, the home path, the host name and the user name; if anything is found the
+copy is deleted and the script fails. The result (counts only) is appended to
+validation/secrets_check.log.
     python3 harbor/tools/save_job.py JOB_DIR [NAME]
 """
 
@@ -12,11 +15,32 @@ import re
 import shutil
 import socket
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import secrets_check  # noqa: E402
 
 HARBOR = Path(__file__).resolve().parents[1]
 REPO = HARBOR.parents[2]
 DEST_ROOT = HARBOR / "validation" / "jobs"
+CHECK_LOG = HARBOR / "validation" / "secrets_check.log"
+OCTET = r"(?:25[0-5]|2[0-4][0-9]|1?[0-9]?[0-9])"
+IPV4 = re.compile(rf"(?<![0-9.]){OCTET}(?:\.{OCTET}){{3}}(?![0-9.])")
+KEEP_IPS = {"127.0.0.1", "0.0.0.0"}
+
+
+def scrub_ips(text):
+    n = 0
+
+    def sub(m):
+        nonlocal n
+        if m.group(0) in KEEP_IPS:
+            return m.group(0)
+        n += 1
+        return "<ip>"
+
+    return IPV4.sub(sub, text), n
 
 
 def main():
@@ -30,6 +54,7 @@ def main():
     tmp = os.environ.get("TMPDIR")
     if tmp:
         subs.append((tmp, "<tmp>"))
+    n_ips = 0
     words = [(re.compile(rf"\b{re.escape(w)}\b"), p) for w, p in ((user, "<user>"), (host, "<host>")) if w]
     for src in sorted(job.rglob("*")):
         out = dest / src.relative_to(job)
@@ -47,16 +72,21 @@ def main():
             text = text.replace(old, new)
         for pattern, new in words:
             text = pattern.sub(new, text)
+        text, n = scrub_ips(text)
+        n_ips += n
         out.write_text(text)
-    leaks = []
-    for f in dest.rglob("*"):
-        if f.is_file():
-            blob = f.read_bytes()
-            for w in (home, user, host):
-                if w and w.encode() in blob:
-                    leaks.append(f"{f.relative_to(dest)} contains a local name")
-    if leaks:
-        sys.exit("\n".join(sorted(set(leaks))))
+    found, n_files, keys_info = secrets_check.scan([dest])
+    for kind in found:
+        found[kind] = {str(Path(f).relative_to(dest)): c for f, c in found[kind].items()}
+    ok, lines = secrets_check.report(found, n_files, keys_info, label=f"{name}: ")
+    lines[0] += f"; ipv4 scrubbed {n_ips}"
+    stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
+    if not ok:
+        shutil.rmtree(dest)
+        sys.exit("\n".join(lines) + "\nsecrets check failed: the copy was deleted")
+    with CHECK_LOG.open("a") as log:
+        log.write(f"{stamp} {lines[0]}\n")
+    print(lines[0])
     print(f"saved {dest.relative_to(REPO)}")
 
 

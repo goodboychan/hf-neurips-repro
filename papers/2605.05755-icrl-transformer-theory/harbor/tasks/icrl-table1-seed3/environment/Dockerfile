@@ -16,10 +16,13 @@ RUN pip install --index-url https://download.pytorch.org/whl/cpu -c /tmp/constra
  && rm /tmp/constraints.txt
 
 # The authors' code, unchanged, at the commit pinned by the reproduction.
+# tmux and asciinema (added in version 1.1): Harbor's terminus-2 agent drives a tmux session in this
+# container and records it with asciinema. With no network during agent setup it cannot install
+# them, so in version 1.0 it failed before its first step. Neither is used by the task itself.
 ARG AUTHOR_REPO=https://github.com/harris-liang/Transformer-in-context-RL.git
 ARG AUTHOR_COMMIT=e9ad857a9603f89f69fa47a40bae45d4cc4757db
 RUN apt-get update \
- && apt-get install -y --no-install-recommends git ca-certificates \
+ && apt-get install -y --no-install-recommends git ca-certificates tmux asciinema \
  && rm -rf /var/lib/apt/lists/* \
  && git clone --quiet "$AUTHOR_REPO" /app/code \
  && git -C /app/code checkout --quiet --detach "$AUTHOR_COMMIT" \

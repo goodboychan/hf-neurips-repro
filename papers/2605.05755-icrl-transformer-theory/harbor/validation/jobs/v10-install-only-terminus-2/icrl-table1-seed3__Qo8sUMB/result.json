@@ -1,0 +1,119 @@
+{
+    "schema_version": 1,
+    "id": "5f56c33e-b310-4a1f-b9b6-8fc7957da7d4",
+    "task_name": "neurips26/icrl-transformer-table1-seed3",
+    "trial_name": "icrl-table1-seed3__Qo8sUMB",
+    "trial_uri": "file://<jobs-dir>/install-only-terminus-2/icrl-table1-seed3__Qo8sUMB",
+    "task_id": {
+        "path": "tasks/icrl-table1-seed3"
+    },
+    "source": null,
+    "task_checksum": "afe581aff2da8f2b3f69e7a9b8e0cd2cd82a07b537c79561a4c957b9f420f67d",
+    "config": {
+        "schema_version": 1,
+        "task": {
+            "path": "tasks/icrl-table1-seed3",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "icrl-table1-seed3__Qo8sUMB",
+        "trials_dir": "<jobs-dir>/install-only-terminus-2",
+        "install_only": true,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "terminus-2",
+            "import_path": null,
+            "model_name": "anthropic/claude-sonnet-5-5",
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {},
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "stream": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": true
+        },
+        "override_error_policy": {},
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "74c86bd6-744c-4748-90ca-ca97f29c3898",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "terminus-2",
+        "version": "2.0.0",
+        "model_info": {
+            "name": "claude-sonnet-5-5",
+            "provider": "anthropic"
+        }
+    },
+    "agent_result": null,
+    "verifier_result": null,
+    "verifier_environment_mode": "separate",
+    "exception_info": {
+        "exception_type": "RuntimeError",
+        "exception_message": "Failed to start tmux session. Error: None",
+        "exception_traceback": "Traceback (most recent call last):\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/trial/trial.py\", line 613, in run\n    await self._prepare()\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/trial/trial.py\", line 663, in _prepare\n    await self._setup_agent()\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/trial/trial.py\", line 1915, in _setup_agent\n    await asyncio.wait_for(\n  File \"<home>/.local/share/uv/python/cpython-3.12.13-linux-aarch64-gnu/lib/python3.12/asyncio/tasks.py\", line 520, in wait_for\n    return await fut\n           ^^^^^^^^^\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/agents/terminus_2/terminus_2.py\", line 603, in setup\n    await self._session.start()\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/agents/terminus_2/tmux_session.py\", line 511, in start\n    raise RuntimeError(\nRuntimeError: Failed to start tmux session. Error: None\n",
+        "occurred_at": "2026-12-04T01:06:14.290817Z",
+        "policy": {
+            "should_retry": true,
+            "should_grade": true,
+            "has_valid_reward": true
+        }
+    },
+    "started_at": "2026-12-04T01:05:29.122712Z",
+    "finished_at": "2026-12-04T01:06:25.516668Z",
+    "environment_setup": {
+        "started_at": "2026-12-04T01:05:29.136664Z",
+        "finished_at": "2026-12-04T01:05:33.959551Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-12-04T01:05:33.959680Z",
+        "finished_at": "2026-12-04T01:06:14.288408Z"
+    },
+    "agent_execution": null,
+    "verifier": null,
+    "step_results": null,
+    "reward_valid": false
+}

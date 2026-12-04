@@ -1,0 +1,88 @@
+Skipping image OS validation for hb__f26d2e6655589ce9a37909204dbadc44: docker inspect returned 1
+Running command: apt-get update && apt-get install -y curl nodejs npm procps
+Command failed
+Trial icrl-table1-seed3__ovE2Lfw failed: Command failed (exit 100): apt-get update && apt-get install -y curl nodejs npm procps
+stdout: Ign:1 http://deb.debian.org/debian trixie InRelease
+Ign:2 http://deb.debian.org/debian trixie-updates InRelease
+Ign:3 http://deb.debian.org/debian-security trixie-security InRelease
+Ign:3 http://deb.debian.org/debian-security trixie-security InReleas ... [554 chars truncated] ... InRelease
+  Connection failed [IP: <ip> 80]
+Reading package lists...
+W: Failed to fetch http://deb.debian.org/debian/dists/trixie/InRelease  Connection failed [IP: <ip> 80]
+W: Failed to fetch http://deb.debian.org/debian/dists/trixie-updates/InRelease  Connection failed [IP: <ip> 80]
+W: Failed to fetch http://deb.debian.org/debian-security/dists/trixie-security/InRelease  Connection failed [IP: <ip> 80]
+W: Some index files failed to download. They have been ignored, or old ones used instead.
+Reading package lists...
+Building dependency tree...
+Reading state information...
+E: Unable to locate package curl
+E: Unable to locate package nodejs
+E: Unable to locate package npm
+E: Unable to locate package procps
+
+stderr: None
+Collecting main service artifacts
+compose cp failed; retrying download with engine cp: Docker compose command failed for environment icrl-transformer-table1-seed3. Command: docker compose --project-name icrl-table1-seed3__ove2lfw__env --project-directory <repo>/papers/2605.05755-icrl-transformer-theory/harbor/tasks/icrl-table1-seed3/environment -f /tmp/tmpvdm67ml1/icrl-table1-seed3__ovE2Lfw__env-docker-compose-resources.json -f <home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/environments/docker/docker-compose-build.yaml -f /tmp/tmpcasfruc9/docker-compose-environment.json -f /tmp/tmpwagwl2si/docker-compose-mounts.json -f <home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/environments/docker/docker-compose-egress-control.yaml -f /tmp/tmpcke4vu2n/docker-compose-egress-control-services.json cp main:/app/results.json <jobs-dir>/install-only-claude-code/icrl-table1-seed3__ovE2Lfw/artifacts/app/results.json. Return code: 1. Stdout:  icrl-table1-seed3__ove2lfw__env-main-1 Copying icrl-table1-seed3__ove2lfw__env-main-1:/app/results.json to <jobs-dir>/install-only-claude-code/icrl-table1-seed3__ovE2Lfw/artifacts/app/results.json
+Error response from daemon: Could not find the file /app/results.json in container a4e515b48d17f624974c528e545bfa9e1db917d7da09577b07b9102eaf0d914f
+. Stderr: None. 
+Failed to download artifact '/app/results.json' from service 'main' (best-effort)
+Traceback (most recent call last):
+  File "<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/trial/trial.py", line 613, in run
+    await self._prepare()
+  File "<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/trial/trial.py", line 663, in _prepare
+    await self._setup_agent()
+  File "<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/trial/trial.py", line 1915, in _setup_agent
+    await asyncio.wait_for(
+  File "<home>/.local/share/uv/python/cpython-3.12.13-linux-aarch64-gnu/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/agents/installed/base.py", line 1196, in setup
+    await self.install(environment)
+  File "<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/agents/installed/claude_code.py", line 624, in install
+    await self.ensure_system_dependencies(
+  File "<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/agents/installed/base.py", line 854, in ensure_system_dependencies
+    await self.exec_as_root(environment, command=command, env=env)
+  File "<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/agents/installed/base.py", line 1113, in exec_as_root
+    return await self._exec(
+           ^^^^^^^^^^^^^^^^^
+  File "<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/agents/installed/base.py", line 1093, in _exec
+    raise self._classify_exec_error(command, result)
+harbor.agents.installed.base.NonZeroAgentExitCodeError: Command failed (exit 100): apt-get update && apt-get install -y curl nodejs npm procps
+stdout: Ign:1 http://deb.debian.org/debian trixie InRelease
+Ign:2 http://deb.debian.org/debian trixie-updates InRelease
+Ign:3 http://deb.debian.org/debian-security trixie-security InRelease
+Ign:3 http://deb.debian.org/debian-security trixie-security InReleas ... [554 chars truncated] ... InRelease
+  Connection failed [IP: <ip> 80]
+Reading package lists...
+W: Failed to fetch http://deb.debian.org/debian/dists/trixie/InRelease  Connection failed [IP: <ip> 80]
+W: Failed to fetch http://deb.debian.org/debian/dists/trixie-updates/InRelease  Connection failed [IP: <ip> 80]
+W: Failed to fetch http://deb.debian.org/debian-security/dists/trixie-security/InRelease  Connection failed [IP: <ip> 80]
+W: Some index files failed to download. They have been ignored, or old ones used instead.
+Reading package lists...
+Building dependency tree...
+Reading state information...
+E: Unable to locate package curl
+E: Unable to locate package nodejs
+E: Unable to locate package npm
+E: Unable to locate package procps
+
+stderr: None
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/trial/artifact_handler.py", line 359, in _download_artifact
+    await source_env.service_download_file(
+  File "<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/environments/docker/docker.py", line 1363, in service_download_file
+    await self.download_file(source_path, target_path)
+  File "<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/environments/docker/docker.py", line 1348, in download_file
+    await self._platform.download_file(source_path, target_path)
+  File "<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/environments/docker/docker_unix.py", line 278, in download_file
+    await self._download_via_engine_cp(source_path, target_path, service)
+  File "<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/environments/docker/docker_unix.py", line 253, in _download_via_engine_cp
+    await self._engine_cp(f"{container}:{container_path}", str(target_path))
+  File "<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/environments/docker/docker_unix.py", line 244, in _engine_cp
+    raise RuntimeError(
+RuntimeError: Engine cp failed ('a4e515b48d17:/app/results.json' -> '<jobs-dir>/install-only-claude-code/icrl-table1-seed3__ovE2Lfw/artifacts/app/results.json'): Error response from daemon: Could not find the file /app/results.json in container a4e515b48d17
+
+Not retrying trial because an error is excluded by the retry policy

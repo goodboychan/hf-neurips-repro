@@ -4,6 +4,7 @@ artifacts = ["/app/results.json"]
 
 [task]
 name = "neurips26/icrl-transformer-table1-seed3"
+version = "1.1"
 description = "Reproduce Table 1 (Appendix K.2) of arXiv 2605.05755 for seed 3: train in-context SARSA and actor-critic transformers with the authors' code and report the unrounded cosines and scale factors of the learned effective blocks against the closed-form constructions at K = 100, 500, 1000, 5000."
 keywords = ["reproduction", "in-context-rl", "transformers", "sarsa", "actor-critic", "neurips2026", "cpu"]
 authors = [{ name = "hf-neurips-repro contributors" }]

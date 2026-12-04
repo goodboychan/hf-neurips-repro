@@ -25,16 +25,16 @@ uv tool install 'harbor==0.27.0'
 harbor run --repo https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755 \
   -a oracle                                                # reference solution: reward 1.0
 harbor run --repo https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755 \
-  -d icrl-2605.05755@1.0 -a nop                            # the same task through registry.json: reward 0.0
+  -d icrl-2605.05755@1.1 -a nop                            # the same task through registry.json: reward 0.0
 
 # from a clone of this repo
 cd papers/2605.05755-icrl-transformer-theory/harbor
 harbor lint tasks/icrl-table1-seed3
 harbor run -p tasks/icrl-table1-seed3 -a oracle            # reward 1.0 (about 6 min on a fast CPU)
 harbor run -p tasks/icrl-table1-seed3 -a nop               # reward 0.0
-harbor run -p tasks/icrl-table1-seed3 -a terminus-2 -m <model>   # evaluate an agent (runs on the host)
-harbor run -p tasks/icrl-table1-seed3 -a claude-code -m <model> \
-  --allow-agent-host api.anthropic.com                    # agents inside the container need their API host
+harbor run -p tasks/icrl-table1-seed3 -a terminus-2 -m <model>   # evaluate an agent (model calls from the host)
+# claude-code, codex and other agents that install themselves in the container do not start here:
+# their setup needs the network, and the task has none (see "Agent trials").
 ./make_variants.sh /tmp/icrl-variants && harbor run -p /tmp/icrl-variants -a oracle -n 2   # baselines, all 0.0
 ```
 
@@ -58,7 +58,8 @@ tasks/icrl-table1-seed3/            the task (Harbor schema 1.4)
   task.toml                         no network; 8 CPUs, 16 GiB; agent 7200 s; separate verifier (300 s)
   environment/Dockerfile            python:3.12.16-slim-trixie (multi-arch digest) + CPU torch 2.8.0,
                                     numpy 2.0.2, scipy 1.13.1, matplotlib 3.9.4; author code at e9ad857a;
-                                    BLAS/OpenMP set to one thread, as in the reproduction's runs
+                                    BLAS/OpenMP set to one thread, as in the reproduction's runs;
+                                    tmux and asciinema for Harbor's terminus-2 agent (since 1.1)
   environment/constraints.txt       exact versions of every installed package
   solution/solve.sh, table.py       oracle: both trainings side by side, then the float64 table
   tests/Dockerfile                  verifier image (standard library only); holds the reference
@@ -70,10 +71,12 @@ baselines/                          wrong solutions, graded by the real verifier
   malformed/                        a results file that is not JSON
   (seed0)                           the oracle with seed 0 instead of 3: a real training run
 make_variants.sh                    copies of the task whose solution/ is each baseline
-registry.json                       dataset "icrl-2605.05755" version 1.0 (for `harbor run --repo ... -d`)
+registry.json                       dataset "icrl-2605.05755" version 1.1 (for `harbor run --repo ... -d`)
 tools/make_reference.py             builds tests/reference.json from ../results/ours.json (run in the repo)
 tools/discrimination.py             scores other seeds and the oracles with tests/check.py
-tools/save_job.py                   copies a Harbor job into validation/jobs/ with local paths removed
+tools/save_job.py                   copies a Harbor job into validation/jobs/ with local paths removed,
+                                    then runs the secrets check (log: validation/secrets_check.log)
+tools/secrets_check.py              fails on API key values, sk- tokens, home path, host or user name
 validation/                         oracle outputs, discrimination tables, Harbor job outputs
 ```
 
@@ -177,6 +180,8 @@ Scrubbed job outputs (configs, logs, artifacts, verifier output) are in
 | | | `paper_table1` | **0.0** | 12 s | 0 s | 17 s | 41 s |
 | | | `seed0` (real training) | **0.0** | 11 s | 249 s | 18 s | 4 min 51 s |
 | | | `malformed` | **0.0** (valid_file 0) | 12 s | 0 s | 17 s | 41 s |
+| `v11-oracle-arm64` | local Docker, task version 1.1 | oracle | **1.0** (32 numbers identical to `oracle-arm64`) | 6 s | 252 s | 17 s | 4 min 46 s |
+| `v11-nop-arm64` | local Docker, task version 1.1 | `nop` agent | **0.0** | 5 s | 0 s | 16 s | 33 s |
 
 `hub-oracle-arm64` ran the final published task and gave exactly the numbers of `oracle-arm64`.
 The first try from the Hub used `--repo <dataset> -p tasks/icrl-table1-seed3` and failed before any
@@ -200,7 +205,79 @@ Two checks outside Harbor, in the final image on local arm64 Docker:
 `root-agent` (the agent runs as root): the verifier is a separate container that receives only
 the sanitized `/app/results.json`, so root in the agent's container cannot reach the reward.
 
-No real agent trial was run (optional; skipped).
+## Versions
+
+- **1.1** (2026-12-04): the agent image also installs `tmux` and `asciinema`, which Harbor's
+  `terminus-2` agent needs in the container. Nothing else changed: instruction, tests, reference,
+  tolerances, timeouts and solution are the same as in 1.0. In the 1.1 image `python` and `python3`
+  are still Python 3.12.16 and `pip freeze` equals `constraints.txt`; asciinema brings Debian's own
+  `/usr/bin/python3` (3.13, without numpy or torch), which is later on `PATH`. The 1.1 oracle (`v11-oracle-arm64`) scores 1.0 and its 32 numbers are
+  bit-identical to the 1.0 oracle's (`oracle-arm64`, `hub-oracle-arm64`); `nop` scores 0.0 (`v11-nop-arm64`).
+- **1.0** (2026-12-03): git commit `82bd5b5`, Hub dataset revision `a13eb184`. No agent could
+  start on it (next section).
+
+## Agent trials
+
+### Version 1.0: no agent could start
+
+Three setup checks on 2026-12-04 (`harbor run ... --install-only --skip-credential-checks`, local
+Docker; no model call was made):
+
+| job | agent | result |
+|---|---|---|
+| `v10-install-only-claude-code` | `claude-code` | setup fails: `apt-get install curl nodejs npm procps` exits 100 (no network) |
+| `v10-install-only-codex` | `codex` | setup fails: `apt-get install curl nodejs npm ripgrep` exits 100 (no network) |
+| `v10-install-only-terminus-2` | `terminus-2` | setup fails: `Failed to start tmux session` (no tmux in the image, none installable) |
+
+Harbor runs agent setup under the task's environment policy (`no-network`); `--allow-agent-host`
+opens the API host only for the agent phase. With 1.1, `terminus-2` setup passes
+(`v11-install-only-terminus-2`). `claude-code` and `codex` stay out of reach on this task (see
+*Limits*).
+
+### Plan (fixed on 2026-12-04, before the first trial)
+
+- **Task:** version 1.1, local Docker on linux/arm64 (20-core Arm host; 8 CPUs and 16 GiB per trial),
+  one trial at a time. Task timeouts unchanged (agent 7200 s, verifier 300 s).
+- **Harness:** `terminus-2` from Harbor 0.27.0 (LiteLLM 1.112.1). The model is called from the host;
+  the container has no network for the whole trial (no `--allow-agent-host`).
+- **Models:** 6 models × 3 trials = 18 trials.
+
+  | model | reasoning effort sent | default that applies | price per 1M tokens (input / cache read / output) |
+  |---|---|---|---|
+  | `anthropic/claude-opus-5-5` | none | adaptive thinking, effort `medium` | $4 / $0.20 / $20 |
+  | `anthropic/claude-sonnet-5-5` | none | adaptive thinking, effort `high` | $2 / $0.10 / $10 |
+  | `anthropic/claude-haiku-5-5` | none | adaptive thinking, effort `medium` | $0.10 / $0.01 / $0.50 |
+  | `openai/gpt-5.6-sol` | none | reasoning effort `medium` | $5 / $0.50 / $30 |
+  | `openai/gpt-5.6-terra` | none | reasoning effort `medium` (GPT-5.6 default; not listed per model) | $2 / $0.20 / $12 |
+  | `openai/gpt-5.6-luna` | none | reasoning effort `medium` (GPT-5.6 default; not listed per model) | $0.20 / $0.02 / $1.20 |
+
+  Defaults are the providers' documented ones when no effort is sent (Anthropic model notes; OpenAI's
+  GPT-5.6 guide). Prices are LiteLLM's table, which Harbor uses for `cost_usd`.
+- **Command** (the same for every trial; the key file is loaded only inside this command):
+
+  ```bash
+  harbor run -p tasks/icrl-table1-seed3 -a terminus-2 -m <model> --ak max_turns=100 \
+    -n 1 -k 1 --max-retries 0 -o <jobs-dir> --job-name trial-<model>-<i>
+  ```
+
+  `terminus-2` options: `max_turns=100` (its only cap; it has no spend cap); all others at their
+  defaults: JSON parser, no temperature, no reasoning effort, no thinking budget, Chat Completions
+  API, summarization on (proactive at 8,000 free tokens), terminal recording on. LiteLLM sends
+  `max_tokens` = the model's maximum output. Anthropic calls use prompt caching (Harbor adds the
+  `cache_control` marks); OpenAI caches prefixes on its side.
+- **Order:** a pilot (`claude-sonnet-5-5`, trial 1 of 3), then, after the user approves the rest
+  with the pilot's measured cost: `claude-haiku-5-5` ×3, `claude-sonnet-5-5` ×2, `claude-opus-5-5` ×3,
+  `gpt-5.6-luna` ×3, `gpt-5.6-terra` ×3, `gpt-5.6-sol` ×3.
+- **Reporting:** every trial is reported, including errors, timeouts and agent crashes; no trial is
+  re-run to replace a result. Per trial: reward, `sarsa_cos` / `sarsa_scale` / `ac_cos` / `ac_scale`,
+  valid file, agent time, turns, input / cached / output tokens, cost (`cost_usd` from Harbor).
+  Jobs are saved with `tools/save_job.py` to `validation/jobs/trial-<model>-<i>/`, each passing the
+  secrets check.
+- **Spend:** the user approved up to $100 for all trials (both providers). Estimate before the pilot,
+  per trial (typical / at the 100-turn cap): Opus $2.4 / $6, Sonnet $1.2 / $3, Haiku $0.1 / $0.2,
+  Sol $3.5 / $9, Terra $1.4 / $4, Luna $0.14 / $0.4; all 18 trials about $26, at most about $68. The
+  user is asked before each batch; a trial that costs more than twice its estimate, or a total above
+  the approved amount, stops the run.
 
 ## Limits
 
@@ -231,8 +308,13 @@ No real agent trial was run (optional; skipped).
   `solution/solve.sh` and `SEED=<n>`) and a check that two machines agree.
 - **The reference is public** (GitHub and the Hub). The agent container has no network, and the
   instruction carries a canary GUID, but a model trained on this repo could have seen the numbers.
-- Agents that run inside the container need `--allow-agent-host <api host>`. `no-network` blocks
-  everything else, and on local Docker Harbor needs `docker buildx` for its egress-control sidecar.
+- **Agents that install themselves in the container do not run.** Harbor installs such agents
+  (`claude-code`, `codex`, ...) during agent setup, under the task's `no-network` policy, so their
+  `apt-get` step fails; `--allow-agent-host` only opens the API host later, for the agent phase.
+  `terminus-2` calls its model from the host and works since version 1.1. Opening the network for
+  setup only would not be safe: Harbor restores the setup policy after the agent phase, before
+  `/app/results.json` is collected, so a process the agent left running could fetch the public
+  reference. On local Docker, Harbor needs `docker buildx` for its egress-control sidecar.
 
 ## Where it is published
 

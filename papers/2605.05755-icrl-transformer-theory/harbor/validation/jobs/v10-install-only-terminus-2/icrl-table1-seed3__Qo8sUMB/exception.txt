@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/trial/trial.py", line 613, in run
+    await self._prepare()
+  File "<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/trial/trial.py", line 663, in _prepare
+    await self._setup_agent()
+  File "<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/trial/trial.py", line 1915, in _setup_agent
+    await asyncio.wait_for(
+  File "<home>/.local/share/uv/python/cpython-3.12.13-linux-aarch64-gnu/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/agents/terminus_2/terminus_2.py", line 603, in setup
+    await self._session.start()
+  File "<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/agents/terminus_2/tmux_session.py", line 511, in start
+    raise RuntimeError(
+RuntimeError: Failed to start tmux session. Error: None

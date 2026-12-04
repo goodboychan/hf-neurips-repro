@@ -1,0 +1,15 @@
+{
+  "error": "ValueError: /app/results.json not found",
+  "cells_passed": 0,
+  "reference_source": {
+    "file": "papers/2605.05755-icrl-transformer-theory/results/ours.json (keys sarsa/seed3, ac/seed3)",
+    "repo": "https://github.com/goodboychan/hf-neurips-repro",
+    "file_sha256": "6d1d3d46b4b2cdb2c934d3bc5cbe558ff779dea7224164664bb7b6a43ebc9179",
+    "file_last_commit": "1336b93b2199ecf0909bea317eecad33bf90f963",
+    "how_produced": "run_all.py of the reproduction: author train.py (commit e9ad857a), --seed 3, --threads 1, x86_64 AMD EPYC 7R13, Python 3.12.16, torch 2.8.0+cpu, numpy 2.0.2; cosines and scales in float64 from the saved checkpoints",
+    "confirmed_by": [
+      "clean-room re-run (fresh x86 VM, 2026-12-02): all values identical",
+      "this task's oracle on linux/arm64 Docker (2026-12-03): within 7e-8 (cos) and 2.4e-6 (scale)"
+    ]
+  }
+}
