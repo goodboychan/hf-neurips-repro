@@ -405,7 +405,8 @@ as expected for a 20-batch model. The fix leaves `results/seed0/summary.json` by
   `4be249e`, built from GitHub commit `bf89ee5`; `logs/explainer/onescreen_*.log`). A guide of three step buttons
   above the controls ("Set the note to 0", "Hold it high", "Updates or level?") sets the controls on SimpleCrossing
   and the run nearest the 20-run averages, and rings the card that answers each step; `check_explainer.py` asserts
-  its sentences on the data and `check_explainer_browser.py` clicks each step (`logs/explainer/guide_*.log`). The walkthrough's
+  its sentences on the data and `check_explainer_browser.py` clicks each step, locally and on the live Space (Space
+  commit `0bf3171`, built from GitHub commit `792648b`; `logs/explainer/guide_*.log`). The walkthrough's
   clips are an illustrative CPU rollout (`scripts/render_episodes.py`). Walkthrough UI pass (3 Dec): the note chart and the episode chart share one hover position
   (pointer, touch drag or arrow keys), zero / frozen / frozen_final keep the same run's normal curve as a faint
   dashed line, the start pictures are labelled (agent, what it sees, and the ball, key, door and box in the order
