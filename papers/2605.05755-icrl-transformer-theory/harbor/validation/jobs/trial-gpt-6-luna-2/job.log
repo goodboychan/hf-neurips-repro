@@ -1,0 +1,39 @@
+max_turns (f.k.a. max_episodes) artificially limited to 100. Consider removing this limit for better task completion.
+Skipping image OS validation for hb__93ab389cdb8d9b3574e8144c1b8c2440: docker inspect returned 1
+Both tmux and asciinema are already installed
+Starting recording.
+Sending keys: ['asciinema rec --stdin /logs/agent/recording.cast', 'Enter'] min_timeout_sec: 1.0 max_timeout_sec: 180.0
+Sending keys: ['clear', 'Enter'] min_timeout_sec: 0.0 max_timeout_sec: 180.0
+Agent 'terminus-2' exposes no native web search or fetch tools for Harbor to disable; continuing. Sandbox network policy still applies.
+Sending keys: ['cd /app/code && ls -la && find . -maxdepth 2 -type f | sort | head -200\n'] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Sending keys: ['cd /app/code && git status --short && git rev-parse HEAD && find runs -maxdepth 3 -type f | sort | head -100\n'] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-gpt-6-luna-2/icrl-table1-seed3__cZRbc9o/agent/trajectory.json
+Sending keys: ["cd /app/code && cat README.md && sed -n '1,260p' train.py\n"] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Sending keys: ["cd /app/code && sed -n '1,280p' model.py && for f in runs/2026-11-06/sarsa/config.json runs/2026-11-06/ac/config.json; do echo ==== $f; cat $f; done\n"] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Sending keys: ['cd /app/code && grep -R "theoretical_matrices\\|cosine_similarity\\|add_argument\\|seed" -n *.py\n'] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-gpt-6-luna-2/icrl-table1-seed3__cZRbc9o/agent/trajectory.json
+Sending keys: ["cd /app/code && sed -n '55,160p' model.py && sed -n '85,230p' train.py\n"] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Sending keys: ["cd /app/code && cat runs/2026-11-06/sarsa/config.json && cat runs/2026-11-06/ac/config.json && sed -n '125,155p' model.py\n"] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-gpt-6-luna-2/icrl-table1-seed3__cZRbc9o/agent/trajectory.json
+Sending keys: ['mkdir -p /app/seed3 && cd /app/code && python train.py sarsa --seed 3 --threads 1 --out /app/seed3/sarsa > /app/seed3/sarsa.log 2>&1 & echo $! > /app/seed3/sarsa.pid\n'] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Sending keys: ['cd /app/code && python train.py ac --seed 3 --threads 1 --out /app/seed3/ac > /app/seed3/ac.log 2>&1 & echo $! > /app/seed3/ac.pid\n'] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Sending keys: ['sleep 2; cat /app/seed3/sarsa.pid /app/seed3/ac.pid; tail -5 /app/seed3/sarsa.log; tail -5 /app/seed3/ac.log\n'] min_timeout_sec: 3.0 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-gpt-6-luna-2/icrl-table1-seed3__cZRbc9o/agent/trajectory.json
+Sending keys: ["ps -eo pid,etime,cmd | grep '[p]ython train.py'; ls -l /app/seed3 /app/seed3/sarsa /app/seed3/ac; tail -3 /app/seed3/sarsa.log; tail -3 /app/seed3/ac.log\n"] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Sending keys: [''] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-gpt-6-luna-2/icrl-table1-seed3__cZRbc9o/agent/trajectory.json
+Sending keys: ['sleep 60; tail -5 /app/seed3/sarsa.log; tail -5 /app/seed3/ac.log; ls /app/seed3/sarsa; ls /app/seed3/ac\n'] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Sending keys: [''] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-gpt-6-luna-2/icrl-table1-seed3__cZRbc9o/agent/trajectory.json
+Sending keys: ['sleep 60; tail -5 /app/seed3/sarsa.log; tail -5 /app/seed3/ac.log; ls /app/seed3/sarsa/checkpoint_*.pt; ls /app/seed3/ac/checkpoint_*.pt\n'] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Sending keys: [''] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-gpt-6-luna-2/icrl-table1-seed3__cZRbc9o/agent/trajectory.json
+Sending keys: ['cd /app/code && python - <<\'PY\'\nimport json\nfrom pathlib import Path\nimport torch\nfrom model import theoretical_matrices\n\nout = {"seed": 3}\nfor exp, alg in (("sarsa", "sarsa"), ("ac", "ac")):\n    result = {}\n    for K in (100, 500, 1000, 5000):\n        ckpt = torch.load(f"/app/seed3/{exp}/checkpoint_{K}.pt", map_location="cpu", weights_only=True)\n        cfg = ckpt["config"]\n        sd = ckpt["state_dict"]\n        d, m = cfg["d"], cfg["m"]\n        r = 2*d + m + 1\n        Pstar, Vstar = theoretical_matrices(alg, d, m, cfg["alpha"], cfg["beta"])\n        Plearn = sd["P.0"][:r, r:].to(torch.float64)\n        Vlearn = sd["V.0"][r+1:, :r].to(torch.float64)\n        Ptarget = Pstar[:r, r:].to(torch.float64)\n        Vtarget = Vstar[r+1:, :r].to(torch.float64)\n        vals = {}\n        for name, L, A in (("P12", Plearn, Ptarget), ("V21", Vlearn, Vtarget)):\n            dot = torch.sum(L * A)\n            normL = torch.linalg.vector_norm(L)\n            normA = torch.linalg.vector_norm(A)\n            vals[f"cos_{name}"] = (dot / (normL * normA)).item()\n            vals[f"scale_{name}"] = (dot / torch.sum(A * A)).item()\n        result[str(K)] = vals\n    out[exp] = result\nPath("/app/results.json").write_text(json.dumps(out, indent=2, allow_nan=False) + "\\n")\nprint(Path("/app/results.json").read_text())\nPY\npython -m json.tool /app/results.json >/dev/null && echo \'JSON_VALID\'\n'] min_timeout_sec: 1.0 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-gpt-6-luna-2/icrl-table1-seed3__cZRbc9o/agent/trajectory.json
+Sending keys: [''] min_timeout_sec: 10.0 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-gpt-6-luna-2/icrl-table1-seed3__cZRbc9o/agent/trajectory.json
+Trajectory dumped to <jobs-dir>/trial-gpt-6-luna-2/icrl-table1-seed3__cZRbc9o/agent/trajectory.json
+Trajectory dumped to <jobs-dir>/trial-gpt-6-luna-2/icrl-table1-seed3__cZRbc9o/agent/trajectory.json
+Trajectory dumped to <jobs-dir>/trial-gpt-6-luna-2/icrl-table1-seed3__cZRbc9o/agent/trajectory.json
+Collecting main service artifacts
+Skipping image OS validation for hb__7e128c1accf33b45d1dc59b0a5eaaa8f: docker inspect returned 1

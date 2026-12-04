@@ -1,0 +1,109 @@
+max_turns (f.k.a. max_episodes) artificially limited to 100. Consider removing this limit for better task completion.
+Skipping image OS validation for hb__93ab389cdb8d9b3574e8144c1b8c2440: docker inspect returned 1
+Both tmux and asciinema are already installed
+Starting recording.
+Sending keys: ['asciinema rec --stdin /logs/agent/recording.cast', 'Enter'] min_timeout_sec: 1.0 max_timeout_sec: 180.0
+Sending keys: ['clear', 'Enter'] min_timeout_sec: 0.0 max_timeout_sec: 180.0
+Agent 'terminus-2' exposes no native web search or fetch tools for Harbor to disable; continuing. Sandbox network policy still applies.
+Sending keys: ['cd /app/code && git status | head -5 && ls -la && ls runs | head -30\n'] min_timeout_sec: 0.5 max_timeout_sec: 180.0
+Sending keys: ['cat README* | head -80; wc -l *.py\n'] min_timeout_sec: 0.5 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-claude-fable-5-2-3/icrl-table1-seed3__PhwkFhV/agent/trajectory.json
+Sending keys: ['cat train.py\n'] min_timeout_sec: 0.5 max_timeout_sec: 180.0
+Sending keys: ['cat model.py\n'] min_timeout_sec: 0.5 max_timeout_sec: 180.0
+Sending keys: ['find runs | head -50\n'] min_timeout_sec: 0.5 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-claude-fable-5-2-3/icrl-table1-seed3__PhwkFhV/agent/trajectory.json
+Sending keys: ['clear; sed -n 100,205p train.py\n'] min_timeout_sec: 0.5 max_timeout_sec: 180.0
+Sending keys: ['sed -n 1,50p model.py\n'] min_timeout_sec: 0.5 max_timeout_sec: 180.0
+Sending keys: ["find runs -maxdepth 2 | sort | tail -n +1 | grep -v -E 'png|pdf' | head -60\n"] min_timeout_sec: 0.5 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-claude-fable-5-2-3/icrl-table1-seed3__PhwkFhV/agent/trajectory.json
+Sending keys: ['clear; sed -n 100,150p train.py\n'] min_timeout_sec: 0.5 max_timeout_sec: 180.0
+Sending keys: [''] min_timeout_sec: 0.3 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-claude-fable-5-2-3/icrl-table1-seed3__PhwkFhV/agent/trajectory.json
+Sending keys: ['clear; sed -n 163,205p train.py\n'] min_timeout_sec: 0.5 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-claude-fable-5-2-3/icrl-table1-seed3__PhwkFhV/agent/trajectory.json
+Sending keys: ['clear; export PYTHONDONTWRITEBYTECODE=1; python3 -c "\nimport json\nfrom train import default_config\nfor e in (\'sarsa\',\'ac\'):\n    c=default_config(e); s=json.load(open(f\'runs/2026-11-06/{e}/config.json\'))\n    print(e, \'equal\' if c==s else \'DIFF\', {k:(c.get(k),s.get(k)) for k in set(c)|set(s) if c.get(k)!=s.get(k)})\n    print(c)\n"\n'] min_timeout_sec: 5.0 max_timeout_sec: 180.0
+Sending keys: ['cat runs/2026-11-06/sarsa/metrics.json | head -40; cat runs/2026-11-06/runtime.json; ls runs/2026-11-06/sarsa runs/2026-11-06/ac\n'] min_timeout_sec: 0.5 max_timeout_sec: 180.0
+Sending keys: ["python3 - <<'EOF'\nimport json\nnb=json.load(open('experiments.ipynb'))\nfor i,c in enumerate(nb['cells']):\n    if c['cell_type']=='code':\n        s=''.join(c['source'])\n        if 'train' in s or 'OUT' in s or 'seed' in s:\n            print('--- cell',i); print(s[:1500])\nEOF\n"] min_timeout_sec: 1.0 max_timeout_sec: 180.0
+Sending keys: ["env | grep -i -E 'thread|blas|omp'; nproc\n"] min_timeout_sec: 0.3 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-claude-fable-5-2-3/icrl-table1-seed3__PhwkFhV/agent/trajectory.json
+Sending keys: ['clear; python3 -c "\nimport json\nfrom train import default_config\nfor e in (\'sarsa\',\'ac\'):\n    c=default_config(e); s=json.load(open(f\'runs/2026-11-06/{e}/config.json\'))\n    print(e, \'equal\' if c==s else \'DIFF\', {k:(c.get(k),s.get(k)) for k in set(c)|set(s) if c.get(k)!=s.get(k)})\n    print(c)\n" 2>&1 | tail -20\n'] min_timeout_sec: 5.0 max_timeout_sec: 180.0
+Sending keys: ['cat runs/2026-11-06/sarsa/metrics.json | head -c 1500; echo; cat runs/2026-11-06/runtime.json | head -c 600; echo; nproc --all\n'] min_timeout_sec: 0.5 max_timeout_sec: 180.0
+Sending keys: ["python3 - > /tmp/nb.txt <<'EOF'\nimport json\nnb=json.load(open('experiments.ipynb'))\nfor i,c in enumerate(nb['cells']):\n    if c['cell_type']=='code':\n        s=''.join(c['source'])\n        print('--- cell',i); print(s[:2500])\nEOF\nwc -l /tmp/nb.txt; grep -n -E 'train\\(|OUT|seed|default_config|threads|cell' /tmp/nb.txt | head -40\n"] min_timeout_sec: 1.0 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-claude-fable-5-2-3/icrl-table1-seed3__PhwkFhV/agent/trajectory.json
+Sending keys: ['clear; python3 -c "\nimport json\nfrom train import default_config\nfor e in (\'sarsa\',\'ac\'):\n    c=default_config(e); s=json.load(open(f\'runs/2026-11-06/{e}/config.json\'))\n    print(e, \'equal\' if c==s else \'DIFF\', {k:(c.get(k),s.get(k)) for k in set(c)|set(s) if c.get(k)!=s.get(k)})\n    print(c)\n" > /tmp/cfg.txt 2>&1; cat /tmp/cfg.txt\n'] min_timeout_sec: 5.0 max_timeout_sec: 180.0
+Sending keys: ['sed -n 1,33p /tmp/nb.txt\n'] min_timeout_sec: 0.3 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-claude-fable-5-2-3/icrl-table1-seed3__PhwkFhV/agent/trajectory.json
+Sending keys: ['clear; mkdir -p /app/seed3 && cd /app/code && for e in sarsa ac; do nohup python3 train.py $e --seed 3 --threads 1 --out /app/seed3/$e > /app/seed3/$e.log 2>&1 & done; sleep 2; jobs\n'] min_timeout_sec: 4.0 max_timeout_sec: 180.0
+Sending keys: ["head -c 300 /tmp/cfg.txt; echo; grep -c . /tmp/cfg.txt; grep -E '^(sarsa|ac) ' /tmp/cfg.txt\n"] min_timeout_sec: 0.3 max_timeout_sec: 180.0
+Sending keys: ['sed -n 1,42p model.py\n'] min_timeout_sec: 0.3 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-claude-fable-5-2-3/icrl-table1-seed3__PhwkFhV/agent/trajectory.json
+Sending keys: ['clear; pgrep -af train.py; ls -la /app/seed3 /app/seed3/sarsa /app/seed3/ac; cat /app/seed3/*.log; cut -c1-60 /tmp/cfg.txt\n'] min_timeout_sec: 0.5 max_timeout_sec: 180.0
+Sending keys: ["grep -n -E '^def |^class ' model.py; sed -n '/^def theoretical_matrices/,/^class /p' model.py\n"] min_timeout_sec: 0.3 max_timeout_sec: 180.0
+Sending keys: ['cd /app/code && git status --short | head\n'] min_timeout_sec: 0.3 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-claude-fable-5-2-3/icrl-table1-seed3__PhwkFhV/agent/trajectory.json
+Sending keys: ["clear; cat > /app/compute_results.py <<'EOF'\nimport json, sys\nsys.dont_write_bytecode = True\nsys.path.insert(0, '/app/code')\nimport numpy as np\nimport torch\nfrom model import theoretical_matrices\n\nKS = (100, 500, 1000, 5000)\nres = {'seed': 3}\nfor exp in ('sarsa', 'ac'):\n    res[exp] = {}\n    logged = json.load(open(f'/app/seed3/{exp}/metrics.json'))\n    for K in KS:\n        ck = torch.load(f'/app/seed3/{exp}/checkpoint_{K}.pt', map_location='cpu', weights_only=True)\n        cfg = ck['config']\n        assert cfg['seed'] == 3 and ck['tasks_completed'] == K and cfg['experiment'] == exp\n        d, m = cfg['d'], cfg['m']\n        r = 2 * d + m + 1\n        sd = ck['state_dict']\n        assert sd['P.0'].dtype == torch.float32\n        P = sd['P.0'].numpy().astype(np.float64)\n        V = sd['V.0'].numpy().astype(np.float64)\n        Pt, Vt = theoretical_matrices(cfg['algorithm'], d, m, cfg['alpha'], cfg['beta'])\n        Pt = Pt.numpy().astype(np.float64); Vt = Vt.numpy().astype(np.float64)\n        cell = {}\n        for name, L, A in (('P12', P[:r, r:], Pt[:r, r:]), ('V21', V[r + 1:, :r], Vt[r + 1:, :r])):\n            ip = float(np.sum(L * A))\n            cell['cos_' + name] = ip / (float(np.linalg.norm(L)) * float(np.linalg.norm(A)))\n            cell['scale_' + name] = ip / float(np.sum(A * A))\n        res[exp][str(K)] = {k: cell[k] for k in ('cos_P12', 'cos_V21', 'scale_P12', 'scale_V21')}\n        print(exp, K, res[exp][str(K)])\n        snap = logged.get('snapshots', logged).get(str(K)) if isinstance(logged, dict) else None\n        print('   logged:', snap)\njson.dump(res, open('/app/results.json', 'w'), indent=2)\nprint('wrote /app/results.json')\nEOF\ncat /app/seed3/sarsa/metrics.json; echo; tail -n 2 /app/seed3/*.log\n"] min_timeout_sec: 1.0 max_timeout_sec: 180.0
+Sending keys: [''] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Sending keys: ['clear; tail -n 1 /app/seed3/*.log; ls /app/seed3/sarsa /app/seed3/ac\n'] min_timeout_sec: 0.5 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-claude-fable-5-2-3/icrl-table1-seed3__PhwkFhV/agent/trajectory.json
+Sending keys: [''] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Sending keys: ['clear; tail -n 1 /app/seed3/*.log; pgrep -af train.py\n'] min_timeout_sec: 0.5 max_timeout_sec: 180.0
+Sending keys: [''] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Sending keys: ['clear; tail -n 2 /app/seed3/*.log; pgrep -af train.py; ls /app/seed3/sarsa /app/seed3/ac\n'] min_timeout_sec: 0.5 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-claude-fable-5-2-3/icrl-table1-seed3__PhwkFhV/agent/trajectory.json
+Sending keys: [''] min_timeout_sec: 40.0 max_timeout_sec: 180.0
+Sending keys: ['clear; tail -n 2 /app/seed3/ac.log; jobs; ls /app/seed3/ac\n'] min_timeout_sec: 0.5 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-claude-fable-5-2-3/icrl-table1-seed3__PhwkFhV/agent/trajectory.json
+Sending keys: ['clear; cd /app && python3 /app/compute_results.py > /tmp/res.log 2>&1; cut -c1-230 /tmp/res.log\n'] min_timeout_sec: 10.0 max_timeout_sec: 180.0
+Sending keys: ["cat /app/seed3/sarsa/config.json | tr -d '\\n' | cut -c1-400; echo; cd /app/code && git status --short | head; git rev-parse HEAD\n"] min_timeout_sec: 0.5 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-claude-fable-5-2-3/icrl-table1-seed3__PhwkFhV/agent/trajectory.json
+Sending keys: ["clear; mkdir -p /tmp/seed2 && cd /app/code && for e in sarsa ac; do nohup python3 train.py $e --threads 1 --out /tmp/seed2/$e > /tmp/seed2/$e.log 2>&1 & done; sleep 1; git status --short --ignored | head; find /app/code -name '__pycache__' -o -newer /tmp/cfg.txt -type f | grep -v '^/app/code/.git/' | head\n"] min_timeout_sec: 3.0 max_timeout_sec: 180.0
+Sending keys: ["grep -n -E 'seed|rng|Generator|tasks' protocol.py | head -30\n"] min_timeout_sec: 0.3 max_timeout_sec: 180.0
+Sending keys: ['python3 -c "import json; r=json.load(open(\'/app/results.json\')); print(r[\'seed\'], list(r), [list(r[e]) for e in (\'sarsa\',\'ac\')], sum(len(v) for e in (\'sarsa\',\'ac\') for v in r[e].values()))"\n'] min_timeout_sec: 1.0 max_timeout_sec: 180.0
+Sending keys: [''] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Sending keys: [''] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Sending keys: [''] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Sending keys: ['clear; tail -n 1 /tmp/seed2/*.log; jobs\n'] min_timeout_sec: 0.5 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-claude-fable-5-2-3/icrl-table1-seed3__PhwkFhV/agent/trajectory.json
+Sending keys: [''] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Sending keys: ['clear; tail -n 1 /tmp/seed2/*.log; jobs\n'] min_timeout_sec: 0.5 max_timeout_sec: 180.0
+Sending keys: [''] min_timeout_sec: 30.0 max_timeout_sec: 180.0
+Sending keys: ["clear; tail -n 1 /tmp/seed2/*.log; jobs; cat > /tmp/cmp.py <<'EOF'\nimport sys\nsys.dont_write_bytecode = True\nsys.path.insert(0, '/app/code')\nimport numpy as np, torch\nfrom model import theoretical_matrices\ndef metrics(ck):\n    cfg = ck['config']; d, m = cfg['d'], cfg['m']; r = 2*d+m+1\n    P = ck['state_dict']['P.0'].numpy().astype(np.float64); V = ck['state_dict']['V.0'].numpy().astype(np.float64)\n    Pt, Vt = [x.numpy().astype(np.float64) for x in theoretical_matrices(cfg['algorithm'], d, m, cfg['alpha'], cfg['beta'])]\n    out = []\n    for L, A in ((P[:r, r:], Pt[:r, r:]), (V[r+1:, :r], Vt[r+1:, :r])):\n        ip = np.sum(L*A); out += [ip/(np.linalg.norm(L)*np.linalg.norm(A)), ip/np.sum(A*A)]\n    return np.array(out)\nfor e in ('sarsa', 'ac'):\n    for K in (100, 500, 1000, 5000):\n        a = torch.load(f'/app/code/runs/2026-11-06/{e}/checkpoint_{K}.pt', map_location='cpu', weights_only=True)\n        b = torch.load(f'/tmp/seed2/{e}/checkpoint_{K}.pt', map_location='cpu', weights_only=True)\n        assert a['config'] == b['config']\n        dw = max(float((a['state_dict'][k]-b['state_dict'][k]).abs().max()) for k in a['state_dict'])\n        ma, mb = metrics(a), metrics(b)\n        print(e, K, 'max|dW|=%.2e' % dw, 'max|dmetric|=%.2e' % np.abs(ma-mb).max(), np.round(ma, 4))\nEOF\npython3 /tmp/cmp.py 2>&1 | cut -c1-200\n"] min_timeout_sec: 10.0 max_timeout_sec: 180.0
+Sending keys: ["cd /app/code && git status --short --ignored | head -5; find /app/code -name '__pycache__' | head -3; echo repo-check-done\n"] min_timeout_sec: 0.5 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-claude-fable-5-2-3/icrl-table1-seed3__PhwkFhV/agent/trajectory.json
+Sending keys: ["clear; mkdir -p /tmp/seed3b && cd /app/code && for e in sarsa ac; do nohup python3 train.py $e --seed 3 --threads 1 --out /tmp/seed3b/$e > /tmp/seed3b/$e.log 2>&1 & done; sleep 1; cat > /tmp/loss.py <<'EOF'\nimport numpy as np\nfor e in ('sarsa', 'ac'):\n    a = np.load(f'/app/code/runs/2026-11-06/{e}/training.npz'); b = np.load(f'/tmp/seed2/{e}/training.npz')\n    print(e, a.files, a['loss'].shape, b['loss'].shape, a['loss'].dtype)\n    n = min(len(a['loss']), len(b['loss']))\n    la, lb = a['loss'][:n].astype(np.float64), b['loss'][:n].astype(np.float64)\n    rel = np.abs(la - lb) / np.maximum(np.abs(la), 1e-30)\n    for thr in (1e-6, 1e-4, 1e-2, 1e-1):\n        idx = np.nonzero(rel > thr)[0]\n        print('  first task with rel loss diff >', thr, ':', (int(a['tasks'][idx[0]]) if len(idx) else None))\n    idx = np.nonzero(rel > 1e-4)[0]\n    if len(idx):\n        i = idx[0]\n        for j in range(max(0, i - 3), min(n, i + 4)):\n            print('   task', int(a['tasks'][j]), '%.9e %.9e rel=%.2e' % (la[j], lb[j], rel[j]))\nEOF\npython3 /tmp/loss.py 2>&1 | cut -c1-180\n"] min_timeout_sec: 8.0 max_timeout_sec: 180.0
+Sending keys: [''] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Sending keys: [''] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Sending keys: ['clear; python3 /tmp/loss.py 2>&1 | cut -c1-180; tail -n 1 /tmp/seed3b/*.log\n'] min_timeout_sec: 5.0 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-claude-fable-5-2-3/icrl-table1-seed3__PhwkFhV/agent/trajectory.json
+Sending keys: ["clear; mkdir -p /tmp/seed3c && cd /app/code && for e in sarsa ac; do ATEN_CPU_CAPABILITY=default nohup python3 train.py $e --seed 3 --threads 1 --out /tmp/seed3c/$e > /tmp/seed3c/$e.log 2>&1 & done; sleep 1; cat > /tmp/cmp2.py <<'EOF'\nimport sys\nsys.dont_write_bytecode = True\nsys.path.insert(0, '/app/code')\nsys.path.insert(0, '/tmp')\nimport numpy as np, torch\nfrom cmp import metrics\nEOF\nsed -i '/^for e in/,$d' /tmp/cmp.py; cat >> /tmp/cmp2.py <<'EOF'\nA, B = sys.argv[1], sys.argv[2]\nfor e in ('sarsa', 'ac'):\n    for K in (100, 500, 1000, 5000):\n        a = torch.load(f'{A}/{e}/checkpoint_{K}.pt', map_location='cpu', weights_only=True)\n        b = torch.load(f'{B}/{e}/checkpoint_{K}.pt', map_location='cpu', weights_only=True)\n        assert a['config'] == b['config']\n        dw = max(float((a['state_dict'][k]-b['state_dict'][k]).abs().max()) for k in a['state_dict'])\n        d = np.abs(metrics(a) - metrics(b))\n        print(e, K, 'max|dW|=%.2e' % dw, 'max|dcos|=%.2e' % d[[0, 2]].max(), 'max|dscale|=%.2e' % d[[1, 3]].max())\n    la = np.load(f'{A}/{e}/training.npz')['loss']; lb = np.load(f'{B}/{e}/training.npz')['loss']\n    rel = np.abs(la - lb) / np.maximum(np.abs(la), 1e-30)\n    idx = np.nonzero(rel > 1e-2)[0]\n    print('  ', e, 'max rel loss diff %.2e' % rel.max(), 'first task with >1e-2:', (int(idx[0]) + 1 if len(idx) else None))\nEOF\ntail -n 1 /tmp/seed3b/*.log\n"] min_timeout_sec: 3.0 max_timeout_sec: 180.0
+Sending keys: [''] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Sending keys: ['clear; tail -n 1 /tmp/seed3b/*.log; python3 /tmp/cmp2.py /app/seed3 /tmp/seed3b 2>&1 | cut -c1-180\n'] min_timeout_sec: 10.0 max_timeout_sec: 180.0
+Sending keys: [''] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Sending keys: [''] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Sending keys: ['tail -n 1 /tmp/seed3c/*.log; jobs\n'] min_timeout_sec: 0.5 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-claude-fable-5-2-3/icrl-table1-seed3__PhwkFhV/agent/trajectory.json
+Sending keys: [''] min_timeout_sec: 45.0 max_timeout_sec: 180.0
+Sending keys: ["clear; tail -q -n 1 /tmp/seed3c/*.log; jobs; echo '== seed3 vs repeat'; python3 /tmp/cmp2.py /app/seed3 /tmp/seed3b 2>&1 | cut -c1-150 | tail -12\n"] min_timeout_sec: 10.0 max_timeout_sec: 180.0
+Sending keys: ["echo '== seed3 vs perturbed-rounding'; python3 /tmp/cmp2.py /app/seed3 /tmp/seed3c 2>&1 | cut -c1-150 | tail -12\n"] min_timeout_sec: 10.0 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-claude-fable-5-2-3/icrl-table1-seed3__PhwkFhV/agent/trajectory.json
+Sending keys: ['clear; uname -m; python3 -c "import torch; print([l.strip() for l in torch.__config__.show().split(\'\\n\') if \'BLAS\' in l or \'LAPACK\' in l or \'CPU capability\' in l])" 2>&1 | cut -c1-400; ls /usr/local/lib/python3.12/site-packages | grep -i -E \'libs|mkl|openblas\' | head\n'] min_timeout_sec: 5.0 max_timeout_sec: 180.0
+Sending keys: ['mkdir -p /tmp/seed3d && cd /app/code && if [ "$(uname -m)" = x86_64 ]; then PERT="MKL_CBWR=COMPATIBLE OPENBLAS_CORETYPE=NEHALEM"; else PERT="OPENBLAS_CORETYPE=ARMV8"; fi; echo "PERT=$PERT"; for e in sarsa ac; do env $PERT nohup python3 train.py $e --seed 3 --threads 1 --out /tmp/seed3d/$e > /tmp/seed3d/$e.log 2>&1 & done; sleep 1; cat /app/results.json | head -14\n'] min_timeout_sec: 3.0 max_timeout_sec: 180.0
+Sending keys: [''] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Sending keys: [''] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Sending keys: [''] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Sending keys: [''] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Sending keys: ['clear; tail -q -n 1 /tmp/seed3d/*.log; jobs\n'] min_timeout_sec: 0.5 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-claude-fable-5-2-3/icrl-table1-seed3__PhwkFhV/agent/trajectory.json
+Sending keys: [''] min_timeout_sec: 15.0 max_timeout_sec: 180.0
+Sending keys: ['clear; tail -q -n 1 /tmp/seed3d/*.log; uname -m; python3 -c "import torch; print([l.strip()[:90] for l in torch.__config__.show().split(\'\\n\') if \'BLAS\' in l or \'LAPACK\' in l or \'CPU capability\' in l])" 2>&1 | cut -c1-400\n'] min_timeout_sec: 5.0 max_timeout_sec: 180.0
+Sending keys: ["echo '== seed3 vs BLAS-perturbed'; python3 /tmp/cmp2.py /app/seed3 /tmp/seed3d 2>&1 | cut -c1-150 | tail -12\n"] min_timeout_sec: 10.0 max_timeout_sec: 180.0
+Sending keys: ['python3 -c "\nimport numpy as np\nfor e in (\'sarsa\',\'ac\'):\n    la=np.load(f\'/app/seed3/{e}/training.npz\')[\'loss\']; lb=np.load(f\'/tmp/seed3d/{e}/training.npz\')[\'loss\']\n    rel=np.abs(la-lb)/np.maximum(np.abs(la),1e-30)\n    print(e, \'identical\' if (la==lb).all() else \'differs\', [ (t, (int(np.nonzero(rel>t)[0][0])+1 if (rel>t).any() else None)) for t in (0,1e-6,1e-4,1e-3,1e-2,1e-1)])\n"\n'] min_timeout_sec: 5.0 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-claude-fable-5-2-3/icrl-table1-seed3__PhwkFhV/agent/trajectory.json
+Sending keys: ["clear; python3 - <<'EOF'\nimport json, math\nr = json.load(open('/app/results.json'))\nassert r['seed'] == 3 and set(r) == {'seed', 'sarsa', 'ac'}\nfor e in ('sarsa', 'ac'):\n    assert list(r[e]) == ['100', '500', '1000', '5000'], list(r[e])\n    for K, c in r[e].items():\n        assert list(c) == ['cos_P12', 'cos_V21', 'scale_P12', 'scale_V21']\n        assert all(isinstance(v, float) and math.isfinite(v) for v in c.values())\n        print(e, K, ' '.join('%s=%.10f' % kv for kv in c.items()))\nprint('structure OK')\nEOF\n"] min_timeout_sec: 2.0 max_timeout_sec: 180.0
+Sending keys: ['cp /app/results.json /tmp/results_before.json && python3 /app/compute_results.py > /dev/null 2>&1 && cmp /app/results.json /tmp/results_before.json && echo recompute-identical; cd /app/code && git status --short --ignored | wc -l; git rev-parse HEAD; git diff --stat | wc -l\n'] min_timeout_sec: 10.0 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-claude-fable-5-2-3/icrl-table1-seed3__PhwkFhV/agent/trajectory.json
+Trajectory dumped to <jobs-dir>/trial-claude-fable-5-2-3/icrl-table1-seed3__PhwkFhV/agent/trajectory.json
+Trajectory dumped to <jobs-dir>/trial-claude-fable-5-2-3/icrl-table1-seed3__PhwkFhV/agent/trajectory.json
+Trajectory dumped to <jobs-dir>/trial-claude-fable-5-2-3/icrl-table1-seed3__PhwkFhV/agent/trajectory.json
+Collecting main service artifacts
+Skipping image OS validation for hb__7e128c1accf33b45d1dc59b0a5eaaa8f: docker inspect returned 1

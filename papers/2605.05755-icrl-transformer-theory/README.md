@@ -144,6 +144,9 @@ linux/arm64 Docker. Seeds 0, 1, 2, 4, the authors' saved run, the printed Table 
 agent score 0.
 
 - Task, scoring, tolerance tables and limits: [`harbor/README.md`](harbor/README.md)
+- Agent trials (2026-12-04, `terminus-2`, 7 Anthropic and OpenAI models × 3, $4.01): all 18 trials that
+  reached the task scored 1.0, with the reference numbers; 3 ended in a provider-side access suspension.
+  The task does not separate current models. [`harbor/validation/agent_trials.md`](harbor/validation/agent_trials.md)
 - Hub dataset (task, `registry.json`, baselines, job outputs):
   [Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755](https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755)
 - Run it: `harbor run --repo https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755 -a oracle`

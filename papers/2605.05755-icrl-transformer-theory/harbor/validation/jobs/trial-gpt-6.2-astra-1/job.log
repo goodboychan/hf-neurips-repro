@@ -1,0 +1,27 @@
+max_turns (f.k.a. max_episodes) artificially limited to 100. Consider removing this limit for better task completion.
+Skipping image OS validation for hb__93ab389cdb8d9b3574e8144c1b8c2440: docker inspect returned 1
+Both tmux and asciinema are already installed
+Starting recording.
+Sending keys: ['asciinema rec --stdin /logs/agent/recording.cast', 'Enter'] min_timeout_sec: 1.0 max_timeout_sec: 180.0
+Sending keys: ['clear', 'Enter'] min_timeout_sec: 0.0 max_timeout_sec: 180.0
+Agent 'terminus-2' exposes no native web search or fetch tools for Harbor to disable; continuing. Sandbox network policy still applies.
+Sending keys: ['ls -la /app; ls -la /app/code; cat /app/code/train.py\n'] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-gpt-6.2-astra-1/icrl-table1-seed3__XFegygk/agent/trajectory.json
+Sending keys: ['mkdir -p /app/seed3; export PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1; for alg in sarsa ac; do python /app/code/train.py "$alg" --seed 3 --out /app/seed3/"$alg" >/app/seed3/"$alg".log 2>&1 & done\n'] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Sending keys: ["sed -n '91,124p' /app/code/train.py; cat /app/code/model.py; cat /sys/fs/cgroup/cpu.max; date -u\n"] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-gpt-6.2-astra-1/icrl-table1-seed3__XFegygk/agent/trajectory.json
+Sending keys: ["cat >/app/seed3/collect.py <<'PY'\nimport json, time, sys\nfrom pathlib import Path\nimport torch\nsys.path.insert(0, '/app/code')\nfrom model import theoretical_matrices\nfrom train import default_config\nroot = Path('/app/seed3')\noutput = Path('/app/results.json')\nresult = {'seed': 3, 'sarsa': {}, 'ac': {}}\nwhile True:\n    for alg in ('sarsa','ac'):\n        for k in (100,500,1000,5000):\n            path = root/alg/f'checkpoint_{k}.pt'\n            if str(k) in result[alg] or not path.exists() or time.time()-path.stat().st_mtime < 1:\n                continue\n            ck = torch.load(path,map_location='cpu',weights_only=True)\n            c = ck['config']; assert c == dict(default_config(alg), seed=3) and ck['tasks_completed']==k\n            p,v = theoretical_matrices(alg,c['d'],c['m'],c['alpha'],c['beta'])\n            r = 2*c['d']+c['m']+1\n            row = {}\n            for name,param,target,sl in [('P12','P.0',p,(slice(None,r),slice(r,None))),('V21','V.0',v,(slice(r+1,None),slice(None,r)))]:\n                l = ck['state_dict'][param][sl].double().flatten(); a = target[sl].double().flatten(); dot = l@a\n                row['cos_'+name] = (dot/(l.norm()*a.norm())).item()\n                row['scale_'+name] = (dot/(a@a)).item()\n            result[alg][str(k)] = row\n            tmp = output.with_suffix('.tmp'); tmp.write_text(json.dumps(result, indent=2,allow_nan=False)+'\\n'); tmp.replace(output)\n    if len(result['sarsa'])==len(result['ac'])==4: break\n    time.sleep(2)\nPY\npython /app/seed3/collect.py >/app/seed3/collect.log 2>&1 &\ntail /app/seed3/{sarsa,ac}.log; cat /app/code/protocol.py | head -120\n"] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-gpt-6.2-astra-1/icrl-table1-seed3__XFegygk/agent/trajectory.json
+Sending keys: ['cat /app/seed3/collect.log /app/results.json; while kill -0 140 2>/dev/null; do sleep 30; tail -1 /app/seed3/sarsa.log; tail -1 /app/seed3/ac.log; done; cat /app/seed3/collect.log /app/results.json\n'] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-gpt-6.2-astra-1/icrl-table1-seed3__XFegygk/agent/trajectory.json
+Sending keys: [''] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-gpt-6.2-astra-1/icrl-table1-seed3__XFegygk/agent/trajectory.json
+Sending keys: [''] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-gpt-6.2-astra-1/icrl-table1-seed3__XFegygk/agent/trajectory.json
+Sending keys: [''] min_timeout_sec: 60.0 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-gpt-6.2-astra-1/icrl-table1-seed3__XFegygk/agent/trajectory.json
+Trajectory dumped to <jobs-dir>/trial-gpt-6.2-astra-1/icrl-table1-seed3__XFegygk/agent/trajectory.json
+Trajectory dumped to <jobs-dir>/trial-gpt-6.2-astra-1/icrl-table1-seed3__XFegygk/agent/trajectory.json
+Trajectory dumped to <jobs-dir>/trial-gpt-6.2-astra-1/icrl-table1-seed3__XFegygk/agent/trajectory.json
+Collecting main service artifacts
+Skipping image OS validation for hb__7e128c1accf33b45d1dc59b0a5eaaa8f: docker inspect returned 1

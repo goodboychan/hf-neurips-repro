@@ -1,0 +1,50 @@
+[?2004hroot@3e0abfc83636:/app# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@3e0abfc83636:/app# clear
+[?2004l[H[J[3J[?2004hroot@3e0abfc83636:/app# cd /app/code && git log --oneline | head -3 && ls -la && ls runs && cat README* | head -80
+[?2004le9ad857 update license
+e0f3892 add license
+e65ceca upload runs folder
+total 660
+drwxr-xr-x 4 root root   4096 Dec  4 01:12 .
+drwxr-xr-x 3 root root   4096 Dec  4 01:12 ..
+drwxr-xr-x 8 root root   4096 Dec  4 01:12 .git
+-rw-r--r-- 1 root root     61 Dec  4 01:12 .gitignore
+-rw-r--r-- 1 root root   1070 Dec  4 01:12 LICENSE
+-rw-r--r-- 1 root root    760 Dec  4 01:12 README.md
+-rw-r--r-- 1 root root   8182 Dec  4 01:12 environments.py
+-rw-r--r-- 1 root root  13156 Dec  4 01:12 evaluate.py
+-rw-r--r-- 1 root root 569982 Dec  4 01:12 experiments.ipynb
+-rw-r--r-- 1 root root   6128 Dec  4 01:12 model.py
+-rw-r--r-- 1 root root   6130 Dec  4 01:12 protocol.py
+-rw-r--r-- 1 root root     58 Dec  4 01:12 requirements.txt
+drwxr-xr-x 3 root root   4096 Dec  4 01:12 runs
+-rw-r--r-- 1 root root   9883 Dec  4 01:12 train.py
+-rw-r--r-- 1 root root  14130 Dec  4 01:12 verify_assumptions.py
+2026-11-06
+# In-context SARSA and Actor-Critic
+
+This repository provides experiment code for our paper **Transformers Provably Implement In-Context Reinforcement Learning with Policy Improvement**.
+
+Install the required packages:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+Run all cells in `experiments.ipynb` to train and evaluate the SARSA and Actor-Critic transformers and generate the paper's figures.
+
+Checkpoints, results, and figures are saved in `runs/`. Saved results are reused; change `OUT` for a new run.
+
+## Runtime
+
+Training and evaluation were conducted on a MacBook Pro with the following specifications:
+
+- Apple M5 chip
+- 16 GB Unified memory
+
+Total training time: Approximately 28 minutes.
+
+Total evaluation time: Approximately 5 minutes.
+[?2004hroot@3e0abfc83636:/app/code# 

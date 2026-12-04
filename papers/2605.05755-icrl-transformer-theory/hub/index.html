@@ -180,6 +180,7 @@ actor-critic evaluation; ~28 min + ~5 min total.</li>
 <ul>
 <li>Hub dataset (task, <code>registry.json</code>, baselines, job outputs): <a href="https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755">Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755</a></li>
 <li>Task README (scoring, tolerance tables, limits): <a href="https://github.com/goodboychan/hf-neurips-repro/tree/main/papers/2605.05755-icrl-transformer-theory/harbor">harbor/</a></li>
+<li>Agent trials (2026-12-04, <code>terminus-2</code>, 7 Anthropic and OpenAI models × 3, $4.01): all 18 trials that reached the task scored 1.0, with the reference numbers; 3 ended in a provider-side access suspension. The task does not separate current models. <a href="https://github.com/goodboychan/hf-neurips-repro/blob/main/papers/2605.05755-icrl-transformer-theory/harbor/validation/agent_trials.md">Tables and analysis</a></li>
 <li>Run it: <code>harbor run --repo https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755 -a oracle</code></li>
 <li>Agent trace of the Claude Code session that built, checked and published the task: <a href="https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/9f1ce039.jsonl">chans/neurips26-repro-traces · 9f1ce039.jsonl</a></li>
 </ul>

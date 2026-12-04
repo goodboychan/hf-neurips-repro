@@ -91,7 +91,8 @@ def main():
     args = ap.parse_args()
     todo = [(m, i) for m, i in PLAN if not (JOBS_SAVED / job_name(m, i)).exists()
             and (args.only is None or m in args.only)]
-    log(f"batch start: {len(todo)} trials, cap ${args.batch_cap:.2f}: " + ", ".join(job_name(m, i) for m, i in todo))
+    log(f"batch start: {len(todo)} trials, cap ${args.batch_cap:.2f}: " + ", ".join(job_name(m, i) for m, i in todo)
+        + (" (dry run)" if args.dry_run else ""))
     if args.dry_run:
         return
     spent = 0.0

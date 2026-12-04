@@ -1,0 +1,157 @@
+{
+    "schema_version": 1,
+    "id": "72cbe7a1-aa33-4f2b-99c7-bace9a5f0ae9",
+    "task_name": "neurips26/icrl-transformer-table1-seed3",
+    "trial_name": "icrl-table1-seed3__5jX4RWH",
+    "trial_uri": "file://<jobs-dir>/trial-gpt-6.2-astra-2/icrl-table1-seed3__5jX4RWH",
+    "task_id": {
+        "path": "tasks/icrl-table1-seed3"
+    },
+    "source": null,
+    "task_checksum": "80135221d2339df2a8ba7a4ca3199d2a674780024e825b70e584fbbaf885892d",
+    "config": {
+        "schema_version": 1,
+        "task": {
+            "path": "tasks/icrl-table1-seed3",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "icrl-table1-seed3__5jX4RWH",
+        "trials_dir": "<jobs-dir>/trial-gpt-6.2-astra-2",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "terminus-2",
+            "import_path": null,
+            "model_name": "openai/gpt-6.2-astra",
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {
+                "max_turns": 100
+            },
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "stream": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "override_error_policy": {},
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "9937c2f7-3421-4b67-8562-c4aaa89102fb",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "terminus-2",
+        "version": "2.0.0",
+        "model_info": {
+            "name": "gpt-6.2-astra",
+            "provider": "openai"
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 93111,
+        "n_cache_tokens": 81391,
+        "n_output_tokens": 1934,
+        "cost_usd": 0.22705040000000004,
+        "model_usage": {
+            "gpt-6.2-astra": {
+                "n_input_tokens": 93111,
+                "n_cache_tokens": 81391,
+                "n_output_tokens": 1934,
+                "cost_usd": 0.22705040000000004
+            }
+        },
+        "rollout_details": [],
+        "metadata": {
+            "n_episodes": 11,
+            "api_request_times_msec": [
+                8533.937454223633,
+                5148.970127105713,
+                6988.177299499512,
+                10842.520236968994,
+                3608.9212894439697,
+                6004.0442943573,
+                4318.8157081604,
+                3087.97550201416,
+                5746.7381954193115,
+                4010.042667388916,
+                5155.097007751465
+            ],
+            "summarization_count": 0
+        }
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 1.0,
+            "valid_file": 1.0,
+            "sarsa_cos": 1.0,
+            "sarsa_scale": 1.0,
+            "ac_cos": 1.0,
+            "ac_scale": 1.0
+        }
+    },
+    "verifier_environment_mode": "separate",
+    "exception_info": null,
+    "started_at": "2026-12-04T04:03:08.711152Z",
+    "finished_at": "2026-12-04T04:08:38.597801Z",
+    "environment_setup": {
+        "started_at": "2026-12-04T04:03:08.723302Z",
+        "finished_at": "2026-12-04T04:03:13.608291Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-12-04T04:03:13.608371Z",
+        "finished_at": "2026-12-04T04:03:15.379793Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-12-04T04:03:15.380224Z",
+        "finished_at": "2026-12-04T04:08:09.435532Z"
+    },
+    "verifier": {
+        "started_at": "2026-12-04T04:08:20.750735Z",
+        "finished_at": "2026-12-04T04:08:38.597724Z"
+    },
+    "step_results": null,
+    "reward_valid": true
+}

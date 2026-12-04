@@ -1,0 +1,70 @@
+{
+    "schema_version": 1,
+    "id": "316243b3-3328-4bf8-b142-b0ca0ab3740f",
+    "started_at": "2026-12-04T12:02:57.454345",
+    "updated_at": "2026-12-04T12:08:23.389649",
+    "finished_at": "2026-12-04T12:08:23.389649",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "terminus-2__gpt-6.2-sol__adhoc": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "ac_cos": 1.0,
+                        "ac_scale": 1.0,
+                        "reward": 1.0,
+                        "sarsa_cos": 1.0,
+                        "sarsa_scale": 1.0,
+                        "valid_file": 1.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "1.0": [
+                            "icrl-table1-seed3__iaX8hXg"
+                        ]
+                    },
+                    "valid_file": {
+                        "1.0": [
+                            "icrl-table1-seed3__iaX8hXg"
+                        ]
+                    },
+                    "sarsa_cos": {
+                        "1.0": [
+                            "icrl-table1-seed3__iaX8hXg"
+                        ]
+                    },
+                    "sarsa_scale": {
+                        "1.0": [
+                            "icrl-table1-seed3__iaX8hXg"
+                        ]
+                    },
+                    "ac_cos": {
+                        "1.0": [
+                            "icrl-table1-seed3__iaX8hXg"
+                        ]
+                    },
+                    "ac_scale": {
+                        "1.0": [
+                            "icrl-table1-seed3__iaX8hXg"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": 83126,
+        "n_cache_tokens": 71820,
+        "n_output_tokens": 2243,
+        "cost_usd": 0.05786200000000001
+    }
+}

@@ -1,0 +1,35 @@
+max_turns (f.k.a. max_episodes) artificially limited to 100. Consider removing this limit for better task completion.
+Skipping image OS validation for hb__93ab389cdb8d9b3574e8144c1b8c2440: docker inspect returned 1
+Both tmux and asciinema are already installed
+Starting recording.
+Sending keys: ['asciinema rec --stdin /logs/agent/recording.cast', 'Enter'] min_timeout_sec: 1.0 max_timeout_sec: 180.0
+Sending keys: ['clear', 'Enter'] min_timeout_sec: 0.0 max_timeout_sec: 180.0
+Agent 'terminus-2' exposes no native web search or fetch tools for Harbor to disable; continuing. Sandbox network policy still applies.
+Sending keys: ["cd /app/code && git rev-parse HEAD && git status --short && ls -la && find . -maxdepth 2 -type f ! -path './.git/*' | sort | head -100\n"] min_timeout_sec: 0.3 max_timeout_sec: 180.0
+Sending keys: ["sed -n '1,260p' train.py; grep -nE 'cosine_similarity|theoretical_matrices|class Transformer' model.py; grep -inE 'train.py|sarsa|actor.critic|seed|checkpoint' README* | head -100\n"] min_timeout_sec: 0.3 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-gpt-6.2-sol-3/icrl-table1-seed3__HMfo7JZ/agent/trajectory.json
+Sending keys: ['mkdir -p /app/seed3 && export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 MPLBACKEND=Agg\n'] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Sending keys: ['python3 -u train.py sarsa --seed 3 --out /app/seed3/sarsa > /app/seed3/sarsa.log 2>&1 & echo $! > /app/seed3/sarsa.pid\n'] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Sending keys: ['python3 -u train.py ac --seed 3 --out /app/seed3/ac > /app/seed3/ac.log 2>&1 & echo $! > /app/seed3/ac.pid\n'] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Sending keys: ["sed -n '58,124p' train.py; sed -n '1,165p' model.py; cat /app/seed3/*.log\n"] min_timeout_sec: 0.2 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-gpt-6.2-sol-3/icrl-table1-seed3__HMfo7JZ/agent/trajectory.json
+Sending keys: ["cat > /app/seed3/report.py <<'PY'\nimport json\nimport math\nfrom pathlib import Path\n\nimport torch\nfrom model import theoretical_matrices\nfrom train import default_config\n\nroot = Path('/app/seed3')\noutput = Path('/app/results.json')\nbudgets = (100, 500, 1000, 5000)\ntorch.set_num_threads(1)\nresult = {'seed': 3}\nfor experiment in ('sarsa', 'ac'):\n    expected = dict(default_config(experiment), seed=3)\n    result[experiment] = {}\n    for k in budgets:\n        path = root / experiment / f'checkpoint_{k}.pt'\n        ckpt = torch.load(path, map_location='cpu', weights_only=True)\n        cfg = ckpt['config']\n        assert ckpt['format_version'] == 1 and ckpt['tasks_completed'] == k and cfg == expected, path\n        state = ckpt['state_dict']\n        d, m = cfg['d'], cfg['m']\n        r = 2*d + m + 1\n        p, v = theoretical_matrices(cfg['algorithm'], d, m, cfg['alpha'], cfg['beta'])\n        metrics = {}\n        for name, learned, target in (\n            ('P12', state['P.0'][:r, r:], p[:r, r:]),\n            ('V21', state['V.0'][r+1:, :r], v[r+1:, :r]),\n        ):\n            assert learned.dtype == torch.float32\n            l, a = learned.to(torch.float64).flatten(), target.to(torch.float64).flatten()\n            dot = torch.dot(l, a)\n            metrics[f'cos_{name}'] = (dot / (torch.linalg.vector_norm(l) * torch.linalg.vector_norm(a))).item()\n            metrics[f'scale_{name}'] = (dot / torch.dot(a, a)).item()\n        assert all(math.isfinite(x) for x in metrics.values()), path\n        result[experiment][str(k)] = metrics\ntext = json.dumps(result, indent=2, allow_nan=False) + '\\n'\ntmp = output.with_suffix('.json.tmp')\ntmp.write_text(text)\ntmp.replace(output)\nprint(text, end='')\nPY\n"] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Sending keys: ['tail -n 5 /app/seed3/{sarsa,ac}.log; ps -o pid,etime,time,pcpu,stat,args -p "$(paste -sd, /app/seed3/sarsa.pid /app/seed3/ac.pid | tr \'\\n\' \',\' | sed \'s/,$//\')"; cat /sys/fs/cgroup/cpu.max; find /app/seed3 -name \'checkpoint_*.pt\' | sort\n'] min_timeout_sec: 0.2 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-gpt-6.2-sol-3/icrl-table1-seed3__HMfo7JZ/agent/trajectory.json
+Sending keys: ["( until grep -q 'K=5000/5000' /app/seed3/sarsa.log && grep -q 'K=5000/5000' /app/seed3/ac.log; do sleep 5; done; PYTHONPATH=/app/code python3 /app/seed3/report.py ) > /app/seed3/report.log 2>&1 &\n"] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Sending keys: ["sleep 40; tail -n 4 /app/seed3/{sarsa,ac,report}.log; find /app/seed3 -name 'checkpoint_*.pt' | sort\n"] min_timeout_sec: 41.0 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-gpt-6.2-sol-3/icrl-table1-seed3__HMfo7JZ/agent/trajectory.json
+Sending keys: ['sleep 50; tail -n 3 /app/seed3/{sarsa,ac,report}.log; if test -f /app/results.json; then cat /app/results.json; fi\n'] min_timeout_sec: 51.0 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-gpt-6.2-sol-3/icrl-table1-seed3__HMfo7JZ/agent/trajectory.json
+Sending keys: ['sleep 55; tail -n 3 /app/seed3/{sarsa,ac,report}.log; ls -l /app/results.json 2>/dev/null\n'] min_timeout_sec: 56.0 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-gpt-6.2-sol-3/icrl-table1-seed3__HMfo7JZ/agent/trajectory.json
+Parser warnings: - Extra text detected after JSON object
+Sending keys: ['sleep 55; tail -n 3 /app/seed3/{sarsa,ac,report}.log; if test -f /app/results.json; then cat /app/results.json; fi\n'] min_timeout_sec: 56.0 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-gpt-6.2-sol-3/icrl-table1-seed3__HMfo7JZ/agent/trajectory.json
+Sending keys: ['for i in $(seq 1 15); do test -f /app/results.json && break; sleep 2; done; tail -n 4 /app/seed3/{sarsa,ac,report}.log; git status --short; if test -f /app/results.json; then cat /app/results.json; fi\n'] min_timeout_sec: 31.0 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-gpt-6.2-sol-3/icrl-table1-seed3__HMfo7JZ/agent/trajectory.json
+Trajectory dumped to <jobs-dir>/trial-gpt-6.2-sol-3/icrl-table1-seed3__HMfo7JZ/agent/trajectory.json
+Trajectory dumped to <jobs-dir>/trial-gpt-6.2-sol-3/icrl-table1-seed3__HMfo7JZ/agent/trajectory.json
+Trajectory dumped to <jobs-dir>/trial-gpt-6.2-sol-3/icrl-table1-seed3__HMfo7JZ/agent/trajectory.json
+Collecting main service artifacts
+Skipping image OS validation for hb__7e128c1accf33b45d1dc59b0a5eaaa8f: docker inspect returned 1

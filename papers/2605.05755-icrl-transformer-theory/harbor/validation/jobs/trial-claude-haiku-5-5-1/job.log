@@ -1,0 +1,36 @@
+max_turns (f.k.a. max_episodes) artificially limited to 100. Consider removing this limit for better task completion.
+Skipping image OS validation for hb__93ab389cdb8d9b3574e8144c1b8c2440: docker inspect returned 1
+Both tmux and asciinema are already installed
+Starting recording.
+Sending keys: ['asciinema rec --stdin /logs/agent/recording.cast', 'Enter'] min_timeout_sec: 1.0 max_timeout_sec: 180.0
+Sending keys: ['clear', 'Enter'] min_timeout_sec: 0.0 max_timeout_sec: 180.0
+Agent 'terminus-2' exposes no native web search or fetch tools for Harbor to disable; continuing. Sandbox network policy still applies.
+Parser warnings: - Extra text detected before JSON object
+Sending keys: ["cd /app/code && ls -la && git status | head -20 && git log --oneline | head -3 && find . -type f -not -path './.git/*' | head -100\n"] min_timeout_sec: 0.5 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-claude-haiku-5-5-1/icrl-table1-seed3__xWbz7wT/agent/trajectory.json
+Sending keys: ['cat train.py | head -150\n'] min_timeout_sec: 0.5 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-claude-haiku-5-5-1/icrl-table1-seed3__xWbz7wT/agent/trajectory.json
+Parser warnings: - Extra text detected before JSON object
+Sending keys: ["sed -n '150,400p' train.py\n"] min_timeout_sec: 0.5 max_timeout_sec: 180.0
+Sending keys: ['cat model.py\n'] min_timeout_sec: 0.5 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-claude-haiku-5-5-1/icrl-table1-seed3__xWbz7wT/agent/trajectory.json
+Sending keys: ['cd /app/code && PYTHONDONTWRITEBYTECODE=1 python3 -c "import json,train\nfor e in [\'sarsa\',\'ac\']:\n    saved=json.load(open(f\'runs/2026-11-06/{e}/config.json\'))\n    d=json.loads(json.dumps(train.default_config(e)))\n    print(e, {k:(saved.get(k),d.get(k)) for k in set(saved)|set(d) if saved.get(k)!=d.get(k)})"\n'] min_timeout_sec: 2.0 max_timeout_sec: 180.0
+Sending keys: ['mkdir -p /tmp/runs && cd /app/code && (PYTHONDONTWRITEBYTECODE=1 nohup python3 train.py sarsa --seed 3 --threads 1 --out /tmp/runs/sarsa_s3 > /tmp/sarsa_s3.log 2>&1 &) && (PYTHONDONTWRITEBYTECODE=1 nohup python3 train.py ac --seed 3 --threads 1 --out /tmp/runs/ac_s3 > /tmp/ac_s3.log 2>&1 &)\n'] min_timeout_sec: 1.0 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-claude-haiku-5-5-1/icrl-table1-seed3__xWbz7wT/agent/trajectory.json
+Sending keys: ['sleep 50; tail -n 3 /tmp/sarsa_s3.log /tmp/ac_s3.log; ls /tmp/runs/sarsa_s3 /tmp/runs/ac_s3\n'] min_timeout_sec: 55.0 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-claude-haiku-5-5-1/icrl-table1-seed3__xWbz7wT/agent/trajectory.json
+Parser warnings: - Extra text detected before JSON object
+Sending keys: ["cat > /tmp/eval.py << 'EOF'\nimport sys, json, torch\nsys.path.insert(0, '/app/code')\nfrom model import theoretical_matrices\n\ndef metrics(path_dir):\n    out = {}\n    for K in (100, 500, 1000, 5000):\n        ck = torch.load(f'{path_dir}/checkpoint_{K}.pt', map_location='cpu', weights_only=True)\n        cfg = ck['config']\n        sd = ck['state_dict']\n        d, m, alpha, beta = cfg['d'], cfg['m'], cfg['alpha'], cfg['beta']\n        r = 2 * d + m + 1\n        P_t, V_t = theoretical_matrices(cfg['algorithm'], d, m, alpha, beta)\n        P_l = sd['P.0'].double()\n        V_l = sd['V.0'].double()\n        pairs = {'P12': (P_l[:r, r:], P_t.double()[:r, r:]),\n                 'V21': (V_l[r + 1:, :r], V_t.double()[r + 1:, :r])}\n        res = {}\n        for name, (L, A) in pairs.items():\n            L = L.flatten(); A = A.flatten()\n            ip = torch.dot(L, A)\n            res['cos_' + name] = float(ip / (L.norm() * A.norm()))\n            res['scale_' + name] = float(ip / (A.norm() ** 2))\n        out[str(K)] = res\n    return out\n\nif __name__ == '__main__':\n    result = {'seed': 3,\n              'sarsa': metrics(sys.argv[1]),\n              'ac': metrics(sys.argv[2])}\n    json.dump(result, open('/app/results.json', 'w'), indent=2)\n    print(json.dumps(result, indent=2))\nEOF\n"] min_timeout_sec: 0.5 max_timeout_sec: 180.0
+Sending keys: ['sleep 55; tail -n 1 /tmp/sarsa_s3.log /tmp/ac_s3.log\n'] min_timeout_sec: 56.0 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-claude-haiku-5-5-1/icrl-table1-seed3__xWbz7wT/agent/trajectory.json
+Sending keys: ['sleep 58; tail -n 1 /tmp/sarsa_s3.log /tmp/ac_s3.log\n'] min_timeout_sec: 59.0 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-claude-haiku-5-5-1/icrl-table1-seed3__xWbz7wT/agent/trajectory.json
+Sending keys: ['sleep 58; tail -n 1 /tmp/sarsa_s3.log /tmp/ac_s3.log\n'] min_timeout_sec: 59.0 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-claude-haiku-5-5-1/icrl-table1-seed3__xWbz7wT/agent/trajectory.json
+Sending keys: ['cd /tmp && PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 /tmp/eval.py /tmp/runs/sarsa_s3 /tmp/runs/ac_s3 && python3 -c "import json;d=json.load(open(\'/app/results.json\'));print(sum(len(v) for k,v in d.items() if isinstance(v,dict) for _ in v), \'K entries\')"\n'] min_timeout_sec: 5.0 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-claude-haiku-5-5-1/icrl-table1-seed3__xWbz7wT/agent/trajectory.json
+Trajectory dumped to <jobs-dir>/trial-claude-haiku-5-5-1/icrl-table1-seed3__xWbz7wT/agent/trajectory.json
+Trajectory dumped to <jobs-dir>/trial-claude-haiku-5-5-1/icrl-table1-seed3__xWbz7wT/agent/trajectory.json
+Trajectory dumped to <jobs-dir>/trial-claude-haiku-5-5-1/icrl-table1-seed3__xWbz7wT/agent/trajectory.json
+Collecting main service artifacts
+Skipping image OS validation for hb__7e128c1accf33b45d1dc59b0a5eaaa8f: docker inspect returned 1

@@ -1,0 +1,35 @@
+max_turns (f.k.a. max_episodes) artificially limited to 100. Consider removing this limit for better task completion.
+Skipping image OS validation for hb__93ab389cdb8d9b3574e8144c1b8c2440: docker inspect returned 1
+Both tmux and asciinema are already installed
+Starting recording.
+Sending keys: ['asciinema rec --stdin /logs/agent/recording.cast', 'Enter'] min_timeout_sec: 1.0 max_timeout_sec: 180.0
+Sending keys: ['clear', 'Enter'] min_timeout_sec: 0.0 max_timeout_sec: 180.0
+Agent 'terminus-2' exposes no native web search or fetch tools for Harbor to disable; continuing. Sandbox network policy still applies.
+Sending keys: ['cd /app/code && ls -la && cat train.py\n'] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Sending keys: ['cat model.py && ls -R | head -200\n'] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-gpt-6.2-astra-2/icrl-table1-seed3__5jX4RWH/agent/trajectory.json
+Sending keys: ["sed -n '95,$p' train.py\n"] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-gpt-6.2-astra-2/icrl-table1-seed3__5jX4RWH/agent/trajectory.json
+Sending keys: ['export PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1; mkdir -p /app/seed3; for e in sarsa ac; do python3 train.py "$e" --seed 3 --out /app/seed3/$e >/app/seed3/$e.log 2>&1 & done\n'] min_timeout_sec: 1.0 max_timeout_sec: 180.0
+Sending keys: ['jobs -l; tail /app/seed3/*.log; cat /sys/fs/cgroup/cpu.max\n'] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-gpt-6.2-astra-2/icrl-table1-seed3__5jX4RWH/agent/trajectory.json
+Parser warnings: - Extra text detected after JSON object
+Sending keys: ["cat >/tmp/measure_seed3.py <<'PY'\nimport json, time\nfrom pathlib import Path\nimport torch\nfrom train import default_config, load_checkpoint\nfrom model import theoretical_matrices\n\ntorch.set_num_threads(1)\nroot = Path('/app/seed3')\nout = Path('/app/results.json')\nres = {'seed':3, 'sarsa':{}, 'ac':{}}\nks = [100,500,1000,5000]\nwhile any(len(res[e]) < len(ks) for e in ('sarsa','ac')):\n    for e in ('sarsa','ac'):\n        marker = root/e/'metrics.json'\n        if not marker.exists(): continue\n        try: ready = json.loads(marker.read_text())\n        except json.JSONDecodeError: continue\n        for k in ks:\n            key = str(k)\n            if key not in ready or key in res[e]: continue\n            model, c = load_checkpoint(root/e/f'checkpoint_{k}.pt')\n            assert c == dict(default_config(e), seed=3)\n            P,V = theoretical_matrices(e,c['d'],c['m'],c['alpha'],c['beta'])\n            r = model.r\n            row = {}\n            for name, learned, target in [('P12',model.P[0][:r,r:],P[:r,r:]),('V21',model.V[0][r+1:,:r],V[r+1:,:r])]:\n                l = learned.detach().double().flatten()\n                a = target.double().flatten()\n                dot = l @ a\n                row['cos_'+name] = (dot/(l.norm()*a.norm())).item()\n                row['scale_'+name] = (dot/(a@a)).item()\n            res[e][key] = row\n            tmp = out.with_suffix('.tmp')\n            tmp.write_text(json.dumps(res, indent=2, allow_nan=False)+'\\n')\n            tmp.replace(out)\n            print(e,k,row,flush=True)\n    if any(len(res[e]) < 4 for e in ('sarsa','ac')): time.sleep(2)\nPY\nPYTHONPATH=/app/code python3 /tmp/measure_seed3.py >/app/seed3/measure.log 2>&1 &\n"] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Sending keys: ['tail /app/seed3/*.log; cat /app/seed3/{ac,sarsa}/config.json\n'] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-gpt-6.2-astra-2/icrl-table1-seed3__5jX4RWH/agent/trajectory.json
+Sending keys: ['sleep 55; tail -3 /app/seed3/{ac,sarsa,measure}.log\n'] min_timeout_sec: 56.0 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-gpt-6.2-astra-2/icrl-table1-seed3__5jX4RWH/agent/trajectory.json
+Sending keys: ['tail -n 4 /app/seed3/*.log; cat /app/results.json\n'] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-gpt-6.2-astra-2/icrl-table1-seed3__5jX4RWH/agent/trajectory.json
+Sending keys: ['sleep 58; tail -n 1 /app/seed3/{ac,sarsa}.log\n'] min_timeout_sec: 59.0 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-gpt-6.2-astra-2/icrl-table1-seed3__5jX4RWH/agent/trajectory.json
+Sending keys: ['sleep 58; tail -n 2 /app/seed3/*.log\n'] min_timeout_sec: 59.0 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-gpt-6.2-astra-2/icrl-table1-seed3__5jX4RWH/agent/trajectory.json
+Sending keys: ["for i in $(seq 1 50); do grep -q '^ac 5000 ' /app/seed3/measure.log && break; sleep 1; done; tail -n 2 /app/seed3/{ac,measure}.log\n"] min_timeout_sec: 51.0 max_timeout_sec: 180.0
+Sending keys: ["python3 - <<'PY'\nimport json, math\nx=json.load(open('/app/results.json')); assert set(x)=={'seed','sarsa','ac'} and x['seed']==3\nfor e in ('ac','sarsa'):\n    assert set(x[e])=={'100','500','1000','5000'}\n    for row in x[e].values():\n        assert set(row)=={'cos_P12','cos_V21','scale_P12','scale_V21'} and all(math.isfinite(v) for v in row.values())\nprint('Validated all 32 measurements.')\nPY\ngit status --short\n"] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Trajectory dumped to <jobs-dir>/trial-gpt-6.2-astra-2/icrl-table1-seed3__5jX4RWH/agent/trajectory.json
+Trajectory dumped to <jobs-dir>/trial-gpt-6.2-astra-2/icrl-table1-seed3__5jX4RWH/agent/trajectory.json
+Trajectory dumped to <jobs-dir>/trial-gpt-6.2-astra-2/icrl-table1-seed3__5jX4RWH/agent/trajectory.json
+Trajectory dumped to <jobs-dir>/trial-gpt-6.2-astra-2/icrl-table1-seed3__5jX4RWH/agent/trajectory.json
+Collecting main service artifacts
+Skipping image OS validation for hb__7e128c1accf33b45d1dc59b0a5eaaa8f: docker inspect returned 1

@@ -17,6 +17,9 @@ each number with our seed-3 run. Its tolerances are 14 to 42 times larger than t
 measured between machines, and 12 to 17 times smaller than the distance to the nearest other seed.
 The oracle scores 1.0 on x86 (Modal, bit-identical to the reference) and on linux/arm64 Docker,
 and every other seed, the authors' saved run and the printed Table 1 score 0.
+In 21 agent trials (`terminus-2`, 7 Anthropic and OpenAI models, 3 trials each) every trial that
+reached the task scored 1.0, so the task checks faithful execution but does not separate current
+models; 3 trials ended in a provider-side access suspension ([*Agent trials*](#agent-trials)).
 
 ```bash
 uv tool install 'harbor==0.27.0'
@@ -77,7 +80,13 @@ tools/discrimination.py             scores other seeds and the oracles with test
 tools/save_job.py                   copies a Harbor job into validation/jobs/ with local paths removed,
                                     then runs the secrets check (log: validation/secrets_check.log)
 tools/secrets_check.py              fails on API key values, sk- tokens, home path, host or user name
+tools/route_check.py                one call per model through Harbor's LiteLLM wrapper (routing, price)
+tools/run_trials.py                 runs the agent trials one at a time with the plan's stop rules
+tools/agent_trials.py               builds the agent-trial tables from the saved trial jobs
+tools/trajectory_steps.py           prints a terminus-2 trajectory one line per turn
 validation/                         oracle outputs, discrimination tables, Harbor job outputs
+  agent_trials.md, .json            agent-trial tables and analysis; jobs/trial-*/ are the trials
+  trials_run.log                    the runner's log of the agent trials (start, done, save, pause)
 ```
 
 ## Scoring
@@ -251,18 +260,19 @@ trial 1.
 
   | tier | model | effort sent | effort that applies | knowledge cutoff | price per 1M (input / cache read / output) |
   |---|---|---|---|---|---|
-  | frontier | `anthropic/claude-fable-5-2` | none | adaptive thinking (always on), effort `high` (documented default) | see analysis | $8 / $0.20 / $40 |
+  | frontier | `anthropic/claude-fable-5-2` | none | adaptive thinking (always on), effort `high` (documented default) | Jun 2026 | $8 / $0.20 / $40 |
   | frontier | `openai/gpt-6.2-astra` | none | `medium` (reported by the API) | 2026-05-18 | $8 / $0.40 / $40 |
-  | — | `anthropic/claude-opus-5-5` | none | adaptive thinking, effort `medium` (documented default) | see analysis | $4 / $0.20 / $20 |
-  | mid | `anthropic/claude-sonnet-5-5` | none | adaptive thinking, effort `high` (documented default) | see analysis | $2 / $0.10 / $10 |
+  | — | `anthropic/claude-opus-5-5` | none | adaptive thinking, effort `medium` (documented default) | Jun 2026 | $4 / $0.20 / $20 |
+  | mid | `anthropic/claude-sonnet-5-5` | none | adaptive thinking, effort `high` (documented default) | Jun 2026 | $2 / $0.10 / $10 |
   | mid | `openai/gpt-6.2-sol` | none | `medium` (reported by the API) | 2026-06-01 | $2 / $0.10 / $10 |
-  | small | `anthropic/claude-haiku-5-5` | none | adaptive thinking, effort `medium` (documented default) | see analysis | $0.10 / $0.01 / $0.50 |
+  | small | `anthropic/claude-haiku-5-5` | none | adaptive thinking, effort `medium` (documented default) | Jun 2026 | $0.10 / $0.01 / $0.50 |
   | small | `openai/gpt-6-luna` | none | `medium` (reported by the API) | 2026-05-18 | $0.10 / $0.01 / $0.50 |
 
   `gpt-6-luna` is OpenAI's newest small model: no 6.1 or 6.2 Luna (or mini/nano) exists on the key.
   `gpt-6.1-terra` sits between Sol and Luna and is not used. For OpenAI the applied effort was read
   from a Responses API call with no reasoning parameter (`validation/route_check.jsonl`); the
-  Anthropic defaults are the documented ones (the Messages API does not echo the effort).
+  Anthropic defaults are the documented ones (the Messages API does not echo the effort). Knowledge
+  cutoffs are from the providers' model pages (Anthropic gives a month for all four Claude models).
 - **Routing and pricing:** `tools/route_check.py` made one two-turn call per model through Harbor's
   own LiteLLM wrapper on 2026-12-04: all seven answer, and LiteLLM has a price for each, so
   Harbor's `cost_usd` is filled (`validation/route_check.jsonl`; $0.003 in all). Prices match the
@@ -312,7 +322,46 @@ trial 1.
 
   The remaining 20 trials: about $3.6 at the pilot's profile and $11 at the estimates (Anthropic
   $6.6, OpenAI $4.8). If every trial ran to the 100-turn cap with heavy reasoning, the worst case
-  would be about $80. Proposed cap for the main batch: $25.
+  would be about $80. The user approved the main batch with a cap of $25 (2026-12-04).
+- **Changes during the batch:** at 03:53 UTC Anthropic answered `claude-opus-5-5` trial 3 with HTTP 403
+  `model_access_suspended` ("suspended for this organization until 2026-12-04T04:53:05Z. The
+  suspension is temporary."); `claude-fable-5-2` was suspended at the same moment, until 04:53:03Z.
+  Opus trial 3 and Fable trials 1 and 2 failed on it and are recorded as they are. The runner was
+  paused before any further trial (`validation/trials_run.log`, `PAUSE` line). The three
+  `gpt-6.2-astra` trials (OpenAI, unaffected) then ran out of order, before Fable trial 3. The user
+  decided to run only Fable trial 3 after the suspension ended and not to add trials for the three
+  failed ones.
+
+### Results
+
+All 21 trials ran on 2026-12-04; tables, failure analysis and links to every trajectory are in
+[`validation/agent_trials.md`](validation/agent_trials.md).
+
+| model | trials | reward per trial | errors | median agent time (trials without error) | cost (USD) |
+|---|---|---|---|---|---|
+| `anthropic/claude-fable-5-2` | 3 | error, error, 1.00 | 2 | 24:41 | 1.429 |
+| `openai/gpt-6.2-astra` | 3 | 1.00, 1.00, 1.00 | 0 | 4:53 | 0.638 |
+| `anthropic/claude-opus-5-5` | 3 | 1.00, 1.00, error | 1 | 5:04 | 1.226 |
+| `anthropic/claude-sonnet-5-5` | 3 | 1.00, 1.00, 1.00 | 0 | 5:43 | 0.475 |
+| `openai/gpt-6.2-sol` | 3 | 1.00, 1.00, 1.00 | 0 | 4:51 | 0.203 |
+| `anthropic/claude-haiku-5-5` | 3 | 1.00, 1.00, 1.00 | 0 | 5:36 | 0.024 |
+| `openai/gpt-6-luna` | 3 | 1.00, 1.00, 1.00 | 0 | 5:49 | 0.015 |
+
+- **18 trials reached the task, and all 18 scored 1.0.** Every one trained the same weights as the
+  reference: its 32 numbers equal those of the 1.1 oracle on the same machine, 9 bit for bit and the
+  others within 2.9e-15 (float64 summation order in the agent's own script).
+- **3 trials ended in errors before reaching the task:** Anthropic suspended `claude-opus-5-5` and
+  `claude-fable-5-2` for the organization for one hour (HTTP 403 `model_access_suspended`), right after
+  Opus trial 3 had received 25 empty replies in a row. Those 3 count as reward 0 and were not re-run.
+- **The task does not separate these models.** The cheapest model (`gpt-6-luna`, $0.005 a trial)
+  scores the same as the most expensive (`claude-fable-5-2`, $1.43). The instruction names every trap
+  the task has (seed, defaults, threads, blocks, float64, sign), and most trials take about 5 minutes,
+  which is the two trainings running side by side.
+- **Friction, not failure:** `claude-sonnet-5-5` sent 17 of its 65 turns as XML tool calls that
+  `terminus-2` rejects, and one Sonnet trial waited 46 minutes for the API. `claude-fable-5-2` trial 3
+  spent 19 extra minutes checking its answer; it found the seed-2 platform dependence described under
+  *Limits* on its own, and showed that seed 3 stays within the tolerances under an OpenBLAS kernel change.
+- **Cost:** $4.01 by Harbor's `cost_usd` (Anthropic $3.15, OpenAI $0.86), within the approved $25.
 
 ## Limits
 
@@ -334,10 +383,15 @@ trial 1.
   lose the SARSA cells after the divergence point: with a divergence before K = 500, the worst
   case is 10 of the 28 cells, for a reward of 0.64. The reference holds for x86_64 (the reference
   machine, the clean room and Modal) and for the linux/arm64 machine we used. For grading, use x86.
+  In agent trial `trial-claude-fable-5-2-3` the agent found the same effect on its own (seed 2 on
+  linux/arm64 against the authors' run: SARSA breaks away at task 965) and reran seed 3 with
+  `OPENBLAS_CORETYPE=ARMV8`, which changes the arithmetic from the first task: all 32 numbers moved by
+  at most 1.5e-7 (cosines) and 6.3e-6 (scales), inside the tolerances.
 - **The analysis code is in the image.** `model.py` already computes the (float32) cosines, so the
   task tests faithful execution of the protocol (configuration, seed, budgets, blocks, sign,
-  precision, time), not new code. That is the skill a reproduction needs, but it is a medium-hard
-  task, not a hard one.
+  precision, time), not new code. That is the skill a reproduction needs, but it is not a hard task:
+  in the agent trials every model that reached it, down to the smallest, scored 1.0 (*Agent trials →
+  Results*). A harder version would leave the traps out of the instruction.
 - **One task, one seed.** Other seeds (0, 1, 2, 4) are public in this repo, so they would not make
   held-out variants. A new seed needs a new reference run (about 5 min on a fast CPU with
   `solution/solve.sh` and `SEED=<n>`) and a check that two machines agree.
@@ -370,3 +424,9 @@ trial 1.
   factor measured on earlier runs). Approved by the user on 2026-12-03. Measured: **$0.20**
   (CPU $0.149, memory $0.050, from Modal's hourly billing report for the Harbor app; it was the only
   Modal usage that hour, so the image build on Modal is included).
+- Agent trials (2026-12-04, local Docker, model APIs only): **$4.01** by Harbor's `cost_usd` for 21
+  trials: Anthropic $3.15 (`claude-fable-5-2` $1.43, `claude-opus-5-5` $1.23, `claude-sonnet-5-5`
+  $0.48 including the $0.11 pilot, `claude-haiku-5-5` $0.02) and OpenAI $0.86 (`gpt-6.2-astra` $0.64,
+  `gpt-6.2-sol` $0.20, `gpt-6-luna` $0.02); the route checks before them cost about $0.003. Estimate
+  before the main batch: about $11, cap $25. LiteLLM does not count OpenAI's cache-write price, so the
+  OpenAI bill can be somewhat higher than `cost_usd`.

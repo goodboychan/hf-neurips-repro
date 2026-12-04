@@ -1,0 +1,171 @@
+{
+    "schema_version": 1,
+    "id": "c0cb2772-019e-4dc9-af5b-a43d200e182b",
+    "task_name": "neurips26/icrl-transformer-table1-seed3",
+    "trial_name": "icrl-table1-seed3__XU5FTw8",
+    "trial_uri": "file://<jobs-dir>/trial-claude-sonnet-5-5-2/icrl-table1-seed3__XU5FTw8",
+    "task_id": {
+        "path": "tasks/icrl-table1-seed3"
+    },
+    "source": null,
+    "task_checksum": "80135221d2339df2a8ba7a4ca3199d2a674780024e825b70e584fbbaf885892d",
+    "config": {
+        "schema_version": 1,
+        "task": {
+            "path": "tasks/icrl-table1-seed3",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "icrl-table1-seed3__XU5FTw8",
+        "trials_dir": "<jobs-dir>/trial-claude-sonnet-5-5-2",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "terminus-2",
+            "import_path": null,
+            "model_name": "anthropic/claude-sonnet-5-5",
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {
+                "max_turns": 100
+            },
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "stream": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "override_error_policy": {},
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "bdf0cbae-89aa-424e-b10d-7570dcda2ee9",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "terminus-2",
+        "version": "2.0.0",
+        "model_info": {
+            "name": "claude-sonnet-5-5",
+            "provider": "anthropic"
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 283123,
+        "n_cache_tokens": 238321,
+        "n_output_tokens": 7041,
+        "cost_usd": 0.20619710000000002,
+        "model_usage": {
+            "claude-sonnet-5-5": {
+                "n_input_tokens": 283123,
+                "n_cache_tokens": 238321,
+                "n_output_tokens": 7041,
+                "cost_usd": 0.20619710000000002
+            }
+        },
+        "rollout_details": [],
+        "metadata": {
+            "n_episodes": 25,
+            "api_request_times_msec": [
+                3686.8510246276855,
+                494707.08656311035,
+                2628.1018257141113,
+                3301.152229309082,
+                551384.1776847839,
+                4230.193376541138,
+                471848.0017185211,
+                2574.7811794281006,
+                2358.893394470215,
+                4582.27276802063,
+                3309.831142425537,
+                4890.320777893066,
+                4717.789888381958,
+                3682.1303367614746,
+                3445.0106620788574,
+                3347.764253616333,
+                2848.168134689331,
+                1143932.1539402008,
+                3523.1499671936035,
+                5414.691209793091,
+                6338.106155395508,
+                3699.5251178741455,
+                5370.329856872559,
+                9892.242193222046,
+                5439.383983612061
+            ],
+            "summarization_count": 0
+        }
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 1.0,
+            "valid_file": 1.0,
+            "sarsa_cos": 1.0,
+            "sarsa_scale": 1.0,
+            "ac_cos": 1.0,
+            "ac_scale": 1.0
+        }
+    },
+    "verifier_environment_mode": "separate",
+    "exception_info": null,
+    "started_at": "2026-12-04T02:09:15.179608Z",
+    "finished_at": "2026-12-04T02:56:28.073466Z",
+    "environment_setup": {
+        "started_at": "2026-12-04T02:09:15.195230Z",
+        "finished_at": "2026-12-04T02:09:20.061882Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-12-04T02:09:20.061995Z",
+        "finished_at": "2026-12-04T02:09:21.842412Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-12-04T02:09:21.842703Z",
+        "finished_at": "2026-12-04T02:55:58.893194Z"
+    },
+    "verifier": {
+        "started_at": "2026-12-04T02:56:10.162530Z",
+        "finished_at": "2026-12-04T02:56:28.073451Z"
+    },
+    "step_results": null,
+    "reward_valid": true
+}
