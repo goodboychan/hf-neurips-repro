@@ -400,7 +400,8 @@ as expected for a 20-batch model. The fix leaves `results/seed0/summary.json` by
   trace. The earlier six-section page is kept as `walkthrough.html`. `scripts/build_explainer.py` builds both from
   the result files and traces. `scripts/check_explainer.py` re-derives every value and asserts each statement the
   one-screen page makes about the data. `scripts/check_explainer_browser.py` checks height, sideways scroll,
-  controls and console errors at 1366 × 768 and 390 × 844 (`logs/explainer/onescreen_*.log`). The walkthrough's
+  controls and console errors at 1366 × 768 and 390 × 844, locally and on the live Space (Space commit
+  `4be249e`, built from GitHub commit `bf89ee5`; `logs/explainer/onescreen_*.log`). The walkthrough's
   clips are an illustrative CPU rollout (`scripts/render_episodes.py`). Walkthrough UI pass (3 Dec): the note chart and the episode chart share one hover position
   (pointer, touch drag or arrow keys), zero / frozen / frozen_final keep the same run's normal curve as a faint
   dashed line, the start pictures are labelled (agent, what it sees, and the ball, key, door and box in the order

@@ -1,0 +1,64 @@
+# live Space Neurips-2026-MLIntern-Repro/cvicrl-explainer, Space commit 4be249e076c376a01383b09aedd9f4d40e470383 (2026-12-04T04:49:01Z)
+# served files compared with the local build (local/hub/explainer, built from bf89ee5)
+note.js: identical
+app.js: identical
+note_sc.json: identical
+note_bup.json: identical
+data.json: identical
+index.html: lines that differ from the build (the host adds its own script and meta tags):
+< <head><script>window.huggingface={variables:{"SPACE_CREATOR_USER_ID":"<redacted>"}};</script>
+> <head>
+< <meta property="og:title" content="CV-ICRL explained: an agent&#39;s note to itself"><meta property="og:desc
+> </head>
+walkthrough.html: lines that differ from the build (the host adds its own script and meta tags):
+< <head><script>window.huggingface={variables:{"SPACE_CREATOR_USER_ID":"<redacted>"}};</script>
+> <head>
+< <meta property="og:title" content="CV-ICRL explained: an agent&#39;s note to itself"><meta property="og:desc
+> </head>
+# python scripts/check_explainer_browser.py local/hub/explainer --url LIVE_SPACE --chrome CHROMIUM (playwright 1.55.0)
+{
+ "target": "live Space",
+ "desktop": {
+  "viewport": "1366x768",
+  "first_load": {
+   "scrollHeight": 821,
+   "scrollWidth": 1366,
+   "innerHeight": 768,
+   "innerWidth": 1366
+  },
+  "states_measured": 16,
+  "max_scrollHeight": 825,
+  "height_ratio": 1.074,
+  "max_ratio": 1.15,
+  "max_scrollWidth": 1366,
+  "sideways_scroll": false,
+  "walkthrough_scrollHeight": 7294,
+  "walkthrough_sideways_scroll": false,
+  "console_errors": [],
+  "failed_requests": [],
+  "other_hosts": []
+ },
+ "phone": {
+  "viewport": "390x844",
+  "first_load": {
+   "scrollHeight": 1633,
+   "scrollWidth": 390,
+   "innerHeight": 844,
+   "innerWidth": 390
+  },
+  "states_measured": 16,
+  "max_scrollHeight": 1633,
+  "height_ratio": 1.935,
+  "max_ratio": 2.0,
+  "max_scrollWidth": 390,
+  "sideways_scroll": false,
+  "walkthrough_scrollHeight": 10282,
+  "walkthrough_sideways_scroll": false,
+  "console_errors": [],
+  "failed_requests": [],
+  "other_hosts": []
+ }
+}
+explainer browser check passed
+# exit 0
+# README.md (Space card) at Space commit 4be249e equals the build: True
