@@ -79,7 +79,7 @@ GITHUB_REPO = "https://github.com/goodboychan/hf-neurips-repro"
 INPUTS = ["explainer", "scripts/build_explainer.py", "scripts/check_explainer.py", "scripts/hub_facts.py",
           "scripts/aggregate.py", "results"]
 ALLOW = {"2509.23209", "4.0", "1,000",  # arXiv id; CC BY 4.0; window length and the clips' start step
-         "2605.05755", "2605.27946", "2605.25267", "2508.18741"}  # arXiv ids in the shared repro-nav footer
+         "2605.05755", "2605.27946", "2605.25267", "2603.20103", "2508.18741"}  # arXiv ids in the shared repro-nav footer
 
 
 def episode_ends(returns, max_steps):

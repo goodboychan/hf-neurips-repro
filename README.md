@@ -13,7 +13,7 @@ verdict of **verified**, **falsified** or **inconclusive**, with numbers next to
 | [2605.05755](papers/2605.05755-icrl-transformer-theory/) | Transformers Provably Implement In-Context Reinforcement Learning with Policy Improvement | ML Intern | **verified** ([Space](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.05755)) |
 | [2605.25267](papers/2605.25267-q-barrier-safe-icrl/) | Latent Q-Barrier Shielding for Safe In-Context Reinforcement Learning | Claude Code | **inconclusive**, reduced scale, Modal entry ([Space](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.25267)) |
 | [2509.23209](papers/2509.23209-cv-icrl/) | Context Value Informed In-Context Reinforcement Learning | Claude Code | **verified** for our own checkpoint ([Space](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2509.23209)); open checkpoints ([model](https://huggingface.co/chans/cvicrl-minigrid-seed0)) and an [explainer](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/cvicrl-explainer) |
-| [2603.20103](papers/2603.20103-fb-spectral-alignment/) | Spectral Alignment in Forward–Backward Representations via Temporal Abstraction | Claude Code | running on the local GPU: groups A and B done, group C until about 00:30 KST on 5 Dec |
+| [2603.20103](papers/2603.20103-fb-spectral-alignment/) | Spectral Alignment in Forward–Backward Representations via Temporal Abstraction | Claude Code | **verified** ([Space](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2603.20103)); results dataset with every checkpoint ([chans/fb-fourrooms-spectral-repro](https://huggingface.co/datasets/chans/fb-fourrooms-spectral-repro)) |
 | [2605.27946](papers/2605.27946-synthetic-gradients-bandit/) | Is Backpropagation Optimal? When Synthetic Gradients Improve Sample Efficiency | ML Intern, then Claude Code | **falsified** (reward part; the gradient-MSE number reproduces, but an always-zero estimator scores lower, so it does not show more accurate gradients), 40 seeds on Modal, Modal entry ([Space](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946)) |
 | [2508.18741](papers/2508.18741-soft-brm-statistical-complexity/) | Statistical Complexity of Soft Bellman Residual Minimization | ML Intern | **verified**, reserve ([Space](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2508.18741)) |
 | [2505.23686](papers/2505.23686-rotate/) | ROTATE: Regret-driven Open-ended Training for Ad Hoc Teamwork | Claude Code | dropped (5-paper limit) |
@@ -36,10 +36,13 @@ session, and that session's trace is published with the paper.
 - Claude Code: 2509.23209 (CV-ICRL) done (verified for our own seed-0 checkpoint: zero and frozen value tokens
   drop AER by 0.65-0.89 on both tasks, close to Table 11; no author checkpoint is released; local GPU, about
   10 h); Space and Hub dataset published; agent trace published (`6fd7de92.jsonl`).
-- Claude Code: 2603.20103 (FB) running on the local GPU: MPS timing (8 runs side by side saturate the GPU)
-  puts all 35 runs at about 2 days locally, so no rented node. Group A (10 runs) done 3 Dec: falsification
-  rule 1 passes (k = 10 at 0.896 against k = 1 at 0.108, gap 0.79); groups B and C (25 runs, about 32 h) started
-  3 Dec (task in `papers/2603.20103-fb-spectral-alignment/task.md`).
+- Claude Code: 2603.20103 (FB) done (verified: 35 runs of 1M steps on the local GPU, 7 settings x 5 seeds, ended
+  5 Dec; k = 10 reaches 0.896 [0.860, 0.932] against 0.108 [0.080, 0.136] for k = 1, and no k = 1 setting gets above
+  0.16; the verdict holds with the t-interval and the final checkpoint. Our k = 1 baseline is below the paper's
+  ~0.20, which widens the gap). Space and results dataset published (1.88 GB: every checkpoint the verdict uses and
+  the evaluation files; `./run.sh reanalyze` rebuilds every number in about 1 s); added to the Trackio dashboard
+  (35 runs, 3,605 values, identical on read-back). Tasks: `papers/2603.20103-fb-spectral-alignment/task.md`,
+  `tasks/fb_publish_task.md`.
 - Award entries (Claude Code, no GPU): 2605.27946 for Best Reproduction on Modal and Best falsification done
   (summary, gap figure and three re-run levels on the Space; `falsify.sh` rerun with Modal client 1.7.0 gives a
   byte-identical report; trace `9b21aab5.jsonl`; task in
@@ -122,8 +125,17 @@ session, and that session's trace is published with the paper.
     task does not separate current models
     ([`agent_trials.md`](papers/2605.05755-icrl-transformer-theory/harbor/validation/agent_trials.md)). Trace
     `a9432193.jsonl`.
-- Next: the 2603.20103 Space and results dataset after group C (`tasks/fb_publish_task.md`), then the five-paper
-  lineup and the submission form (opens 5 Dec).
+  - 2509.23209 explainer guide (`tasks/explainer_guide_task.md`): three step buttons above the controls (note
+    zeroed, held high, "updates or level?") that set the typical run and ring the card that answers each step;
+    checked by `check_explainer.py` and in the browser at both sizes.
+  - 2509.23209 x86 check (`tasks/cvicrl_x86_eval_task.md`): our published checkpoint evaluated on two Modal T4s with
+    the authors' torch 2.6.0 (CUDA 12.4 wheel), against a comparison plan committed before the run. The 62 author
+    tests pass; the episode returns are identical in all 240 streams, so every AER and the verdict are the same
+    ($1.19). `compare_x86.py --x86-traces hub --ours-traces hub` rebuilds the comparison from the Hub in about 35 s
+    on a CPU; a local smoke test checks the new `fetch` stage.
+- Next: the submission form (opens 5 Dec) and the five-paper lineup; the 2605.05755 workflow app's
+  constructed-transformer branch (P\*, V\*, no training) and Harbor task 1.2 (hidden seeds; trials running) are in
+  progress (`tasks/harbor_v12_task.md`).
 
 ## Layout
 
