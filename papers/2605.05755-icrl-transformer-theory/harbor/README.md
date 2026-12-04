@@ -621,4 +621,6 @@ All 21 trials ran on 2026-12-04; tables, failure analysis and links to every tra
   Approved by the user on 2026-12-04 (cap $2). Measured for the candidates: **$0.30** (CPU $0.224, memory
   $0.075, from Modal's hourly billing report for the app `icrl-v12-candidates`). The container ran from 11:02 to
   11:37 UTC: Modal preempted it after 6.5 min and restarted the input, then two rounds of 4 seeds took 856 s and
-  855 s, slower than estimated, but the CPU was billed at about 1x the requested cores.
+  855 s, slower than estimated, but the CPU was billed at about 1x the requested cores. Measured for the x86
+  oracle through Harbor (`v12-oracle-x86-modal`, 12:08 to 12:24 UTC, image builds included): **$0.37** (CPU
+  $0.274, memory $0.092, Modal app `__harbor__`, the 12:00 UTC hour). Task 1.2 on Modal in all: **$0.67**.
