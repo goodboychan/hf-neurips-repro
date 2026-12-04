@@ -36,7 +36,8 @@ Task for the Claude Code session: [`task.md`](task.md).
 - [x] Group B: k = 1, d ∈ {25, 400}, γ = 0.95, 5 seeds each (10 runs; 3 Dec 15:57 – 4 Dec 04:50 KST).
 - [x] Group C: k = 1, γ ∈ {0.9, 0.99, 0.999}, d = 100, 5 seeds each (15 runs; 4 Dec 04:50–23:56 KST).
 - [x] Evaluate every run on `model_top_1.zip` and `last_1000000.zip` (50 episodes each); tables, figure, verdict.
-- [ ] Checkpoints and evaluation files to a Hub dataset; Space page (waiting for the user's go-ahead).
+- [ ] Space page and Hub dataset: staged locally and scanned for private strings (`scripts/stage_space.sh`,
+      `scripts/stage_dataset.sh`); created and uploaded only after the user's go-ahead.
 
 ## How the authors' code trains and evaluates (what we run)
 
@@ -287,7 +288,14 @@ smaller.
   RAM and CPU every 60 s), `timing/`
 - Results: [`results/`](results/) (tables, per-seed CSV, figures), made by [`scripts/analyze.py`](scripts/analyze.py),
   whose rule logic is checked by [`scripts/test_analyze.py`](scripts/test_analyze.py)
-- Checkpoints (105 files, 2.7 GB: `model_top_1`, `model_top_2`, `last_1000000` per run) and test files: _to be
-  uploaded to a Hub dataset_
+- Evaluation files of every run (validation history, both tests, config; 2 MB): [`results/eval_files/`](results/eval_files/);
+  `./run.sh reanalyze` rebuilds all of `results/` from them in about a second
+- Checkpoints that the verdict uses (`model_top_1` and `last_1000000` of all 35 runs, 1.8 GB) with the evaluation
+  files: Hub dataset `chans/fb-fourrooms-spectral-repro` (card: [`hub/dataset_card.md`](hub/dataset_card.md);
+  staged by [`scripts/stage_dataset.sh`](scripts/stage_dataset.sh); not uploaded yet)
+- Space page: [`hub/index.html`](hub/index.html), staged with this folder by
+  [`scripts/stage_space.sh`](scripts/stage_space.sh) for `Neurips-2026-MLIntern-Repro/neurips26-repro-2603.20103`
+  (not uploaded yet); both staging scripts stop on a private string, token or email address
+  ([`scripts/scan_private.sh`](scripts/scan_private.sh))
 - Agent trace: _TBD (Hub dataset)_
 - HF Space: _TBD_

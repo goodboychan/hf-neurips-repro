@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_blank">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repro: FB spectral alignment, Four-Rooms (arXiv 2603.20103)</title>
+<style>
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       max-width:1080px;margin:0 auto;padding:24px 16px 60px;color:#1a202c;background:#fff;line-height:1.55}
+  h1{font-size:1.6em;line-height:1.25} h2{font-size:1.25em;margin-top:2em;border-bottom:1px solid #e2e8f0;padding-bottom:.2em}
+  h3{font-size:1.05em;margin-top:1.5em}
+  .quote{border-left:4px solid #cbd5e0;background:#f7fafc;padding:10px 16px;margin:12px 0;color:#2d3748}
+  .scroll{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;font-size:.86em;margin:12px 0}
+  th,td{border:1px solid #e2e8f0;padding:4px 8px;text-align:left;white-space:nowrap}
+  th{background:#edf2f7} tr:nth-child(even){background:#f8fafc}
+  code{background:#edf2f7;border-radius:3px;padding:1px 5px;font-size:.9em}
+  pre{background:#f7fafc;border:1px solid #e2e8f0;border-radius:6px;padding:10px 12px;overflow-x:auto;font-size:.82em;line-height:1.25}
+  ul{padding-left:1.3em} li{margin:.3em 0}
+  .note{color:#4a5568;font-size:.9em}
+  a{color:#2b6cb0}
+  .rerun{background:#fff;border:1px solid #cbd5e0;border-radius:8px;padding:6px 14px;margin:12px 0 8px;font-size:.92em}
+  .rerun p{margin:.35em 0}
+  .rerun code{overflow-wrap:anywhere}
+/* shared-ui: one block, copied verbatim into the five paper pages */
+body{background:#fff}
+.verdict{border-radius:8px;padding:14px 18px;margin:16px 0}
+.verdict.verified{background:#f0fff4;border:1px solid #9ae6b4} .verdict.verified b{color:#22543d}
+.verdict.falsified{background:#fff5f5;border:1px solid #feb2b2} .verdict.falsified b{color:#822727}
+.verdict.inconclusive{background:#fffaf0;border:1px solid #f6ad55} .verdict.inconclusive b{color:#7b341e}
+table{font-variant-numeric:tabular-nums}
+th.num,td.num{text-align:right}
+p,li{max-width:76ch}
+.summary p,.summary li,td p,td li,p.artifacts{max-width:none}
+p.artifacts{font-size:.9em;color:#4a5568;margin:-.3em 0 1em}
+p.artifacts a{white-space:nowrap}
+/* end shared-ui */
+</style>
+</head>
+<body>
+
+<h1>Reproduction of Figure 4: <i>Spectral Alignment in Forward–Backward Representations via Temporal Abstraction</i></h1>
+<p class="artifacts">Also for this paper: <a href="https://huggingface.co/datasets/chans/fb-fourrooms-spectral-repro">checkpoints and evaluations (Hub dataset)</a> · <a target="_self" href="#howto">re-run in one second</a></p>
+<p><a href="https://arxiv.org/abs/2603.20103v5">arXiv:2603.20103</a> · Figure 4 (a, b, c), p. 8 · author code pinned at
+<code>79454f73f02bb0f16bb21a563cc0e93ec8170462</code> on <a href="https://github.com/erfi/spectral_alignment">github.com/erfi/spectral_alignment</a>
+· agent: Claude Code · compute: one local GPU (NVIDIA GB10), no paid compute</p>
+
+<h2>Claim under test</h2>
+<div class="quote">“In continuous Four-Rooms (γ = 0.95, d = 100), FB with action repetition k = 10 reaches a mean return of about 0.87,
+versus about 0.20 without repetition (k = 1); and at k = 1 no tested embedding dimension (d = 25, 100, 400) or discount
+(γ = 0.9, 0.99, 0.999) gets above about 0.21.”</div>
+<p class="note">Falsified (claim card) if, with 5 seeds in continuous Four-Rooms at γ = 0.95, d = 100, the k = 10 agent's mean return is not
+clearly above the k = 1 agent's (95% CIs overlap or the gap is below ~0.3), or some k = 1 configuration with d ∈ {25, 100, 400} or
+γ ∈ {0.9, 0.99, 0.999} reaches a return comparable to k = 10.</p>
+<p class="note"><b>Pre-registration.</b> How we apply that rule (the authors' 95% interval, 1.96 · std / √n as in their plotting code, as the
+primary interval; rule 1 = gap ≥ 0.3 and intervals apart; rule 2 = no k = 1 setting whose interval overlaps the k = 10 interval or whose
+mean is within 0.3 of it; the Student t interval and the final checkpoint as robustness checks) was committed in
+<a href="https://github.com/goodboychan/hf-neurips-repro/commit/34c1c79004a31e9dab3f28f397c7a15fd5e04630"><code>34c1c79</code></a>
+(2026-12-02 05:55 UTC) and is unchanged since; the analysis code's rule logic last changed in
+<a href="https://github.com/goodboychan/hf-neurips-repro/commit/da86c1a"><code>da86c1a</code></a> (06:10 UTC) and is checked on seven
+synthetic cases by <code>scripts/test_analyze.py</code>. The first training run started at 16:45 UTC the same day. Group A was
+evaluated and reported to the user before groups B and C started
+(<a href="https://github.com/goodboychan/hf-neurips-repro/commit/887d57c"><code>887d57c</code></a>, 2026-12-03 04:57 UTC).</p>
+
+<div class="verdict verified">
+<b>Verdict: VERIFIED.</b> With 5 seeds and 1M training steps per run, k = 10 reaches <b>0.896</b> [0.860, 0.932] and k = 1
+<b>0.108</b> [0.080, 0.136] at γ 0.95, d 100: a gap of 0.79 with the intervals far apart. No k = 1 setting, over d ∈ {25, 100, 400}
+and γ ∈ {0.9, 0.95, 0.99, 0.999}, gets above 0.16 (highest interval end 0.200; best single seed 0.22, against a worst k = 10 seed of 0.84).
+<ul>
+<li>The verdict holds with the Student t interval and with the final checkpoint instead of the best-validation one.</li>
+<li>One number does not reproduce: our k = 1 baseline at γ 0.95, d 100 is <b>0.11, not ~0.20</b> (the interval excludes 0.20). It makes
+the gap larger, not smaller, and every k = 1 setting stays under the paper's ~0.21 ceiling.</li>
+</ul>
+</div>
+
+<div class="rerun">
+<p><b>Re-run</b> (commands in <a target="_self" href="#howto">How to run</a>; each level was run and timed):</p>
+<p>a. <code>./run.sh reanalyze /tmp/fb</code>: CPU only, about 1 s (0.7 s with the pinned venv, 1.5 s through <code>uv run</code>); every
+table, the rule outcome and both figures from the committed test and validation files in <code>results/eval_files/</code>. The output is
+byte-identical to the committed <code>results/</code>.</p>
+<p>b. One checkpoint from the Hub dataset through the authors' <code>main.py mode=evaluate</code> (50 test episodes): 3.5 s for k = 10,
+21 s for k = 1 on our GPU, after <code>./run.sh setup</code> (a few minutes). Two checkpoints re-tested this way gave bit-identical returns to
+the committed files.</p>
+<p>c. From scratch: <code>./run.sh setup</code> and three queues of 10 runs as MPS clients, then <code>evaluate</code> and
+<code>analyze</code>: 44 h of wall clock on one GB10 (one 1M-step run alone: 4.8 h for k = 1, 3.4 h for k = 10).</p>
+</div>
+
+<figure style="margin:16px 0">
+<a href="results/figure4_reproduction.png"><img src="results/figure4_reproduction.png" alt="Mean test return of model_top_1 per setting, 5 seeds each: k = 10 at 0.90; k = 1 at 0.10 to 0.16 for d 25, 100, 400 and gamma 0.9, 0.95, 0.99, 0.999; paper values as dashed marks" style="max-width:100%;height:auto;display:block"></a>
+<figcaption class="note">Figure 4 (a–c) as we reproduce it: bars are the mean over 5 seeds of the 50-episode test return of
+<code>model_top_1.zip</code>, error bars the authors' 95% interval, dots single seeds; dashed black: the paper's values read off its Figure 4;
+dotted gray: the paper's “no k = 1 setting above ~0.21”. The k = 10 bar is repeated in (b) and (c) for comparison. Drawn by
+<code>scripts/analyze.py</code> from <code>results/eval_files/</code> (<a href="results/figure4_reproduction.pdf">PDF</a>,
+<a href="results/per_seed.csv">per-seed values</a>).</figcaption>
+</figure>
+
+<h2>Results</h2>
+<p>Mean test return = success rate over 50 test episodes per seed (sparse 0/1 reward), averaged over 5 seeds. Intervals are 95%.</p>
+<div class="scroll"><table>
+<tr><th>Group</th><th>Setting</th><th class="num">Paper</th><th class="num">Ours, <code>model_top_1</code></th><th>Authors' CI</th><th>t CI</th><th>Per seed</th><th class="num">Ours, final checkpoint</th></tr>
+<tr><td>A</td><td>k = 10, γ 0.95, d 100</td><td class="num">~0.87</td><td class="num"><b>0.896</b></td><td>[0.860, 0.932]</td><td>[0.839, 0.953]</td><td>0.92, 0.84, 0.96, 0.88, 0.88</td><td class="num">0.912</td></tr>
+<tr><td>A</td><td>k = 1, γ 0.95, d 100</td><td class="num">~0.20</td><td class="num"><b>0.108</b></td><td>[0.080, 0.136]</td><td>[0.063, 0.153]</td><td>0.12, 0.06, 0.08, 0.14, 0.14</td><td class="num">0.148</td></tr>
+<tr><td>B</td><td>k = 1, γ 0.95, d 25</td><td class="num">≤ ~0.21</td><td class="num"><b>0.128</b></td><td>[0.083, 0.173]</td><td>[0.056, 0.200]</td><td>0.12, 0.12, 0.06, 0.22, 0.12</td><td class="num">0.092</td></tr>
+<tr><td>B</td><td>k = 1, γ 0.95, d 400</td><td class="num">≤ ~0.21</td><td class="num"><b>0.148</b></td><td>[0.115, 0.181]</td><td>[0.097, 0.199]</td><td>0.16, 0.08, 0.18, 0.18, 0.14</td><td class="num">0.148</td></tr>
+<tr><td>C</td><td>k = 1, γ 0.9, d 100</td><td class="num">≤ ~0.21</td><td class="num"><b>0.100</b></td><td>[0.075, 0.125]</td><td>[0.061, 0.139]</td><td>0.10, 0.06, 0.08, 0.12, 0.14</td><td class="num">0.112</td></tr>
+<tr><td>C</td><td>k = 1, γ 0.99, d 100</td><td class="num">≤ ~0.21</td><td class="num"><b>0.160</b></td><td>[0.138, 0.182]</td><td>[0.125, 0.195]</td><td>0.18, 0.14, 0.12, 0.18, 0.18</td><td class="num">0.192</td></tr>
+<tr><td>C</td><td>k = 1, γ 0.999, d 100</td><td class="num">≤ ~0.21</td><td class="num"><b>0.144</b></td><td>[0.121, 0.167]</td><td>[0.107, 0.181]</td><td>0.14, 0.14, 0.16, 0.10, 0.18</td><td class="num">0.128</td></tr>
+</table></div>
+
+<div class="scroll"><table>
+<tr><th>Rule (fixed before the runs)</th><th><code>model_top_1</code>, authors' CI</th><th><code>model_top_1</code>, t CI</th><th>final, authors' CI</th><th>final, t CI</th></tr>
+<tr><td>1: k = 10 − k = 1 ≥ 0.3 and intervals apart</td><td>0.788, apart</td><td>0.788, apart</td><td>0.764, apart</td><td>0.764, apart</td></tr>
+<tr><td>2: no k = 1 setting comparable to k = 10</td><td>best k = 1: 0.160 (gap 0.736)</td><td>same</td><td>best k = 1: 0.192 (gap 0.720)</td><td>same</td></tr>
+<tr><td>Outcome</td><td><b>verified</b></td><td>verified</td><td>verified</td><td>verified</td></tr>
+</table></div>
+<p class="note">Full tables, the checkpoint-selection table per seed and the rule text: <a href="results/results.md"><code>results/results.md</code></a>.</p>
+
+<h2>What the runs show</h2>
+<ul>
+<li><b>Temporal abstraction is what helps.</b> k = 10 climbs to about 0.9 validation return by 700k steps; every k = 1 setting stays
+flat below about 0.26 for the whole million steps. An untrained policy scores 0.00 at either k (validation at step 0), so k = 1 learns a
+little and k = 10 a lot.</li>
+<li><b>k = 10 matches the paper</b> (0.90 against ~0.87). <b>Our k = 1 baseline is lower</b> (0.11 against ~0.20). We found no
+explanation in the code; hardware and CUDA build differ from the paper's (below), and the test uses 50 episodes with one fixed seed for
+every model.</li>
+<li><b>Checkpoint selection does not create the gap.</b> The authors' code keeps the latest checkpoint with the best 20-episode validation
+return (<code>model_top_1.zip</code>, one of 101). For k = 1 that pick follows validation noise: the picked checkpoints scored 0.20–0.50 in
+validation but 0.06–0.22 on the 50 test episodes. The final checkpoints give the same picture (0.91 against 0.09–0.19).</li>
+</ul>
+<figure style="margin:16px 0">
+<a href="results/validation_curves.png"><img src="results/validation_curves.png" alt="Validation return (20 episodes every 10k steps, mean over 5 seeds) for every setting: k = 10 rises to about 0.9, all k = 1 settings stay below about 0.26" style="max-width:100%;height:auto;display:block"></a>
+<figcaption class="note">Validation return during training (20 episodes every 10k steps, mean over 5 seeds), from each run's
+<code>evaluations.npz</code>.</figcaption>
+</figure>
+
+<h2>What we ran</h2>
+<ul>
+<li>The authors' launcher <code>scripts/run_experiments.sh</code> unchanged, with <code>ENVIRONMENT=rooms</code>, the RBF encoder and their
+defaults (OGBench <code>pointmaze-rooms-navigate-v0</code> from the authors' fork, state observations, 105 start/goal pairs, 1,000 physics
+steps per episode; forward net 2 × [512, 512], backward and actor [256, 256], batch 512); only k, γ and d set per run.</li>
+<li>7 settings × 5 seeds (0–4) = 35 runs of 1M steps: group A (k = 1 and k = 10 at γ 0.95, d 100), group B (k = 1, d 25 and 400),
+group C (k = 1, γ 0.9, 0.99 and 0.999). All 35 ended normally; none was restarted.</li>
+<li>Each run tested on <code>model_top_1.zip</code> (what the paper plots) and <code>last_1000000.zip</code> with the authors'
+<code>main.py mode=evaluate</code>: 50 episodes, deterministic actions, the same 50 episodes for every model. 70 tests, all with exit code 0.</li>
+</ul>
+
+<h2>Deviations from the paper</h2>
+<ul>
+<li>Hardware: NVIDIA GB10 (aarch64, CUDA 13, memory shared with the CPU) instead of an RTX 2080 Ti; torch 2.14.1+cu130 from the authors'
+lock file. Runs are not bitwise comparable to the authors' runs.</li>
+<li>Up to 10 runs shared the GPU as clients of an NVIDIA MPS server (an execution detail; each run kept its own process, seed and CUDA
+context).</li>
+<li>Weights &amp; Biases logging disabled; it only feeds the Bellman-error plots, which are not part of the claim.</li>
+<li>Only the settings of the claim: k ∈ {1, 10}, not k ∈ {3, 5, 20, 50} of Figure 4a, nor k &gt; 1 in Figure 4b–c.</li>
+<li>No reduction in steps, seeds, episodes or tasks.</li>
+</ul>
+
+<h2>Compute (measured)</h2>
+<ul>
+<li>One 1M-step run alone: 4.8 h (k = 1), 3.4 h (k = 10). Runs are bound by kernel launches and GPU syncs, not by GPU arithmetic; with MPS,
+10 runs side by side took 12.6 h each, so the 35 runs took 44 h instead of about 161 h one at a time.</li>
+<li>Group A: 3 Dec 01:45–13:56 KST; groups B and C as one queue: 3 Dec 15:57 to 4 Dec 23:56 KST. 44 h of wall clock in all, 1.8 GiB RAM and
+one CPU core per run. The 70 tests: about 4 minutes (10 at a time).</li>
+<li>Paid compute: none.</li>
+</ul>
+
+<h2 id="howto">How to run</h2>
+<p><b>Every number on this page, in about a second</b> (no GPU, no checkpoints; needs <a href="https://docs.astral.sh/uv/">uv</a> or the pinned
+venv):</p>
+<pre>
+git clone https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2603.20103 && cd neurips26-repro-2603.20103
+./run.sh reanalyze /tmp/fb      # tables, rule outcome and figures in /tmp/fb; compare with results/
+</pre>
+<p><b>Re-test a checkpoint</b> from the Hub dataset with the authors' evaluation (a GPU; from the <a href="https://github.com/goodboychan/hf-neurips-repro">GitHub repository</a>,
+whose <code>tools/gpu_cap.py</code> <code>run.sh</code> uses for training and tests):</p>
+<pre>
+git clone https://github.com/goodboychan/hf-neurips-repro && cd hf-neurips-repro/papers/2603.20103-fb-spectral-alignment
+./run.sh setup                                         # author code at the pinned commit, env from uv.lock
+cd external/spectral_alignment
+hf download chans/fb-fourrooms-spectral-repro --repo-type dataset --local-dir . \
+   --include "models/FBRL/RoomsEnv/rbf__act-rep-10__gamma-0.95__zdim-100/seed_0/*"
+WANDB_MODE=disabled .venv/bin/python main.py mode=evaluate \
+   load_model_path=$(ls models/FBRL/RoomsEnv/rbf__act-rep-10__gamma-0.95__zdim-100/seed_0/*/model_top_1.zip)
+# writes test_evaluations__model_top_1.npz next to the checkpoint, overwriting the downloaded copy:
+# keep a copy first if you want to compare (ours: 0.92 for this run)
+</pre>
+<p><b>From scratch</b> (35 runs; 44 h on one GPU like ours, 10 runs at a time):</p>
+<pre>
+./run.sh setup
+./run.sh mps-start                                     # private MPS server; MPS=1 makes the runs its clients
+MPS=1 ./run.sh queue -j 10 $(./run.sh runs A)          # group A, 10 runs; then B and C the same way
+MPS=1 ./run.sh queue -j 10 $(./run.sh runs B C)
+MPS=1 ./run.sh evaluate -j 10                          # 70 tests of 50 episodes
+./run.sh analyze                                       # results/ and results/eval_files/
+</pre>
+<p class="note">Without MPS, <code>./run.sh queue -j 1</code> runs one at a time (about 6.7 days). On several GPUs,
+<code>--gpus 0,1,…</code> assigns them round-robin; <code>scripts/node.sh</code> stages a rented multi-GPU node.</p>
+
+<h2>Files and links</h2>
+<ul>
+<li>Full README with the code notes, the rule, timing and every intermediate step: <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2603.20103/blob/main/README.md">README.md</a></li>
+<li>Run script: <code>run.sh</code> (with <code>bin/python</code>, the shim that puts the authors' launcher under the GPU memory cap);
+analysis: <code>scripts/analyze.py</code> and <code>scripts/test_analyze.py</code>; environment: <code>env/</code> (lock file, freeze, versions)</li>
+<li>Logs of every run and test, the queue logs and GPU/RAM/CPU samples every 60 s: <code>logs/</code>; tables, figures and the evaluation
+files: <code>results/</code></li>
+<li>Checkpoints (<code>model_top_1.zip</code> and <code>last_1000000.zip</code> of all 35 runs) and evaluation files:
+<a href="https://huggingface.co/datasets/chans/fb-fourrooms-spectral-repro">datasets/chans/fb-fourrooms-spectral-repro</a></li>
+<li>Code repository: <a href="https://github.com/goodboychan/hf-neurips-repro/tree/main/papers/2603.20103-fb-spectral-alignment">github.com/goodboychan/hf-neurips-repro</a></li>
+</ul>
+
+<!-- repro-nav -->
+<footer style="margin-top:3em;padding-top:1em;border-top:1px solid rgba(127,127,127,.35);font-size:0.9em">
+<p><strong>Our NeurIPS 2026 reproductions</strong>: <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.05755">2605.05755</a> (verified) · <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946">2605.27946</a> (falsified) · <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.25267">2605.25267</a> (inconclusive) · <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2509.23209">2509.23209</a> (verified for our checkpoint) · <strong>2603.20103</strong> (verified, this page) · <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2508.18741">2508.18741</a> (verified) · <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/cvicrl-explainer">explainer for 2509.23209</a><br>
+Code and task files: <a href="https://github.com/goodboychan/hf-neurips-repro">github.com/goodboychan/hf-neurips-repro</a> · agent traces: <a href="https://huggingface.co/datasets/chans/neurips26-repro-traces">chans/neurips26-repro-traces</a></p>
+</footer>
+</body>
+</html>
