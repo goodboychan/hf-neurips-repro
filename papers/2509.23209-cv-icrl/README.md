@@ -230,8 +230,8 @@ Task for the Claude Code session: [`task.md`](task.md).
   - [x] Modal: authors' tests and timing on x86 (two probes; the first found the libGL gap), cost estimate
   - [x] user's approval of the full run
   - [x] full x86 evaluation and comparison: all four levels agree, the scored results are identical (*x86 check: result*)
-  - [x] model card and Space page lines in the repo (`hub/model_card.md`, `hub/index.html`); uploads only with the
-    user's approval
+  - [x] model card and Space page lines (`hub/model_card.md`, `hub/index.html`), uploaded with the x86 traces
+    (dataset `65cc0c1`, model repo `7e56141`, Space `a357228`)
 
 ## Deviations from the paper
 
@@ -491,6 +491,13 @@ another GPU or build the draws may diverge, and then the plan's noise yardsticks
 memory $0.10; estimate $1.5), and the two probes $0.14, so **$1.19** for the x86 check in all. CPU and memory
 were billed at about the requested amounts (2 CPUs, 8 GiB), not at the double rate seen for CPU-only containers
 in earlier runs.
+
+**Uploads** (4 Dec, each approved by the user):
+
+- Hub dataset commit `65cc0c1`: `eval/seed0_x86/` and one card line.
+- Model repo commit `7e56141`: the card's x86 line only; the checkpoints are unchanged.
+- Space commit `a357228`: a full sync of the paper folder. It also carried explainer files and README text that
+  other sessions had committed but not yet uploaded.
 
 ## Artifacts
 
