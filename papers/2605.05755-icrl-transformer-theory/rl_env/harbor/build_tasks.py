@@ -140,6 +140,18 @@ def build(row, out, level, solution_name=None, solution_text=None):
     return name
 
 
+def registry(names):
+    """Harbor registry of the dataset, task paths relative to the folder that holds registry.json and tasks/."""
+    return [{"name": DATASET, "version": VERSION,
+             "description": "Build the construction of arXiv 2605.05755: choose P and V of a one-layer "
+                            "linear-attention layer so that it carries out one in-context SARSA or "
+                            "actor-critic update for a stated prompt layout and update rule; the verifier "
+                            "runs the layer on hidden prompts. Held-out variants (new block orders and "
+                            "dimensions) and the paper's own two settings.",
+             "tasks": [{"name": n, "path": f"tasks/{n}"} for n in names],
+             "metrics": [{"type": "mean", "kwargs": {}}]}]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ids", default="heldout")
@@ -155,15 +167,7 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     names = [build(r, args.out, args.level, args.solution, solution_text) for r in rows]
     if args.out.resolve() == (HARBOR / "tasks").resolve() and not args.solution:
-        registry = [{"name": DATASET, "version": VERSION,
-                     "description": "Build the construction of arXiv 2605.05755: choose P and V of a one-layer "
-                                    "linear-attention layer so that it carries out one in-context SARSA or "
-                                    "actor-critic update for a stated prompt layout and update rule; the verifier "
-                                    "runs the layer on hidden prompts. Held-out variants (new block orders and "
-                                    "dimensions) and the paper's own two settings.",
-                     "tasks": [{"name": n, "path": f"tasks/{n}"} for n in names],
-                     "metrics": [{"type": "mean", "kwargs": {}}]}]
-        (HARBOR / "registry.json").write_text(json.dumps(registry, indent=2) + "\n")
+        (HARBOR / "registry.json").write_text(json.dumps(registry(names), indent=2) + "\n")
     print(f"built {len(names)} task(s) in {args.out}" + (f" with solution {args.solution}" if args.solution else ""))
 
 

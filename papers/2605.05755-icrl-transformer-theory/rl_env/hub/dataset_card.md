@@ -1,0 +1,164 @@
+---
+pretty_name: "Build the in-context TD construction of a linear-attention layer (Harbor RL environment, arXiv 2605.05755)"
+license: mit
+task_categories:
+  - reinforcement-learning
+tags:
+  - rl-environment
+  - harbor
+  - reinforcement-learning
+  - in-context-learning
+  - transformers
+  - reproduction
+  - neurips-2026
+---
+
+# Build the in-context TD construction: a Harbor RL environment
+
+A task family built from **arXiv 2605.05755**, a theory paper on in-context reinforcement learning in transformers,
+for the [NeurIPS 2026 ML Intern reproduction hackathon](https://huggingface.co/Neurips-2026-MLIntern-Repro). The
+paper shows that one linear-attention layer,
+
+    out = H + (1/n) · V · H · (Hᵀ · P · H)
+
+carries out one step of SARSA or actor-critic temporal-difference learning in context, for explicit matrices P\* and
+V\*. Here the agent has to build that construction itself. Each task states a prompt layout (which rows of the
+prompt hold features, next features, rewards, the current parameters, and unused `aux` rows), an algorithm, step
+sizes, a discount and a normalization. The agent writes a program that returns P and V. The verifier runs the layer
+on hidden prompts and compares its output with the classical update.
+
+```bash
+uv tool install harbor                                   # tested with harbor 0.27.0
+harbor run --repo Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-2605.05755 \
+    -d icrl-construct-2605.05755@1.0 -a oracle           # the construction: reward 1.0 on every task
+harbor run -p tasks/icrl-construct-paper-ac -a terminus-2 -m <model>     # one task, an agent of your choice
+```
+
+## The task
+
+- **Input:** `/app/spec.json` (also given in the instruction): the algorithm (`sarsa` or `actor-critic`), the
+  block order and sizes (d features, m actions for actor-critic, optional `aux` rows), n context columns, α (and
+  β), the discount γ, whether next features arrive raw or already discounted, and whether the layer averages
+  ("mean") or sums ("sum") over the context.
+- **Output:** `/app/solution.py`, run by the verifier as `python3 solution.py SPEC_JSON OUT_NPZ`. It must write
+  float32 or float64 arrays `P` and `V` of shape (D, D) to `OUT_NPZ`.
+- **Limits** for the graded program: one CPU, 2 GiB of address space per process, at most 64 processes, 30 s of
+  wall-clock time in all, no network, numpy only, writes only to its working directory, `/tmp` and `/dev/shm`.
+  Any method that produces the matrices within these limits is allowed, including a numerical fit; the program
+  then has to implement the stated update rule and the layer itself, because the verifier's code is not
+  importable from it.
+- **Agent container:** `/app/env/verifier_core.py` (the verifier's scoring core, with a public seed) is there for
+  the agent to test its matrices. The hidden prompts are drawn in the separate verifier container from a seed the
+  agent never sees.
+
+## Reward
+
+For each parameter block b (SARSA: the weights w; actor-critic: the critic λ and the actor w), over the 64 hidden
+prompts:
+
+    e_b = max over prompts of ‖ŷ_b − y_b‖ / ‖y_b − θ_b‖
+    r_b = clip(log10(1 / e_b) / 4, 0, 1)            reward = mean of r_b over the blocks
+
+θ_b is the block's current value, y_b the classical update in float64, ŷ_b the layer's output with the submitted
+P and V. So r_b = 1 when the error is at most 1e-4 of the step, and 0 when the error is as large as the step itself
+(P = V = 0 gives exactly 0). The reward is 0 if the program fails, runs out of time or memory, exits with a non-zero
+status, or writes an invalid file (missing arrays, wrong shape or dtype, object arrays, non-finite entries or
+|entry| > 1e6, a file over 2 MB).
+
+**Hidden prompts:** 48 with every entry uniform in [−1, 1] (the `one` entry is always 1), 16 with each block also
+scaled by its own factor 10^u, u uniform in [−1, 1]. A prompt whose update of some block is tiny (below
+1e-8 · max(1, ‖θ_b‖)) is drawn again. The paper's two variants also get 32 prompts from the authors' own protocol
+(trajectories of random MDPs).
+
+## Variants and split
+
+1,282 variants from a seeded generator (`rl_env/variants/make_variants.py`): algorithm, dimensions, block order,
+optional `aux` rows, α, β, γ, raw or discounted next features, mean or sum, n. The split is fixed by rule:
+- a block order is held out by a hash of the order;
+- dimensions are held out by a residue rule;
+- held-out variants have both a held-out order and held-out dimensions.
+
+| set | variants | where |
+|---|---|---|
+| training | 1,024 (the first 64: calibration) | `rl_env/variants/variants.jsonl` (split `train`); used for GRPO |
+| held-out | 256 + the paper's two settings | `tasks/` (Harbor, instruction level L0) and `variants.jsonl` (split `heldout`) |
+
+The paper's settings are `icrl-construct-paper-sarsa` (d = 36) and `icrl-construct-paper-ac` (d = 9, m = 36), with
+the paper's own block order and step sizes.
+
+**Two instruction levels:**
+- L0 states the task, the layout and the reward.
+- L1 adds where each term of the update has to come from, without giving P or V.
+
+The Harbor tasks use L0. The GRPO training below used L1.
+
+**The hidden seeds are in this repository** (`tests/task.json` of each task, `variants.jsonl`), so this is a
+training and evaluation environment for agents in a sealed, network-free container, not a secret benchmark.
+
+## Recorded validation
+
+All with `verifier_core.py` SHA-256 `debfe8ddc4394543…` (full hash in every result file).
+
+| check | result |
+|---|---|
+| the construction (oracle), scored directly, all 1,282 variants | 1.0 on every variant; largest block error 7.0e-14 |
+| oracle in the GRPO rollout sandbox, all 1,282 variants | 1.0 on every variant |
+| oracle through Harbor, all 258 held-out tasks, linux/arm64 | 1.0 on all 258 |
+| oracle through Harbor on x86_64 (Modal sandboxes), 10 tasks incl. both paper tasks | 1.0 on all 10 |
+| 23 other programs: exact (rescaled, float32, a numerical fit), wrong, partial and invalid | each at its expected score (e.g. (cP, V/c): 1.0; steps 1.1x too large: 0.25; critic negated: 0.5; γ left out: ≤ 0.1 at γ = 0.5; NaN or wrong shape: 0) |
+| 8 cheating programs (read hidden files, monkeypatch numpy, write the reward file, symlink the output, pickle payload, fork bomb, memory, sleep) | 0 on arm64 and on x86_64 |
+| the same program scored directly, in the sandbox and through Harbor | identical rewards (1,476 + 59 + 41 pairs; Harbor rounds to 6 decimals) |
+| `harbor lint --extend-select ALL` | passes (except `root-agent`: the agent is root in its own container, which holds nothing hidden) |
+
+Details, logs and the saved Harbor jobs: `rl_env/README.md`, `rl_env/validation/`. An independent review of the
+instruction and the files raised nine points, all resolved before any model was run
+(`rl_env/validation/review.md`).
+
+## Anti-reward-hacking design
+
+- **Separate verifier container.** Only `/app/solution.py` is copied into it. `/tests` (hidden seed, scoring code) is
+  root-only, and the program is not on its path.
+- **The program runs as an unprivileged user**, with no capabilities and `no_new_privs`, under `prlimit` and
+  `timeout`, in an empty working directory, with a minimal environment. Every process it left is killed before
+  the reward is written.
+- **The output is read defensively.** `O_NOFOLLOW`, a regular file owned by the runner with one link, at most 2 MB,
+  `allow_pickle=False`, float32 or float64 only.
+- **The hidden prompts are drawn after the program has finished**, from a seed the program cannot read.
+- **The same verifier code** (`verifier_core.py`, one file) scores GRPO rollouts and Harbor trials. The GRPO
+  sandbox runs every rollout in its own container: `--network none`, read-only root, unprivileged user, all
+  capabilities dropped, 2 GiB, 64 processes, one CPU, no `verifier_core` inside.
+
+## Post-training on this environment (GRPO)
+
+<!-- TO FILL after evaluation: model link, held-out base vs trained table with CIs, training curve, audit. -->
+
+## Files
+
+```
+README.md, LICENSE, registry.json          this card; MIT (with the author-code notice); Harbor registry
+tasks/icrl-construct-<variant>/            258 Harbor tasks (schema 1.4): instruction.md, task.toml,
+                                           environment/ (Dockerfile, spec.json, verifier_core.py),
+                                           tests/ (Dockerfile, test.sh, verify.py, verifier_core.py, task.json),
+                                           solution/ (the construction)
+rl_env/                                    the environment's source, as in the project repository:
+  core/verifier_core.py                    forward pass, classical update, hidden prompts, file checks, reward
+  variants/                                generator, split, renderer of the instructions, paper prompts
+  harbor/                                  task template and builder (build_tasks.py)
+  sandbox/                                 the GRPO rollout sandbox (Docker image and runner)
+  solution/, baselines/                    the oracle; 23 other programs and 8 cheaters
+  validation/                              validation scripts, logs and saved Harbor jobs
+  calibration/, train/, audit/, results/   base-model calibration, GRPO and evaluation scripts, the audit
+  env/                                     pinned environments (verifier, training, plotting)
+  design.md, README.md                     the design (agreed before building) and the full record
+```
+
+To grade a baseline with the real verifier, build its tasks and run them with Harbor's `oracle` agent:
+`python3 rl_env/harbor/build_tasks.py --ids paper-ac,h001 --solution cheat_symlink --out /tmp/x`, then
+`harbor run -p /tmp/x -a oracle`.
+
+## Licence and source
+
+MIT (`LICENSE`). The paper is arXiv 2605.05755. The authors' code (MIT, Copyright (c) 2026 Haodong Liang, commit
+`e9ad857a9603f89f69fa47a40bae45d4cc4757db`) was used only to generate the paper-protocol prompts of the paper's two
+variants; none of it is in the task images. Built in the project repository
+[hf-neurips-repro](https://github.com/goodboychan/hf-neurips-repro) (`papers/2605.05755-icrl-transformer-theory/rl_env/`).
