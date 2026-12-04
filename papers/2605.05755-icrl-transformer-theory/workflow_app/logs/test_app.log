@@ -1,4 +1,4 @@
-$ python test_app.py --workers 8   (2026-12-04T14:20Z)
+$ python test_app.py --workers 8   (2026-12-04T15:18Z)
 Python 3.12.13, aarch64, torch 2.8.0+cpu, numpy 2.0.2, gradio 6.33.0
 Hub dataset chans/transformer-icrl-table1-repro at 42c293d0b385ec5b1d9ead27b9d19ad6e1f75bc4; author code e9ad857a9603f89f69fa47a40bae45d4cc4757db
 
@@ -11,59 +11,59 @@ PASS 61 files at 42c293d match their SHA-256 (40 checkpoints, 10 evaluation .npz
 PASS ours.json on the Hub equals results/ours.json in git
 
 == 3. Closed loop (K = 5000): nodes = the workflow's bound nodes (canvas form), fn = core.run_control, here = authors' evaluate() on this machine, git = committed rows
-PASS sarsa seed 0: nodes == fn on 100/100 test MDPs (every point of both curves, oracle, random, per-update error, initial and final parameters); 0.10 s per test MDP through the nodes, 0.09 s in core.run_control
-PASS sarsa seed 0: fn == here on 100/100 test MDPs (max |diff| 0.0e+00); 9 s for evaluate(); median one-update error 2.5e-03
+PASS sarsa seed 0: nodes == fn on 100/100 test MDPs (every point of both curves, oracle, random, per-update error, initial and final parameters); 0.09 s per test MDP through the nodes, 0.09 s in core.run_control
+PASS sarsa seed 0: fn == here on 100/100 test MDPs (max |diff| 0.0e+00); 8 s for evaluate(); median one-update error 2.5e-03
 PASS sarsa seed 0: the committed_row node returns the committed row on 100/100 test MDPs
 PASS sarsa seed 0: nodes == git on 100/100 test MDPs; here == git on 100/100
 PASS sarsa seed 0: 100-MDP means (nodes) tf_returns 0.401318, teacher_returns 0.394732, oracle_returns 0.511731, random_returns -0.045653; *_control.json == ours.json heldout: True; nodes vs committed max |diff| 0.0e+00
-PASS sarsa seed 1: nodes == fn on 100/100 test MDPs (every point of both curves, oracle, random, per-update error, initial and final parameters); 0.10 s per test MDP through the nodes, 0.09 s in core.run_control
-PASS sarsa seed 1: fn == here on 100/100 test MDPs (max |diff| 0.0e+00); 9 s for evaluate(); median one-update error 3.6e-03
+PASS sarsa seed 1: nodes == fn on 100/100 test MDPs (every point of both curves, oracle, random, per-update error, initial and final parameters); 0.09 s per test MDP through the nodes, 0.09 s in core.run_control
+PASS sarsa seed 1: fn == here on 100/100 test MDPs (max |diff| 0.0e+00); 8 s for evaluate(); median one-update error 3.6e-03
 PASS sarsa seed 1: the committed_row node returns the committed row on 100/100 test MDPs
 PASS sarsa seed 1: nodes == git on 100/100 test MDPs; here == git on 100/100
 PASS sarsa seed 1: 100-MDP means (nodes) tf_returns 0.402472, teacher_returns 0.412094, oracle_returns 0.511731, random_returns -0.045653; *_control.json == ours.json heldout: True; nodes vs committed max |diff| 0.0e+00
-PASS sarsa seed 2: nodes == fn on 100/100 test MDPs (every point of both curves, oracle, random, per-update error, initial and final parameters); 0.10 s per test MDP through the nodes, 0.09 s in core.run_control
-PASS sarsa seed 2: fn == here on 100/100 test MDPs (max |diff| 0.0e+00); 21 s for evaluate(); median one-update error 2.1e-03
+PASS sarsa seed 2: nodes == fn on 100/100 test MDPs (every point of both curves, oracle, random, per-update error, initial and final parameters); 0.09 s per test MDP through the nodes, 0.09 s in core.run_control
+PASS sarsa seed 2: fn == here on 100/100 test MDPs (max |diff| 0.0e+00); 8 s for evaluate(); median one-update error 2.1e-03
 PASS sarsa seed 2: the committed_row node returns the committed row on 100/100 test MDPs
 PASS sarsa seed 2: nodes == git on 100/100 test MDPs; here == git on 100/100
 PASS sarsa seed 2: 100-MDP means (nodes) tf_returns 0.404232, teacher_returns 0.402885, oracle_returns 0.511731, random_returns -0.045653; *_control.json == ours.json heldout: True; nodes vs committed max |diff| 0.0e+00
-PASS sarsa seed 3: nodes == fn on 100/100 test MDPs (every point of both curves, oracle, random, per-update error, initial and final parameters); 0.10 s per test MDP through the nodes, 0.09 s in core.run_control
-PASS sarsa seed 3: fn == here on 100/100 test MDPs (max |diff| 0.0e+00); 9 s for evaluate(); median one-update error 2.4e-03
+PASS sarsa seed 3: nodes == fn on 100/100 test MDPs (every point of both curves, oracle, random, per-update error, initial and final parameters); 0.09 s per test MDP through the nodes, 0.09 s in core.run_control
+PASS sarsa seed 3: fn == here on 100/100 test MDPs (max |diff| 0.0e+00); 8 s for evaluate(); median one-update error 2.4e-03
 PASS sarsa seed 3: the committed_row node returns the committed row on 100/100 test MDPs
 PASS sarsa seed 3: nodes == git on 100/100 test MDPs; here == git on 100/100
 PASS sarsa seed 3: 100-MDP means (nodes) tf_returns 0.425145, teacher_returns 0.430205, oracle_returns 0.511731, random_returns -0.045653; *_control.json == ours.json heldout: True; nodes vs committed max |diff| 0.0e+00
-PASS sarsa seed 4: nodes == fn on 100/100 test MDPs (every point of both curves, oracle, random, per-update error, initial and final parameters); 0.10 s per test MDP through the nodes, 0.09 s in core.run_control
-PASS sarsa seed 4: fn == here on 100/100 test MDPs (max |diff| 0.0e+00); 9 s for evaluate(); median one-update error 2.4e-03
+PASS sarsa seed 4: nodes == fn on 100/100 test MDPs (every point of both curves, oracle, random, per-update error, initial and final parameters); 0.09 s per test MDP through the nodes, 0.09 s in core.run_control
+PASS sarsa seed 4: fn == here on 100/100 test MDPs (max |diff| 0.0e+00); 8 s for evaluate(); median one-update error 2.4e-03
 PASS sarsa seed 4: the committed_row node returns the committed row on 100/100 test MDPs
 PASS sarsa seed 4: nodes == git on 100/100 test MDPs; here == git on 100/100
 PASS sarsa seed 4: 100-MDP means (nodes) tf_returns 0.383729, teacher_returns 0.372392, oracle_returns 0.511731, random_returns -0.045653; *_control.json == ours.json heldout: True; nodes vs committed max |diff| 0.0e+00
-PASS ac seed 0: nodes == fn on 100/100 test MDPs (every point of both curves, oracle, random, per-update error, initial and final parameters); 3.84 s per test MDP through the nodes, 3.82 s in core.run_control
-PASS ac seed 0: fn == here on 100/100 test MDPs (max |diff| 0.0e+00); 368 s for evaluate(); median one-update error 2.2e-03
+PASS ac seed 0: nodes == fn on 100/100 test MDPs (every point of both curves, oracle, random, per-update error, initial and final parameters); 3.63 s per test MDP through the nodes, 3.60 s in core.run_control
+PASS ac seed 0: fn == here on 100/100 test MDPs (max |diff| 0.0e+00); 359 s for evaluate(); median one-update error 2.2e-03
 PASS ac seed 0: the committed_row node returns the committed row on 100/100 test MDPs
 REPORT ac seed 0: nodes == git on 93/100 test MDPs; here == git on 93/100; differing rows (largest |diff| in the row): MDP 12: 8.4e-02, MDP 13: 4.2e-07, MDP 26: 3.5e-07, MDP 57: 2.1e-07, MDP 61: 1.0e-15, MDP 74: 3.0e-15, MDP 81: 1.6e-14 -- the same rows differ for the authors' evaluate() here, so a machine difference
 REPORT ac seed 0: 100-MDP means (nodes) tf_returns 0.365168, teacher_returns 0.346349, oracle_returns 0.499153, random_returns -0.033111; *_control.json == ours.json heldout: True; nodes vs committed max |diff| 3.2e-04 (from the rows above)
-PASS ac seed 1: nodes == fn on 100/100 test MDPs (every point of both curves, oracle, random, per-update error, initial and final parameters); 4.25 s per test MDP through the nodes, 4.13 s in core.run_control
-PASS ac seed 1: fn == here on 100/100 test MDPs (max |diff| 0.0e+00); 366 s for evaluate(); median one-update error 1.7e-03
+PASS ac seed 1: nodes == fn on 100/100 test MDPs (every point of both curves, oracle, random, per-update error, initial and final parameters); 3.70 s per test MDP through the nodes, 3.68 s in core.run_control
+PASS ac seed 1: fn == here on 100/100 test MDPs (max |diff| 0.0e+00); 573 s for evaluate(); median one-update error 1.7e-03
 PASS ac seed 1: the committed_row node returns the committed row on 100/100 test MDPs
 REPORT ac seed 1: nodes == git on 92/100 test MDPs; here == git on 92/100; differing rows (largest |diff| in the row): MDP 9: 4.1e-14, MDP 15: 3.8e-10, MDP 27: 3.2e-09, MDP 46: 1.2e-01, MDP 58: 3.4e-03, MDP 62: 2.8e-02, MDP 89: 8.5e-15, MDP 98: 1.1e-08 -- the same rows differ for the authors' evaluate() here, so a machine difference
 REPORT ac seed 1: 100-MDP means (nodes) tf_returns 0.359210, teacher_returns 0.340583, oracle_returns 0.499153, random_returns -0.033111; *_control.json == ours.json heldout: True; nodes vs committed max |diff| 1.5e-04 (from the rows above)
-PASS ac seed 2: nodes == fn on 100/100 test MDPs (every point of both curves, oracle, random, per-update error, initial and final parameters); 3.98 s per test MDP through the nodes, 3.97 s in core.run_control
-PASS ac seed 2: fn == here on 100/100 test MDPs (max |diff| 0.0e+00); 414 s for evaluate(); median one-update error 2.1e-03
+PASS ac seed 2: nodes == fn on 100/100 test MDPs (every point of both curves, oracle, random, per-update error, initial and final parameters); 3.97 s per test MDP through the nodes, 3.94 s in core.run_control
+PASS ac seed 2: fn == here on 100/100 test MDPs (max |diff| 0.0e+00); 358 s for evaluate(); median one-update error 2.1e-03
 PASS ac seed 2: the committed_row node returns the committed row on 100/100 test MDPs
 REPORT ac seed 2: nodes == git on 88/100 test MDPs; here == git on 88/100; differing rows (largest |diff| in the row): MDP 6: 1.3e-01, MDP 12: 8.9e-16, MDP 17: 2.2e-11, MDP 37: 3.0e-15, MDP 41: 4.3e-05, MDP 45: 3.3e-03, MDP 54: 1.4e-01, MDP 57: 3.2e-04, MDP 61: 4.5e-13, MDP 81: 1.2e-02, MDP 87: 1.1e-13, MDP 99: 2.0e-05 -- the same rows differ for the authors' evaluate() here, so a machine difference
 REPORT ac seed 2: 100-MDP means (nodes) tf_returns 0.351194, teacher_returns 0.346208, oracle_returns 0.499153, random_returns -0.033111; *_control.json == ours.json heldout: True; nodes vs committed max |diff| 4.7e-04 (from the rows above)
-PASS ac seed 3: nodes == fn on 100/100 test MDPs (every point of both curves, oracle, random, per-update error, initial and final parameters); 3.67 s per test MDP through the nodes, 3.65 s in core.run_control
-PASS ac seed 3: fn == here on 100/100 test MDPs (max |diff| 0.0e+00); 364 s for evaluate(); median one-update error 2.3e-03
+PASS ac seed 3: nodes == fn on 100/100 test MDPs (every point of both curves, oracle, random, per-update error, initial and final parameters); 3.63 s per test MDP through the nodes, 3.61 s in core.run_control
+PASS ac seed 3: fn == here on 100/100 test MDPs (max |diff| 0.0e+00); 357 s for evaluate(); median one-update error 2.3e-03
 PASS ac seed 3: the committed_row node returns the committed row on 100/100 test MDPs
 REPORT ac seed 3: nodes == git on 90/100 test MDPs; here == git on 90/100; differing rows (largest |diff| in the row): MDP 6: 2.3e-14, MDP 12: 1.3e-08, MDP 16: 7.4e-10, MDP 17: 1.7e-13, MDP 44: 1.1e-10, MDP 55: 2.2e-12, MDP 64: 8.0e-06, MDP 67: 6.3e-06, MDP 81: 1.4e-12, MDP 89: 1.2e-06 -- the same rows differ for the authors' evaluate() here, so a machine difference
 PASS ac seed 3: 100-MDP means (nodes) tf_returns 0.331729, teacher_returns 0.363566, oracle_returns 0.499153, random_returns -0.033111; *_control.json == ours.json heldout: True; nodes vs committed max |diff| 0.0e+00
-PASS ac seed 4: nodes == fn on 100/100 test MDPs (every point of both curves, oracle, random, per-update error, initial and final parameters); 4.23 s per test MDP through the nodes, 4.14 s in core.run_control
-PASS ac seed 4: fn == here on 100/100 test MDPs (max |diff| 0.0e+00); 386 s for evaluate(); median one-update error 2.1e-03
+PASS ac seed 4: nodes == fn on 100/100 test MDPs (every point of both curves, oracle, random, per-update error, initial and final parameters); 3.57 s per test MDP through the nodes, 3.55 s in core.run_control
+PASS ac seed 4: fn == here on 100/100 test MDPs (max |diff| 0.0e+00); 351 s for evaluate(); median one-update error 2.1e-03
 PASS ac seed 4: the committed_row node returns the committed row on 100/100 test MDPs
 REPORT ac seed 4: nodes == git on 93/100 test MDPs; here == git on 93/100; differing rows (largest |diff| in the row): MDP 1: 2.8e-13, MDP 20: 3.6e-07, MDP 63: 8.9e-09, MDP 75: 1.1e-02, MDP 87: 2.4e-11, MDP 92: 7.2e-07, MDP 94: 1.5e-14 -- the same rows differ for the authors' evaluate() here, so a machine difference
 PASS ac seed 4: 100-MDP means (nodes) tf_returns 0.365350, teacher_returns 0.350521, oracle_returns 0.499153, random_returns -0.033111; *_control.json == ours.json heldout: True; nodes vs committed max |diff| 0.0e+00
 rows that differ from the committed ones only because of the machine: 44 of 1000
-REPORT sarsa: run time per test MDP in the nodes on this machine (one core per worker, 8 workers): transformer 0.05 s, teacher 0.04 s (medians)
-REPORT ac: run time per test MDP in the nodes on this machine (one core per worker, 8 workers): transformer 1.94 s, teacher 1.80 s (medians)
+REPORT sarsa: run time per test MDP in the nodes on this machine (one core per worker, 8 workers): transformer 0.04 s, teacher 0.04 s (medians)
+REPORT ac: run time per test MDP in the nodes on this machine (one core per worker, 8 workers): transformer 1.87 s, teacher 1.74 s (medians)
 
 == 3b. The constructed transformer (P*, V*; no training) on the same test MDPs: nodes = construction -> run_constructed (canvas form), ref = check_construction.constructed_model through core.transformer_run
 PASS sarsa seed 0: nodes == ref on 100/100 test MDPs (every point of the curve, per-update error, initial and final parameters; the initial parameter is the trained transformer's)
@@ -72,14 +72,14 @@ PASS sarsa seed 2: nodes == ref on 100/100 test MDPs (every point of the curve, 
 PASS sarsa seed 3: nodes == ref on 100/100 test MDPs (every point of the curve, per-update error, initial and final parameters; the initial parameter is the trained transformer's)
 PASS sarsa seed 4: nodes == ref on 100/100 test MDPs (every point of the curve, per-update error, initial and final parameters; the initial parameter is the trained transformer's)
 PASS sarsa: one update of the constructed transformer against model.teacher_update on the same prompt, every prompt of its runs on 500 committed test MDPs (50000 prompts): max |difference| 5.96e-08, max 6.0 float32 ulp of the update (pass at <= 1e-06 and <= 8 ulp); relative to the step: median 2.5e-07, max 4.2e-06
-REPORT sarsa: run time of the constructed transformer's node per test MDP on this machine: 0.05 s (median)
+REPORT sarsa: run time of the constructed transformer's node per test MDP on this machine: 0.04 s (median)
 PASS ac seed 0: nodes == ref on 100/100 test MDPs (every point of the curve, per-update error, initial and final parameters; the initial parameter is the trained transformer's)
 PASS ac seed 1: nodes == ref on 100/100 test MDPs (every point of the curve, per-update error, initial and final parameters; the initial parameter is the trained transformer's)
 PASS ac seed 2: nodes == ref on 100/100 test MDPs (every point of the curve, per-update error, initial and final parameters; the initial parameter is the trained transformer's)
 PASS ac seed 3: nodes == ref on 100/100 test MDPs (every point of the curve, per-update error, initial and final parameters; the initial parameter is the trained transformer's)
 PASS ac seed 4: nodes == ref on 100/100 test MDPs (every point of the curve, per-update error, initial and final parameters; the initial parameter is the trained transformer's)
 PASS ac: one update of the constructed transformer against model.teacher_update on the same prompt, every prompt of its runs on 500 committed test MDPs (1500000 prompts): max |difference| 4.77e-07, max 3.0 float32 ulp of the update (pass at <= 1e-06 and <= 8 ulp); relative to the step: median 2.3e-07, max 1.4e-05
-REPORT ac: run time of the constructed transformer's node per test MDP on this machine: 1.94 s (median)
+REPORT ac: run time of the constructed transformer's node per test MDP on this machine: 1.87 s (median)
 PASS the constructed transformer's P[0], V[0] (from the construction node's blocks) equal model.theoretical_matrices value for value for 40/40 checkpoint configs
 PASS the trained checkpoints' P22 = P[r:, r:] and V22 = V[r+1:, r:] are exactly zero in 40/40 (the blocks text says P12 and V21 alone set the trained update)
 PASS the constructed-transformer node refuses learned blocks: "Connect the 'Construction' node: this node runs the paper's P* and V*, not other blocks."
@@ -107,14 +107,14 @@ PASS the trained and the constructed transformer's nodes and the teacher's start
 PASS the app runs one closed-loop run at a time: at most 1 of the 30 runs above were inside core.transformer_run / core.teacher_run at once
 PASS the gr.Workflow executor runs the whole graph for {'algorithm': 'SARSA', 'budget': '5000', 'seed': '2', 'test_mdp': 0}: three figures, the returns text says 'identical, largest difference 0.', blocks and sources texts (0.0 s, cached nodes included)
 PASS   and for SARSA: the constructed transformer's row and one-update error in the returns text, constructed and teacher curves identical, and the blocks text
-PASS the gr.Workflow executor runs the whole graph for {'algorithm': 'actor-critic', 'budget': '5000', 'seed': '2', 'test_mdp': 7}: three figures, the returns text says 'identical, largest difference 0.', blocks and sources texts (2.7 s, cached nodes included)
+PASS the gr.Workflow executor runs the whole graph for {'algorithm': 'actor-critic', 'budget': '5000', 'seed': '2', 'test_mdp': 7}: three figures, the returns text says 'identical, largest difference 0.', blocks and sources texts (2.3 s, cached nodes included)
 PASS   and for actor-critic: the constructed transformer's row and one-update error in the returns text, the start policies, and the blocks text
-PASS the gr.Workflow executor runs the whole graph for {'algorithm': 'SARSA', 'budget': '100', 'seed': '0', 'test_mdp': 3}: three figures, the returns text says 'no committed numbers', blocks and sources texts (0.6 s, cached nodes included)
+PASS the gr.Workflow executor runs the whole graph for {'algorithm': 'SARSA', 'budget': '100', 'seed': '0', 'test_mdp': 3}: three figures, the returns text says 'no committed numbers', blocks and sources texts (0.5 s, cached nodes included)
 PASS   and for SARSA: the constructed transformer's row and one-update error in the returns text, constructed and teacher curves identical, and the blocks text
-PASS the same selection again comes from the cache (0.026 s)
+PASS the same selection again comes from the cache (0.024 s)
 PASS an unknown algorithm is refused: "Algorithm must be SARSA or actor-critic (got 'PPO')."
 PASS a local server answers /returns_transformers_vs_teacher_same_mdp (the app view's endpoint) through gradio_client: 6 outputs
 Closing server running on port: 7899
 
-0 failed check(s); total 1119 s with 8 worker(s)
+0 failed check(s); total 1068 s with 8 worker(s)
 exit code 0

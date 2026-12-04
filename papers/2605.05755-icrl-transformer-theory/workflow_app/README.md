@@ -150,7 +150,7 @@ Choices in the design:
 ## Correctness test
 
 [`test_app.py`](test_app.py) checks the nodes against the functions of the earlier app and against the committed
-results; [`logs/test_app.log`](logs/test_app.log) is its output (aarch64 CPU, 8 workers, 1119 s, 0 failed checks). The
+results; [`logs/test_app.log`](logs/test_app.log) is its output (aarch64 CPU, 8 workers, 1068 s, 0 failed checks). The
 checks that existed before the constructed transformer was added give the same lines as before, number for number
 (run times aside).
 
@@ -191,26 +191,34 @@ checks that existed before the constructed transformer was added give the same l
 
 ## Run time
 
-Each run node runs single-threaded. Actor-critic is two runs of 3000 in-context updates, and the teacher's run
-needs the transformer's final policy, so the two cannot run in parallel; most of the time goes to the authors'
-Python loop that collects each window of transitions. SARSA is 100 updates.
+Each run node runs single-threaded, and the server runs one closed-loop run at a time (see *Threads in one process*
+above). Actor-critic is three runs of 3000 in-context updates: the trained transformer, the constructed transformer
+and the teacher, whose run needs the trained transformer's final policy. Most of the time goes to the authors' Python
+loop that collects each window of transitions. SARSA is 100 updates.
 
-Measured on this Space (free CPU) in a headless browser after the upload of 2026-12-04, from the click on Run to the
-last output, for selections that had not run on the server before:
+Measured on this Space (free CPU) in a headless browser after the upload of 2026-12-05 (Space commit `19ef3ea`), from
+the click on Run to the last output, for selections that had not run on the server since it started. The three run
+columns are the times the returns text reports for each run (the run itself, not the wait for another run):
 
-| Selection | View | Run | Transformer node | Teacher node |
-|---|---|---|---|---|
-| SARSA, K = 5000, seed 2, test MDP 3 (blocks of this checkpoint cached at start-up) | app | 1.3 s | 0.3 s | 0.2 s |
-| SARSA, K = 1000, seed 4, test MDP 12 (new checkpoint) | canvas | 5.1 s | 0.3 s | 0.2 s |
-| Actor-critic, K = 5000, seed 2, test MDP 8 | app | 23.3 s | 10.8 s | 9.3 s |
-| Actor-critic, K = 5000, seed 0, test MDP 31 | app | 23.2 s | 10.5 s | 9.7 s |
-| Actor-critic, K = 5000, seed 3, test MDP 20 | canvas | 26.5 s | 12.0 s | 9.5 s |
-| Actor-critic, K = 5000, seed 2, test MDP 8, second time (cache) | app | 0.6 s | | |
+| Selection | View | Whole graph | Trained transformer | Constructed transformer | Teacher |
+|---|---|---|---|---|---|
+| SARSA, K = 5000, seed 2, test MDP 4 (blocks of this checkpoint cached at start-up) | app | 2.2 s | 0.4 s | 0.4 s | 0.3 s |
+| SARSA, K = 1000, seed 4, test MDP 12 (new checkpoint) | canvas | 6.1 s | 0.4 s | 1.6 s | 0.3 s |
+| Actor-critic, K = 5000, seed 2, test MDP 9 | app | 39.4 s | 13.7 s | 13.3 s | 10.9 s |
+| Actor-critic, K = 5000, seed 1, test MDP 31 (new checkpoint) | app | 35.1 s | 10.8 s | 10.7 s | 9.7 s |
+| Actor-critic, K = 5000, seed 3, test MDP 20 (new checkpoint) | canvas | 44.5 s | 16.4 s | 13.0 s | 10.0 s |
+| Actor-critic, K = 5000, seed 2, test MDP 9, second time (cache) | app | 0.7 s | | | |
 
-SARSA finishes well within 10 s. Actor-critic does not: its two runs of 3000 updates take about 20 s here, as in the
-earlier version of the app (22-23 s), because they must run one after the other and the app keeps the authors'
-computation unchanged. On the aarch64 test machine the same actor-critic selection takes about 5.5 s (transformer
-2.4-2.8 s, teacher 2.0-2.2 s).
+SARSA finishes well within 10 s. Actor-critic does not: an uncached selection takes about 35-46 s, against 23-27 s
+for the earlier version of this app, which had two runs instead of three. The third run adds about 11-15 s, and the app
+keeps the authors' computation unchanged. The app view runs the nodes one after another, so the run lock does not
+change its times: before the lock (Space commit `08c1d45`), two other actor-critic selections took 40.4 s (seed 2,
+test MDP 8) and 45.9 s (seed 0, test MDP 31) there. The canvas took 56.1 s for an actor-critic selection before the
+lock (seed 2, test MDP 20; the trained and the constructed run took 37.2 s and 37.5 s side by side) and 44.5 s with
+it. On the canvas a run shares the CPU with the nodes of its level that are not runs, such as the figures, which
+probably explains why the same runs can take longer there than in the app view. On the aarch64 test machine an
+actor-critic selection takes about 8.4 s on the canvas (seed 2, test MDP 8: 2.7 s, 2.3 s and 2.1 s for the three
+runs).
 
 The app keeps the last 48 results of each node. The default selection (SARSA, K = 5000, seed 2, test MDP 0) is
 computed at start-up, and a selection that already ran on the server comes back from this cache in well under a

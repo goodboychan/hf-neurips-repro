@@ -655,7 +655,7 @@ def sources_text(algo, seed, K):
         "files at all; `test_app.py` checks its one-update error over the committed test MDPs instead.",
         "- The constructed transformer runs in float32, like the trained one, so it equals the classical update to "
         "float32 rounding, not bit for bit.",
-        "- An actor-critic selection takes about 40-46 s on this free CPU Space: three runs of 3000 updates, one at "
+        "- An actor-critic selection takes about 35-46 s on this free CPU Space: three runs of 3000 updates, one at "
         "a time.",
     ])
 
