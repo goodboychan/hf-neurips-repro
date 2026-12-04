@@ -42,7 +42,7 @@ session, and that session's trace is published with the paper.
   ~0.20, which widens the gap). Space and results dataset published (1.88 GB: every checkpoint the verdict uses and
   the evaluation files; `./run.sh reanalyze` rebuilds every number in about 1 s); added to the Trackio dashboard
   (35 runs, 3,605 values, identical on read-back). Tasks: `papers/2603.20103-fb-spectral-alignment/task.md`,
-  `tasks/fb_publish_task.md`.
+  `tasks/fb_publish_task.md`; agent trace published (`0b8ca7be.jsonl`).
 - Award entries (Claude Code, no GPU): 2605.27946 for Best Reproduction on Modal and Best falsification done
   (summary, gap figure and three re-run levels on the Space; `falsify.sh` rerun with Modal client 1.7.0 gives a
   byte-identical report; trace `9b21aab5.jsonl`; task in
@@ -127,15 +127,19 @@ session, and that session's trace is published with the paper.
     `a9432193.jsonl`.
   - 2509.23209 explainer guide (`tasks/explainer_guide_task.md`): three step buttons above the controls (note
     zeroed, held high, "updates or level?") that set the typical run and ring the card that answers each step;
-    checked by `check_explainer.py` and in the browser at both sizes.
+    checked by `check_explainer.py` and in the browser at both sizes. Trace `953186d6.jsonl`.
   - 2509.23209 x86 check (`tasks/cvicrl_x86_eval_task.md`): our published checkpoint evaluated on two Modal T4s with
     the authors' torch 2.6.0 (CUDA 12.4 wheel), against a comparison plan committed before the run. The 62 author
     tests pass; the episode returns are identical in all 240 streams, so every AER and the verdict are the same
     ($1.19). `compare_x86.py --x86-traces hub --ours-traces hub` rebuilds the comparison from the Hub in about 35 s
-    on a CPU; a local smoke test checks the new `fetch` stage.
-- Next: the submission form (opens 5 Dec) and the five-paper lineup; the 2605.05755 workflow app's
-  constructed-transformer branch (P\*, V\*, no training) and Harbor task 1.2 (hidden seeds; trials running) are in
-  progress (`tasks/harbor_v12_task.md`).
+    on a CPU; a local smoke test checks the new `fetch` stage. Trace `d12703ff.jsonl`.
+  - 2605.05755 workflow app, a constructed-transformer branch (`tasks/workflow_construction_task.md`): a fourth
+    branch runs a transformer whose weights are the paper's P\*, V\* (no training) on the same MDP; one update equals
+    the classical SARSA / actor-critic update to float32 rounding (at most 6.0e-8 and 4.8e-7 on 1.55M prompts).
+    Closed-loop runs go one at a time on the server (a lock), so an actor-critic selection takes 35-46 s on the
+    free CPU Space. Trace `8a6d4d73.jsonl`.
+- Next: the submission form (opens 5 Dec) and the five-paper lineup; Harbor task 1.2 for 2605.05755 (hidden seeds;
+  trials running, `tasks/harbor_v12_task.md`).
 
 ## Layout
 

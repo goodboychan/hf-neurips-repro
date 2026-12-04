@@ -29,6 +29,7 @@ Temporal Abstraction*), made with the authors' code
   ~0.20. Details: the Space below.
 - Submission Space: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2603.20103
 - Code, run script and full logs: https://github.com/goodboychan/hf-neurips-repro/tree/main/papers/2603.20103-fb-spectral-alignment
+- Agent trace of the session that made the reproduction (Claude Code, in English): [chans/neurips26-repro-traces · 0b8ca7be.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/0b8ca7be.jsonl)
 - Size: about 1.9 GB (70 checkpoints of 25.9 MB, 1.4 MB of evaluation and config files, the result tables and
   figures).
 

@@ -300,4 +300,4 @@ smaller.
   (page: [`hub/index.html`](hub/index.html); staged with this folder by [`scripts/stage_space.sh`](scripts/stage_space.sh))
 - Both are uploaded by [`scripts/publish_hub.py`](scripts/publish_hub.py), started by the user; the staging scripts stop
   on a private string, token or email address ([`scripts/scan_private.sh`](scripts/scan_private.sh))
-- Agent trace: not published by this session (task instruction)
+- Agent trace (the full Claude Code session, tool calls included; published by the coordinating session after scrubbing): [chans/neurips26-repro-traces · 0b8ca7be.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/0b8ca7be.jsonl)
