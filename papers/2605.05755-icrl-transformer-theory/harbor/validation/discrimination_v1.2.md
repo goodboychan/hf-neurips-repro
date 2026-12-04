@@ -131,6 +131,7 @@ Every saved job under `jobs/v12-*`; reward and per-run scores from `verifier/rew
 | `v12-baselines-arm64` | writes_app | **0.000** | 0.000 | 0.000 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 18 |
 | `v12-baselines-arm64` | wrong_scale | **0.571** | 0.571 | 0.571 | 1.00 | 1.00 | 0.25 | 1.00 | 0.25 | 294 |
 | `v12-dev-oracle-provisional2` | icrl-table1-hidden-seed (dry run, provisional arm64 reference) | **1.000** | 1.000 | 1.000 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 267 |
+| `v12-hub-oracle-arm64` | icrl-table1-hidden-seed | **1.000** | 1.000 | 1.000 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 259 |
 | `v12-nop-arm64` | icrl-table1-hidden-seed | **0.000** | 0.000 | 0.000 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 16 |
 | `v12-oracle-arm64` | icrl-table1-hidden-seed | **1.000** | 1.000 | 1.000 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 269 |
 | `v12-oracle-x86-modal` | icrl-table1-hidden-seed | **1.000** | 1.000 | 1.000 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 642 |

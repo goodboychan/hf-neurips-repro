@@ -237,7 +237,8 @@ the sanitized `/app/results.json`, so root in the agent's container cannot reach
 
 - **1.2** (2026-12-04): a new task folder, `tasks/icrl-table1-hidden-seed/` (registry version 1.2, next to 1.1,
   which is unchanged): instruction without the recipe, a program graded on two hidden seeds. See
-  [*Version 1.2: hidden seeds*](#version-12-hidden-seeds).
+  [*Version 1.2: hidden seeds*](#version-12-hidden-seeds). Published with git commit `7e35867`, Hub dataset
+  revision `2bbfb17c` (2026-12-04 UTC); the oracle run from that revision scores 1.0 (`v12-hub-oracle-arm64`).
 - **1.1** (2026-12-04): the agent image also installs `tmux` and `asciinema`, which Harbor's
   `terminus-2` agent needs in the container. Nothing else changed: instruction, tests, reference,
   tolerances, timeouts and solution are the same as in 1.0. In the 1.1 image `python` and `python3`
@@ -337,6 +338,7 @@ every job and baseline, the per-cell margins and the baselines' expected and mea
 | `v12-oracle-arm64` | local Docker, linux/arm64 (8-CPU limit) | oracle | **1.0** (28/28 for both seeds) | 6 s | 262 s (seed-3 self-check: within 7.0e-8 / 2.4e-6 of the 1.1 reference) | 270 s (runs 244 s and 252 s) | 9 min 9 s |
 | `v12-oracle-x86-modal` | Modal sandboxes, x86_64 | oracle | **1.0** (all 64 numbers identical to the reference) | 3 s | 295 s (seed-3 self-check identical to the 1.1 reference) | 642 s (runs 558 s each) | 15 min 46 s |
 | `v12-nop-arm64` | local Docker | `nop` agent | **0.0** | 5 s | 0 s | 16 s | 32 s |
+| `v12-hub-oracle-arm64` | from the Hub dataset at revision `2bbfb17c` through `registry.json` (`harbor run --repo <dataset>@2bbfb17c -d icrl-2605.05755@1.2`), local Docker | oracle | **1.0** (all 64 numbers identical to `v12-oracle-arm64`) | 5 s | 232 s | 259 s (runs 240 s and 242 s) | 8 min 28 s |
 | `v12-baselines-arm64` | local Docker | 14 baselines | see below | | | 16 to 510 s | |
 | `v12-dev-oracle-provisional` | local Docker, provisional reference | oracle | failed: `RewardFileNotFoundError` (the tests were not in the verifier image; fixed) | | | | |
 | `v12-dev-oracle-provisional2` | the same after the fix | oracle | 1.0; showed `/app` writable for `runner` (fixed) | | | | |

@@ -8,7 +8,8 @@ Uses the task's own grading code (tests/verify.py, function `grade`) and referen
     outputs that the verifier graded in saved Harbor oracle jobs (validation/jobs/v12-oracle-*);
   - other runs, graded as if a pipeline had returned them for a hidden seed: seeds 0-4 of the
     reproduction (x86), the authors' saved seed-2 run, the printed Table 1 and the other hidden seed;
-  - Harbor jobs validation/jobs/v12-*: reward per trial (from verifier/reward.json).
+  - Harbor jobs validation/jobs/v12-* except the agent trials (v12-trial-*, reported in agent_trials.md):
+    reward per trial (from verifier/reward.json).
 """
 
 import importlib.util
@@ -46,6 +47,8 @@ def harbor_oracle_outputs():
 def harbor_jobs():
     rows = []
     for job in sorted(JOBS.glob("v12-*")):
+        if job.name.startswith("v12-trial-"):
+            continue  # agent trials: validation/agent_trials.md (tools/v12_agent_trials.py)
         for reward in sorted(job.glob("*/verifier/reward.json")):
             trial = reward.parent.parent
             r = json.loads(reward.read_text())
