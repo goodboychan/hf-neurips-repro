@@ -1,0 +1,145 @@
+# python scripts/build_explainer.py && python scripts/check_explainer.py local/hub/explainer --hub (2026-12-04T08:14:26Z; aarch64 CPU, Python 3.9.15; the guide, built from 792648b)
+{"out": "local/hub/explainer", "json_bytes": {"data.json": 878370, "note_bup.json": 614047, "note_sc.json": 675420}, "commit": "792648bee85e993233d84cdca6dc5a68ddee4ef9"}
+{
+ "walkthrough_streams_checked": 160,
+ "onescreen_runs_checked": 160,
+ "claims_checked": 38,
+ "numbers_on_pages": 30,
+ "pages_match_templates": true,
+ "shared_ui_block": "equal",
+ "card": {
+  "user_section_filled": true,
+  "commit": "792648bee85e993233d84cdca6dc5a68ddee4ef9"
+ },
+ "hub": {
+  "dataset_revision": "3a22b240eb39978d7241b93e9144b283d83ca3cc",
+  "trace_files_match": 12,
+  "model_revision": "fe3a4b9f6743a77fbf2e4ce3e267fbc46b4132ea",
+  "checkpoints_match": 2
+ },
+ "json_bytes": {
+  "data.json": 878370,
+  "note_bup.json": 614047,
+  "note_sc.json": 675420
+ },
+ "site_bytes": 2364865,
+ "repos": {
+  "model": "chans/cvicrl-minigrid-seed0",
+  "dataset": "chans/cvicrl-minigrid-table11-repro",
+  "space": "Neurips-2026-MLIntern-Repro/neurips26-repro-2509.23209"
+ }
+}
+claim holds: the history is the last 400 moves (lede)
+claim holds: all 6 normal traces (3 evaluation seeds x 2 tasks) equal the running max of the guesses (card, user's section)
+claim holds: sc: normal writes the highest guess so far (card 1)
+claim holds: sc: the first guess is above 0, so max(0, .) never changes it (card 1)
+claim holds: sc: zero writes 0 at every move (card 1)
+claim holds: sc: frozen keeps the first guess for the whole run (card 1)
+claim holds: sc: held high is fixed at the level the normal run ended on (card 1)
+claim holds: sc: normal, nearly every episode succeeds (card 2)
+claim holds: sc: zero, most episodes run out of time (card 2)
+claim holds: sc: frozen, some runs do well, others score close to 0 (cards 2, 3)
+claim holds: sc: held high, high from the first episodes, overall as high as normal (card 2)
+claim holds: sc: at 0, every run scores below one half (card 3)
+claim holds: sc: near 1, every run scores high, updated or not (card 3)
+claim holds: sc: frozen notes are near one half (card 3)
+claim holds: sc: the held-high note and the final normal note top every note in the training data (card 3, card)
+claim holds: sc: guide 3, frozen and held high never update (each run's note is one value from the first move)
+claim holds: sc: guide 3, the level sorts the runs, updated or not: every normal and held-high run has a higher average note and a higher score than every zero and frozen run
+claim holds: bup: normal writes the highest guess so far (card 1)
+claim holds: bup: the first guess is above 0, so max(0, .) never changes it (card 1)
+claim holds: bup: zero writes 0 at every move (card 1)
+claim holds: bup: frozen keeps the first guess for the whole run (card 1)
+claim holds: bup: held high is fixed at the level the normal run ended on (card 1)
+claim holds: bup: normal, nearly every episode succeeds (card 2)
+claim holds: bup: zero, most episodes run out of time (card 2)
+claim holds: bup: frozen, some runs do well, others score close to 0 (cards 2, 3)
+claim holds: bup: held high, high from the first episodes, overall as high as normal (card 2)
+claim holds: bup: at 0, every run scores below one half (card 3)
+claim holds: bup: near 1, every run scores high, updated or not (card 3)
+claim holds: bup: frozen notes are near one half (card 3)
+claim holds: bup: the held-high note and the final normal note top every note in the training data (card 3, card)
+claim holds: bup: guide 3, frozen and held high never update (each run's note is one value from the first move)
+claim holds: bup: guide 3, the level sorts the runs, updated or not: every normal and held-high run has a higher average note and a higher score than every zero and frozen run
+claim holds: guide: three steps, each with its sentence; step 1 sets zero, 2 held high, 3 frozen (note.js GUIDE)
+claim holds: guide 1: its numbers are normal's and zero's 20-run average and the paper's zero value, as the tiles show them
+claim holds: guide 1: with the note at 0 the score falls, in all 20 runs (SimpleCrossing)
+claim holds: guide 2: its number is held high's 20-run average, as the tiles show it
+claim holds: guide 2: held high is never updated, yet back at normal: within 0.01 of normal (SimpleCrossing)
+claim holds: guide: the first line and step 3 state no numbers
+explainer check passed
+# exit 0
+# python scripts/check_explainer_browser.py local/hub/explainer --chrome CHROMIUM (playwright 1.55.0, headless Chromium; local http server)
+{
+ "target": "local build",
+ "desktop": {
+  "viewport": "1366x768",
+  "first_load": {
+   "scrollHeight": 858,
+   "scrollWidth": 1366,
+   "innerHeight": 768,
+   "innerWidth": 1366
+  },
+  "states_measured": 19,
+  "guide_steps": {
+   "1": {
+    "scrollHeight": 858,
+    "scrollWidth": 1366
+   },
+   "2": {
+    "scrollHeight": 862,
+    "scrollWidth": 1366
+   },
+   "3": {
+    "scrollHeight": 858,
+    "scrollWidth": 1366
+   }
+  },
+  "max_scrollHeight": 862,
+  "height_ratio": 1.122,
+  "max_ratio": 1.15,
+  "max_scrollWidth": 1366,
+  "sideways_scroll": false,
+  "walkthrough_scrollHeight": 7294,
+  "walkthrough_sideways_scroll": false,
+  "console_errors": [],
+  "failed_requests": [],
+  "other_hosts": []
+ },
+ "phone": {
+  "viewport": "390x844",
+  "first_load": {
+   "scrollHeight": 1662,
+   "scrollWidth": 390,
+   "innerHeight": 844,
+   "innerWidth": 390
+  },
+  "states_measured": 19,
+  "guide_steps": {
+   "1": {
+    "scrollHeight": 1626,
+    "scrollWidth": 390
+   },
+   "2": {
+    "scrollHeight": 1662,
+    "scrollWidth": 390
+   },
+   "3": {
+    "scrollHeight": 1644,
+    "scrollWidth": 390
+   }
+  },
+  "max_scrollHeight": 1662,
+  "height_ratio": 1.969,
+  "max_ratio": 2.0,
+  "max_scrollWidth": 390,
+  "sideways_scroll": false,
+  "walkthrough_scrollHeight": 10282,
+  "walkthrough_sideways_scroll": false,
+  "console_errors": [],
+  "failed_requests": [],
+  "other_hosts": []
+ }
+}
+explainer browser check passed
+# exit 0
