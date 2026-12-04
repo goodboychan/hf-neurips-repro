@@ -17,7 +17,8 @@
 5. No outside requests (scripts, styles, images and data are local; note.js and app.js fetch only their own data
    files), page data under the size limits, no private strings.
 6. README.md (Space card): equal to the rendered card; the tags; the user's section "Why I chose this concept" is
-   filled (not the placeholder) unless --draft; built from a clean commit unless --allow-dirty.
+   filled (not the placeholder) unless --draft, and its decimal numbers are fact values; the build inputs are
+   unchanged since the commit the card names unless --allow-dirty.
 7. --hub (network): the local trace files have the SHA-256 of the files at the dataset revision named on the card,
    and the checkpoints at the model revision have the SHA-256 recorded for every evaluation arm.
 Usage: python scripts/check_explainer.py SITE_DIR [--traces DIR] [--model M --dataset D --space S --github URL]
@@ -29,6 +30,7 @@ import hashlib
 import json
 import re
 import socket
+import subprocess
 import sys
 from pathlib import Path
 
@@ -109,6 +111,13 @@ def check_claims(site, traces, summary, f):
         assert ok, f"claim fails: {text}"
         claims.append(text)
     claim("the history is the last 400 moves (lede)", f["train_H"] == "400")
+    same = []
+    for env, _ in TASKS.values():
+        for arm in ("normal", "normal_ts1", "normal_ts2"):
+            z = np.load(Path(traces) / env / f"{arm}.npz")
+            same.append(np.array_equal(z["written_tokens"], np.maximum.accumulate(z["raw_predictions"], axis=0)))
+    claim("all 6 normal traces (3 evaluation seeds x 2 tasks) equal the running max of the guesses (card, user's section)",
+          len(same) == 6 and all(same))
     for k, (env, _) in TASKS.items():
         S = summary["tasks"][env]
         D = json.loads((site / f"note_{k}.json").read_text())
@@ -155,8 +164,17 @@ def section(html, start, end):
     return html[i:html.index(end, i) + len(end)]
 
 
-def check_card(site, f, b, a, sha, dirty):
+def check_card(site, f, b, a):
+    """The card names the commit it was built at; the build inputs must be unchanged since then (committed and in
+    the working tree), unless --allow-dirty."""
     card = (site / "README.md").read_text()
+    named = re.search(r"built from GitHub commit \[`([0-9a-f]{40})`\]", card)
+    head_sha, dirty = b.source_commit()
+    sha = named.group(1) if named else head_sha
+    if named and not dirty:
+        changed = subprocess.run(["git", "diff", "--name-only", sha, "--", *b.INPUTS], cwd=PAPER_DIR,
+                                 capture_output=True, text=True, check=True).stdout.strip()
+        dirty = bool(changed)
     tmpl = (PAPER_DIR / "explainer/space_card.md").read_text()
     head, why, tail = b.split_card(tmpl)
     subs = {"__MODEL_REV__": b.MODEL_REV, "__DATASET_REV__": b.DATASET_REV,
@@ -174,6 +192,11 @@ def check_card(site, f, b, a, sha, dirty):
     tags = re.findall(r"^- (.+)$", front.split("tags:\n")[1].split("pinned:")[0], flags=re.M)
     assert tags == ["neurips2026-repro", "paper-2509.23209", "explainer", "reinforcement-learning"], tags
     user = why.replace("<!-- written by the user -->", "").strip()
+    fact_numbers = set()
+    for v in f.values():
+        fact_numbers |= set(hub_facts.NUMBER.findall(str(v)))
+    extra = set(hub_facts.NUMBER.findall(user)) - fact_numbers
+    assert not extra, f"numbers in the user's section that are not fact values: {sorted(extra)}"
     if not a.draft:
         assert "<!-- written by the user -->" not in why and user, "the user's section is still the placeholder"
     if not a.allow_dirty:
@@ -184,7 +207,7 @@ def check_card(site, f, b, a, sha, dirty):
 def check_hub(traces, summary, b, a):
     from huggingface_hub import HfApi  # only for --hub
     api = HfApi()
-    paths = [f"eval/seed0/{env}/{arm}.npz" for env, _ in TASKS.values() for arm in ARMS]
+    paths = [f"eval/seed0/{env}/{arm}.npz" for env, _ in TASKS.values() for arm in ARMS + ["normal_ts1", "normal_ts2"]]
     info = api.get_paths_info(a.dataset, paths, repo_type="dataset", revision=b.DATASET_REV)
     assert sorted(i.path for i in info) == sorted(paths)
     for i in info:
@@ -313,8 +336,7 @@ def main():
     for p in site.rglob("*"):
         if p.is_file():
             assert not pat.search(p.read_bytes().decode("latin-1")), f"private string in {p.name}"
-    sha, dirty = b.source_commit()
-    card = check_card(site, f, b, a, sha, dirty)
+    card = check_card(site, f, b, a)
     hub = check_hub(a.traces, summary, b, a) if a.hub else "not checked (--hub)"
     print(json.dumps({"walkthrough_streams_checked": n_checked, "onescreen_runs_checked": n_note,
                       "claims_checked": len(claims), "numbers_on_pages": len(shown_all),

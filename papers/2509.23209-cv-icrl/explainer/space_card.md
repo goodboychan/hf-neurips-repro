@@ -25,7 +25,7 @@ scores as well as normal write-back.
 
 ## Why I chose this concept
 
-<!-- written by the user -->
+1. While reading the paper, paper claims that the return is dramatically decreased if value token set to 0 or frozen. And it is confused what the memo's rule is. So we measured the maximum of estimated values for memo. What we need to check is that collected memo based on evaluation trace is same as the running max, as described in paper. The result is verified. All collected memos from 6 normal traces (3 evaluation seeds * 2 tasks) is exactly same as the running max. We also found out that if we freeze the memo to high, the score is similar with its in normal circumstance. (0.950 vs 0.942 in SimpleCrossing) In this page, there are several options to choose task, the approaches to write memo, and run. If the value is changed, we can check the process of writing memo, and episode score (+ paper score), and the relationship between average memo and score interactively.
 
 ## What the page shows
 
