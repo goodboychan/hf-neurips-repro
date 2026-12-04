@@ -392,10 +392,16 @@ as expected for a 20-batch model. The fix leaves `results/seed0/summary.json` by
   (`hub/model_card.md`, `scripts/make_model_card.py`, staged by `scripts/stage_model_repo.sh`). The card's commands
   were run word for word in a fresh folder, before the upload with a local copy and after it with the Hub download
   (`scripts/test_model_card.py`; `results/model_card_test*.json`, `logs/card_test/`).
-- Explainer Space for a general audience: [spaces/Neurips-2026-MLIntern-Repro/cvicrl-explainer](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/cvicrl-explainer)
-  (static page in `explainer/`; `scripts/build_explainer.py` builds it from the result files and traces,
-  `scripts/check_explainer.py` re-derives every value; the clips are an illustrative CPU rollout,
-  `scripts/render_episodes.py`). UI pass (3 Dec): the note chart and the episode chart share one hover position
+- Explainer Space for a general audience: [spaces/Neurips-2026-MLIntern-Repro/cvicrl-explainer](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/cvicrl-explainer).
+  Since 4 Dec the Space opens on **one screen** (`explainer/index.html`, `explainer/note.js`; data
+  `note_sc.json` / `note_bup.json`): how the value token is written back (the running maximum of the critic's
+  guesses), what zero and frozen do to the score, and whether the updates or the level matter (frozen_final, shown
+  as "held high"). The reader picks the task, the arm and one of the 20 runs, and reads every move of that run's
+  trace. The earlier six-section page is kept as `walkthrough.html`. `scripts/build_explainer.py` builds both from
+  the result files and traces. `scripts/check_explainer.py` re-derives every value and asserts each statement the
+  one-screen page makes about the data. `scripts/check_explainer_browser.py` checks height, sideways scroll,
+  controls and console errors at 1366 × 768 and 390 × 844 (`logs/explainer/onescreen_*.log`). The walkthrough's
+  clips are an illustrative CPU rollout (`scripts/render_episodes.py`). Walkthrough UI pass (3 Dec): the note chart and the episode chart share one hover position
   (pointer, touch drag or arrow keys), zero / frozen / frozen_final keep the same run's normal curve as a faint
   dashed line, the start pictures are labelled (agent, what it sees, and the ball, key, door and box in the order
   the agent needs them), and the paper-vs-ours bars include frozen_final as "not in the paper"

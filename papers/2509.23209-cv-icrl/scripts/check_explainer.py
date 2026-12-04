@@ -1,17 +1,31 @@
 """Check the built explainer Space against the result files, independently of build_explainer.py.
 
-1. data.json: every value re-derived from results/seed0/summary.json, results/eval/seed0/<task>/<arm>.json and
-   the trace .npz files: per-stream AER, means and SD (as printed), paper values, token facts, the written token
-   at every one of the 8,000 steps, the raw prediction and the 20-stream mean token at every 10th step, each
-   episode's return and end step (episode lengths must add up within the 8,000-step budget and match MiniGrid's
-   reward 1 - 0.9 * length / max_steps), and the window averages.
-2. index.html: equal to the template rendered from the current facts, and every decimal number in its visible
-   text is one of the fact values (or an allowed fixed number).
-3. No outside requests (scripts, styles, images and data are local), page data under 2 MB, no private strings.
+1. data.json (the walkthrough): every value re-derived from results/seed0/summary.json,
+   results/eval/seed0/<task>/<arm>.json and the trace .npz files: per-stream AER, means and SD (as printed), paper
+   values, token facts, the written token at every one of the 8,000 steps, the raw prediction and the 20-stream mean
+   token at every 10th step, each episode's return and end step (episode lengths must add up within the 8,000-step
+   budget and match MiniGrid's reward 1 - 0.9 * length / max_steps), and the window averages.
+2. note_sc.json, note_bup.json (the one-screen page): the same way: per-run AER, episode count, average written
+   token, the written token at every step, the lowest and highest raw prediction of every 10-step block, every
+   episode's end step and return, the first and last window averages, the 20-run means and the paper values.
+3. Claims: every statement the one-screen page and the card make about the data (write-back rules, "every run
+   scores below one half", "nearly every episode succeeds", ...) is asserted on the traces and result files.
+4. index.html and walkthrough.html: equal to their templates rendered from the current facts; every decimal number
+   in their visible text is a fact value (or an allowed fixed number); <base target="_blank">, the shared-ui style
+   block (byte-equal to the paper page's) and the repro-nav footer (equal in both pages); the walkthrough is linked
+   once from index.html.
+5. No outside requests (scripts, styles, images and data are local; note.js and app.js fetch only their own data
+   files), page data under the size limits, no private strings.
+6. README.md (Space card): equal to the rendered card; the tags; the user's section "Why I chose this concept" is
+   filled (not the placeholder) unless --draft; built from a clean commit unless --allow-dirty.
+7. --hub (network): the local trace files have the SHA-256 of the files at the dataset revision named on the card,
+   and the checkpoints at the model revision have the SHA-256 recorded for every evaluation arm.
 Usage: python scripts/check_explainer.py SITE_DIR [--traces DIR] [--model M --dataset D --space S --github URL]
+       [--draft] [--allow-dirty] [--hub]
 """
 import argparse
 import getpass
+import hashlib
 import json
 import re
 import socket
@@ -38,6 +52,154 @@ def m(x):
     return int(round(1000 * float(x)))
 
 
+def check_note(site, traces, summary):
+    """note_<task>.json, derived again from the traces and result files. Returns the number of runs checked."""
+    n = 0
+    for k, (env, max_steps) in TASKS.items():
+        D = json.loads((site / f"note_{k}.json").read_text())
+        S = summary["tasks"][env]
+        assert D["task"] == k and D["n_steps"] == 8000 and D["block"] == 10 and D["window"] == 1000
+        assert D["name"] == {"sc": "SimpleCrossing", "bup": "BlockedUnlockPickup"}[k]
+        assert D["train_max"] == m(S["training_token_range"][1])
+        assert list(D["arms"]) == ARMS
+        for arm in ARMS:
+            A, SA = D["arms"][arm], S["arms"][arm]
+            ev = json.loads((PAPER_DIR / f"results/eval/seed0/{env}/{arm}.json").read_text())
+            rows = sorted(ev["per_stream"], key=lambda r: r["seed"])
+            npz = np.load(Path(traces) / env / f"{arm}.npz")
+            raw, tok = npz["raw_predictions"].astype(np.float64), npz["written_tokens"].astype(np.float64)
+            assert A["mean"] == f3(SA["aer_mean"])
+            paper = hub_facts.PAPER[env].get(arm)
+            assert A["paper"] == ([f3(paper[0]), f3(paper[1])] if paper else None)
+            assert len(A["runs"]) == 20
+            first, last = [], []
+            for i, (R, r) in enumerate(zip(A["runs"], rows)):
+                rets = np.asarray(r["episode_returns"], dtype=np.float64)
+                assert R["aer"] == f3(SA["per_stream_aer"][i]) and abs(rets.mean() - SA["per_stream_aer"][i]) < 1e-9
+                assert R["eps"] == r["episodes"] == len(rets)
+                assert R["level"] == m(tok[:, i].mean()), (k, arm, i, "level")
+                full = np.empty(8000, dtype=np.int64)
+                cps = R["tok"] + [[8000, None]]
+                assert cps[0][0] == 0
+                for (s0, v0), (s1, _) in zip(cps[:-1], cps[1:]):
+                    assert s1 > s0 and (s0 == 0 or v0 != prev)
+                    full[s0:s1], prev = v0, v0
+                assert np.array_equal(full, [m(v) for v in tok[:, i]]), (k, arm, i, "token")
+                blocks = raw[:, i].reshape(800, 10)
+                assert R["lo"] == [m(v) for v in blocks.min(axis=1)], (k, arm, i, "lo")
+                assert R["hi"] == [m(v) for v in blocks.max(axis=1)], (k, arm, i, "hi")
+                ends, got = np.array(R["ep"][0::2]), R["ep"][1::2]
+                assert got == [m(v) for v in rets], (k, arm, i, "returns")
+                lengths = np.diff(np.r_[-1, ends])
+                ok = np.where(rets > 0, np.abs(rets - (1 - 0.9 * lengths / max_steps)) < 1e-6, lengths == max_steps)
+                assert ok.all() and (lengths <= max_steps).all(), (k, arm, i, "lengths")
+                assert ends[-1] <= 7999 and 7999 - ends[-1] < max_steps, (k, arm, i, "budget")
+                first.append(rets[ends < 1000].mean())
+                last.append(rets[ends >= 7000].mean())
+                n += 1
+            assert A["first_win"] == m(np.mean(first)) and A["last_win"] == m(np.mean(last)), (k, arm, "windows")
+    return n
+
+
+def check_claims(site, traces, summary, f):
+    """Each statement the one-screen page (index.html, note.js) and the card make about the data."""
+    claims = []
+
+    def claim(text, ok):
+        assert ok, f"claim fails: {text}"
+        claims.append(text)
+    claim("the history is the last 400 moves (lede)", f["train_H"] == "400")
+    for k, (env, _) in TASKS.items():
+        S = summary["tasks"][env]
+        D = json.loads((site / f"note_{k}.json").read_text())
+        tr = {}
+        for arm in ARMS:
+            z = np.load(Path(traces) / env / f"{arm}.npz")
+            tr[arm] = (z["raw_predictions"], z["written_tokens"])
+        train_max = S["training_token_range"][1]
+        aer = {arm: np.array(S["arms"][arm]["per_stream_aer"]) for arm in ARMS}
+        raw, tok = tr["normal"]
+        claim(f"{k}: normal writes the highest guess so far (card 1)",
+              np.array_equal(tok, np.maximum(0, np.maximum.accumulate(raw, axis=0))))
+        claim(f"{k}: the first guess is above 0, so max(0, .) never changes it (card 1)", (raw[0] > 0).all())
+        claim(f"{k}: zero writes 0 at every move (card 1)", (tr["zero"][1] == 0).all())
+        raw_f, tok_f = tr["frozen"]
+        claim(f"{k}: frozen keeps the first guess for the whole run (card 1)",
+              np.array_equal(tok_f, np.broadcast_to(raw_f[0], tok_f.shape)))
+        tok_ff = tr["frozen_final"][1]
+        claim(f"{k}: held high is fixed at the level the normal run ended on (card 1)",
+              np.array_equal(tok_ff, np.broadcast_to(tok[-1], tok_ff.shape)))
+        claim(f"{k}: normal, nearly every episode succeeds (card 2)", S["arms"]["normal"]["success_rate_mean"] >= 0.99)
+        rets0 = [x for r in D["arms"]["zero"]["runs"] for x in r["ep"][1::2]]
+        claim(f"{k}: zero, most episodes run out of time (card 2)",
+              np.mean(np.array(rets0) == 0) > 0.5 and S["arms"]["zero"]["success_rate_mean"] < 0.5)
+        claim(f"{k}: frozen, some runs do well, others score close to 0 (cards 2, 3)",
+              (aer["frozen"] >= 0.5).sum() >= 3 and (aer["frozen"] <= 0.1).sum() >= 3)
+        A = D["arms"]
+        claim(f"{k}: held high, high from the first episodes, overall as high as normal (card 2)",
+              A["frozen_final"]["first_win"] >= 900
+              and abs(S["arms"]["frozen_final"]["aer_mean"] - S["arms"]["normal"]["aer_mean"]) <= 0.01)
+        claim(f"{k}: at 0, every run scores below one half (card 3)", (aer["zero"] < 0.5).all())
+        claim(f"{k}: near 1, every run scores high, updated or not (card 3)",
+              min(aer["normal"].min(), aer["frozen_final"].min()) >= 0.85
+              and min(r["level"] for a in ("normal", "frozen_final") for r in A[a]["runs"]) >= 900)
+        claim(f"{k}: frozen notes are near one half (card 3)",
+              all(300 <= r["level"] <= 700 for r in A["frozen"]["runs"]))
+        claim(f"{k}: the held-high note and the final normal note top every note in the training data (card 3, card)",
+              (tok_ff > train_max).all() and (tok[-1] > train_max).all())
+    return claims
+
+
+def section(html, start, end):
+    i = html.index(start)
+    return html[i:html.index(end, i) + len(end)]
+
+
+def check_card(site, f, b, a, sha, dirty):
+    card = (site / "README.md").read_text()
+    tmpl = (PAPER_DIR / "explainer/space_card.md").read_text()
+    head, why, tail = b.split_card(tmpl)
+    subs = {"__MODEL_REV__": b.MODEL_REV, "__DATASET_REV__": b.DATASET_REV,
+            "__COMMIT__": (sha or "unknown") + (" (plus uncommitted changes)" if dirty else ""),
+            "__COMMIT_URL__": f"{b.GITHUB_REPO}/tree/{sha}/papers/2509.23209-cv-icrl" if sha else a.github,
+            "__MODEL__": a.model, "__DATASET__": a.dataset, "__SPACE__": a.space, "__GITHUB__": a.github}
+    parts = []
+    for part in (head, tail):
+        part = hub_facts.render(part, f, allow=b.ALLOW)
+        for key, val in subs.items():
+            part = part.replace(key, val)
+        parts.append(part)
+    assert card == parts[0] + b.WHY + why + parts[1], "README.md differs from the rendered card"
+    front = card.split("---\n")[1]
+    tags = re.findall(r"^- (.+)$", front.split("tags:\n")[1].split("pinned:")[0], flags=re.M)
+    assert tags == ["neurips2026-repro", "paper-2509.23209", "explainer", "reinforcement-learning"], tags
+    user = why.replace("<!-- written by the user -->", "").strip()
+    if not a.draft:
+        assert "<!-- written by the user -->" not in why and user, "the user's section is still the placeholder"
+    if not a.allow_dirty:
+        assert sha and not dirty, "built from uncommitted inputs (commit first, or --allow-dirty)"
+    return {"user_section_filled": bool(user), "commit": subs["__COMMIT__"]}
+
+
+def check_hub(traces, summary, b, a):
+    from huggingface_hub import HfApi  # only for --hub
+    api = HfApi()
+    paths = [f"eval/seed0/{env}/{arm}.npz" for env, _ in TASKS.values() for arm in ARMS]
+    info = api.get_paths_info(a.dataset, paths, repo_type="dataset", revision=b.DATASET_REV)
+    assert sorted(i.path for i in info) == sorted(paths)
+    for i in info:
+        local = hashlib.sha256((Path(traces) / i.path.split("seed0/", 1)[1]).read_bytes()).hexdigest()
+        assert i.lfs.sha256 == local, f"{i.path} differs from the dataset at {b.DATASET_REV}"
+    model = a.model
+    pts = [p for p in api.list_repo_files(model, revision=b.MODEL_REV) if p.endswith(".pt")]
+    minfo = {i.path.split("/")[0]: i.lfs.sha256 for i in api.get_paths_info(model, pts, revision=b.MODEL_REV)}
+    for env, _ in TASKS.values():
+        shas = {a["checkpoint_sha256"] for a in summary["tasks"][env]["arms"].values()}
+        assert shas == {minfo[env]}, f"{env}: the model at {b.MODEL_REV} is not the evaluated checkpoint"
+    return {"dataset_revision": b.DATASET_REV, "trace_files_match": len(paths),
+            "model_revision": b.MODEL_REV, "checkpoints_match": len(minfo)}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("site")
@@ -46,6 +208,9 @@ def main():
     ap.add_argument("--dataset", default="chans/cvicrl-minigrid-table11-repro")
     ap.add_argument("--space", default="Neurips-2026-MLIntern-Repro/neurips26-repro-2509.23209")
     ap.add_argument("--github", default="https://github.com/goodboychan/hf-neurips-repro/tree/main/papers/2509.23209-cv-icrl")
+    ap.add_argument("--draft", action="store_true", help="accept the card's placeholder for the user's section")
+    ap.add_argument("--allow-dirty", action="store_true", help="accept a build from uncommitted inputs")
+    ap.add_argument("--hub", action="store_true", help="also compare the traces and the model with the Hub (network)")
     a = ap.parse_args()
     site = Path(a.site)
     data = json.loads((site / "data.json").read_text())
@@ -101,37 +266,64 @@ def main():
                 assert st["win"] == [m(v) for v in win_all[i]]
                 n_checked += 1
             assert A["win_ret"] == [m(v) for v in win_all.mean(axis=0)]
-    # the page
+    n_note = check_note(site, a.traces, summary)
     f = hub_facts.facts()
-    sys.path.insert(0, str(HERE))
+    claims = check_claims(site, a.traces, summary, f)
+    # the pages
     import build_explainer as b
-    page = (site / "index.html").read_text()
-    tmpl = hub_facts.render((PAPER_DIR / "explainer/index.html").read_text(), f, allow=b.ALLOW, html=True)
-    model, dataset, space = a.model, a.dataset, a.space
-    tmpl = (tmpl.replace("__MODEL__", model).replace("__DATASET__", dataset).replace("__SPACE__", space)
-            .replace("__GITHUB__", a.github))
-    assert page == tmpl, "index.html differs from the template rendered with the current facts"
+    subs = {"__MODEL__": a.model, "__DATASET__": a.dataset, "__SPACE__": a.space, "__GITHUB__": a.github}
     fact_numbers = set()
     for v in f.values():
         fact_numbers |= set(hub_facts.NUMBER.findall(str(v)))
-    shown = set(hub_facts.NUMBER.findall(hub_facts.visible_text(page)))
-    extra = shown - fact_numbers - set(b.ALLOW)
-    assert not extra, f"numbers on the page that are not fact values: {sorted(extra)}"
-    # no outside requests
-    for tag_src in re.findall(r'<(?:script|img|link|iframe|source)\b[^>]*?(?:src|href)="([^"]+)"', page):
-        assert not re.match(r"(https?:)?//", tag_src), f"outside resource: {tag_src}"
+    shown_all, pages = set(), {}
+    for name in ("index.html", "walkthrough.html"):
+        page = (site / name).read_text()
+        tmpl = hub_facts.render((PAPER_DIR / "explainer" / name).read_text(), f, allow=b.ALLOW, html=True)
+        for key, val in subs.items():
+            tmpl = tmpl.replace(key, val)
+        assert page == tmpl, f"{name} differs from the template rendered with the current facts"
+        shown = set(hub_facts.NUMBER.findall(hub_facts.visible_text(page)))
+        extra = shown - fact_numbers - set(b.ALLOW)
+        assert not extra, f"numbers on {name} that are not fact values: {sorted(extra)}"
+        shown_all |= shown
+        for tag_src in re.findall(r'<(?:script|img|link|iframe|source)\b[^>]*?(?:src|href)="([^"]+)"', page):
+            assert not re.match(r"(https?:)?//", tag_src), f"outside resource in {name}: {tag_src}"
+        pages[name] = page
+    index = pages["index.html"]
+    assert index.count('<base target="_blank">') == 1
+    shared = section((PAPER_DIR / "hub/index.html").read_text(), "/* shared-ui:", "/* end shared-ui */")
+    assert section(index, "/* shared-ui:", "/* end shared-ui */") == shared, "shared-ui block differs"
+    nav = [section(p, "<!-- repro-nav -->", "</footer>") for p in pages.values()]
+    assert nav[0] == nav[1], "repro-nav footers differ"
+    assert len(re.findall(r'href="walkthrough\.html"', index)) == 1, "walkthrough.html must be linked once"
+    # scripts: no outside requests
+    svg_ns = {"http://www.w3.org/2000/svg"}
     js = (site / "app.js").read_text()
-    assert set(re.findall(r"https?://[^\s\"'`]+", js)) <= {"http://www.w3.org/2000/svg"}, "URL in app.js"
+    assert set(re.findall(r"https?://[^\s\"'`]+", js)) <= svg_ns, "URL in app.js"
     assert re.findall(r"fetch\(([^)]*)\)", js) == ['"data.json"'], "app.js fetches something else"
+    js = (site / "note.js").read_text()
+    assert set(re.findall(r"https?://[^\s\"'`]+", js)) <= svg_ns, "URL in note.js"
+    assert re.findall(r"fetch\(([^)]*)\)", js) == ["FILES[task]"], "note.js fetches something else"
+    assert 'const FILES = { sc: "note_sc.json", bup: "note_bup.json" };' in js
+    assert "innerHTML = RULE[state.arm]" in js and js.count("innerHTML") == 1, "innerHTML only for the fixed rules"
     size = sum(p.stat().st_size for p in site.rglob("*") if p.is_file())
     assert (site / "data.json").stat().st_size < 2_000_000
+    assert all((site / f"note_{k}.json").stat().st_size < 700_000 for k in TASKS)
     pat = re.compile("|".join(re.escape(s) for s in (getpass.getuser(), socket.gethostname(), str(Path.home()))))
     for p in site.rglob("*"):
         if p.is_file():
             assert not pat.search(p.read_bytes().decode("latin-1")), f"private string in {p.name}"
-    print(json.dumps({"streams_checked": n_checked, "numbers_on_page": len(shown), "page_matches_template": True,
-                      "data_json_bytes": (site / "data.json").stat().st_size, "site_bytes": size,
-                      "repos": {"model": model, "dataset": dataset, "space": space}}, indent=1))
+    sha, dirty = b.source_commit()
+    card = check_card(site, f, b, a, sha, dirty)
+    hub = check_hub(a.traces, summary, b, a) if a.hub else "not checked (--hub)"
+    print(json.dumps({"walkthrough_streams_checked": n_checked, "onescreen_runs_checked": n_note,
+                      "claims_checked": len(claims), "numbers_on_pages": len(shown_all),
+                      "pages_match_templates": True, "shared_ui_block": "equal", "card": card, "hub": hub,
+                      "json_bytes": {p.name: p.stat().st_size for p in sorted(site.glob("*.json"))},
+                      "site_bytes": size, "repos": {"model": a.model, "dataset": a.dataset, "space": a.space}},
+                     indent=1))
+    for c in claims:
+        print("claim holds:", c)
     print("explainer check passed")
 
 
