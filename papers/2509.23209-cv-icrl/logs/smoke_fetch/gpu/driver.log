@@ -1,0 +1,73 @@
+[run.sh 2026-12-04T15:02:12Z] MiniGrid-SimpleCrossingS9N3-v0: checkpoint from chans/cvicrl-minigrid-seed0@508db86, SHA-256 130bb86455ad5f4bbd03f9595e715e4c560593b890a485db934359459f8195c7 matches
+[run.sh 2026-12-04T15:02:12Z] MiniGrid-SimpleCrossingS9N3-v0: training token range from logs/download/val_split_MiniGrid-SimpleCrossingS9N3-v0.log
+[run.sh 2026-12-04T15:02:12Z] MiniGrid-BlockedUnlockPickup-v0: checkpoint from chans/cvicrl-minigrid-seed0@508db86, SHA-256 39926706d35dfa22d7a646ec600a24e7c0e63d70c135d3e8a5c344524de27271 matches
+[run.sh 2026-12-04T15:02:12Z] MiniGrid-BlockedUnlockPickup-v0: training token range from logs/download/val_split_MiniGrid-BlockedUnlockPickup-v0.log
+[run.sh 2026-12-04T15:02:12Z] eval MiniGrid-SimpleCrossingS9N3-v0 seed 0 normal (condition normal, torch seed 0)
+started cvicrl-eval-s0-SimpleCrossingS9N3-v0-normal (GPU cap 8 GiB, host cap 16 GiB) -> <out>/raw_logs/eval/seed0_MiniGrid-SimpleCrossingS9N3-v0_normal.log
+[run.sh 2026-12-04T15:02:22Z] eval MiniGrid-SimpleCrossingS9N3-v0 seed 0 zero (condition zero, torch seed 0)
+started cvicrl-eval-s0-SimpleCrossingS9N3-v0-zero (GPU cap 8 GiB, host cap 16 GiB) -> <out>/raw_logs/eval/seed0_MiniGrid-SimpleCrossingS9N3-v0_zero.log
+[run.sh 2026-12-04T15:02:32Z] eval MiniGrid-SimpleCrossingS9N3-v0 seed 0 frozen (condition frozen, torch seed 0)
+started cvicrl-eval-s0-SimpleCrossingS9N3-v0-frozen (GPU cap 8 GiB, host cap 16 GiB) -> <out>/raw_logs/eval/seed0_MiniGrid-SimpleCrossingS9N3-v0_frozen.log
+[run.sh 2026-12-04T15:02:42Z] eval MiniGrid-SimpleCrossingS9N3-v0 seed 0 normal_ts1 (condition normal, torch seed 1)
+started cvicrl-eval-s0-SimpleCrossingS9N3-v0-normal_ts1 (GPU cap 8 GiB, host cap 16 GiB) -> <out>/raw_logs/eval/seed0_MiniGrid-SimpleCrossingS9N3-v0_normal_ts1.log
+[run.sh 2026-12-04T15:02:52Z] eval MiniGrid-SimpleCrossingS9N3-v0 seed 0 normal_ts2 (condition normal, torch seed 2)
+started cvicrl-eval-s0-SimpleCrossingS9N3-v0-normal_ts2 (GPU cap 8 GiB, host cap 16 GiB) -> <out>/raw_logs/eval/seed0_MiniGrid-SimpleCrossingS9N3-v0_normal_ts2.log
+[run.sh 2026-12-04T15:03:02Z] eval MiniGrid-SimpleCrossingS9N3-v0 seed 0 frozen_final (condition frozen, torch seed 0)
+started cvicrl-eval-s0-SimpleCrossingS9N3-v0-frozen_final (GPU cap 8 GiB, host cap 16 GiB) -> <out>/raw_logs/eval/seed0_MiniGrid-SimpleCrossingS9N3-v0_frozen_final.log
+[run.sh 2026-12-04T15:03:12Z] eval MiniGrid-BlockedUnlockPickup-v0 seed 0 normal (condition normal, torch seed 0)
+started cvicrl-eval-s0-BlockedUnlockPickup-v0-normal (GPU cap 8 GiB, host cap 16 GiB) -> <out>/raw_logs/eval/seed0_MiniGrid-BlockedUnlockPickup-v0_normal.log
+[run.sh 2026-12-04T15:03:22Z] eval MiniGrid-BlockedUnlockPickup-v0 seed 0 zero (condition zero, torch seed 0)
+started cvicrl-eval-s0-BlockedUnlockPickup-v0-zero (GPU cap 8 GiB, host cap 16 GiB) -> <out>/raw_logs/eval/seed0_MiniGrid-BlockedUnlockPickup-v0_zero.log
+[run.sh 2026-12-04T15:03:32Z] eval MiniGrid-BlockedUnlockPickup-v0 seed 0 frozen (condition frozen, torch seed 0)
+started cvicrl-eval-s0-BlockedUnlockPickup-v0-frozen (GPU cap 8 GiB, host cap 16 GiB) -> <out>/raw_logs/eval/seed0_MiniGrid-BlockedUnlockPickup-v0_frozen.log
+[run.sh 2026-12-04T15:03:42Z] eval MiniGrid-BlockedUnlockPickup-v0 seed 0 normal_ts1 (condition normal, torch seed 1)
+started cvicrl-eval-s0-BlockedUnlockPickup-v0-normal_ts1 (GPU cap 8 GiB, host cap 16 GiB) -> <out>/raw_logs/eval/seed0_MiniGrid-BlockedUnlockPickup-v0_normal_ts1.log
+[run.sh 2026-12-04T15:03:52Z] eval MiniGrid-BlockedUnlockPickup-v0 seed 0 normal_ts2 (condition normal, torch seed 2)
+started cvicrl-eval-s0-BlockedUnlockPickup-v0-normal_ts2 (GPU cap 8 GiB, host cap 16 GiB) -> <out>/raw_logs/eval/seed0_MiniGrid-BlockedUnlockPickup-v0_normal_ts2.log
+[run.sh 2026-12-04T15:04:02Z] eval MiniGrid-BlockedUnlockPickup-v0 seed 0 frozen_final (condition frozen, torch seed 0)
+started cvicrl-eval-s0-BlockedUnlockPickup-v0-frozen_final (GPU cap 8 GiB, host cap 16 GiB) -> <out>/raw_logs/eval/seed0_MiniGrid-BlockedUnlockPickup-v0_frozen_final.log
+| Task | Arm | Paper AER | Ours AER (mean ± pop. SD) | Episodes/stream | Paired drop vs normal [95% CI] | Rule |
+|---|---|---|---|---|---|---|
+| SimpleCrossingS9N3 | normal | 0.942 ± 0.020 | 0.752 ± 0.147 | 0.8 | – | – |
+| SimpleCrossingS9N3 | zero | 0.090 ± 0.152 | 0.711 ± 0.019 | 0.1 | nan [nan, nan] | unclear |
+| SimpleCrossingS9N3 | frozen | 0.286 ± 0.296 | 0.764 ± 0.115 | 0.5 | nan [nan, nan] | unclear |
+| SimpleCrossingS9N3 | normal_ts1 | – | 0.725 ± 0.122 | 0.7 | – | – |
+| SimpleCrossingS9N3 | normal_ts2 | – | 0.710 ± 0.125 | 0.8 | – | – |
+| SimpleCrossingS9N3 | frozen_final | – | 0.761 ± 0.105 | 0.9 | nan [nan, nan] | exploratory |
+| BlockedUnlockPickup | normal | 0.936 ± 0.027 | 0.800 ± 0.081 | 1.4 | – | – |
+| BlockedUnlockPickup | zero | 0.097 ± 0.124 | nan ± nan | 0.0 | nan [nan, nan] | unclear |
+| BlockedUnlockPickup | frozen | 0.241 ± 0.219 | 0.785 ± 0.061 | 0.4 | nan [nan, nan] | unclear |
+| BlockedUnlockPickup | normal_ts1 | – | 0.818 ± 0.079 | 1.4 | – | – |
+| BlockedUnlockPickup | normal_ts2 | – | 0.822 ± 0.077 | 1.8 | – | – |
+| BlockedUnlockPickup | frozen_final | – | 0.887 ± 0.047 | 2.5 | nan [nan, nan] | exploratory |
+
+Gate: {"MiniGrid-SimpleCrossingS9N3-v0": {"normal_aer": 0.7521990711490313, "all_streams_completed": false, "same_checkpoint": true, "passes": false}, "MiniGrid-BlockedUnlockPickup-v0": {"normal_aer": 0.7997395809118947, "all_streams_completed": false, "same_checkpoint": true, "passes": false}}
+
+Verdict by the fixed rule: **inconclusive (gate failed: normal arm not comparable to the paper)**
+<repo>/papers/2509.23209-cv-icrl/scripts/plot_results.py:90: UserWarning: Tight layout not applied. tight_layout cannot make axes width small enough to accommodate all axes decorations
+  fig.tight_layout(rect=(0, 0, 1, 0.93))
+[run.sh 2026-12-04T15:04:14Z] done: fetch eval aggregate
+	Command being timed: "./run.sh"
+	User time (seconds): 7.00
+	System time (seconds): 1.30
+	Percent of CPU this job got: 6%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:14.19
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 123280
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 1
+	Minor (reclaiming a frame) page faults: 201716
+	Voluntary context switches: 27323
+	Involuntary context switches: 4182
+	Swaps: 0
+	File system inputs: 1184
+	File system outputs: 507928
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+rc=0

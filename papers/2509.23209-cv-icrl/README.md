@@ -222,11 +222,11 @@ Task for the Claude Code session: [`task.md`](task.md).
 - [x] Award entry B, explainer Space for a general audience: static page in `explainer/`, data built from the result files
   and traces by `scripts/build_explainer.py` and re-derived by `scripts/check_explainer.py`; illustrative clips by
   `scripts/render_episodes.py` (`logs/explainer/`).
-- [ ] x86 check of the published checkpoints in the judges' environment (task:
+- [x] x86 check of the published checkpoints in the judges' environment (task:
   [`tasks/cvicrl_x86_eval_task.md`](../../tasks/cvicrl_x86_eval_task.md); *Re-running*, *x86 check*):
   - [x] `fetch` stage in `run.sh`, comparison plan and `scripts/compare_x86.py` committed before any x86 run
   - [x] smoke test of the chain on the CPU (`logs/smoke_fetch/cpu/`)
-  - [ ] smoke test on the local GPU with `LOCAL_GUARD=1` (after the FB runs end)
+  - [x] smoke test on the local GPU with `LOCAL_GUARD=1`, after the FB runs had ended (`logs/smoke_fetch/gpu/`)
   - [x] Modal: authors' tests and timing on x86 (two probes; the first found the libGL gap), cost estimate
   - [x] user's approval of the full run
   - [x] full x86 evaluation and comparison: all four levels agree, the scored results are identical (*x86 check: result*)
@@ -390,7 +390,12 @@ committed as `logs/download/val_split_<task>.log`, to `$DATA/MiniGrid/<task>/val
 data stage has written it. The default stages and the reported results are unchanged. Chain test on the local
 CPU (4 Dec, GPU hidden, `STAGES="fetch eval aggregate" NUM_STEPS=200`, `logs/smoke_fetch/cpu/`): both checkpoint
 SHA-256 match, all 12 arms, the aggregation and the figures ran in 6 min. The write-back rule is exact in all 12
-traces, and the gate fails, as it should at 200 steps.
+traces, and the gate fails, as it should at 200 steps. The same chain on the local GPU with `LOCAL_GUARD=1` (5 Dec,
+after the FB runs had ended; `logs/smoke_fetch/gpu/`) ran in 2 min 14 s, each arm in its own unit through
+`scripts/local_launch.sh`. It gave the same outcome: both SHA-256 match, the write-back rule is exact in all 12
+traces, and the gate fails. Each job peaked at 1.6 GiB of host memory and 0.5 GiB of CUDA memory, and available memory
+stayed above 105 GiB. The 200-step AERs differ from the CPU run's because the actions are drawn on another
+device.
 
 ### x86 check: plan (fixed before the x86 evaluation)
 
