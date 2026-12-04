@@ -39,13 +39,13 @@ constructed transformer. Here it runs through the same code as the trained one. 
 float32 rounding (about 1e-7 of the step, per update), and the trained transformer's update differs from both by about
 2e-3 of the step (median). The app also shows the learned weights next to the construction.
 
-![The canvas after an actor-critic run (seed 2, K = 5000, test MDP 8) on the test machine: the trained and the constructed transformer nodes ran at the same time (7.7 s and 7.9 s), the teacher after them (1.9 s)](assets/canvas.jpg)
+![The canvas after an actor-critic run (seed 2, K = 5000, test MDP 8) on the test machine: the canvas started the trained and the constructed transformer nodes together and the app ran their runs one at a time (2.7 s; the constructed node's 5.0 s is 2.7 s of waiting and a 2.3 s run), then the teacher (2.1 s)](assets/canvas.jpg)
 
 ## Why I built this workflow
 
 <!-- written by the user: why this workflow, and why it helps the ML community -->
 
-As I read this paper, I had a question that the transformer can made with SARSA/Actor-Critic. The paper claims that it is constructed with 1-layer linear attention transformer and its operation is the same as classical policy update described in Eq 5, Eq 15. We re-evaluate the process (train the model from the scratch) and found out the result that whole 5 seeds show high (absolute) cosine similarity. (Some seed shows -1 cosine similarity) Through this workflow, I want to describe the understanding flow how this model works. In same MDP, the model execute in 3 ways side-by-side: In-Context learning on transformer, classical SARSA/AC update, and value iteration. And it shows the learned block, construction, and K trends. Through this workflow, it will be helpful for ML community to understand the transformer operation compared with classical RL update. For the trustworthy, I used the checkpoint from fixed revision and check it with SHA-256. 
+As I read this paper, I had a question that the transformer can made with SARSA/Actor-Critic. The paper claims that it is constructed with 1-layer linear attention transformer and its operation is the same as classical policy update described in Eq 5, Eq 15. We re-evaluate the process (train the model from the scratch) and found out the result that whole 5 seeds show high (absolute) cosine similarity. (Some seed shows -1 cosine similarity) Through this workflow, I want to describe the understanding flow how this model works. In same MDP, the model execute in 4 ways: In-Context learning on transformer, constructed transformer with P* & V*, classical SARSA/AC, and value iteration. We also found out that the constructed transformer shows at most 6.0e-8(SARSA), 4.8e-7(AC) differences per update compared with same prompt on classical SARSA/AC update on 1.55M input, which is almost same in float32 datatype. And it shows the learned block, construction, and K trends. Through this workflow, it will be helpful for ML community to understand the transformer operation compared with classical RL update. For the trustworthy, I used the checkpoint from fixed revision and check it with SHA-256. 
 
 ## The pipeline
 
@@ -112,6 +112,12 @@ Choices in the design:
   nodes and nobody needs to sign in; the card turns sign-in on only to remove that notice.
 - **A global random stream.** The authors' actor-critic protocol draws the initial parameters from torch's global
   random stream. Each run node replays those draws under one lock, so two visitors' runs cannot interleave them.
+- **Threads in one process.** The canvas runs the nodes of one level at the same time, in threads of the server's one
+  Python process, so the trained and the constructed transformer's runs started together. On this Space two
+  actor-critic runs at once took 37 s each, against about 13 s one after the other (probably because each update is
+  mostly Python work and the threads take turns on the interpreter). The app therefore lets one closed-loop run go at
+  a time (a second visitor's run waits too). The numbers do not change, and a node's reported run time counts its run,
+  not the wait.
 
 ## Where the numbers come from
 
@@ -144,7 +150,7 @@ Choices in the design:
 ## Correctness test
 
 [`test_app.py`](test_app.py) checks the nodes against the functions of the earlier app and against the committed
-results; [`logs/test_app.log`](logs/test_app.log) is its output (aarch64 CPU, 8 workers, 1247 s, 0 failed checks). The
+results; [`logs/test_app.log`](logs/test_app.log) is its output (aarch64 CPU, 8 workers, 1119 s, 0 failed checks). The
 checks that existed before the constructed transformer was added give the same lines as before, number for number
 (run times aside).
 
@@ -175,10 +181,11 @@ checks that existed before the constructed transformer was added give the same l
   parameters in order. Gradio's own server-side executor runs the whole graph (the app view's Run) for a SARSA and an
   actor-critic row with a committed check, and for a K = 100 selection without one. Two actor-critic runs in parallel
   threads give their committed rows. The canvas runs the nodes of one level at the same time, so the trained and the
-  constructed transformer's nodes are started together in threads (5 rounds of 4 runs): 20 of 20 equal the
-  committed row or the same run alone. The first canvas check of this version found that problem: building the
-  constructed transformer saved and restored torch's global random stream without the lock, and 3 of 16 such runs
-  of the trained transformer came out wrong. A local server answers the app view's API endpoint.
+  constructed transformer's nodes and the teacher's are started together in threads (5 rounds of 6 runs): 30 of 30
+  equal the committed row or the same run alone, and at most one of them was inside the run code at a time (the
+  app's run lock). The first canvas check of this version found why the random-stream lock matters: building the
+  constructed transformer saved and restored torch's global random stream without it, and 3 of 16 such runs of the
+  trained transformer came out wrong. A local server answers the app view's API endpoint.
 - The cliff walk, which is not in the graph: `core.run_cliff` equals the authors' `evaluate_cliff` for the five SARSA
   seeds.
 

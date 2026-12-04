@@ -37,9 +37,11 @@
    at u = 50, 100.
 6. The app: workflow.json is what build_workflow.py writes; each operator's input ports are its bound function's
    parameters in order; two actor-critic runs through the nodes in parallel threads give their committed rows
-   (core.TORCH_RNG_LOCK); the trained and the constructed transformer's nodes started together, as the canvas runs
-   one level of the graph, give the same runs as alone (both touch torch's global stream); the server-side executor of gr.Workflow runs the whole graph (what the app view's Run
-   does) for a SARSA and an actor-critic selection; the plot node's texts, the constructed transformer's included;
+   (core.TORCH_RNG_LOCK); the trained and the constructed transformer's nodes and the teacher's, started together as
+   the canvas runs one level of the graph, give the committed rows or the same run alone (both transformer nodes
+   touch torch's global stream), with at most one run inside core at a time (app._RUN_LOCK); the server-side
+   executor of gr.Workflow runs the whole graph (what the app view's Run does) for a SARSA and an actor-critic
+   selection; the plot node's texts, the constructed transformer's included;
    the cache; and a local server answers the app view's API endpoint through gradio_client.
 Exit code 0 only if every check passes.
 """
@@ -489,37 +491,68 @@ def main():
     # The canvas runs the nodes of one level at the same time, so the trained transformer's node and the constructed
     # transformer's node start together. Both touch torch's global random stream (the run's initial-parameter draws;
     # make_model's initial weights, which the constructed node overwrites), so both must hold core.TORCH_RNG_LOCK.
-    # Without the lock in core.constructed_transformer, 3 of 16 such runs came out wrong. Each round starts all four
-    # runs from one barrier; the cache is bypassed (__wrapped__).
+    # Without the lock in core.constructed_transformer, 3 of 16 such runs came out wrong. The app also lets one
+    # closed-loop run go at a time (app._RUN_LOCK): two at once were about three times slower each on the free CPU
+    # Space. Each round starts all six node calls (trained, constructed, teacher; test MDPs 0 and 7) from one barrier,
+    # the cache bypassed (__wrapped__), and counts how many runs are inside core at once.
     import threading
 
     ck, _ = canvas(app.load_checkpoint, "actor-critic", "5000", "2")
     cn, = canvas(app.construction, ck)
     mdps = {i: canvas(app.sample_task, ck, i)[0] for i in (0, 7)}
     alone = {i: canvas(app.run_constructed.__wrapped__, cn, mdps[i])[0] for i in (0, 7)}
-    jobs = [(name, i) for i in (0, 7) for name in ("run_transformer", "run_constructed")]
+    trained = {i: canvas(app.run_transformer.__wrapped__, ck, mdps[i])[0] for i in (0, 7)}
+    jobs = [(name, i) for i in (0, 7) for name in ("run_transformer", "run_constructed", "run_teacher")]
+    inside = dict(now=0, most=0)
+    count_lock = threading.Lock()
+
+    def counted(run):
+        def wrapper(*args, **kwargs):
+            with count_lock:
+                inside["now"] += 1
+                inside["most"] = max(inside["most"], inside["now"])
+            try:
+                return run(*args, **kwargs)
+            finally:
+                with count_lock:
+                    inside["now"] -= 1
+        return wrapper
+
+    plain = core.transformer_run, core.teacher_run
+    core.transformer_run, core.teacher_run = map(counted, plain)
     rounds, good = 5, 0
-    for _ in range(rounds):
-        barrier = threading.Barrier(len(jobs))
+    try:
+        for _ in range(rounds):
+            barrier = threading.Barrier(len(jobs))
 
-        def together(job):
-            name, i = job
-            fn = getattr(app, name).__wrapped__
-            barrier.wait()
-            return canvas(fn, ck if name == "run_transformer" else cn, mdps[i])[0]
+            def together(job):
+                name, i = job
+                fn = getattr(app, name).__wrapped__
+                args = dict(run_transformer=(ck, mdps[i]), run_constructed=(cn, mdps[i]),
+                            run_teacher=(mdps[i], trained[i]))[name]
+                barrier.wait()
+                return canvas(fn, *args)[0]
 
-        with ThreadPoolExecutor(len(jobs)) as threads:
-            outs = list(threads.map(together, jobs))
-        for (name, i), out in zip(jobs, outs):
-            if name == "run_transformer":
-                good += bool(np.array_equal(arr(out["returns"]), control["ac", 2]["tf_returns"][i]))
-            else:
-                good += bool(np.array_equal(arr(out["returns"]), arr(alone[i]["returns"]))
-                             and out["theta0"] == alone[i]["theta0"] and out["theta"] == alone[i]["theta"])
-    check(good == rounds * len(jobs), f"the trained and the constructed transformer's nodes started together, as the "
-                                      f"canvas runs one level (actor-critic seed 2, test MDPs 0 and 7, {rounds} rounds "
-                                      f"of {len(jobs)} threads, cache bypassed): {good}/{rounds * len(jobs)} runs equal "
-                                      "the committed row (trained) or the same run alone (constructed)")
+            with ThreadPoolExecutor(len(jobs)) as threads:
+                outs = list(threads.map(together, jobs))
+            for (name, i), out in zip(jobs, outs):
+                if name == "run_transformer":
+                    good += bool(np.array_equal(arr(out["returns"]), control["ac", 2]["tf_returns"][i]))
+                elif name == "run_teacher":
+                    good += bool(np.array_equal(arr(out["returns"]), control["ac", 2]["teacher_returns"][i]))
+                else:
+                    good += bool(np.array_equal(arr(out["returns"]), arr(alone[i]["returns"]))
+                                 and out["theta0"] == alone[i]["theta0"] and out["theta"] == alone[i]["theta"])
+    finally:
+        core.transformer_run, core.teacher_run = plain
+    check(good == rounds * len(jobs), f"the trained and the constructed transformer's nodes and the teacher's started "
+                                      f"together, as the canvas runs one level (actor-critic seed 2, test MDPs 0 and 7, "
+                                      f"{rounds} rounds of {len(jobs)} threads, cache bypassed): {good}/"
+                                      f"{rounds * len(jobs)} runs equal the committed row (trained, teacher) or the "
+                                      "same run alone (constructed)")
+    check(inside["most"] == 1, f"the app runs one closed-loop run at a time: at most {inside['most']} of the "
+                               f"{rounds * len(jobs)} runs above were inside core.transformer_run / core.teacher_run "
+                               "at once")
 
     # The app view's Run: gr.Workflow's own server-side executor over the whole graph, with the bound functions.
     callers = app.demo._api_endpoints.callers

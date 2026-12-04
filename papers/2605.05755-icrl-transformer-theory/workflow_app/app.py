@@ -227,6 +227,21 @@ def _run_record(learner, mdp, res, seconds):
 
 # --------------------------------------------------------------------------------------- the nodes: three branches
 
+# One closed-loop run at a time on this server. The canvas runs the nodes of one level in threads of one process, so the
+# trained and the constructed transformer's runs start together; on the free CPU Space two actor-critic runs at once
+# took 37 s each instead of about 13 s one after the other (probably because each update is mostly Python work and the
+# threads take turns on the interpreter). Runs of a second visitor wait here too. The numbers do not depend on it, and
+# the seconds a node reports count its run, not the wait.
+_RUN_LOCK = threading.Lock()
+
+
+def _timed_run(run, *args):
+    with _RUN_LOCK:
+        start = time.time()
+        res = run(*args)
+        return res, time.time() - start
+
+
 @cached
 def run_transformer(checkpoint, mdp):
     """The trained transformer runs in context on the MDP: each update is the model's prediction from the last
@@ -236,9 +251,9 @@ def run_transformer(checkpoint, mdp):
     model, config = _model(ck)
     if (ck["algorithm"], ck["seed"]) != (mdp["algorithm"], mdp["seed"]):
         raise gr.Error("The test MDP was sampled for another checkpoint (algorithm or training seed differ).")
-    start = time.time()
-    res = core.transformer_run(model, config, core.task_from_arrays(mdp["arrays"]), mdp["task_index"], mdp["task_seed"])
-    return _run_record("transformer", dict(mdp, K=ck["K"]), res, time.time() - start)
+    res, seconds = _timed_run(core.transformer_run, model, config, core.task_from_arrays(mdp["arrays"]),
+                              mdp["task_index"], mdp["task_seed"])
+    return _run_record("transformer", dict(mdp, K=ck["K"]), res, seconds)
 
 
 @cached
@@ -257,9 +272,9 @@ def run_constructed(construction, mdp):
     if {n: cn[n] for n in core.BLOCKS} != core.construction_pair(config):
         raise gr.Error("These blocks are not the construction for this checkpoint's d, m, alpha and beta.")
     model = core.constructed_transformer(config, cn)
-    start = time.time()
-    res = core.transformer_run(model, config, core.task_from_arrays(mdp["arrays"]), mdp["task_index"], mdp["task_seed"])
-    return _run_record("constructed", dict(mdp, K=cn["K"]), res, time.time() - start)
+    res, seconds = _timed_run(core.transformer_run, model, config, core.task_from_arrays(mdp["arrays"]),
+                              mdp["task_index"], mdp["task_seed"])
+    return _run_record("constructed", dict(mdp, K=cn["K"]), res, seconds)
 
 
 @cached
@@ -271,10 +286,9 @@ def run_teacher(mdp, transformer):
     tf = _obj(transformer, "run", "Transformer in context")
     _same_mdp(mdp, tf)
     _, config = MODELS[mdp["algorithm"], mdp["seed"], mdp["K"]]  # the run's config; the weights are not used
-    start = time.time()
-    res = core.teacher_run(config, core.task_from_arrays(mdp["arrays"]), mdp["task_index"], mdp["task_seed"],
-                           tf["theta"])
-    return _run_record("teacher", dict(mdp, K=tf["K"]), res, time.time() - start)
+    res, seconds = _timed_run(core.teacher_run, config, core.task_from_arrays(mdp["arrays"]), mdp["task_index"],
+                              mdp["task_seed"], tf["theta"])
+    return _run_record("teacher", dict(mdp, K=tf["K"]), res, seconds)
 
 
 @cached
@@ -476,8 +490,8 @@ def plot_returns(transformer, constructed, teacher, references, committed):
                      "sampled the same transitions throughout in 496 and parted after 614 to 2472 updates in 4 "
                      "(`logs/check_construction.log`). SARSA starts all three runs from zero.")
     lines.append(f"\nRun time on this server when the runs were computed: trained transformer {tf['seconds']:.1f} s, "
-                 f"constructed transformer {cr['seconds']:.1f} s, teacher {te['seconds']:.1f} s. A selection that "
-                 "already ran comes from the cache.")
+                 f"constructed transformer {cr['seconds']:.1f} s, teacher {te['seconds']:.1f} s (one run at a time, "
+                 "one after the other). A selection that already ran comes from the cache.")
     return image, "\n".join(lines)
 
 
@@ -641,8 +655,8 @@ def sources_text(algo, seed, K):
         "files at all; `test_app.py` checks its one-update error over the committed test MDPs instead.",
         "- The constructed transformer runs in float32, like the trained one, so it equals the classical update to "
         "float32 rounding, not bit for bit.",
-        "- Actor-critic runs take about 30 s or more on this free CPU Space: three runs of 3000 updates, one after "
-        "the other.",
+        "- An actor-critic selection takes about 40-46 s on this free CPU Space: three runs of 3000 updates, one at "
+        "a time.",
     ])
 
 
