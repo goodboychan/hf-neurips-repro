@@ -1,0 +1,106 @@
+# python scripts/build_explainer.py && python scripts/check_explainer.py local/hub/explainer --draft --hub (2026-12-04T03:23:55Z; aarch64 CPU, Python 3.9.15; draft: the card's user section is not yet written)
+{"out": "local/hub/explainer", "json_bytes": {"data.json": 878370, "note_bup.json": 614030, "note_sc.json": 675404}, "commit": "830db3372895b5f1b5a763f5dffffefe78096e9f"}
+{
+ "walkthrough_streams_checked": 160,
+ "onescreen_runs_checked": 160,
+ "claims_checked": 27,
+ "numbers_on_pages": 29,
+ "pages_match_templates": true,
+ "shared_ui_block": "equal",
+ "card": {
+  "user_section_filled": false,
+  "commit": "830db3372895b5f1b5a763f5dffffefe78096e9f"
+ },
+ "hub": {
+  "dataset_revision": "3a22b240eb39978d7241b93e9144b283d83ca3cc",
+  "trace_files_match": 8,
+  "model_revision": "fe3a4b9f6743a77fbf2e4ce3e267fbc46b4132ea",
+  "checkpoints_match": 2
+ },
+ "json_bytes": {
+  "data.json": 878370,
+  "note_bup.json": 614030,
+  "note_sc.json": 675404
+ },
+ "site_bytes": 2359546,
+ "repos": {
+  "model": "chans/cvicrl-minigrid-seed0",
+  "dataset": "chans/cvicrl-minigrid-table11-repro",
+  "space": "Neurips-2026-MLIntern-Repro/neurips26-repro-2509.23209"
+ }
+}
+claim holds: the history is the last 400 moves (lede)
+claim holds: sc: normal writes the highest guess so far (card 1)
+claim holds: sc: the first guess is above 0, so max(0, .) never changes it (card 1)
+claim holds: sc: zero writes 0 at every move (card 1)
+claim holds: sc: frozen keeps the first guess for the whole run (card 1)
+claim holds: sc: held high is fixed at the level the normal run ended on (card 1)
+claim holds: sc: normal, nearly every episode succeeds (card 2)
+claim holds: sc: zero, most episodes run out of time (card 2)
+claim holds: sc: frozen, some runs do well, others score close to 0 (cards 2, 3)
+claim holds: sc: held high, high from the first episodes, overall as high as normal (card 2)
+claim holds: sc: at 0, every run scores below one half (card 3)
+claim holds: sc: near 1, every run scores high, updated or not (card 3)
+claim holds: sc: frozen notes are near one half (card 3)
+claim holds: sc: the held-high note and the final normal note top every note in the training data (card 3, card)
+claim holds: bup: normal writes the highest guess so far (card 1)
+claim holds: bup: the first guess is above 0, so max(0, .) never changes it (card 1)
+claim holds: bup: zero writes 0 at every move (card 1)
+claim holds: bup: frozen keeps the first guess for the whole run (card 1)
+claim holds: bup: held high is fixed at the level the normal run ended on (card 1)
+claim holds: bup: normal, nearly every episode succeeds (card 2)
+claim holds: bup: zero, most episodes run out of time (card 2)
+claim holds: bup: frozen, some runs do well, others score close to 0 (cards 2, 3)
+claim holds: bup: held high, high from the first episodes, overall as high as normal (card 2)
+claim holds: bup: at 0, every run scores below one half (card 3)
+claim holds: bup: near 1, every run scores high, updated or not (card 3)
+claim holds: bup: frozen notes are near one half (card 3)
+claim holds: bup: the held-high note and the final normal note top every note in the training data (card 3, card)
+explainer check passed
+# exit 0
+# python scripts/check_explainer_browser.py local/hub/explainer --chrome CHROMIUM (playwright 1.55.0, headless Chromium; local http server)
+{
+ "target": "local build",
+ "desktop": {
+  "viewport": "1366x768",
+  "first_load": {
+   "scrollHeight": 821,
+   "scrollWidth": 1366,
+   "innerHeight": 768,
+   "innerWidth": 1366
+  },
+  "states_measured": 16,
+  "max_scrollHeight": 825,
+  "height_ratio": 1.074,
+  "max_ratio": 1.15,
+  "max_scrollWidth": 1366,
+  "sideways_scroll": false,
+  "walkthrough_scrollHeight": 7294,
+  "walkthrough_sideways_scroll": false,
+  "console_errors": [],
+  "failed_requests": [],
+  "other_hosts": []
+ },
+ "phone": {
+  "viewport": "390x844",
+  "first_load": {
+   "scrollHeight": 1633,
+   "scrollWidth": 390,
+   "innerHeight": 844,
+   "innerWidth": 390
+  },
+  "states_measured": 16,
+  "max_scrollHeight": 1633,
+  "height_ratio": 1.935,
+  "max_ratio": 2.0,
+  "max_scrollWidth": 390,
+  "sideways_scroll": false,
+  "walkthrough_scrollHeight": 10282,
+  "walkthrough_sideways_scroll": false,
+  "console_errors": [],
+  "failed_requests": [],
+  "other_hosts": []
+ }
+}
+explainer browser check passed
+# exit 0
