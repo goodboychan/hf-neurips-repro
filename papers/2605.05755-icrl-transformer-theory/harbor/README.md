@@ -402,6 +402,12 @@ Fixed on 2026-12-04, before the first 1.2 trial, and committed before it.
 - **Approval:** route check before the batch (2026-12-04): all seven models answer
   (`validation/route_check_v1.2.jsonl`, $0.002). The user approved all 21 trials with a cap of $25 on 2026-12-04;
   the batch started at 12:48 UTC (`validation/trials_run_v1.2.log`).
+- **Changes during the batch:** after round 1 (7 trials, $7.25; `claude-fable-5-2` trial 1 alone $5.98), the user
+  added a rule: if the batch total is above $17 before the last trial (`claude-fable-5-2` trial 3) starts, stop and
+  ask before starting it. The running runner had fixed its list, so `tools/v12_hold_last.sh` pauses the runner's
+  process (SIGSTOP) during the second-last trial, sums Harbor's `cost_usd` over the batch when that trial ends, and
+  resumes the runner (SIGCONT) only if the total is at most $17; otherwise it logs `HOLD` and the user decides. Its
+  lines (`PAUSE`, `RESUME` or `HOLD`) are in `validation/trials_run_v1.2.log`.
 
 ## Agent trials
 
