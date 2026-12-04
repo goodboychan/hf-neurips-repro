@@ -1,0 +1,62 @@
+{
+    "schema_version": 1,
+    "id": "d89f8b89-3504-4e7b-8b7d-a55fafa3fa40",
+    "started_at": "2026-12-05T07:55:29.694628",
+    "updated_at": "2026-12-05T07:56:39.673993",
+    "finished_at": "2026-12-05T07:56:39.673993",
+    "n_total_trials": 6,
+    "stats": {
+        "n_completed_trials": 6,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "oracle__rollouts": {
+                "n_trials": 6,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "reward": 0.367977,
+                        "valid": 0.6666666666666666
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "0.0": [
+                            "icrl-construct-t0004--r00540__BB7kL6H",
+                            "icrl-construct-t0035--r00788__mTJnNaR",
+                            "icrl-construct-t0036--r00799__XvhdNSB"
+                        ],
+                        "0.207862": [
+                            "icrl-construct-t0016--r00637__7CrLwnH"
+                        ],
+                        "1.0": [
+                            "icrl-construct-t0052--r00922__J7MqYDn",
+                            "icrl-construct-t0054--r00941__fyHpYUM"
+                        ]
+                    },
+                    "valid": {
+                        "0.0": [
+                            "icrl-construct-t0004--r00540__BB7kL6H",
+                            "icrl-construct-t0035--r00788__mTJnNaR"
+                        ],
+                        "1.0": [
+                            "icrl-construct-t0016--r00637__7CrLwnH",
+                            "icrl-construct-t0036--r00799__XvhdNSB",
+                            "icrl-construct-t0052--r00922__J7MqYDn",
+                            "icrl-construct-t0054--r00941__fyHpYUM"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null
+    }
+}

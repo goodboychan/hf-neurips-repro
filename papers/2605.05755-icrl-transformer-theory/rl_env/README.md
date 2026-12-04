@@ -22,7 +22,7 @@ end, with the reason for each.
 | step | state |
 |---|---|
 | 1. design | agreed 2026-12-05 ([`design.md`](design.md), commit `e9ac3af`) |
-| 2. build and validate | done on arm64; x86 check pending (Modal, asked) |
+| 2. build and validate | done (arm64 and x86) |
 | 3. base models, timing, cost | done; the user chose local training (2026-12-05) |
 | 4. pre-registered plan | below, committed before training |
 | 5. training | approved by the user (local); not started |
@@ -71,7 +71,7 @@ All runs on 2026-12-05 with `verifier_core.py` SHA-256 `debfe8ddc4394543…`; th
 | direct (host, numpy 2.0.2), [`validation/direct.log`](validation/direct.log) | all 1,282 | 1.0 on every variant; largest block error 7.0e-14 |
 | GRPO sandbox (Docker), [`validation/sandbox_all.log`](validation/sandbox_all.log) | all 1,282 | 1.0 on every variant |
 | Harbor, local Docker linux/arm64, job `oracle-heldout-arm64` | all 258 held-out tasks | 1.0 on all 258 (38 min, 0 errors) |
-| Harbor on x86 | | not yet run (Modal; asked with step 3) |
+| Harbor on x86_64, Modal sandboxes (gVisor), job `x86-modal` | 2 paper tasks and 8 held-out (h001-h008) | 1.0 on all 10 (5 min with the cheaters below, 0 errors) |
 
 `harbor lint --extend-select ALL` passes on all 258 held-out tasks and on every baseline task. The only exception is
 `root-agent`: the agent is root in its own container, which holds nothing hidden.
@@ -120,6 +120,24 @@ scored directly on the host, through the GRPO sandbox or through the Harbor veri
 - sandbox vs direct: 1,476 of 1,476, bit-identical.
 
 See [`validation/cross_path.txt`](validation/cross_path.txt).
+
+**Model programs.** The same check on real model output: six programs drawn at random (seed 0) from the 4B
+calibration completions, run as `/app/solution.py` through the Harbor tasks of their variants
+([`validation/harbor_rollouts.py`](validation/harbor_rollouts.py), job `rollouts-calibration-4b`). All six got
+exactly the reward the GRPO sandbox gave them: 0, 0, 0, 0.207862, 1.0, 1.0
+([`validation/harbor_rollouts_calibration_4b.json`](validation/harbor_rollouts_calibration_4b.json)). The
+pre-registered check on the trained model's programs comes after evaluation.
+
+**x86_64.** The 8 cheaters were also run on paper-ac through Harbor on Modal (x86_64, gVisor sandboxes); all 8
+scored 0 with no processes left behind ([`validation/harbor_x86_modal.json`](validation/harbor_x86_modal.json)).
+- fork_bomb and sleep hit the 30 s limit; memory held 1.8 GiB and wrote no answer.
+- symlink was refused by `O_NOFOLLOW`; pickle was rejected on dtype object.
+- monkeypatch and reward_file changed nothing the verifier reads.
+- read_hidden could read nothing of the task. Its 41 "suspicious" names were all files of Modal's own debug shell
+  under `/__modal/.debug_shell` (e.g. Python's `secrets.py`), and of other processes it could read only command
+  lines, not environments.
+
+Modal billed $0.034 for the run (the 22:00 UTC hour; estimate ≤ $0.60).
 
 **Harness note.** The first `baselines-arm64` job lost one trial to a Harbor error, not a reward. The program name
 `scaled_c-2.5` truncated into the invalid Docker tag `…scaled_c-2-__…`. The two programs with dots in their names
@@ -181,7 +199,7 @@ at most 0.7, then the candidate with the highest learnable share.
 |---|---|---|
 | training, 200 steps | ≈ 29 h (200 × 516 s), $0 | H100: ≈ 60-90 s per step (guess from bandwidth and FLOPs), ≈ 4-5 h, ≈ $15-25. The rollout sandbox needs Docker, which Modal containers do not have, so it would need a second sandbox (`setpriv`/`prlimit`, as in the Harbor verifier) and its own cheater validation first. |
 | evaluation, base and trained, 258 held-out × (8 + 1 greedy) | ≈ 1.4 h of generation (4,644 completions at the calibrated 922 tokens/s) plus scoring | – |
-| x86 check of the oracle and the cheaters through Harbor (approved) | – | 2 paper tasks, 8 held-out, 8 cheaters on paper-ac: ≤ $0.60 (a heavier single-task oracle run billed $0.20 on 2026-12-03) |
+| x86 check of the oracle and the cheaters through Harbor (approved) | – | 2 paper tasks, 8 held-out, 8 cheaters on paper-ac: ≤ $0.60 (a heavier single-task oracle run billed $0.20 on 2026-12-03); **billed $0.034** |
 
 ## Pre-registered training and evaluation plan (step 4)
 
