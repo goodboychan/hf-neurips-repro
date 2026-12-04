@@ -1,0 +1,885 @@
+{
+ "schema_version": "2",
+ "name": "Transformer vs. SARSA / actor-critic (arXiv 2605.05755)",
+ "references": [
+  {
+   "id": "algorithm",
+   "role": "reference",
+   "label": "Algorithm",
+   "asset_type": "text",
+   "inputs": [
+    {
+     "id": "in",
+     "label": "Algorithm",
+     "type": "text",
+     "choices": [
+      "SARSA",
+      "actor-critic"
+     ]
+    }
+   ],
+   "outputs": [
+    {
+     "id": "out",
+     "label": "Algorithm",
+     "type": "text",
+     "choices": [
+      "SARSA",
+      "actor-critic"
+     ]
+    }
+   ],
+   "data": {
+    "out": "SARSA"
+   },
+   "x": 0,
+   "y": 0,
+   "width": 260
+  },
+  {
+   "id": "budget",
+   "role": "reference",
+   "label": "Training budget K",
+   "asset_type": "text",
+   "inputs": [
+    {
+     "id": "in",
+     "label": "Training budget K",
+     "type": "text",
+     "choices": [
+      "100",
+      "500",
+      "1000",
+      "5000"
+     ]
+    }
+   ],
+   "outputs": [
+    {
+     "id": "out",
+     "label": "Training budget K",
+     "type": "text",
+     "choices": [
+      "100",
+      "500",
+      "1000",
+      "5000"
+     ]
+    }
+   ],
+   "data": {
+    "out": "5000"
+   },
+   "x": 0,
+   "y": 190,
+   "width": 260
+  },
+  {
+   "id": "seed",
+   "role": "reference",
+   "label": "Training seed (paper: 2)",
+   "asset_type": "text",
+   "inputs": [
+    {
+     "id": "in",
+     "label": "Training seed (paper: 2)",
+     "type": "text",
+     "choices": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4"
+     ]
+    }
+   ],
+   "outputs": [
+    {
+     "id": "out",
+     "label": "Training seed (paper: 2)",
+     "type": "text",
+     "choices": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4"
+     ]
+    }
+   ],
+   "data": {
+    "out": "2"
+   },
+   "x": 0,
+   "y": 380,
+   "width": 260
+  },
+  {
+   "id": "test_mdp",
+   "role": "reference",
+   "label": "Test MDP (0-999)",
+   "asset_type": "number",
+   "inputs": [
+    {
+     "id": "in",
+     "label": "Test MDP (0-999)",
+     "type": "number"
+    }
+   ],
+   "outputs": [
+    {
+     "id": "out",
+     "label": "Test MDP (0-999)",
+     "type": "number"
+    }
+   ],
+   "data": {
+    "out": 0
+   },
+   "x": 0,
+   "y": 600,
+   "width": 260
+  }
+ ],
+ "operators": [
+  {
+   "id": "load",
+   "role": "operator",
+   "kind": "fn",
+   "fn": "load_checkpoint",
+   "label": "Load checkpoint",
+   "inputs": [
+    {
+     "id": "in_algorithm",
+     "label": "algorithm",
+     "type": "text",
+     "required": true
+    },
+    {
+     "id": "in_budget",
+     "label": "K",
+     "type": "text",
+     "required": true
+    },
+    {
+     "id": "in_seed",
+     "label": "seed",
+     "type": "text",
+     "required": true
+    }
+   ],
+   "outputs": [
+    {
+     "id": "out_0",
+     "label": "Checkpoint",
+     "type": "json",
+     "output_index": 0
+    },
+    {
+     "id": "out_1",
+     "label": "Sources",
+     "type": "markdown",
+     "output_index": 1
+    }
+   ],
+   "data": {},
+   "x": 320,
+   "y": 300,
+   "width": 280
+  },
+  {
+   "id": "mdp",
+   "role": "operator",
+   "kind": "fn",
+   "fn": "sample_task",
+   "label": "Sample test MDP",
+   "inputs": [
+    {
+     "id": "in_checkpoint",
+     "label": "checkpoint",
+     "type": "json",
+     "required": true
+    },
+    {
+     "id": "in_test_mdp",
+     "label": "test MDP",
+     "type": "number",
+     "required": true
+    }
+   ],
+   "outputs": [
+    {
+     "id": "out_0",
+     "label": "Test MDP",
+     "type": "json",
+     "output_index": 0
+    }
+   ],
+   "data": {},
+   "x": 660,
+   "y": 420,
+   "width": 280
+  },
+  {
+   "id": "transformer",
+   "role": "operator",
+   "kind": "fn",
+   "fn": "run_transformer",
+   "label": "Transformer in context",
+   "inputs": [
+    {
+     "id": "in_checkpoint",
+     "label": "checkpoint",
+     "type": "json",
+     "required": true
+    },
+    {
+     "id": "in_mdp",
+     "label": "test MDP",
+     "type": "json",
+     "required": true
+    }
+   ],
+   "outputs": [
+    {
+     "id": "out_0",
+     "label": "Transformer run",
+     "type": "json",
+     "output_index": 0
+    }
+   ],
+   "data": {},
+   "x": 1000,
+   "y": 60,
+   "width": 280
+  },
+  {
+   "id": "teacher",
+   "role": "operator",
+   "kind": "fn",
+   "fn": "run_teacher",
+   "label": "Teacher: SARSA / AC update",
+   "inputs": [
+    {
+     "id": "in_mdp",
+     "label": "test MDP",
+     "type": "json",
+     "required": true
+    },
+    {
+     "id": "in_transformer",
+     "label": "final policy (actor-critic)",
+     "type": "json",
+     "required": true
+    }
+   ],
+   "outputs": [
+    {
+     "id": "out_0",
+     "label": "Teacher run",
+     "type": "json",
+     "output_index": 0
+    }
+   ],
+   "data": {},
+   "x": 1340,
+   "y": 200,
+   "width": 280
+  },
+  {
+   "id": "references",
+   "role": "operator",
+   "kind": "fn",
+   "fn": "reference_policies",
+   "label": "Value iteration + random",
+   "inputs": [
+    {
+     "id": "in_mdp",
+     "label": "test MDP",
+     "type": "json",
+     "required": true
+    }
+   ],
+   "outputs": [
+    {
+     "id": "out_0",
+     "label": "References",
+     "type": "json",
+     "output_index": 0
+    }
+   ],
+   "data": {},
+   "x": 1000,
+   "y": 400,
+   "width": 280
+  },
+  {
+   "id": "committed",
+   "role": "operator",
+   "kind": "fn",
+   "fn": "committed_row",
+   "label": "Committed evaluation row",
+   "inputs": [
+    {
+     "id": "in_checkpoint",
+     "label": "checkpoint",
+     "type": "json",
+     "required": true
+    },
+    {
+     "id": "in_mdp",
+     "label": "test MDP",
+     "type": "json",
+     "required": true
+    }
+   ],
+   "outputs": [
+    {
+     "id": "out_0",
+     "label": "Committed row",
+     "type": "json",
+     "output_index": 0
+    }
+   ],
+   "data": {},
+   "x": 1000,
+   "y": 640,
+   "width": 280
+  },
+  {
+   "id": "plot",
+   "role": "operator",
+   "kind": "fn",
+   "fn": "plot_returns",
+   "label": "Plot returns + check",
+   "inputs": [
+    {
+     "id": "in_transformer",
+     "label": "transformer",
+     "type": "json",
+     "required": true
+    },
+    {
+     "id": "in_teacher",
+     "label": "teacher",
+     "type": "json",
+     "required": true
+    },
+    {
+     "id": "in_references",
+     "label": "references",
+     "type": "json",
+     "required": true
+    },
+    {
+     "id": "in_committed",
+     "label": "committed row",
+     "type": "json",
+     "required": true
+    }
+   ],
+   "outputs": [
+    {
+     "id": "out_0",
+     "label": "Returns figure",
+     "type": "image",
+     "output_index": 0
+    },
+    {
+     "id": "out_1",
+     "label": "Numbers",
+     "type": "markdown",
+     "output_index": 1
+    }
+   ],
+   "data": {},
+   "x": 1680,
+   "y": 360,
+   "width": 280
+  },
+  {
+   "id": "learned",
+   "role": "operator",
+   "kind": "fn",
+   "fn": "learned_blocks",
+   "label": "Learned blocks P12, V21",
+   "inputs": [
+    {
+     "id": "in_checkpoint",
+     "label": "checkpoint",
+     "type": "json",
+     "required": true
+    }
+   ],
+   "outputs": [
+    {
+     "id": "out_0",
+     "label": "Learned blocks",
+     "type": "json",
+     "output_index": 0
+    }
+   ],
+   "data": {},
+   "x": 660,
+   "y": 960,
+   "width": 280
+  },
+  {
+   "id": "construction",
+   "role": "operator",
+   "kind": "fn",
+   "fn": "construction",
+   "label": "Construction (Eq. 5 / 15)",
+   "inputs": [
+    {
+     "id": "in_checkpoint",
+     "label": "checkpoint",
+     "type": "json",
+     "required": true
+    }
+   ],
+   "outputs": [
+    {
+     "id": "out_0",
+     "label": "Construction",
+     "type": "json",
+     "output_index": 0
+    }
+   ],
+   "data": {},
+   "x": 660,
+   "y": 1180,
+   "width": 280
+  },
+  {
+   "id": "compare",
+   "role": "operator",
+   "kind": "fn",
+   "fn": "compare_blocks",
+   "label": "Compare blocks",
+   "inputs": [
+    {
+     "id": "in_learned",
+     "label": "learned",
+     "type": "json",
+     "required": true
+    },
+    {
+     "id": "in_construction",
+     "label": "construction",
+     "type": "json",
+     "required": true
+    }
+   ],
+   "outputs": [
+    {
+     "id": "out_0",
+     "label": "Blocks figure",
+     "type": "image",
+     "output_index": 0
+    },
+    {
+     "id": "out_1",
+     "label": "Cosines",
+     "type": "markdown",
+     "output_index": 1
+    }
+   ],
+   "data": {},
+   "x": 1000,
+   "y": 1060,
+   "width": 280
+  },
+  {
+   "id": "trend",
+   "role": "operator",
+   "kind": "fn",
+   "fn": "cosine_vs_budget",
+   "label": "Table 1 trend over K",
+   "inputs": [
+    {
+     "id": "in_checkpoint",
+     "label": "checkpoint",
+     "type": "json",
+     "required": true
+    }
+   ],
+   "outputs": [
+    {
+     "id": "out_0",
+     "label": "Trend figure",
+     "type": "image",
+     "output_index": 0
+    }
+   ],
+   "data": {},
+   "x": 660,
+   "y": 1420,
+   "width": 280
+  }
+ ],
+ "subjects": [
+  {
+   "id": "returns_figure",
+   "role": "subject",
+   "label": "Returns: transformer vs. teacher, same MDP",
+   "asset_type": "image",
+   "inputs": [
+    {
+     "id": "in",
+     "label": "Returns: transformer vs. teacher, same MDP",
+     "type": "image"
+    }
+   ],
+   "outputs": [
+    {
+     "id": "out",
+     "label": "Returns: transformer vs. teacher, same MDP",
+     "type": "image"
+    }
+   ],
+   "data": {},
+   "x": 2020,
+   "y": 120,
+   "width": 420
+  },
+  {
+   "id": "returns_numbers",
+   "role": "subject",
+   "label": "Returns: numbers and the committed-row check",
+   "asset_type": "markdown",
+   "inputs": [
+    {
+     "id": "in",
+     "label": "Returns: numbers and the committed-row check",
+     "type": "markdown"
+    }
+   ],
+   "outputs": [
+    {
+     "id": "out",
+     "label": "Returns: numbers and the committed-row check",
+     "type": "markdown"
+    }
+   ],
+   "data": {},
+   "x": 2020,
+   "y": 560,
+   "width": 420
+  },
+  {
+   "id": "blocks_figure",
+   "role": "subject",
+   "label": "Blocks: learned vs. construction",
+   "asset_type": "image",
+   "inputs": [
+    {
+     "id": "in",
+     "label": "Blocks: learned vs. construction",
+     "type": "image"
+    }
+   ],
+   "outputs": [
+    {
+     "id": "out",
+     "label": "Blocks: learned vs. construction",
+     "type": "image"
+    }
+   ],
+   "data": {},
+   "x": 1340,
+   "y": 900,
+   "width": 420
+  },
+  {
+   "id": "blocks_numbers",
+   "role": "subject",
+   "label": "Blocks: cosines and scale",
+   "asset_type": "markdown",
+   "inputs": [
+    {
+     "id": "in",
+     "label": "Blocks: cosines and scale",
+     "type": "markdown"
+    }
+   ],
+   "outputs": [
+    {
+     "id": "out",
+     "label": "Blocks: cosines and scale",
+     "type": "markdown"
+    }
+   ],
+   "data": {},
+   "x": 1340,
+   "y": 1300,
+   "width": 420
+  },
+  {
+   "id": "trend_figure",
+   "role": "subject",
+   "label": "Table 1 trend over K",
+   "asset_type": "image",
+   "inputs": [
+    {
+     "id": "in",
+     "label": "Table 1 trend over K",
+     "type": "image"
+    }
+   ],
+   "outputs": [
+    {
+     "id": "out",
+     "label": "Table 1 trend over K",
+     "type": "image"
+    }
+   ],
+   "data": {},
+   "x": 1000,
+   "y": 1420,
+   "width": 300
+  },
+  {
+   "id": "sources",
+   "role": "subject",
+   "label": "Where the numbers come from",
+   "asset_type": "markdown",
+   "inputs": [
+    {
+     "id": "in",
+     "label": "Where the numbers come from",
+     "type": "markdown"
+    }
+   ],
+   "outputs": [
+    {
+     "id": "out",
+     "label": "Where the numbers come from",
+     "type": "markdown"
+    }
+   ],
+   "data": {},
+   "x": 0,
+   "y": 820,
+   "width": 360
+  }
+ ],
+ "edges": [
+  {
+   "id": "e1",
+   "from_node_id": "algorithm",
+   "from_port_id": "out",
+   "to_node_id": "load",
+   "to_port_id": "in_algorithm",
+   "type": "text"
+  },
+  {
+   "id": "e2",
+   "from_node_id": "budget",
+   "from_port_id": "out",
+   "to_node_id": "load",
+   "to_port_id": "in_budget",
+   "type": "text"
+  },
+  {
+   "id": "e3",
+   "from_node_id": "seed",
+   "from_port_id": "out",
+   "to_node_id": "load",
+   "to_port_id": "in_seed",
+   "type": "text"
+  },
+  {
+   "id": "e4",
+   "from_node_id": "load",
+   "from_port_id": "out_0",
+   "to_node_id": "mdp",
+   "to_port_id": "in_checkpoint",
+   "type": "json"
+  },
+  {
+   "id": "e5",
+   "from_node_id": "test_mdp",
+   "from_port_id": "out",
+   "to_node_id": "mdp",
+   "to_port_id": "in_test_mdp",
+   "type": "number"
+  },
+  {
+   "id": "e6",
+   "from_node_id": "load",
+   "from_port_id": "out_0",
+   "to_node_id": "transformer",
+   "to_port_id": "in_checkpoint",
+   "type": "json"
+  },
+  {
+   "id": "e7",
+   "from_node_id": "mdp",
+   "from_port_id": "out_0",
+   "to_node_id": "transformer",
+   "to_port_id": "in_mdp",
+   "type": "json"
+  },
+  {
+   "id": "e8",
+   "from_node_id": "mdp",
+   "from_port_id": "out_0",
+   "to_node_id": "teacher",
+   "to_port_id": "in_mdp",
+   "type": "json"
+  },
+  {
+   "id": "e9",
+   "from_node_id": "transformer",
+   "from_port_id": "out_0",
+   "to_node_id": "teacher",
+   "to_port_id": "in_transformer",
+   "type": "json"
+  },
+  {
+   "id": "e10",
+   "from_node_id": "mdp",
+   "from_port_id": "out_0",
+   "to_node_id": "references",
+   "to_port_id": "in_mdp",
+   "type": "json"
+  },
+  {
+   "id": "e11",
+   "from_node_id": "load",
+   "from_port_id": "out_0",
+   "to_node_id": "committed",
+   "to_port_id": "in_checkpoint",
+   "type": "json"
+  },
+  {
+   "id": "e12",
+   "from_node_id": "mdp",
+   "from_port_id": "out_0",
+   "to_node_id": "committed",
+   "to_port_id": "in_mdp",
+   "type": "json"
+  },
+  {
+   "id": "e13",
+   "from_node_id": "transformer",
+   "from_port_id": "out_0",
+   "to_node_id": "plot",
+   "to_port_id": "in_transformer",
+   "type": "json"
+  },
+  {
+   "id": "e14",
+   "from_node_id": "teacher",
+   "from_port_id": "out_0",
+   "to_node_id": "plot",
+   "to_port_id": "in_teacher",
+   "type": "json"
+  },
+  {
+   "id": "e15",
+   "from_node_id": "references",
+   "from_port_id": "out_0",
+   "to_node_id": "plot",
+   "to_port_id": "in_references",
+   "type": "json"
+  },
+  {
+   "id": "e16",
+   "from_node_id": "committed",
+   "from_port_id": "out_0",
+   "to_node_id": "plot",
+   "to_port_id": "in_committed",
+   "type": "json"
+  },
+  {
+   "id": "e17",
+   "from_node_id": "load",
+   "from_port_id": "out_0",
+   "to_node_id": "learned",
+   "to_port_id": "in_checkpoint",
+   "type": "json"
+  },
+  {
+   "id": "e18",
+   "from_node_id": "load",
+   "from_port_id": "out_0",
+   "to_node_id": "construction",
+   "to_port_id": "in_checkpoint",
+   "type": "json"
+  },
+  {
+   "id": "e19",
+   "from_node_id": "learned",
+   "from_port_id": "out_0",
+   "to_node_id": "compare",
+   "to_port_id": "in_learned",
+   "type": "json"
+  },
+  {
+   "id": "e20",
+   "from_node_id": "construction",
+   "from_port_id": "out_0",
+   "to_node_id": "compare",
+   "to_port_id": "in_construction",
+   "type": "json"
+  },
+  {
+   "id": "e21",
+   "from_node_id": "load",
+   "from_port_id": "out_0",
+   "to_node_id": "trend",
+   "to_port_id": "in_checkpoint",
+   "type": "json"
+  },
+  {
+   "id": "e22",
+   "from_node_id": "plot",
+   "from_port_id": "out_0",
+   "to_node_id": "returns_figure",
+   "to_port_id": "in",
+   "type": "image"
+  },
+  {
+   "id": "e23",
+   "from_node_id": "plot",
+   "from_port_id": "out_1",
+   "to_node_id": "returns_numbers",
+   "to_port_id": "in",
+   "type": "markdown"
+  },
+  {
+   "id": "e24",
+   "from_node_id": "compare",
+   "from_port_id": "out_0",
+   "to_node_id": "blocks_figure",
+   "to_port_id": "in",
+   "type": "image"
+  },
+  {
+   "id": "e25",
+   "from_node_id": "compare",
+   "from_port_id": "out_1",
+   "to_node_id": "blocks_numbers",
+   "to_port_id": "in",
+   "type": "markdown"
+  },
+  {
+   "id": "e26",
+   "from_node_id": "trend",
+   "from_port_id": "out_0",
+   "to_node_id": "trend_figure",
+   "to_port_id": "in",
+   "type": "image"
+  },
+  {
+   "id": "e27",
+   "from_node_id": "load",
+   "from_port_id": "out_1",
+   "to_node_id": "sources",
+   "to_port_id": "in",
+   "type": "markdown"
+  }
+ ]
+}

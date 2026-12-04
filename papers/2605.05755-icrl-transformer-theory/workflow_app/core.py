@@ -7,10 +7,16 @@ github.com/harris-liang/Transformer-in-context-RL at commit e9ad857, MIT License
   (model.teacher_update) run in context on the same MDP with the same trajectory and rollout random streams, and
   paper_rollout scores them every eval_every updates; the oracle (value iteration) and a uniformly random policy are
   scored the same way. For test MDP i < 100 and K = 5000 the result is row i of the committed evaluation file.
+- sample_task, reference_returns, transformer_run and teacher_run are run_control split at the node boundaries of the
+  gr.Workflow graph (workflow.json): the same operations in the same order, so that the test MDP, the transformer's
+  run, the teacher's run and the two reference policies are separate nodes. test_app.py checks that the split gives
+  run_control's numbers exactly; run_control stays as that reference.
 - run_cliff runs evaluate_cliff's loop (advance, hitting_time) on the 3x3 cliff walk and also records the hitting time
-  at intermediate updates; its last point is evaluate_cliff's result.
+  at intermediate updates; its last point is evaluate_cliff's result. The workflow graph does not use it (SARSA only);
+  test_app.py still checks it.
 - block_stats compares the learned effective blocks P12 and V21 with model.theoretical_matrices, with the same
-  double-precision cosine and least-squares scale as the reproduction's run_all.py.
+  double-precision cosine and least-squares scale as the reproduction's run_all.py; block_pair and block_compare are
+  the same computation split into the learned blocks, the construction and the comparison.
 """
 
 import hashlib
@@ -25,7 +31,7 @@ import torch
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "author_code"))
 
-from environments import CliffWalkTask  # noqa: E402
+from environments import CliffWalkTask, TabularTask  # noqa: E402
 from evaluate import advance, evaluate_cliff, hitting_time, paper_rollout  # noqa: E402
 from model import teacher_update, theoretical_matrices  # noqa: E402
 from protocol import TaskSampler, TrajectoryPrompt  # noqa: E402
@@ -272,6 +278,126 @@ def iter_control(model, config, task_index, updates=None, eval_every=EVAL_EVERY,
         yield ("transformer" if key == "transformer" else "done"), out
 
 
+# ------------------------------------------------------------------------------- run_control split into graph nodes
+#
+# iter_control in four parts. They draw from the same random streams in the same order:
+#   sample_task        test-MDP seed i from default_rng(eval_seed), TaskSampler.draw (numpy only, no torch draws);
+#   reference_returns  paper_rollout of the oracle and the random policy with default_rng(task_seed + 1);
+#   transformer_run    the prompt's initial parameter is torch draw tasks + 2i + 1 after torch.manual_seed(seed) and
+#                      make_model (actor-critic; SARSA starts at zero), trajectory stream RandomState(task_seed + 100);
+#   teacher_run        the next torch draw (tasks + 2i + 2), a fresh RandomState(task_seed + 100), and the task's
+#                      paper_theta set to the parameter the transformer's run ended with, which is the state the
+#                      shared task object has in iter_control when the teacher's prompt is built.
+# The torch draws are replayed under TORCH_RNG_LOCK inside fork_rng, as in iter_control, instead of carrying the
+# generator state from one node to the next.
+
+def task_seed_of(task_index, eval_seed=EVAL_SEED):
+    """Seed of test MDP task_index, as evaluate.evaluate draws them from default_rng(eval_seed)."""
+    master = np.random.default_rng(eval_seed)
+    return [int(master.integers(0, 2**31 - 1)) for _ in range(task_index + 1)][task_index]
+
+
+def _check_control(config, task_index):
+    if config["family"] != "random" or config["algorithm"] not in ALGORITHMS:
+        raise ValueError("closed-loop control needs a random-MDP SARSA or actor-critic checkpoint")
+    if task_index < 0:
+        raise ValueError("task_index must be >= 0")
+
+
+def sample_task(config, task_index, updates=None, eval_seed=EVAL_SEED):
+    """Test MDP task_index of evaluate.evaluate (feature and value seeds: training seed + task_index)."""
+    _check_control(config, task_index)
+    updates = UPDATES[config["algorithm"]] if updates is None else updates
+    seed = task_seed_of(task_index, eval_seed)
+    c = dict(config, horizon=(updates + 2) * config["window"])
+    stream = TaskSampler(c, seed=seed, feature_seed=config["seed"] + task_index, value_seed=config["seed"] + task_index)
+    return stream.draw(random_init=False), seed
+
+
+TASK_FIELDS = ("P0", "P", "R", "phi", "x")
+
+
+def task_arrays(task):
+    """The sampled MDP as plain lists (float32 values, which JSON carries exactly) for passing between nodes."""
+    out = {name: (None if getattr(task, name) is None else getattr(task, name).tolist()) for name in TASK_FIELDS}
+    out.update(algorithm=task.algorithm, gamma=task.gamma, epsilon=task.epsilon,
+               paper_theta=task.paper_theta.tolist())
+    return out
+
+
+def task_from_arrays(data):
+    """Inverse of task_arrays: the same TabularTask, value for value."""
+    arrays = {name: (None if data[name] is None else np.asarray(data[name], dtype=np.float32))
+              for name in TASK_FIELDS}
+    task = TabularTask(data["algorithm"], arrays["P0"], arrays["P"], arrays["R"], arrays["phi"], arrays["x"],
+                       data["gamma"], data["epsilon"])
+    task.paper_theta = np.asarray(data["paper_theta"], dtype=np.float32)
+    return task
+
+
+def reference_returns(task, task_seed, episodes=EPISODES, eval_horizon=EVAL_HORIZON):
+    """The oracle (value iteration) and the uniformly random policy, scored as in evaluate.evaluate."""
+    return {baseline: paper_rollout(task, None, np.random.default_rng(task_seed + 1), episodes, eval_horizon, baseline)
+            for baseline in ("oracle", "random")}
+
+
+@torch.no_grad()
+def transformer_run(model, config, task, task_index, task_seed, updates=None, eval_every=EVAL_EVERY,
+                    episodes=EPISODES, eval_horizon=EVAL_HORIZON):
+    """The transformer's in-context run on the task (iter_control's first part). Also records step_error[t] =
+    |TF(H) - teacher(H)| / |teacher(H) - theta| on each prompt H of the run (no random draws)."""
+    model.eval()
+    return _in_context(model, config, task, task_index, task_seed, 2 * task_index, updates, eval_every, episodes,
+                       eval_horizon)
+
+
+@torch.no_grad()
+def teacher_run(config, task, task_index, task_seed, start_policy, updates=None, eval_every=EVAL_EVERY,
+                episodes=EPISODES, eval_horizon=EVAL_HORIZON):
+    """The classical update's run on the same task (iter_control's second part). start_policy is the parameter the
+    transformer's run ended with: in the authors' actor-critic protocol the teacher's first window is collected with
+    it (task.paper_theta); for SARSA the prompt resets it to zero before use, so it has no effect."""
+    task.paper_theta = np.asarray(start_policy, dtype=np.float32).copy()
+    return _in_context(None, config, task, task_index, task_seed, 2 * task_index + 1, updates, eval_every, episodes,
+                       eval_horizon)
+
+
+def _in_context(predictor, config, task, task_index, task_seed, earlier_draws, updates, eval_every, episodes,
+                eval_horizon):
+    algo = config["algorithm"]
+    _check_control(config, task_index)
+    updates = UPDATES[algo] if updates is None else updates
+    steps = sorted(set(range(0, updates + 1, eval_every)) | {updates})
+    column = {t: j for j, t in enumerate(steps)}
+    c = dict(config, horizon=(updates + 2) * config["window"])
+    with TORCH_RNG_LOCK, torch.random.fork_rng(devices=[]):
+        torch.manual_seed(config["seed"])
+        make_model(config)
+        if algo == "ac":
+            for _ in range(config["tasks"] + earlier_draws):
+                torch.rand((config["m"] + config["d"], 1))
+        prompt = TrajectoryPrompt(task, c, np.random.RandomState(task_seed + 100), random_init=algo == "ac")
+    returns = np.full(len(steps), np.nan)
+    step_error = np.full(updates, np.nan) if predictor is not None else None
+    out = dict(steps=np.asarray(steps), theta0=prompt.theta.numpy().copy(), diverged=None, updates=updates)
+    for t in range(updates + 1):
+        if t in column:
+            returns[column[t]] = paper_rollout(task, prompt.theta.numpy(),
+                                               np.random.default_rng(task_seed + 2 + 1000 * t), episodes, eval_horizon)
+        if t < updates:
+            target = teacher_update(prompt.teacher_H, algo, task.d, task.m, c["alpha"], c["beta"])
+            theta = predictor.predict(prompt.H) if predictor is not None else target
+            if predictor is not None:
+                step = float((target - prompt.theta).norm())
+                step_error[t] = float((theta - target).norm()) / step if step > 0 else np.nan
+            if not torch.isfinite(theta).all() or float(theta.norm()) > 1e6:
+                out["diverged"] = t + 1
+                break
+            prompt.step(theta)
+    out.update(returns=returns, step_error=step_error, theta=prompt.theta.numpy().copy())
+    return out
+
+
 @torch.no_grad()
 def run_cliff(model, config, seed=0, updates=100, episodes=32, cap=100, every=10):
     """evaluate_cliff's loop with the hitting time also measured every `every` updates.
@@ -326,3 +452,29 @@ def block_stats(model, config):
                            cosine=float((lf @ tf) / (lf.norm() * tf.norm())),
                            scale=float((lf @ tf) / (tf @ tf)))
     return stats
+
+
+BLOCKS = ("P12", "V21")
+
+
+def block_pair(P, V, d, m):
+    """P12 = P[:r, r:] and V21 = V[r+1:, :r] (r = 2d + m + 1) as float32 nested lists, which JSON carries exactly."""
+    r = 2 * d + m + 1
+    return {"P12": P[:r, r:].detach().cpu().float().tolist(), "V21": V[r + 1:, :r].detach().cpu().float().tolist()}
+
+
+def learned_pair(model, config):
+    return block_pair(model.P[0], model.V[0], config["d"], config["m"])
+
+
+def construction_pair(config):
+    P, V = theoretical_matrices(config["algorithm"], config["d"], config["m"], config["alpha"], config["beta"])
+    return block_pair(P, V, config["d"], config["m"])
+
+
+def block_compare(learned, target):
+    """block_stats on blocks given as lists: the same float32 values, flattened, then the same double-precision
+    operations in the same order, so cosine and scale equal block_stats bit for bit."""
+    lf = torch.tensor(learned, dtype=torch.float32).flatten().double()
+    tf = torch.tensor(target, dtype=torch.float32).flatten().double()
+    return dict(cosine=float((lf @ tf) / (lf.norm() * tf.norm())), scale=float((lf @ tf) / (tf @ tf)))

@@ -152,12 +152,17 @@ agent score 0.
 
 ## Workflow app
 
-A Gradio app ("Best workflow app") puts each trained checkpoint next to the classical update it imitates: the
-transformer and the SARSA or actor-critic update run in context on the same MDP with the same random streams, and the
-learned blocks are shown against the closed-form construction for K = 100 to 5000:
+A `gr.Workflow` app ("Workflow app") puts each trained checkpoint next to the classical update it imitates:
 [Neurips-2026-MLIntern-Repro/neurips26-workflow-app-icrl-2605.05755](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-workflow-app-icrl-2605.05755).
-Source, card and test are in [`workflow_app/`](workflow_app/). The test replays all 1000 committed closed-loop test
-MDPs (10 checkpoints × 100). On the same machine, the app equals the authors' `evaluate()` on all of them.
+Its graph has 4 inputs, 11 Python nodes and 6 outputs. One sampled test MDP feeds three branches: the transformer in
+context, the SARSA or actor-critic update on the same MDP with the same random streams, and value iteration and a
+random policy. A node next to them reads the committed evaluation row and checks the run against it. A second path
+compares the learned blocks with the closed-form construction and plots the cosine against K = 100 to 5000. The
+SARSA cliff walk of the earlier `gr.Blocks` version is left out of the graph (SARSA only, no committed numbers).
+Source, graph, card and test are in [`workflow_app/`](workflow_app/). The test calls the nodes the way the canvas
+does and replays all 1000 committed closed-loop test MDPs (10 checkpoints × 100): the nodes equal the earlier app's
+function and the authors' `evaluate()` on the same machine on all of them, and the block nodes give the committed
+cosines (within 1.1e-15) and scale factors (bit for bit).
 
 The test also found a cross-machine difference. On an aarch64 machine, 44 of the 500 actor-critic rows differ from
 the committed x86 rows, by up to 0.14 on one MDP, and the authors' `evaluate()` there gives the same 44 rows. As a
