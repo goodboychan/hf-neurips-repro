@@ -386,7 +386,7 @@ gives x86 machines the authors' torch 2.6.0 (CUDA 12.4 wheel), a path that had n
 our published checkpoints decides the verdict and needs no retraining, so it is re-run on x86 in that environment.
 
 **Setup.** Modal (`modal_app.py`), one T4 per task: Turing is supported by the CUDA 12.4 build, and it has no
-TF32, so the maths stays float32. The image follows the public instructions: our repository at a pinned commit,
+TF32, so the maths stays float32. The image follows the public instructions: our repository at commit `07e3181` (the fetch stage),
 then `STAGES=setup ./run.sh` (author code at `8b3b44e`, `env/setup.sh`: Python 3.9.15 from uv, torch 2.6.0 from
 the CUDA 12.4 index, the author pins). Each task runs `STAGES="setup fetch eval" TASKS=<task> ./run.sh` with the
 settings of the reported results (20 streams, 8,000 steps, epoch 15, all six arms: normal, zero, frozen; normal
