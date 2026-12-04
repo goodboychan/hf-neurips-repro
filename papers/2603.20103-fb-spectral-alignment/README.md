@@ -36,8 +36,11 @@ Task for the Claude Code session: [`task.md`](task.md).
 - [x] Group B: k = 1, d ∈ {25, 400}, γ = 0.95, 5 seeds each (10 runs; 3 Dec 15:57 – 4 Dec 04:50 KST).
 - [x] Group C: k = 1, γ ∈ {0.9, 0.99, 0.999}, d = 100, 5 seeds each (15 runs; 4 Dec 04:50–23:56 KST).
 - [x] Evaluate every run on `model_top_1.zip` and `last_1000000.zip` (50 episodes each); tables, figure, verdict.
-- [ ] Space page and Hub dataset: staged and scanned (`scripts/stage_space.sh`, `scripts/stage_dataset.sh`); the
-      user approved creating and uploading them (5 Dec); upload with `scripts/publish_hub.py`; then the dashboard.
+- [x] Space page and Hub dataset: staged and scanned (`scripts/stage_space.sh`, `scripts/stage_dataset.sh`), uploaded
+      by the user with `scripts/publish_hub.py` on 5 Dec (dataset commit `6ff6a22`, Space commit `b2d709d`); checked
+      after upload: same file lists as the staged folders, all 177 large files match `SHA256SUMS`, page and figures
+      served.
+- [ ] Dashboard: `dashboard/add_paper.sh 2603.20103 --validation-hub chans/fb-fourrooms-spectral-repro@6ff6a22aff56a631a20ef2ebf3db0df5f5af78cc`.
 
 ## How the authors' code trains and evaluates (what we run)
 
