@@ -8,6 +8,8 @@ tags:
   - minigrid
   - transformer
   - reproduction
+  - neurips2026-repro
+  - paper-2509.23209
 datasets:
   - bluixe/CV-ICRL
 __MODEL_INDEX__

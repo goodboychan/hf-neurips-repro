@@ -4,6 +4,8 @@ tags:
 - ml-intern
 - reproduction
 - rl-theory
+- neurips2026-repro
+- paper-2508.18741
 ---
 
 <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 2em"><a href="https://hf.co/chat?mode=ml-intern"><img src="https://hf.co/datasets/huggingface/badges/resolve/main/built-with-ml-intern-lg.svg" alt="Built with ML Intern" style="margin:0"></a><a href="https://hf.co/chat?mode=ml-intern&prompt=Verify%20the%20numerical%20claim%20of%20another%20paper%20from%20its%20author%20code" style="display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border:1.5px solid #eee;border-radius:16px;background:#f9fbfc;color:#c2410c;font-weight:600;font-size:14px;text-decoration:none">Verify another paper's claim ›</a></div>
@@ -32,6 +34,15 @@ run unmodified. **Verdict: the Table 6 claim is verified** — see [`VERDICT.md`
 | `environment.txt` | Python 3.12.16, NumPy 2.5.5, matplotlib 3.11.2 (pip freeze). |
 | `smoke/` | Timing/verification smoke job (H=32, n=100, 2 reps). |
 
+1.8 MB in all. Download it and read one seed set's summary:
+
+```python
+import json
+from huggingface_hub import snapshot_download
+path = snapshot_download("chans/neurips26-repro-2508-18741", repo_type="dataset")
+summary = json.load(open(f"{path}/seed0/summary.json"))
+```
+
 Headline numbers (excess population MSBE, slope of log(mean) on log n over n >= 200, 95% bootstrap interval over repetitions):
 
 | Curve | Paper (Table 6) | Seed 0 (exact rerun) | Seed 1 (independent) |
@@ -46,3 +57,9 @@ Every interval excludes -1/2; none shows growth of n x excess MSBE (H=16 i.i.d. 
 Primal-stability slopes (Table 5): paper -1.08/-1.05/-1.07/-1.01; seed 0 -1.08/-1.05/-1.07/-1.01 (exact); seed 1 -1.06/-1.00/-1.00/-1.06.
 
 Run cost: about 16 minutes per seed set on 8 vCPU (authors: ~1 h on 2 cores for the full study).
+
+## License
+
+The files in this dataset are released under the MIT license. They are outputs of the authors' code
+([jajajang/soft-brm-stability](https://github.com/jajajang/soft-brm-stability), commit `9694ceb`), run unmodified;
+the code itself is not included here.

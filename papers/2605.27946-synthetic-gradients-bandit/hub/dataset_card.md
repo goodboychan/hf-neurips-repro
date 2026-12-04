@@ -43,6 +43,14 @@ Full write-up, tables and re-run commands on the Space.
 
 ## Contents
 
+101 MB in all: `modal/` 83 MB (2,168 files), `ablations/` 15 MB, `results/` 3.6 MB. Download everything, or one
+folder with `allow_patterns`:
+
+```python
+from huggingface_hub import snapshot_download
+path = snapshot_download("chans/sgprop-mnist-bandit-repro", repo_type="dataset", allow_patterns=["results/*"])
+```
+
 ### `modal/`: the Modal runs (Claude Code)
 
 One folder per sweep, written by

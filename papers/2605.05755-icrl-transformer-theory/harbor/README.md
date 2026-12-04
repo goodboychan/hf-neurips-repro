@@ -4,8 +4,10 @@ A [Harbor](https://harborframework.com) task (schema 1.4, tested with Harbor 0.2
 [verified reproduction](https://github.com/goodboychan/hf-neurips-repro/tree/main/papers/2605.05755-icrl-transformer-theory)
 of **Transformers Provably Implement In-Context Reinforcement Learning with Policy Improvement**
 ([arXiv 2605.05755](https://arxiv.org/abs/2605.05755)), for the
-[NeurIPS 2026 ML Intern reproduction hackathon](https://huggingface.co/Neurips-2026-MLIntern-Repro)
-("Best RL environment" category).
+[NeurIPS 2026 ML Intern reproduction hackathon](https://huggingface.co/Neurips-2026-MLIntern-Repro).
+It is entered as an open artifact: the RL environment category also asks for a model post-trained on the
+environment, which we did not make. The reproduction itself is on the
+[paper Space](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.05755).
 
 The agent gets the authors' code (pinned commit, no network, 8 CPUs, 2 hours). It must re-run the
 experiment behind the paper's Table 1 with a seed the paper does not report (**seed 3**): train the
