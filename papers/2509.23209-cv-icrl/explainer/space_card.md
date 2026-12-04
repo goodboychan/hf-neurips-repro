@@ -32,6 +32,13 @@ While reading the paper, paper claims that the return is dramatically decreased 
 One row of controls: the task (SimpleCrossing or BlockedUnlockPickup), how the note is written (normal, zero,
 frozen, or held high) and one of the 20 runs of @@n_steps@@ moves.
 
+Above the controls, a guide of three step buttons walks a first-time reader through the argument. Each step sets the
+controls (SimpleCrossing, the run nearest the 20-run averages in all four ways, all moves) and rings the card that
+answers it; the controls stay free to use afterwards. **1 Set the note to 0**: the 20-run average score falls, next
+to the paper's value. **2 Hold it high**: the note is never updated, yet the score is back at normal. **3 Updates or
+level?**: frozen never updates either but sits near one half, and card 3 shows that the note's level sorts the runs,
+updated or not. The guide's numbers come from the same build data as the score tiles.
+
 1. **How the note is written.** The written note of the selected run as a line. Behind it, the critic's raw
    guesses as a band, from the lowest to the highest guess in each 10 moves. A dashed line marks the highest note in
    the training data. Under normal, the line rides the top of the band and never goes down. A switch zooms in on the

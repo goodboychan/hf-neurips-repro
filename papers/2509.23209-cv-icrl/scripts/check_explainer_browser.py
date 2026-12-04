@@ -6,6 +6,11 @@ At 1366 x 768 and 390 x 844, for the one-screen page (index.html):
   - no sideways scroll (scrollWidth <= viewport width) in every state;
   - the controls change what is shown, with the values of note_<task>.json: the average-score tiles, the run
     stepper, the zoom, the shared move readout (pointer), a click on a dot of card 3, the theme button;
+  - the guide: before any click no step is pressed and its first line shows; each step button (clicked from another
+    task) sets SimpleCrossing, its way of writing, the typical run of note_sc.json and all moves, is the only step
+    pressed, shows only its own sentence, rings the card that answers it, and the numbers in its sentence are the
+    ones the score tiles show; the page height is measured in each step; a run change keeps the step, a change of
+    the way of writing ends it;
   - no console errors, no failed requests, no request to another host;
   - walkthrough.html is linked once and renders its charts without console errors.
 The JSON files the page loads are compared with the local build (SITE_DIR), so a live check also shows that the
@@ -17,6 +22,7 @@ import argparse
 import functools
 import http.server
 import json
+import re
 import threading
 from pathlib import Path
 from urllib.parse import urlparse
@@ -26,6 +32,9 @@ from playwright.sync_api import sync_playwright
 VIEWPORTS = {"desktop": (1366, 768, 1.15), "phone": (390, 844, 2.0)}
 TASKS = ["sc", "bup"]
 ARMS = ["normal", "zero", "frozen", "frozen_final"]
+GUIDE = {1: ("zero", "c-result"), 2: ("frozen_final", "c-result"), 3: ("frozen", "c-level")}  # step: (way, card)
+FIRST_LINE = "Each click sets the controls below."
+DECIMAL = re.compile(r"\d+\.\d+")
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -60,6 +69,58 @@ def wait_tiles(page, want, timeout=10000):
     return tiles(page)
 
 
+def guide_state(page):
+    """The control state, the guide's pressed steps, its visible sentence, the ringed cards and the tile captions."""
+    return page.evaluate("""() => {
+        const on = (id) => document.querySelector(`#${id} button[aria-pressed="true"]`).dataset.v;
+        return {task: on('seg-task'), arm: on('seg-arm'), zoom: on('seg-zoom'),
+            run: document.getElementById('run-out').textContent,
+            pressed: [...document.querySelectorAll('#guide button[data-step]')]
+                .filter(b => b.getAttribute('aria-pressed') === 'true').map(b => Number(b.dataset.step)),
+            say: [...document.querySelectorAll('#g-say span[data-say]')].filter(s => s.offsetParent !== null)
+                .map(s => [Number(s.dataset.say), s.textContent]),
+            lit: [...document.querySelectorAll('.card.lit')].map(c => c.id),
+            subs: [...document.querySelectorAll('#tiles .tile .sub')].map(e => e.textContent)};
+    }""")
+
+
+def check_guide(page, data, name, shots):
+    """Click each step (the page is on another task first); return the page height in each step."""
+    D, heights = data["sc"], {}
+    t = D["typical_run"]
+    for n, (arm, card) in GUIDE.items():
+        page.click(f'#guide button[data-step="{n}"]')
+        A = D["arms"][arm]
+        want = [A["mean"], A["paper"][0] if A["paper"] else "–", A["runs"][t]["aer"]]
+        got = wait_tiles(page, want)
+        assert got == want, (name, n, got, want)
+        st = guide_state(page)
+        assert (st["task"], st["arm"], st["zoom"], st["run"]) == ("sc", arm, "all", f"run {t + 1} of 20"), (name, n, st)
+        assert st["pressed"] == [n] and st["lit"] == [card], (name, n, st)
+        assert len(st["say"]) == 1 and st["say"][0][0] == n, (name, n, st)
+        shown = DECIMAL.findall(st["say"][0][1])
+        if n == 1:   # "Score falls from <normal> to <zero> (paper: <paper zero>)": the tiles show the same values
+            assert shown == [D["arms"]["normal"]["mean"], got[0], got[1]], (name, n, shown, got)
+            assert st["subs"][0] == f"normal: {shown[0]}", (name, n, st["subs"])
+        elif n == 2:  # "Never updated, yet <held high>: back at normal."
+            assert shown == [got[0]], (name, n, shown, got)
+        else:
+            assert shown == [], (name, n, shown)
+        heights[n] = metrics(page)
+        if shots:
+            page.screenshot(path=str(Path(shots) / f"onescreen_{name}_guide{n}.png"))
+    # the reader keeps the controls: a run change keeps the step, a change of the way of writing ends it
+    page.click("#next")
+    st = guide_state(page)
+    assert st["pressed"] == [3] and st["run"] == f"run {min(t + 2, 20)} of 20", (name, st)
+    page.click('#seg-arm button[data-v="normal"]')
+    st = guide_state(page)
+    assert st["pressed"] == [] and st["say"] == [[0, FIRST_LINE]] and st["lit"] == [], (name, st)
+    page.evaluate("() => { const r = document.getElementById('run'); r.value = 1; r.dispatchEvent(new Event('input')); }")
+    assert page.text_content("#run-out") == "run 1 of 20"
+    return heights
+
+
 def check_viewport(browser, base, site, name, shots):
     w, h, max_ratio = VIEWPORTS[name]
     ctx = browser.new_context(viewport={"width": w, "height": h}, device_scale_factor=1)
@@ -73,6 +134,8 @@ def check_viewport(browser, base, site, name, shots):
     page.goto(base + "index.html", wait_until="networkidle")
     page.wait_for_selector("#p-note svg path.note")
     first = metrics(page)
+    st = guide_state(page)
+    assert st["pressed"] == [] and st["say"] == [[0, FIRST_LINE]] and st["lit"] == [], (name, st)
     if shots:
         page.screenshot(path=str(Path(shots) / f"onescreen_{name}.png"), full_page=True)
     data = {t: json.loads((Path(site) / f"note_{t}.json").read_text()) for t in TASKS}
@@ -93,6 +156,10 @@ def check_viewport(browser, base, site, name, shots):
                 worst_h, worst_w, states = max(worst_h, m["scrollHeight"]), max(worst_w, m["scrollWidth"]), states + 1
             n_dots = page.eval_on_selector_all("#p-score circle.ep", "e => e.length")
             assert n_dots == A["runs"][0]["eps"], (task, arm, n_dots)
+    # the guide (the loop above ends on BlockedUnlockPickup, so step 1 also switches the task)
+    guide = check_guide(page, data, name, shots)
+    for m in guide.values():
+        worst_h, worst_w, states = max(worst_h, m["scrollHeight"]), max(worst_w, m["scrollWidth"]), states + 1
     # run stepper
     page.click('#seg-task button[data-v="sc"]')
     page.click('#seg-arm button[data-v="frozen"]')
@@ -153,6 +220,8 @@ def check_viewport(browser, base, site, name, shots):
     wm = metrics(page)
     own = urlparse(base).netloc
     out = {"viewport": f"{w}x{h}", "first_load": first, "states_measured": states,
+           "guide_steps": {n: {"scrollHeight": m["scrollHeight"], "scrollWidth": m["scrollWidth"]}
+                           for n, m in guide.items()},
            "max_scrollHeight": worst_h, "height_ratio": round(worst_h / h, 3), "max_ratio": max_ratio,
            "max_scrollWidth": worst_w, "sideways_scroll": worst_w > w,
            "walkthrough_scrollHeight": wm["scrollHeight"], "walkthrough_sideways_scroll": wm["scrollWidth"] > w,

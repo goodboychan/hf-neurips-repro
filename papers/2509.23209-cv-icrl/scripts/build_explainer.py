@@ -14,7 +14,9 @@ Output OUT/ (default local/hub/explainer): index.html, note.js, note_sc.json, no
 walkthrough.html, app.js, data.json, img/ (the walkthrough), README.md (Space card).
 
 note_<task>.json (the one-screen page). Scores as strings formatted by hub_facts.fmt, everything else in thousandths.
-Per task: name, n_steps, block (10), window (1,000), train_max (highest value token in the training data). Per arm:
+Per task: name, n_steps, block (10), window (1,000), train_max (highest value token in the training data),
+typical_run (0-based index of the run nearest the 20-run averages: the smallest sum over the four arms of
+|run AER - 20-run mean AER| in summary.json, ties to the lower index; the page's guide opens this run). Per arm:
   mean                    20-run mean AER (summary.json); paper: [mean, SD] of Table 11, or null (frozen_final)
   first_win, last_win     20-run mean of the per-run window averages (as win_ret of data.json) for the first and
                           the last 1,000 moves
@@ -147,8 +149,15 @@ def build_note(traces):
                 "first_win": milli(win[:, 0].mean()), "last_win": milli(win[:, -1].mean()),
                 "runs": runs,
             }
+        task["typical_run"] = typical_run(t)
         out[k] = task
     return out
+
+
+def typical_run(t):
+    """The run nearest the 20-run averages over the four arms (see the module docstring)."""
+    dev = [sum(abs(t["arms"][a]["per_stream_aer"][i] - t["arms"][a]["aer_mean"]) for a in ARMS) for i in range(20)]
+    return min(range(20), key=lambda i: (dev[i], i))
 
 
 def source_commit():

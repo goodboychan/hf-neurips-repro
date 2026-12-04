@@ -66,6 +66,15 @@ button.theme { font: inherit; font-size: 0.85em; color: var(--ink2); background:
 .run input { width: 120px; accent-color: var(--blue); }
 .run button { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 6px; width: 28px; height: 28px; cursor: pointer; }
 .run output { min-width: 5.5em; color: var(--ink); font-variant-numeric: tabular-nums; }
+/* the guide: the first row of the control box; each step sets the controls below it */
+.guide { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 0 0 6px; border-bottom: 1px solid var(--border); font-size: 0.85em; }
+.guide .g-lab { color: var(--ink2); }
+.guide .steps { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.guide .steps button { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--blue); border-radius: 999px; padding: 2px 10px; cursor: pointer; }
+.guide .steps button b { color: var(--blue); margin-right: 4px; }
+.guide .steps button[aria-pressed="true"] { background: var(--wash); font-weight: 600; box-shadow: inset 0 0 0 1px var(--blue); }
+.guide .g-say { flex: 1 1 280px; max-width: none; }
+.card.lit { box-shadow: 0 0 0 2px var(--blue); }
 /* the stage: two charts that share the move axis on the left, the result and the level chart on the right */
 .stage { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 10px; align-items: start; }
 .col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
@@ -124,6 +133,9 @@ footer.more p { max-width: none; margin: 2px 0; }
   header.top { flex-direction: column; gap: 2px; }
   button.theme { position: absolute; top: 8px; right: 10px; }
   .controls { gap: 6px 12px; }
+  .guide { gap: 4px 8px; padding-bottom: 5px; }
+  .guide .steps button { padding: 2px 8px; }
+  .guide .g-say { flex-basis: 100%; }
   .control { flex-wrap: wrap; }
   .seg button { padding: 4px 8px; }
   .run input { width: 100px; }
@@ -138,6 +150,7 @@ footer.more p { max-width: none; margin: 2px 0; }
 @media (forced-colors: active) {
   svg .note, svg .avg { stroke: CanvasText; }
   svg .ep, svg .pt.on { fill: CanvasText; }
+  .card.lit { outline: 2px solid Highlight; }
 }
 </style>
 </head>
@@ -161,6 +174,13 @@ paper tampers with that note.</p>
 </ul>
 
 <div class="controls" id="controls">
+  <div class="guide" id="guide" role="group" aria-label="Try three clicks">
+    <span class="g-lab"><span class="wide">Try three clicks:</span><span class="narrow">Try:</span></span>
+    <span class="steps">
+      <button type="button" data-step="1" aria-pressed="false"><b>1</b><span class="wide">Set the note to 0</span><span class="narrow">Note at 0</span></button><button type="button" data-step="2" aria-pressed="false"><b>2</b>Hold it high</button><button type="button" data-step="3" aria-pressed="false"><b>3</b><span class="wide">Updates or level?</span><span class="narrow">Level?</span></button>
+    </span>
+    <p class="g-say" id="g-say" aria-live="polite"><span data-say="0">Each click sets the controls below.</span><span data-say="1" hidden>Score falls from <b>@@sc_normal_mean@@</b> to <b>@@sc_zero_mean@@</b> (paper: @@sc_paper_zero_mean@@).</span><span data-say="2" hidden>Never updated, yet <b>@@sc_frozen_final_mean@@</b>: back at normal.</span><span data-say="3" hidden>The note's level sorts the runs, updated or not.</span></p>
+  </div>
   <div class="control">Task
     <div class="seg" id="seg-task" role="group" aria-label="Task">
       <button type="button" data-v="sc" aria-pressed="true">SimpleCrossing</button><button type="button" data-v="bup" aria-pressed="false">BlockedUnlockPickup</button>
@@ -187,7 +207,7 @@ paper tampers with that note.</p>
       <div class="head">
         <h2 id="h-note"><span class="n">1</span>How the note is written</h2>
         <div class="seg zoom" id="seg-zoom" role="group" aria-label="Moves shown">
-          <button type="button" data-v="all" aria-pressed="true">all @@n_steps@@ moves</button><button type="button" data-v="first" aria-pressed="false">zoom: first 1,000</button>
+          <button type="button" data-v="all" aria-pressed="true"><span class="wide">all @@n_steps@@ moves</span><span class="narrow">all</span></button><button type="button" data-v="first" aria-pressed="false"><span class="wide">zoom: first </span><span class="narrow">first </span>1,000</button>
         </div>
       </div>
       <p class="say" id="rule" aria-live="polite"></p>

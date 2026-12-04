@@ -7,9 +7,12 @@
    budget and match MiniGrid's reward 1 - 0.9 * length / max_steps), and the window averages.
 2. note_sc.json, note_bup.json (the one-screen page): the same way: per-run AER, episode count, average written
    token, the written token at every step, the lowest and highest raw prediction of every 10-step block, every
-   episode's end step and return, the first and last window averages, the 20-run means and the paper values.
+   episode's end step and return, the first and last window averages, the 20-run means and the paper values, and the
+   typical run (nearest the 20-run averages over the four arms) that the guide opens.
 3. Claims: every statement the one-screen page and the card make about the data (write-back rules, "every run
-   scores below one half", "nearly every episode succeeds", ...) is asserted on the traces and result files.
+   scores below one half", "nearly every episode succeeds", ...) is asserted on the traces and result files, and
+   so is each sentence of the guide (the three step buttons): its numbers are the values of note_sc.json that the
+   score tiles show, and each step's way of writing (note.js GUIDE) is the one its sentence is about.
 4. index.html and walkthrough.html: equal to their templates rendered from the current facts; every decimal number
    in their visible text is a fact value (or an allowed fixed number); <base target="_blank">, the shared-ui style
    block (byte-equal to the paper page's) and the repro-nav footer (equal in both pages); the walkthrough is linked
@@ -64,6 +67,10 @@ def check_note(site, traces, summary):
         assert D["name"] == {"sc": "SimpleCrossing", "bup": "BlockedUnlockPickup"}[k]
         assert D["train_max"] == m(S["training_token_range"][1])
         assert list(D["arms"]) == ARMS
+        aer = np.array([S["arms"][arm]["per_stream_aer"] for arm in ARMS])        # 4 x 20
+        mean = np.array([S["arms"][arm]["aer_mean"] for arm in ARMS])[:, None]
+        dev = np.abs(aer - mean).sum(axis=0)
+        assert D["typical_run"] == int(np.flatnonzero(dev == dev.min())[0]), (k, "typical run")
         for arm in ARMS:
             A, SA = D["arms"][arm], S["arms"][arm]
             ev = json.loads((PAPER_DIR / f"results/eval/seed0/{env}/{arm}.json").read_text())
@@ -156,6 +163,33 @@ def check_claims(site, traces, summary, f):
               all(300 <= r["level"] <= 700 for r in A["frozen"]["runs"]))
         claim(f"{k}: the held-high note and the final normal note top every note in the training data (card 3, card)",
               (tok_ff > train_max).all() and (tok[-1] > train_max).all())
+        # the guide's third sentence, "The note's level sorts the runs, updated or not", on both tasks
+        low, high = ("zero", "frozen"), ("normal", "frozen_final")
+        claim(f"{k}: guide 3, frozen and held high never update (each run's note is one value from the first move)",
+              all((tr[a][1] == tr[a][1][0]).all() for a in ("frozen", "frozen_final")))
+        claim(f"{k}: guide 3, the level sorts the runs, updated or not: every normal and held-high run has a higher "
+              "average note and a higher score than every zero and frozen run",
+              max(r["level"] for a in low for r in A[a]["runs"]) < min(r["level"] for a in high for r in A[a]["runs"])
+              and max(aer[a].max() for a in low) < min(aer[a].min() for a in high))
+    # the guide's sentences (index.html) against the data the score tiles show (note_sc.json), and the steps (note.js)
+    index = (site / "index.html").read_text()
+    say = {int(n): re.sub(r"<[^>]+>", "", t) for n, t in re.findall(r'<span data-say="(\d)"[^>]*>(.*?)</span>', index)}
+    js = (site / "note.js").read_text()
+    steps = dict(re.findall(r'(\d): \{ arm: "(\w+)", card: "c-(?:result|level)" \}', js))
+    claim("guide: three steps, each with its sentence; step 1 sets zero, 2 held high, 3 frozen (note.js GUIDE)",
+          sorted(say) == [0, 1, 2, 3] and steps == {"1": "zero", "2": "frozen_final", "3": "frozen"})
+    D, S = json.loads((site / "note_sc.json").read_text()), summary["tasks"][TASKS["sc"][0]]
+    A = D["arms"]
+    num = {n: hub_facts.NUMBER.findall(t) for n, t in say.items()}
+    claim("guide 1: its numbers are normal's and zero's 20-run average and the paper's zero value, as the tiles show them",
+          num[1] == [A["normal"]["mean"], A["zero"]["mean"], A["zero"]["paper"][0]])
+    claim("guide 1: with the note at 0 the score falls, in all 20 runs (SimpleCrossing)",
+          S["arms"]["zero"]["aer_mean"] < S["arms"]["normal"]["aer_mean"] and S["paired"]["zero"]["streams_with_drop"] == 20)
+    claim("guide 2: its number is held high's 20-run average, as the tiles show it",
+          num[2] == [A["frozen_final"]["mean"]])
+    claim("guide 2: held high is never updated, yet back at normal: within 0.01 of normal (SimpleCrossing)",
+          abs(S["arms"]["frozen_final"]["aer_mean"] - S["arms"]["normal"]["aer_mean"]) <= 0.01)
+    claim("guide: the first line and step 3 state no numbers", num[0] == [] and num[3] == [])
     return claims
 
 

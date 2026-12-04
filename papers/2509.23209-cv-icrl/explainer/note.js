@@ -22,7 +22,15 @@ const SAY = {
   frozen: "Some runs do well, others score close to 0.",
   frozen_final: "High from the first episodes; overall as high as normal.",
 };
-const state = { task: "sc", arm: "normal", run: 0, zoom: "all", step: null };
+// The guide: each step sets the controls (SimpleCrossing, the run nearest the 20-run averages, all moves) and rings
+// the card that answers it. A step stays pressed until the reader changes the task or the way of writing the note.
+// Its sentences are in index.html (numbers filled by the build); scripts/check_explainer.py asserts them.
+const GUIDE = {
+  1: { arm: "zero", card: "c-result" },
+  2: { arm: "frozen_final", card: "c-result" },
+  3: { arm: "frozen", card: "c-level" },
+};
+const state = { task: "sc", arm: "normal", run: 0, zoom: "all", step: null, guide: null };
 const DATA = {};
 
 // ---------- helpers ----------
@@ -302,10 +310,29 @@ async function load(task) {
   if (!DATA[task]) DATA[task] = await (await fetch(FILES[task])).json();
   return DATA[task];
 }
+function drawGuide() {
+  const g = state.guide;
+  for (const b of $("guide").querySelectorAll("button[data-step]"))
+    b.setAttribute("aria-pressed", String(Number(b.dataset.step) === g));
+  for (const s of $("g-say").querySelectorAll("span[data-say]")) s.hidden = Number(s.dataset.say) !== (g || 0);
+  for (const c of document.querySelectorAll(".card")) c.classList.toggle("lit", g !== null && c.id === GUIDE[g].card);
+}
+async function guide(n) {
+  try {
+    const D = await load("sc");
+    await select({ task: "sc", arm: GUIDE[n].arm, run: D.typical_run, zoom: "all", guide: n });
+  } catch (err) {
+    for (const p of document.querySelectorAll(".plot")) p.textContent = "The chart data could not be loaded.";
+  }
+}
 async function select(change) {
+  // a change of task or of the way of writing ends the guide step; run, zoom and dot clicks on the same way keep it
+  if (!("guide" in change) && ((change.task && change.task !== state.task) || (change.arm && change.arm !== state.arm)))
+    change.guide = null;
   Object.assign(state, change);
   for (const [id, key] of [["seg-task", "task"], ["seg-arm", "arm"], ["seg-zoom", "zoom"]])
     for (const b of $(id).querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.v === state[key]));
+  drawGuide();
   $("run").value = state.run + 1;
   $("run-out").textContent = `run ${state.run + 1} of 20`;
   try {
@@ -319,6 +346,8 @@ async function select(change) {
 function wire() {
   for (const [id, key] of [["seg-task", "task"], ["seg-arm", "arm"], ["seg-zoom", "zoom"]])
     for (const b of $(id).querySelectorAll("button")) b.addEventListener("click", () => select({ [key]: b.dataset.v }));
+  for (const b of $("guide").querySelectorAll("button[data-step]"))
+    b.addEventListener("click", () => guide(Number(b.dataset.step)));
   const setRun = (v) => select({ run: Math.max(0, Math.min(19, v)) });
   $("run").addEventListener("input", () => setRun(parseInt($("run").value, 10) - 1));
   $("prev").addEventListener("click", () => setRun(state.run - 1));
