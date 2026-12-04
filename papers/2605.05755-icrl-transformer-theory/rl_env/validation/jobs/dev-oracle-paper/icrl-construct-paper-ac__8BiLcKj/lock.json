@@ -1,0 +1,41 @@
+{
+    "schema_version": 2,
+    "task": {
+        "name": "icrl-construct-paper-ac",
+        "version": "1.0",
+        "type": "local",
+        "digest": "sha256:4a2eea24998a2606eafc9b302272cbbf8dab5d359a60221529c26bffeb825669",
+        "source": "htasks",
+        "path": "/tmp/claude-1000/s/241028648661/scratchpad/htasks/icrl-construct-paper-ac"
+    },
+    "install_only": false,
+    "timeout_multiplier": 1.0,
+    "agent": {
+        "name": "oracle",
+        "skip_model_parsing": false,
+        "skills": [],
+        "resume_trajectory": false,
+        "extra_allowed_hosts": [],
+        "kwargs": {},
+        "mcp_servers": []
+    },
+    "bridge_inputs": {},
+    "skills": [],
+    "environment": {
+        "type": "docker",
+        "force_build": false,
+        "delete": true,
+        "stream": false,
+        "cpu_enforcement_policy": "auto",
+        "memory_enforcement_policy": "auto",
+        "extra_docker_compose": [],
+        "kwargs": {},
+        "extra_allowed_hosts": []
+    },
+    "verifier": {
+        "disable": false,
+        "environment_mode": "separate"
+    },
+    "artifacts": [],
+    "override_error_policy": {}
+}

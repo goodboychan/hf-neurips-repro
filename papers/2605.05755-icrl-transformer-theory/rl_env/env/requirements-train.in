@@ -1,0 +1,11 @@
+# GRPO training and evaluation of the base and trained models (step 3 onwards). Resolved with uv into
+# requirements-train-aarch64.txt (local GPU, CUDA 13) and requirements-train-x86_64.txt (Modal and judges):
+#   uv pip compile env/requirements-train.in --python-version 3.12 --torch-backend cu130 \
+#       --python-platform {aarch64,x86_64}-unknown-linux-gnu -o env/requirements-train-{arch}.txt
+# numpy is pinned to the verifier's version (requirements-verifier.txt): the trainer scores rollouts with
+# verifier_core in this environment, and the reward must equal the Harbor verifier's for the same output.
+numpy==2.0.2
+vllm==0.34.0
+trl==1.19.0
+peft==0.22.0
+huggingface_hub

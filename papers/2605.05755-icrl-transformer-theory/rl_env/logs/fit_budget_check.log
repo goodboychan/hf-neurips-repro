@@ -1,0 +1,43 @@
+# Numerical-fit check while building (2026-12-05, local aarch64 CPU, one thread, numpy 2.0.2).
+# baselines/fit.py as first written (imports verifier_core for prompts and the update), --method adam --budget B,
+# scored with verifier_core.py check --seed 7 (64 prompts). The first run (--budget 25) also tried --method als:
+# it diverged on t0018, t0001 and paper-ac (block errors 19 to 2.1e3, reward 0), while adam reached 1.0 on all three.
+# Led to change 1 in design.md (the graded program cannot import verifier_core).
+als: 25.0 s
+t0018 als 0.0 {'lam': '3.3e+01', 'w': '1.5e+03'} None
+adam: 25.0 s
+t0018 adam 1.0 {'lam': '3.7e-15', 'w': '1.1e-14'} None
+als: 25.0 s
+t0001 als 0.0 {'w': '1.9e+01'} None
+adam: 25.0 s
+t0001 adam 1.0 {'w': '3.7e-15'} None
+als: 25.0 s
+paper-ac als 0.0 {'lam': '2.7e+02', 'w': '2.1e+03'} None
+adam: 25.0 s
+paper-ac adam 1.0 {'lam': '4.0e-14', 'w': '5.2e-14'} None
+
+[exited with code 0]
+t0002 budget 2 s: reward 0.478 {'lam': '1.1e-02', 'w': '1.3e-02'}
+t0002 budget 4 s: reward 1.000 {'lam': '1.7e-06', 'w': '1.9e-06'}
+t0002 budget 8 s: reward 1.000 {'lam': '2.2e-14', 'w': '3.6e-14'}
+t0002 budget 15 s: reward 1.000 {'lam': '1.7e-14', 'w': '3.7e-14'}
+t0003 budget 2 s: reward 1.000 {'w': '2.6e-08'}
+t0003 budget 4 s: reward 1.000 {'w': '2.3e-14'}
+t0003 budget 8 s: reward 1.000 {'w': '1.1e-14'}
+t0003 budget 15 s: reward 1.000 {'w': '6.8e-15'}
+t0004 budget 2 s: reward 1.000 {'lam': '9.1e-14', 'w': '6.3e-14'}
+t0004 budget 4 s: reward 1.000 {'lam': '3.9e-14', 'w': '6.0e-14'}
+t0004 budget 8 s: reward 1.000 {'lam': '2.0e-14', 'w': '5.1e-14'}
+t0004 budget 15 s: reward 1.000 {'lam': '9.8e-15', 'w': '4.8e-14'}
+t0005 budget 2 s: reward 0.993 {'lam': '1.1e-04', 'w': '5.0e-07'}
+t0005 budget 4 s: reward 1.000 {'lam': '7.8e-14', 'w': '1.8e-14'}
+t0005 budget 8 s: reward 1.000 {'lam': '4.3e-14', 'w': '1.7e-14'}
+t0005 budget 15 s: reward 1.000 {'lam': '1.2e-14', 'w': '1.6e-14'}
+paper-sarsa budget 2 s: reward 1.000 {'w': '3.2e-05'}
+paper-sarsa budget 4 s: reward 1.000 {'w': '9.0e-13'}
+paper-sarsa budget 8 s: reward 1.000 {'w': '1.1e-14'}
+paper-sarsa budget 15 s: reward 1.000 {'w': '7.2e-15'}
+h001 budget 2 s: reward 0.780 {'lam': '7.0e-04', 'w': '8.2e-04'}
+h001 budget 4 s: reward 1.000 {'lam': '4.4e-10', 'w': '4.1e-10'}
+h001 budget 8 s: reward 1.000 {'lam': '3.6e-14', 'w': '3.8e-14'}
+h001 budget 15 s: reward 1.000 {'lam': '2.6e-14', 'w': '2.5e-14'}

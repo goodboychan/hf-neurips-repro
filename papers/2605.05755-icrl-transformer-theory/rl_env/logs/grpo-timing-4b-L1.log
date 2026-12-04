@@ -1,0 +1,69 @@
+[gpu_cap] CUDA memory capped at 40 GiB (0.329 of 121.6 GiB)
+W1205 02:53:26.486000 4041481 torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1205 02:53:26.486000 4041481 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1205 02:53:26.486000 4041481 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
+
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 398/398 [00:00<00:00, 11216.60it/s]
+
+Loading safetensors checkpoint shards:   0% Completed | 0/3 [00:00<?, ?it/s]
+
+Loading safetensors checkpoint shards:  33% Completed | 1/3 [00:00<00:00,  8.62it/s]
+
+Loading safetensors checkpoint shards:  67% Completed | 2/3 [00:00<00:00,  8.66it/s]
+
+Loading safetensors checkpoint shards: 100% Completed | 3/3 [00:00<00:00, 12.74it/s]
+
+[rank0]:W1205 02:54:26.870000 4041481 torch/_inductor/utils.py:1806] Not enough SMs to use max_autotune_gemm mode
+
+Capturing CUDA graphs (PIECEWISE):   0%|          | 0/19 [00:00<?, ?it/s]
+Capturing CUDA graphs (PIECEWISE):   5%|▌         | 1/19 [00:00<00:01,  9.26it/s]
+Capturing CUDA graphs (PIECEWISE):  16%|█▌        | 3/19 [00:00<00:01, 13.44it/s]
+Capturing CUDA graphs (PIECEWISE):  26%|██▋       | 5/19 [00:00<00:00, 14.64it/s]
+Capturing CUDA graphs (PIECEWISE):  37%|███▋      | 7/19 [00:00<00:00, 15.27it/s]
+Capturing CUDA graphs (PIECEWISE):  47%|████▋     | 9/19 [00:00<00:00, 14.74it/s]
+Capturing CUDA graphs (PIECEWISE):  58%|█████▊    | 11/19 [00:00<00:00, 16.14it/s]
+Capturing CUDA graphs (PIECEWISE):  68%|██████▊   | 13/19 [00:00<00:00, 17.17it/s]
+Capturing CUDA graphs (PIECEWISE):  84%|████████▍ | 16/19 [00:00<00:00, 18.68it/s]
+Capturing CUDA graphs (PIECEWISE): 100%|██████████| 19/19 [00:01<00:00, 18.95it/s]
+Capturing CUDA graphs (PIECEWISE): 100%|██████████| 19/19 [00:01<00:00, 16.90it/s]
+
+Capturing CUDA graphs (FULL):   0%|          | 0/2 [00:00<?, ?it/s]
+Capturing CUDA graphs (FULL): 100%|██████████| 2/2 [00:00<00:00, 21.14it/s]
+
+Capturing CUDA graphs (PIECEWISE):   0%|          | 0/19 [00:00<?, ?it/s]
+Capturing CUDA graphs (PIECEWISE):  11%|█         | 2/19 [00:00<00:01, 15.38it/s]
+Capturing CUDA graphs (PIECEWISE):  21%|██        | 4/19 [00:00<00:00, 16.18it/s]
+Capturing CUDA graphs (PIECEWISE):  32%|███▏      | 6/19 [00:00<00:00, 16.45it/s]
+Capturing CUDA graphs (PIECEWISE):  42%|████▏     | 8/19 [00:00<00:00, 16.72it/s]
+Capturing CUDA graphs (PIECEWISE):  58%|█████▊    | 11/19 [00:00<00:00, 18.15it/s]
+Capturing CUDA graphs (PIECEWISE):  74%|███████▎  | 14/19 [00:00<00:00, 19.16it/s]
+Capturing CUDA graphs (PIECEWISE):  89%|████████▉ | 17/19 [00:00<00:00, 20.38it/s]
+Capturing CUDA graphs (PIECEWISE): 100%|██████████| 19/19 [00:00<00:00, 19.02it/s]
+
+Capturing CUDA graphs (FULL):   0%|          | 0/11 [00:00<?, ?it/s]
+Capturing CUDA graphs (FULL):  27%|██▋       | 3/11 [00:00<00:00, 22.16it/s]
+Capturing CUDA graphs (FULL):  55%|█████▍    | 6/11 [00:00<00:00, 21.88it/s]
+Capturing CUDA graphs (FULL):  82%|████████▏ | 9/11 [00:00<00:00, 19.24it/s]
+Capturing CUDA graphs (FULL): 100%|██████████| 11/11 [00:00<00:00, 20.31it/s]
+
+  0%|          | 0/2 [00:00<?, ?it/s][reward] step 0: 64 rollouts scored in 0.8 s, mean 0.0158
+
+ 50%|█████     | 1/2 [08:56<08:56, 536.93s/it]
+                                              
+
+ 50%|█████     | 1/2 [08:56<08:56, 536.93s/it]{'loss': '-0.001342', 'grad_norm': '0.03029', 'learning_rate': '0', 'num_tokens': '1.903e+05', 'completions/mean_length': '1003', 'completions/min_length': '610', 'completions/max_length': '1024', 'completions/clipped_ratio': '0.8906', 'completions/mean_terminated_length': '836.1', 'completions/min_terminated_length': '610', 'completions/max_terminated_length': '981', 'rewards/verifier_reward/mean': '0.0158', 'rewards/verifier_reward/std': '0.125', 'reward': '0.0158', 'reward_std': '0.125', 'frac_reward_zero_std': '0.75', 'sampling/sampling_logp_difference/mean': '0.01361', 'sampling/sampling_logp_difference/max': '1.334', 'sampling/importance_sampling_ratio/min': '0', 'sampling/importance_sampling_ratio/mean': '0.6888', 'sampling/importance_sampling_ratio/max': '2.923', 'entropy': '0.342', 'clip_ratio/low_mean': '0', 'clip_ratio/high_mean': '0', 'clip_ratio/region_mean': '0', 'clip_ratio/low_min': '0', 'clip_ratio/high_max': '0', 'step_time': '512', 'epoch': '0.007812'}
+[reward] step 1: 64 rollouts scored in 0.6 s, mean 0.0002
+
+100%|██████████| 2/2 [18:01<00:00, 541.33s/it]
+                                              
+
+100%|██████████| 2/2 [18:01<00:00, 541.33s/it]
+                                              
+
+100%|██████████| 2/2 [18:03<00:00, 541.33s/it]
+100%|██████████| 2/2 [18:03<00:00, 541.56s/it]
+{'loss': '0.01322', 'grad_norm': '0.00885', 'learning_rate': '2e-06', 'num_tokens': '3.889e+05', 'completions/mean_length': '1023', 'completions/min_length': '974', 'completions/max_length': '1024', 'completions/clipped_ratio': '0.9688', 'completions/mean_terminated_length': '987.5', 'completions/min_terminated_length': '974', 'completions/max_terminated_length': '1001', 'rewards/verifier_reward/mean': '0.0001787', 'rewards/verifier_reward/std': '0.00143', 'reward': '0.0001787', 'reward_std': '0.00143', 'frac_reward_zero_std': '0.875', 'sampling/sampling_logp_difference/mean': '0.01449', 'sampling/sampling_logp_difference/max': '2.775', 'sampling/importance_sampling_ratio/min': '0', 'sampling/importance_sampling_ratio/mean': '0.4898', 'sampling/importance_sampling_ratio/max': '2.983', 'entropy': '0.3566', 'clip_ratio/low_mean': '7.648e-05', 'clip_ratio/high_mean': '0', 'clip_ratio/region_mean': '7.648e-05', 'clip_ratio/low_min': '0', 'clip_ratio/high_max': '0', 'step_time': '519.1', 'epoch': '0.01562'}
+{'train_runtime': '1083', 'train_samples_per_second': '0.118', 'train_steps_per_second': '0.002', 'train_loss': '0.005938', 'epoch': '0.01562'}
+trained 2 steps in 1083 s
+exit 0

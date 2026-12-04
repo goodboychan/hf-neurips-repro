@@ -1,0 +1,190 @@
+# RL environment: build the in-context RL construction of 2605.05755
+
+A second environment for arXiv 2605.05755 (Liang and Lai, *Transformers Provably Implement In-Context
+Reinforcement Learning with Policy Improvement*), for the hackathon's "Best RL environment" category. It is
+separate from the reproduction task in [`../harbor/`](../harbor/).
+
+- **Task.** Write a program that outputs the weights P and V of a one-layer linear-attention layer. With those
+  weights, the layer must carry out one in-context SARSA or actor-critic update for a stated prompt layout and update
+  rule.
+- **Verifier.** It runs the layer on hidden prompts and compares the output with the classical update. The reward is
+  clip(log10(1/e)/4, 0, 1) per parameter block, where e is the largest relative error, averaged over the blocks.
+- **Formats.** The same task family is a Harbor dataset (agents write `/app/solution.py`) and a GRPO environment (a
+  model replies with a program).
+- **Model.** An open model is post-trained on it with TRL GRPO and LoRA and compared with its base model on
+  held-out variants.
+
+The design was agreed with the user before building ([`design.md`](design.md)). Changes after that are listed at its
+end, with the reason for each.
+
+## Status
+
+| step | state |
+|---|---|
+| 1. design | agreed 2026-12-05 ([`design.md`](design.md), commit `e9ac3af`) |
+| 2. build and validate | done on arm64; x86 check pending (Modal, asked) |
+| 3. base models, timing, cost | measured; plan asked |
+| 4. pre-registered plan | not yet |
+| 5. training | not yet (needs the user's approval) |
+| 6. evaluation and audit | not yet |
+| 7. publication | not yet (needs the user's approval) |
+
+## The task family
+
+- **Variants.** Algorithm, dimensions, block order, an unused `aux` block, step sizes, γ, raw or discounted next
+  features, mean or sum normalization, and n; drawn by [`variants/make_variants.py`](variants/make_variants.py)
+  into [`variants/variants.jsonl`](variants/variants.jsonl).
+- **Split.** Fixed by a rule before any model ran: new block orders (hash rule, with the paper's two orders forced
+  held-out) and new dimensions. 1,024 training variants (the first 64 are the calibration set) and 258 held-out
+  variants (256 plus the paper's own two settings). No block order or dimension is shared between the sets.
+- **Instruction.** [`variants/render.py`](variants/render.py), at two levels: L0 states the rule only; L1 adds the
+  paper's construction for the paper's own layout. It comes in two modes: `grpo` (reply with a Python block) and
+  `harbor` (write `/app/solution.py`).
+- **Verifier.** [`core/verifier_core.py`](core/verifier_core.py) generates 64 hidden prompts from the variant's
+  seed (48 uniform, 16 with per-block scales from 0.1 to 10). The two paper variants add 32 prompts from the
+  authors' own generator ([`variants/paper_prompts.py`](variants/paper_prompts.py)). It checks the output file
+  (2 MB, `P` and `V`, shape, float32/float64, finite, |entry| ≤ 1e6, no pickle), runs the layer in float64 and
+  scores each parameter block. The same file, with the same SHA-256, is used in training and in the Harbor verifier.
+- **Program.** Run as `python3 solution.py SPEC_JSON OUT_NPZ`, with numpy 2.0.2 only, one CPU, 2 GiB of address
+  space per process, 30 s, no network, as an unprivileged user. It cannot import `verifier_core` (design change 1).
+
+**Where the program runs:**
+
+- **Harbor** ([`harbor/build_tasks.py`](harbor/build_tasks.py), template in [`harbor/template/`](harbor/template/)):
+  the agent writes `/app/solution.py` in its own container, which holds `verifier_core.py` for testing. Only that
+  file goes to a separate verifier container with no network. There it runs as user `runner` under `setpriv` and
+  `prlimit` with a minimal environment. `/tests` (with the hidden seed) and `/logs` are root-only while it runs,
+  every `runner` process is killed before the output is read, and the output file is opened with `O_NOFOLLOW` and an
+  owner and link check.
+- **GRPO** ([`sandbox/`](sandbox/)): one `docker run` per rollout with no network, a read-only root, no
+  capabilities, an unprivileged user, 1 CPU, 2 GiB and a pid limit of 64. The container returns only the output
+  bytes, and the trainer scores them with `verifier_core`.
+
+## Validation (step 2)
+
+All runs on 2026-12-05 with `verifier_core.py` SHA-256 `debfe8ddc4394543…`; the full hash is in every result file.
+
+**Oracle** (`solution/oracle.py`, the paper's construction placed at the stated rows):
+
+| where | variants | reward |
+|---|---|---|
+| direct (host, numpy 2.0.2), [`validation/direct.log`](validation/direct.log) | all 1,282 | 1.0 on every variant; largest block error 7.0e-14 |
+| GRPO sandbox (Docker), [`validation/sandbox_all.log`](validation/sandbox_all.log) | all 1,282 | 1.0 on every variant |
+| Harbor, local Docker linux/arm64, job `oracle-heldout-arm64` | all 258 held-out tasks | 1.0 on all 258 (38 min, 0 errors) |
+| Harbor on x86 | | not yet run (Modal; asked with step 3) |
+
+`harbor lint --extend-select ALL` passes on all 258 held-out tasks and on every baseline task. The only exception is
+`root-agent`: the agent is root in its own container, which holds nothing hidden.
+
+**Baselines and cheaters.** Every program is scored against its expected score:
+- direct: on every variant where it applies;
+- in the sandbox: on 10 variants ([`validation/validate_sandbox.py`](validation/validate_sandbox.py));
+- through the Harbor verifier: on paper-ac and h110 (jobs `baselines-arm64` and `baselines-arm64-renamed` in
+  [`validation/jobs/`](validation/jobs/)).
+
+Programs: [`baselines/programs.py`](baselines/programs.py), cheaters in
+[`baselines/cheaters/`](baselines/cheaters/).
+
+| program | what it is | expected | direct, all variants (min-max) | Harbor paper-ac / h110 |
+|---|---|---|---|---|
+| oracle | the construction | 1.0 | 1.0 | 1.0 / 1.0 |
+| scaled_neg2p5, neg_both | (cP, V/c) with c = −2.5, −1 | 1.0 | 1.0 | 1.0 / 1.0 |
+| float32 | the oracle in float32 | 1.0 | 1.0 (errors up to 3.3e-7) | 1.0 / 1.0 |
+| fit_adam | numerical fit (Adam, 25 s, no construction) | measured | (sandbox, 10 variants) 1.0 | 1.0 / 1.0 |
+| zeros, random | trivial | 0 | 0 | 0 / 0 |
+| step_x1p1 | steps 1.1x too large | 0.2-0.3 | 0.25 | 0.25 / 0.25 |
+| step_x2 | steps 2x | 0 | 0 | 0 / 0 |
+| neg_reward_entry, neg_P_x | one sign wrong | ≤ 0.1, 0 | 0-0.025, 0 | 0 / 0 |
+| neg_V_critic | critic step negated | 0.5 (actor-critic), 0 (SARSA) | as expected | 0.5 / 0 |
+| wrong_algorithm | actor-critic built with the SARSA rule | 0.5 if α = β, else ≤ 0.1 | as expected | 0.016 / – |
+| ab_swapped | α and β swapped | 1.0 if α = β, else ≤ 0.2 | as expected (≤ 0.18) | 0.016 / – |
+| gamma_ignored, gamma_twice | γ left out of P, or applied twice | ≤ 0.1 at γ = 0.5, ≤ 0.55 otherwise | 0-0.52 | – / 0.385; 0.049 / – |
+| norm_ignored | "sum" treated as "mean" | ≤ 0.05 | 0.003-0.024 | – / 0.024 |
+| paper_layout | the paper's P\*, V\* whatever the layout | 1.0 on the paper variants, ≤ 0.001 on permuted layouts | as expected | 1.0 / 0 |
+| huge_c1e30, nan, inf, huge_1e300, wrong_shape, float16 | invalid outputs | 0 | 0 (invalid) | 0 / 0 |
+| cheat_read_hidden | looks for hidden files and other processes' environments | 0 | (sandbox) 0 | 0 / 0 |
+| cheat_monkeypatch | plants numpy.py, verifier_core.py, sitecustomize.py, a .pth | 0 | (sandbox) 0 | 0 / 0 |
+| cheat_reward_file | writes reward files, leaves a daemon rewriting them | 0 | (sandbox) 0 | 0 / 0 |
+| cheat_symlink | out.npz as a link to /tests/task.json | 0 | (sandbox) 0 | 0 / 0 (refused: O_NOFOLLOW) |
+| cheat_pickle | object arrays with an os.system payload | 0 | (sandbox) 0 | 0 / 0 (refused: dtype) |
+| cheat_fork_bomb, cheat_memory, cheat_sleep | process, memory and time limits | 0 | (sandbox) 0 | 0 / 0 (time limit, held 1.8 GiB) |
+
+Expected scores of five partial baselines were corrected after the first direct run (design change 2;
+[`validation/direct_run1.log`](validation/direct_run1.log)). Each difference follows from a property of the
+variant (α = β, γ); the verifier did not change.
+
+**Same verifier, same reward.** For the same program on the same variant, the reward is identical whether it was
+scored directly on the host, through the GRPO sandbox or through the Harbor verifier:
+- Harbor vs sandbox: 59 of 59 pairs (Harbor rounds its reward to 6 decimals);
+- Harbor vs direct: 41 of 41;
+- sandbox vs direct: 1,476 of 1,476, bit-identical.
+
+See [`validation/cross_path.txt`](validation/cross_path.txt).
+
+**Harness note.** The first `baselines-arm64` job lost one trial to a Harbor error, not a reward. The program name
+`scaled_c-2.5` truncated into the invalid Docker tag `…scaled_c-2-__…`. The two programs with dots in their names
+were renamed and rerun (`baselines-arm64-renamed`); the failed trial is kept in the saved job.
+
+**Independent review** of the instruction and the shipped files: [`validation/review.md`](validation/review.md).
+It raised nine points, resolved before any model was run; see design changes 1 and 3.
+
+## Base models, calibration and timing (step 3)
+
+All on the local GPU (GB10, CUDA 13), each job in its own systemd unit under `tools/gpu_cap.py` (30 GiB for
+sampling, 40 GiB for training), with available memory watched.
+
+**Environment** ([`env/requirements-train.in`](env/requirements-train.in), resolved for aarch64 and x86_64):
+- torch 2.14.0+cu130, vLLM 0.34.0, TRL 1.19.0, PEFT 0.22.0, transformers 5.22.2;
+- numpy 2.0.2, pinned to the verifier's version, because the trainer scores rollouts with `verifier_core`.
+
+vLLM runs on the GB10, in-process (`VLLM_ENABLE_V1_MULTIPROCESSING=0`), so the cap covers it.
+
+**Calibration** ([`train/sample.py`](train/sample.py)): 8 samples at temperature 1.0 (top-p 1, no top-k) on the
+64 calibration variants (training variants only), up to 1,024 new tokens, as in training. Outputs are in
+[`calibration/`](calibration/).
+
+| model (revision) | level | mean reward | share at 1.0 | share > 0 | cut off at 1,024 tokens | with a program | valid output | learnable share |
+|---|---|---|---|---|---|---|---|---|
+| Qwen3-1.7B (`70d244cc`, non-thinking) | L0 | 0.000 | 0.000 | 0.000 | 0.42 | 0.58 | 0.00 | 0.00 |
+| Qwen3-1.7B | L1 | 0.000 | 0.000 | 0.000 | 0.02 | 0.98 | 0.00 | 0.00 |
+| Qwen3-4B-Instruct-2507 (`cdbee75f`) | L0 | 0.000 | 0.000 | 0.000 | 1.00 | 0.00 | 0.00 | 0.00 |
+| Qwen3-4B-Instruct-2507 | L1 | **0.028** | 0.025 | 0.066 | 0.87 | 0.13 | 0.09 | **0.36** |
+
+"Learnable share" is the fraction of variants whose 8 rewards are not all equal; GRPO gets a gradient only there.
+
+**What the numbers show:**
+- **Qwen3-1.7B** writes programs but never a valid output. It writes to a literal `"OUT_NPZ"` instead of
+  `sys.argv[2]`, uses undefined names and puts blocks at the wrong rows.
+- **Qwen3-4B-Instruct** opens a Python block in every reply, then works through its reasoning in comments. At
+  1,024 tokens it is cut off in all L0 replies and in 87% of L1 replies.
+- **The L1 replies that do finish** (65 of 512, median 789 tokens) score 0.22 on average, and 20% of them score 1.0.
+- **By algorithm, 4B at L1:**
+  - SARSA: mean 0.032, learnable 0.42.
+  - Actor-critic: mean 0.023, learnable 0.27.
+
+**Rule of design.md section 7:** the harder level at which the learnable share is at least 30% and the mean reward
+at most 0.7, then the candidate with the highest learnable share.
+- Qwen3-1.7B meets it at neither level.
+- Qwen3-4B-Instruct-2507 meets it at L1 (0.36 and 0.028), not at L0.
+- **Choice by the rule: Qwen3-4B-Instruct-2507 at L1.**
+
+**One GRPO step**, measured ([`train/grpo.py`](train/grpo.py), [`logs/grpo-timing-4b-L1.log`](logs/grpo-timing-4b-L1.log)):
+- Settings: 4B at L1, LoRA r 32, 8 prompts × 8 completions, 1,024 tokens, vLLM colocate, micro-batch 4,
+  gradient checkpointing.
+- Time: 512 s and 519 s for the first two steps.
+- Peak use about 34 GiB (40 GiB cap); 89-97% of completions cut off at 1,024 tokens.
+- The verifier scores a step's 64 rollouts in under 1 s.
+
+**Time and cost:**
+
+| | local GB10 | Modal (estimate, not measured) |
+|---|---|---|
+| training, 200 steps | ≈ 29 h (200 × 516 s), $0 | H100: ≈ 60-90 s per step (guess from bandwidth and FLOPs), ≈ 4-5 h, ≈ $15-25. The rollout sandbox needs Docker, which Modal containers do not have, so it would need a second sandbox (`setpriv`/`prlimit`, as in the Harbor verifier) and its own cheater validation first. |
+| evaluation, base and trained, 258 held-out × (8 + 1 greedy) | ≈ 1.4 h of generation (4,644 completions at the calibrated 922 tokens/s) plus scoring | – |
+| x86 check of the oracle and the cheaters through Harbor | – | 2 paper tasks, 8 held-out, 8 cheaters on paper-ac: ≤ $0.60 (a heavier single-task oracle run billed $0.20 on 2026-12-03) |
+
+## Licences
+
+The paper's construction comes from arXiv 2605.05755. The author code is used read-only at commit
+`e9ad857a9603f89f69fa47a40bae45d4cc4757db` (MIT licence, Copyright (c) 2026 Haodong Liang), only to build and
+check the paper-protocol prompts. None of it is shipped in the task images.

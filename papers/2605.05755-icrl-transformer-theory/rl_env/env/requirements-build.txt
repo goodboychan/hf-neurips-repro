@@ -1,0 +1,5 @@
+# Build scripts (variants, the paper-protocol prompts of the two paper variants, validation): the verifier's numpy
+# plus the authors' code (imported read-only from ../workflow_app/author_code, commit e9ad857a), which needs torch.
+# On Linux install the CPU wheel: pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+numpy==2.0.2
+torch==2.8.0

@@ -1,0 +1,32 @@
+{
+ "model": "qwen3-4b-instruct-2507",
+ "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+ "adapter": null,
+ "set": "calibration",
+ "samples": 8,
+ "temperature": 1.0,
+ "max_tokens": 1024,
+ "load_s": 41.33307695388794,
+ "generate_s": 1121.0961565971375,
+ "new_tokens": 1033454,
+ "score_s": 5.761012077331543,
+ "verifier_core_sha256": "debfe8ddc43945433528c5ba1b87ecb1cd14434c0332523a64b3dde35fd71fba",
+ "levels": {
+  "L0": {
+   "variants": 64,
+   "mean_reward": 0.0,
+   "share_full": 0.0,
+   "share_nonzero": 0.0,
+   "share_program": 0.0,
+   "learnable_share": 0.0
+  },
+  "L1": {
+   "variants": 64,
+   "mean_reward": 0.028403577280488815,
+   "share_full": 0.025390625,
+   "share_nonzero": 0.06640625,
+   "share_program": 0.126953125,
+   "learnable_share": 0.359375
+  }
+ }
+}

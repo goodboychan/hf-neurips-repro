@@ -1,0 +1,112 @@
+{
+ "job": "baselines-arm64-renamed",
+ "verifier_core_sha256": [
+  "debfe8ddc43945433528c5ba1b87ecb1cd14434c0332523a64b3dde35fd71fba"
+ ],
+ "summary": [
+  {
+   "program": "scaled_neg2p5",
+   "trials": 2,
+   "mean": 1.0,
+   "min": 1.0,
+   "max": 1.0,
+   "errors": 0,
+   "expected": "1.0",
+   "ok": true
+  },
+  {
+   "program": "step_x1p1",
+   "trials": 2,
+   "mean": 0.25,
+   "min": 0.25,
+   "max": 0.25,
+   "errors": 0,
+   "expected": "(0.2, 0.3)",
+   "ok": true
+  }
+ ],
+ "trials": [
+  {
+   "trial": "icrl-construct-h110--scaled_neg2__uBQ9zYA",
+   "program": "scaled_neg2p5",
+   "variant": "h110",
+   "algorithm": "sarsa",
+   "permuted": false,
+   "reward": 1.0,
+   "valid": 1.0,
+   "exception": null,
+   "exit_status": 0,
+   "seconds": 0.112,
+   "timed_out": false,
+   "runner_processes_left": false,
+   "error_message": null,
+   "blocks": {
+    "w": 7.440937858140121e-16
+   },
+   "verifier_core_sha256": "debfe8ddc43945433528c5ba1b87ecb1cd14434c0332523a64b3dde35fd71fba",
+   "log_tail": ""
+  },
+  {
+   "trial": "icrl-construct-h110--step_x1p1__26diUin",
+   "program": "step_x1p1",
+   "variant": "h110",
+   "algorithm": "sarsa",
+   "permuted": false,
+   "reward": 0.25,
+   "valid": 1.0,
+   "exception": null,
+   "exit_status": 0,
+   "seconds": 0.091,
+   "timed_out": false,
+   "runner_processes_left": false,
+   "error_message": null,
+   "blocks": {
+    "w": 0.10000000000000023
+   },
+   "verifier_core_sha256": "debfe8ddc43945433528c5ba1b87ecb1cd14434c0332523a64b3dde35fd71fba",
+   "log_tail": ""
+  },
+  {
+   "trial": "icrl-construct-paper-ac--scaled__J8gs32e",
+   "program": "scaled_neg2p5",
+   "variant": "paper-ac",
+   "algorithm": "actor-critic",
+   "permuted": false,
+   "reward": 1.0,
+   "valid": 1.0,
+   "exception": null,
+   "exit_status": 0,
+   "seconds": 0.086,
+   "timed_out": false,
+   "runner_processes_left": false,
+   "error_message": null,
+   "blocks": {
+    "lam": 9.558155709713353e-15,
+    "w": 9.509647175865242e-16
+   },
+   "verifier_core_sha256": "debfe8ddc43945433528c5ba1b87ecb1cd14434c0332523a64b3dde35fd71fba",
+   "log_tail": ""
+  },
+  {
+   "trial": "icrl-construct-paper-ac--step_x1__5fweCRi",
+   "program": "step_x1p1",
+   "variant": "paper-ac",
+   "algorithm": "actor-critic",
+   "permuted": false,
+   "reward": 0.25,
+   "valid": 1.0,
+   "exception": null,
+   "exit_status": 0,
+   "seconds": 0.112,
+   "timed_out": false,
+   "runner_processes_left": false,
+   "error_message": null,
+   "blocks": {
+    "lam": 0.10000000000000771,
+    "w": 0.10000000000000023
+   },
+   "verifier_core_sha256": "debfe8ddc43945433528c5ba1b87ecb1cd14434c0332523a64b3dde35fd71fba",
+   "log_tail": ""
+  }
+ ]
+}

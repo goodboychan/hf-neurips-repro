@@ -1,0 +1,113 @@
+{
+    "schema_version": 1,
+    "id": "2c83946a-dc9d-424d-aa37-d4a37730af9e",
+    "task_name": "neurips26/icrl-construct-h110--scaled_c-2.5",
+    "trial_name": "icrl-construct-h110--scaled_c-2.__LW9hGgd",
+    "trial_uri": "file://<jobs-dir>/baselines-arm64/icrl-construct-h110--scaled_c-2.__LW9hGgd",
+    "task_id": {
+        "path": "local/rlenv-harbor/baselines/icrl-construct-h110--scaled_c-2.5"
+    },
+    "source": "baselines",
+    "task_checksum": "b4d64469c7c3a5bd75eb79064e4cabcb56d75784d832c49fad5198ad0862895b",
+    "config": {
+        "schema_version": 1,
+        "task": {
+            "path": "local/rlenv-harbor/baselines/icrl-construct-h110--scaled_c-2.5",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": "baselines"
+        },
+        "trial_name": "icrl-construct-h110--scaled_c-2.__LW9hGgd",
+        "trials_dir": "local/rlenv-jobs/baselines-arm64",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "oracle",
+            "import_path": null,
+            "model_name": null,
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {},
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "stream": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "override_error_policy": {},
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "29ebed4f-0afa-4d8a-a043-d5fbba06de7a",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "oracle",
+        "version": "1.0.0",
+        "model_info": null
+    },
+    "agent_result": null,
+    "verifier_result": null,
+    "verifier_environment_mode": "separate",
+    "exception_info": {
+        "exception_type": "RuntimeError",
+        "exception_message": "Docker compose command failed for environment icrl-construct-h110--scaled_c-2.5. Command: docker compose --project-name icrl-construct-h110--scaled_c-2-__lw9hggd__env --project-directory <repo>/papers/2605.05755-icrl-transformer-theory/local/rlenv-harbor/baselines/icrl-construct-h110--scaled_c-2.5/environment -f /tmp/tmpd2i8x11b/icrl-construct-h110--scaled_c-2.__LW9hGgd__env-docker-compose-resources.json -f <home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/environments/docker/docker-compose-build.yaml -f /tmp/tmpfubrcjjy/docker-compose-environment.json -f /tmp/tmpto2ycjgp/docker-compose-mounts.json -f <home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/environments/docker/docker-compose-egress-control.yaml -f /tmp/tmpribmo7tv/docker-compose-egress-control-services.json build. Return code: 1. Stdout:  Image icrl-construct-h110--scaled_c-2-__lw9hggd__env-main Building \n#1 [internal] load local bake definitions\n#1 reading from stdin 838B done\n#1 DONE 0.0s\ninvalid tag \"icrl-construct-h110--scaled_c-2-__lw9hggd__env-main\": invalid reference format\n\n. Stderr: None. ",
+        "exception_traceback": "Traceback (most recent call last):\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/trial/trial.py\", line 613, in run\n    await self._prepare()\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/trial/trial.py\", line 656, in _prepare\n    await self._setup_agent_environment()\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/trial/trial.py\", line 1879, in _setup_agent_environment\n    await self._start_agent_environment()\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/trial/trial.py\", line 1885, in _start_agent_environment\n    await asyncio.wait_for(\n  File \"<home>/.local/share/uv/python/cpython-3.12.13-linux-aarch64-gnu/lib/python3.12/asyncio/tasks.py\", line 520, in wait_for\n    return await fut\n           ^^^^^^^^^\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/environments/docker/docker.py\", line 1108, in start\n    await self._run_docker_compose_command([\"build\"])\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/environments/docker/docker.py\", line 808, in _run_docker_compose_command\n    raise RuntimeError(\nRuntimeError: Docker compose command failed for environment icrl-construct-h110--scaled_c-2.5. Command: docker compose --project-name icrl-construct-h110--scaled_c-2-__lw9hggd__env --project-directory <repo>/papers/2605.05755-icrl-transformer-theory/local/rlenv-harbor/baselines/icrl-construct-h110--scaled_c-2.5/environment -f /tmp/tmpd2i8x11b/icrl-construct-h110--scaled_c-2.__LW9hGgd__env-docker-compose-resources.json -f <home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/environments/docker/docker-compose-build.yaml -f /tmp/tmpfubrcjjy/docker-compose-environment.json -f /tmp/tmpto2ycjgp/docker-compose-mounts.json -f <home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/environments/docker/docker-compose-egress-control.yaml -f /tmp/tmpribmo7tv/docker-compose-egress-control-services.json build. Return code: 1. Stdout:  Image icrl-construct-h110--scaled_c-2-__lw9hggd__env-main Building \n#1 [internal] load local bake definitions\n#1 reading from stdin 838B done\n#1 DONE 0.0s\ninvalid tag \"icrl-construct-h110--scaled_c-2-__lw9hggd__env-main\": invalid reference format\n\n. Stderr: None. \n",
+        "occurred_at": "2026-12-04T18:00:52.262426Z",
+        "policy": {
+            "should_retry": true,
+            "should_grade": true,
+            "has_valid_reward": true
+        }
+    },
+    "started_at": "2026-12-04T18:00:51.821647Z",
+    "finished_at": "2026-12-04T18:00:52.882719Z",
+    "environment_setup": {
+        "started_at": "2026-12-04T18:00:51.824904Z",
+        "finished_at": "2026-12-04T18:00:52.259290Z"
+    },
+    "agent_setup": null,
+    "agent_execution": null,
+    "verifier": null,
+    "step_results": null,
+    "reward_valid": false
+}

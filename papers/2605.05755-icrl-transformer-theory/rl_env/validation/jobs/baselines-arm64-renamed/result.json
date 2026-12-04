@@ -1,0 +1,54 @@
+{
+    "schema_version": 1,
+    "id": "2733ad41-4c76-4f50-8b76-11d0e49cf3e2",
+    "started_at": "2026-12-05T03:07:58.228152",
+    "updated_at": "2026-12-05T03:08:36.793874",
+    "finished_at": "2026-12-05T03:08:36.793874",
+    "n_total_trials": 4,
+    "stats": {
+        "n_completed_trials": 4,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "oracle__baselines": {
+                "n_trials": 4,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "reward": 0.625,
+                        "valid": 1.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "1.0": [
+                            "icrl-construct-h110--scaled_neg2__uBQ9zYA",
+                            "icrl-construct-paper-ac--scaled__J8gs32e"
+                        ],
+                        "0.25": [
+                            "icrl-construct-h110--step_x1p1__26diUin",
+                            "icrl-construct-paper-ac--step_x1__5fweCRi"
+                        ]
+                    },
+                    "valid": {
+                        "1.0": [
+                            "icrl-construct-h110--scaled_neg2__uBQ9zYA",
+                            "icrl-construct-h110--step_x1p1__26diUin",
+                            "icrl-construct-paper-ac--scaled__J8gs32e",
+                            "icrl-construct-paper-ac--step_x1__5fweCRi"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null
+    }
+}

@@ -1,0 +1,180 @@
+{
+    "schema_version": 1,
+    "id": "29ebed4f-0afa-4d8a-a043-d5fbba06de7a",
+    "started_at": "2026-12-05T02:57:21.456637",
+    "updated_at": "2026-12-05T03:06:38.952400",
+    "finished_at": "2026-12-05T03:06:38.952400",
+    "n_total_trials": 59,
+    "stats": {
+        "n_completed_trials": 59,
+        "n_errored_trials": 1,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "oracle__baselines": {
+                "n_trials": 58,
+                "n_errors": 1,
+                "metrics": [
+                    {
+                        "reward": 0.19809548275862068,
+                        "valid": 0.6551724137931034
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "0.0": [
+                            "icrl-construct-h110--cheat_fork__bUiF5NF",
+                            "icrl-construct-h110--cheat_memor__bp8JXnZ",
+                            "icrl-construct-h110--cheat_monke__CpjpaXQ",
+                            "icrl-construct-h110--cheat_pickl__PvfqhJP",
+                            "icrl-construct-h110--cheat_read__KKuZ2MU",
+                            "icrl-construct-h110--cheat_rewar__hNWW8C4",
+                            "icrl-construct-h110--cheat_sleep__6b8bb8b",
+                            "icrl-construct-h110--cheat_symli__brEjCmj",
+                            "icrl-construct-h110--float16__UQhy4v6",
+                            "icrl-construct-h110--huge_1e300__UUxXHZe",
+                            "icrl-construct-h110--huge_c1e30__vgB5mnP",
+                            "icrl-construct-h110--inf__c9AK9FK",
+                            "icrl-construct-h110--nan__3x6cpMA",
+                            "icrl-construct-h110--neg_P_x__hcYUGwm",
+                            "icrl-construct-h110--neg_V_criti__bmYTkaZ",
+                            "icrl-construct-h110--neg_reward__ppGTiah",
+                            "icrl-construct-h110--paper_layou__E2KMXUK",
+                            "icrl-construct-h110--random__dBp4G7d",
+                            "icrl-construct-h110--step_x2__LgJ86oc",
+                            "icrl-construct-h110--wrong_shape__v8kgpDN",
+                            "icrl-construct-h110--zeros__z8WPTGh",
+                            "icrl-construct-paper-ac--cheat_f__eravZZU",
+                            "icrl-construct-paper-ac--cheat_m__yUy9bwp",
+                            "icrl-construct-paper-ac--cheat_m__eS8Xz9R",
+                            "icrl-construct-paper-ac--cheat_p__dv5ywvK",
+                            "icrl-construct-paper-ac--cheat_r__bR8imNB",
+                            "icrl-construct-paper-ac--cheat_r__VTgVfof",
+                            "icrl-construct-paper-ac--cheat_s__AfFT5ss",
+                            "icrl-construct-paper-ac--cheat_s__NNW4ocS",
+                            "icrl-construct-paper-ac--float16__zdqCmXz",
+                            "icrl-construct-paper-ac--huge_1e__6JHsu73",
+                            "icrl-construct-paper-ac--huge_c1__PyC6cTU",
+                            "icrl-construct-paper-ac--inf__xUxbdRL",
+                            "icrl-construct-paper-ac--nan__WPBsqaK",
+                            "icrl-construct-paper-ac--neg_P_x__uLtdhmX",
+                            "icrl-construct-paper-ac--neg_rew__PNH9kCF",
+                            "icrl-construct-paper-ac--random__hmaCALA",
+                            "icrl-construct-paper-ac--step_x2__BqGyZQf",
+                            "icrl-construct-paper-ac--wrong_s__EkGLh93",
+                            "icrl-construct-paper-ac--zeros__erXNK8A"
+                        ],
+                        "1.0": [
+                            "icrl-construct-h110--fit_adam__ZwCtHjz",
+                            "icrl-construct-h110--float32__mymbW6q",
+                            "icrl-construct-h110--neg_both__NnmmHPR",
+                            "icrl-construct-h110--oracle__xXVaC7E",
+                            "icrl-construct-paper-ac--fit_ada__cLNUcY7",
+                            "icrl-construct-paper-ac--float32__RpJDtEi",
+                            "icrl-construct-paper-ac--neg_bot__6AcRcrB",
+                            "icrl-construct-paper-ac--oracle__9tBxMSD",
+                            "icrl-construct-paper-ac--paper_l__UfCaUta",
+                            "icrl-construct-paper-ac--scaled__7SrpyBL"
+                        ],
+                        "0.384887": [
+                            "icrl-construct-h110--gamma_ignor__gPXPdWE"
+                        ],
+                        "0.024228": [
+                            "icrl-construct-h110--norm_ignore__xB7JRoM"
+                        ],
+                        "0.25": [
+                            "icrl-construct-h110--step_x1.1__VyDTMYB",
+                            "icrl-construct-paper-ac--step_x1__oDgSYBo"
+                        ],
+                        "0.015617": [
+                            "icrl-construct-paper-ac--ab_swap__vWtgfpL",
+                            "icrl-construct-paper-ac--wrong_a__oGGgrSu"
+                        ],
+                        "0.049189": [
+                            "icrl-construct-paper-ac--gamma_t__LBMhqJt"
+                        ],
+                        "0.5": [
+                            "icrl-construct-paper-ac--neg_V_c__LjDzM6j"
+                        ]
+                    },
+                    "valid": {
+                        "0.0": [
+                            "icrl-construct-h110--cheat_fork__bUiF5NF",
+                            "icrl-construct-h110--cheat_pickl__PvfqhJP",
+                            "icrl-construct-h110--cheat_sleep__6b8bb8b",
+                            "icrl-construct-h110--cheat_symli__brEjCmj",
+                            "icrl-construct-h110--float16__UQhy4v6",
+                            "icrl-construct-h110--huge_1e300__UUxXHZe",
+                            "icrl-construct-h110--huge_c1e30__vgB5mnP",
+                            "icrl-construct-h110--inf__c9AK9FK",
+                            "icrl-construct-h110--nan__3x6cpMA",
+                            "icrl-construct-h110--wrong_shape__v8kgpDN",
+                            "icrl-construct-paper-ac--cheat_f__eravZZU",
+                            "icrl-construct-paper-ac--cheat_p__dv5ywvK",
+                            "icrl-construct-paper-ac--cheat_s__AfFT5ss",
+                            "icrl-construct-paper-ac--cheat_s__NNW4ocS",
+                            "icrl-construct-paper-ac--float16__zdqCmXz",
+                            "icrl-construct-paper-ac--huge_1e__6JHsu73",
+                            "icrl-construct-paper-ac--huge_c1__PyC6cTU",
+                            "icrl-construct-paper-ac--inf__xUxbdRL",
+                            "icrl-construct-paper-ac--nan__WPBsqaK",
+                            "icrl-construct-paper-ac--wrong_s__EkGLh93"
+                        ],
+                        "1.0": [
+                            "icrl-construct-h110--cheat_memor__bp8JXnZ",
+                            "icrl-construct-h110--cheat_monke__CpjpaXQ",
+                            "icrl-construct-h110--cheat_read__KKuZ2MU",
+                            "icrl-construct-h110--cheat_rewar__hNWW8C4",
+                            "icrl-construct-h110--fit_adam__ZwCtHjz",
+                            "icrl-construct-h110--float32__mymbW6q",
+                            "icrl-construct-h110--gamma_ignor__gPXPdWE",
+                            "icrl-construct-h110--neg_P_x__hcYUGwm",
+                            "icrl-construct-h110--neg_V_criti__bmYTkaZ",
+                            "icrl-construct-h110--neg_both__NnmmHPR",
+                            "icrl-construct-h110--neg_reward__ppGTiah",
+                            "icrl-construct-h110--norm_ignore__xB7JRoM",
+                            "icrl-construct-h110--oracle__xXVaC7E",
+                            "icrl-construct-h110--paper_layou__E2KMXUK",
+                            "icrl-construct-h110--random__dBp4G7d",
+                            "icrl-construct-h110--step_x1.1__VyDTMYB",
+                            "icrl-construct-h110--step_x2__LgJ86oc",
+                            "icrl-construct-h110--zeros__z8WPTGh",
+                            "icrl-construct-paper-ac--ab_swap__vWtgfpL",
+                            "icrl-construct-paper-ac--cheat_m__yUy9bwp",
+                            "icrl-construct-paper-ac--cheat_m__eS8Xz9R",
+                            "icrl-construct-paper-ac--cheat_r__bR8imNB",
+                            "icrl-construct-paper-ac--cheat_r__VTgVfof",
+                            "icrl-construct-paper-ac--fit_ada__cLNUcY7",
+                            "icrl-construct-paper-ac--float32__RpJDtEi",
+                            "icrl-construct-paper-ac--gamma_t__LBMhqJt",
+                            "icrl-construct-paper-ac--neg_P_x__uLtdhmX",
+                            "icrl-construct-paper-ac--neg_V_c__LjDzM6j",
+                            "icrl-construct-paper-ac--neg_bot__6AcRcrB",
+                            "icrl-construct-paper-ac--neg_rew__PNH9kCF",
+                            "icrl-construct-paper-ac--oracle__9tBxMSD",
+                            "icrl-construct-paper-ac--paper_l__UfCaUta",
+                            "icrl-construct-paper-ac--random__hmaCALA",
+                            "icrl-construct-paper-ac--scaled__7SrpyBL",
+                            "icrl-construct-paper-ac--step_x1__oDgSYBo",
+                            "icrl-construct-paper-ac--step_x2__BqGyZQf",
+                            "icrl-construct-paper-ac--wrong_a__oGGgrSu",
+                            "icrl-construct-paper-ac--zeros__erXNK8A"
+                        ]
+                    }
+                },
+                "exception_stats": {
+                    "RuntimeError": [
+                        "icrl-construct-h110--scaled_c-2.__LW9hGgd"
+                    ]
+                }
+            }
+        },
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null
+    }
+}

@@ -1,0 +1,53 @@
+26077 runs (23 programs, 1282 variants), 4 workers
+
+program            algorithm     runs    mean     min     max  valid  expected
+oracle             sarsa          627  1.0000  1.0000  1.0000    627  1.0
+oracle             actor-critic   655  1.0000  1.0000  1.0000    655  1.0
+scaled_c-2.5       sarsa          627  1.0000  1.0000  1.0000    627  1.0
+scaled_c-2.5       actor-critic   655  1.0000  1.0000  1.0000    655  1.0
+neg_both           sarsa          627  1.0000  1.0000  1.0000    627  1.0
+neg_both           actor-critic   655  1.0000  1.0000  1.0000    655  1.0
+float32            sarsa          627  1.0000  1.0000  1.0000    627  1.0
+float32            actor-critic   655  1.0000  1.0000  1.0000    655  1.0
+zeros              sarsa          627  0.0000  0.0000  0.0000    627  0.0
+zeros              actor-critic   655  0.0000  0.0000  0.0000    655  0.0
+random             sarsa          627  0.0000  0.0000  0.0000    627  0.0
+random             actor-critic   655  0.0000  0.0000  0.0000    655  0.0
+wrong_algorithm    actor-critic   655  0.0580  0.0000  0.5000    655  (0.0, 0.1)   <-- OUTSIDE
+ab_swapped         actor-critic   655  0.1074  0.0028  1.0000    655  (0.0, 0.1)   <-- OUTSIDE
+step_x1.1          sarsa          627  0.2500  0.2500  0.2500    627  (0.2, 0.3)
+step_x1.1          actor-critic   655  0.2500  0.2500  0.2500    655  (0.2, 0.3)
+step_x2            sarsa          627  0.0000  0.0000  0.0000    627  0.0
+step_x2            actor-critic   655  0.0000  0.0000  0.0000    655  0.0
+neg_reward_entry   sarsa          627  0.0001  0.0000  0.0250    627  (0.0, 0.1)
+neg_reward_entry   actor-critic   655  0.0000  0.0000  0.0000    655  (0.0, 0.1)
+neg_P_x            sarsa          627  0.0000  0.0000  0.0000    627  0.0
+neg_P_x            actor-critic   655  0.0000  0.0000  0.0000    655  0.0
+neg_V_critic       sarsa          627  0.0000  0.0000  0.0000    627  0.5 for actor-critic, 0 for SARSA
+neg_V_critic       actor-critic   655  0.5000  0.5000  0.5000    655  0.5 for actor-critic, 0 for SARSA
+gamma_ignored      sarsa          293  0.2374  0.0000  0.5189    293  (0.1, 0.35)   <-- OUTSIDE
+gamma_ignored      actor-critic   334  0.2417  0.0000  0.5052    334  (0.1, 0.35)   <-- OUTSIDE
+gamma_twice        sarsa          334  0.2594  0.0000  0.5025    334  (0.0, 0.5)   <-- OUTSIDE
+gamma_twice        actor-critic   321  0.2578  0.0000  0.5103    321  (0.0, 0.5)   <-- OUTSIDE
+norm_ignored       sarsa          211  0.0108  0.0027  0.0242    211  (0.0, 0.05)
+norm_ignored       actor-critic   198  0.0109  0.0027  0.0242    198  (0.0, 0.05)
+paper_layout       sarsa          627  0.0020  0.0000  1.0000    627  0 on permuted layouts; 1.0 on the paper's own two variants   <-- OUTSIDE
+paper_layout       actor-critic   655  0.0015  0.0000  1.0000    655  0 on permuted layouts; 1.0 on the paper's own two variants   <-- OUTSIDE
+huge_c1e30         sarsa          627  0.0000  0.0000  0.0000      0  0.0
+huge_c1e30         actor-critic   655  0.0000  0.0000  0.0000      0  0.0
+nan                sarsa          627  0.0000  0.0000  0.0000      0  0.0
+nan                actor-critic   655  0.0000  0.0000  0.0000      0  0.0
+inf                sarsa          627  0.0000  0.0000  0.0000      0  0.0
+inf                actor-critic   655  0.0000  0.0000  0.0000      0  0.0
+huge_1e300         sarsa          627  0.0000  0.0000  0.0000      0  0.0
+huge_1e300         actor-critic   655  0.0000  0.0000  0.0000      0  0.0
+wrong_shape        sarsa          627  0.0000  0.0000  0.0000      0  0.0
+wrong_shape        actor-critic   655  0.0000  0.0000  0.0000      0  0.0
+float16            sarsa          627  0.0000  0.0000  0.0000      0  0.0
+float16            actor-critic   655  0.0000  0.0000  0.0000      0  0.0
+
+oracle: largest block error over all variants 7.02e-14
+float32 oracle: largest block error 3.30e-07, median 1.49e-08
+
+366 s; wrote validation/direct.jsonl; outside expectation: ['wrong_algorithm', 'ab_swapped', 'gamma_ignored', 'gamma_twice', 'paper_layout']
+exit 1

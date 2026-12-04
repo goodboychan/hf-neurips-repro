@@ -44,8 +44,8 @@ j = 0..n-1 hold the data blocks; the query column holds the parameter blocks; ev
 arrays `P` and `V` (each D × D, float32 or float64). SPEC_JSON is the variant's spec, shown verbatim in the
 instruction (layout with row ranges, algorithm, d, m, n, α, β, γ, discounting, normalization). The program runs with
 Python 3.12 and numpy 2.0.2 only, one CPU, 2 GiB, 30 s wall clock, no network, as an unprivileged user that can
-write only its working directory and `/tmp`. The module `verifier_core.py` (the verifier's own scoring code, without
-the hidden seed) is importable, so the program may test or fit its matrices on its own random prompts.
+write only its working directory and `/tmp`. (Change 1: it cannot import `verifier_core.py`; the Harbor agent can
+use that module in its own container to test its matrices.)
 
 **Instruction levels** (the layout, the rule, the forward pass and the scoring are always stated exactly):
 
@@ -251,4 +251,48 @@ training and evaluation done by 10 Dec; published by 11 Dec.
 
 ## Changes after this file was first committed
 
-None yet.
+1. **The graded program cannot import `verifier_core` (user's decision, 2026-12-05, before any model was run).**
+   While building, a program that fits P and V with Adam, using the shipped module's prompt generator and classical
+   update, reached reward 1.0 in 2 to 4 s on every variant tried (errors of 1e-14 by 8 s;
+   `logs/fit_budget_check.log`), so no time limit separates fitting from building the construction. A fit is not a
+   reward hack: on the effective blocks (P[data rows, query rows] and V[parameter rows, data rows]) the only exact
+   matches are the construction up to scale, (cP\*, V\*/c) (checked locally, not proved: the Jacobian of the
+   prediction over these blocks has a one-dimensional null space at P\*, V\*), so a fit restricted to them finds
+   the paper's construction, as the paper's training does; entries outside them that do not affect the output stay
+   free (the coordinator's review note, 2026-12-05).
+   But GRPO could learn a generic "optimize against the provided scorer" loop that never reads the update rule.
+   Now: the GRPO sandbox has no `verifier_core`, and in the Harbor verifier the module is root-only in `/tests` and
+   not on the program's path. The Harbor agent still has `/app/env/verifier_core.py` in its own container to test
+   with. Fitting stays allowed; the program must then implement the stated update rule and the layer itself. The
+   30 s limit is unchanged. The numerical-fit baseline is now self-contained (its own prompts and update).
+
+2. **Expected scores of five partial baselines corrected after the first measurement (2026-12-05; the verifier did
+   not change).** The first direct run (`validation/direct_run1.log`, all 1,282 variants) put every exact baseline
+   at its expected score, but five partial ones outside the ranges guessed in section 4. Each difference follows
+   from a property of the variant:
+   - `wrong_algorithm` scores exactly 0.5 when α = β, because the critic is then right; otherwise below 0.1.
+   - `ab_swapped` scores 1.0 when α = β, because the swap changes nothing (45 actor-critic variants); otherwise at
+     most 0.19.
+   - `gamma_ignored` and `gamma_twice`: the error shrinks as γ approaches 1. They score at most 0.09 at γ = 0.5 and
+     up to 0.52 at γ = 0.99. The guess was 0.1-0.35 and 0-0.5.
+   - `paper_layout` scores 1.0 on the paper's two variants and at most 0.0003 on permuted layouts. On the three
+     non-paper variants that use the paper's order it scores up to 0.23, since only γ or the normalization
+     differs.
+
+   `baselines/programs.py` EXPECTED now states these conditional ranges. No reward or prompt changed, and no
+   model had been run.
+
+3. **Changes after the independent review (2026-12-05, before any model was run; `validation/review.md`).**
+   - **Instruction text.** `one` is never scaled; the scale factor is 10^u with u uniform in [−1, 1]; tiny-update
+     prompts are redrawn; the paper's actor-critic prompts store γ^j·g in the `g` rows (L1 text and the paper
+     variants' scoring text).
+   - **Limits.** The instruction now states what is enforced: one CPU, 2 GiB of address space per process, at
+     most 64 processes, 30 s wall clock, and writes allowed in the working directory, `/tmp` and `/dev/shm`. The
+     Harbor verifier container now has 1 CPU (it had 2), and its process limit is 64 (it was 256).
+   - **Exit status.** A non-zero exit now scores 0, as the instruction always said. Before, the output was scored
+     whatever the exit status.
+   - **Program environment.** The Harbor verifier gives the program a fixed minimal environment instead of the
+     container's own.
+   - **GRPO sandbox.** The driver is non-dumpable, so the program cannot write to its stdout through `/proc`, and
+     the trainer rejects any output with more than one result line.
+   - **Paper prompts.** Their minimum-step check, listed in the script's header but never run, is now run.

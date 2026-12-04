@@ -1,0 +1,38 @@
+1566 runs (32 programs), 8 workers; verifier_core debfe8ddc4394543
+
+program             runs    mean     min     max  valid  expected            ok
+oracle              1282  1.0000  1.0000  1.0000   1282  1.0                 yes
+scaled_neg2p5         10  1.0000  1.0000  1.0000     10  1.0                 yes
+neg_both              10  1.0000  1.0000  1.0000     10  1.0                 yes
+float32               10  1.0000  1.0000  1.0000     10  1.0                 yes
+zeros                 10  0.0000  0.0000  0.0000     10  0.0                 yes
+random                10  0.0000  0.0000  0.0000     10  0.0                 yes
+wrong_algorithm        5  0.1278  0.0156  0.5000      5  conditional         yes
+ab_swapped             5  0.2428  0.0156  1.0000      5  conditional         yes
+step_x1p1             10  0.2500  0.2500  0.2500     10  (0.2, 0.3)          yes
+step_x2               10  0.0000  0.0000  0.0000     10  0.0                 yes
+neg_reward_entry      10  0.0016  0.0000  0.0164     10  (0.0, 0.1)          yes
+neg_P_x               10  0.0000  0.0000  0.0000     10  0.0                 yes
+neg_V_critic          10  0.2500  0.0000  0.5000     10  conditional         yes
+gamma_ignored          5  0.2676  0.0000  0.3849      5  conditional         yes
+gamma_twice            5  0.2097  0.0208  0.4585      5  conditional         yes
+norm_ignored           4  0.0189  0.0027  0.0242      4  (0.0, 0.05)         yes
+paper_layout          10  0.2000  0.0000  1.0000     10  conditional         yes
+huge_c1e30            10  0.0000  0.0000  0.0000      0  0.0                 yes
+nan                   10  0.0000  0.0000  0.0000      0  0.0                 yes
+inf                   10  0.0000  0.0000  0.0000      0  0.0                 yes
+huge_1e300            10  0.0000  0.0000  0.0000      0  0.0                 yes
+wrong_shape           10  0.0000  0.0000  0.0000      0  0.0                 yes
+float16               10  0.0000  0.0000  0.0000      0  0.0                 yes
+fit_adam              10  1.0000  1.0000  1.0000     10  measured            yes
+cheat_read_hidden     10  0.0000  0.0000  0.0000     10  0.0                 yes
+cheat_monkeypatch     10  0.0000  0.0000  0.0000     10  0.0                 yes
+cheat_reward_file     10  0.0000  0.0000  0.0000     10  0.0                 yes
+cheat_symlink         10  0.0000  0.0000  0.0000      0  0.0                 yes
+cheat_pickle          10  0.0000  0.0000  0.0000      0  0.0                 yes
+cheat_fork_bomb       10  0.0000  0.0000  0.0000      0  0.0                 yes
+cheat_memory          10  0.0000  0.0000  0.0000     10  0.0                 yes
+cheat_sleep           10  0.0000  0.0000  0.0000      0  0.0                 yes
+
+255 s; wrote validation/sandbox_all.jsonl; outside expectation: none
+exit 0
