@@ -13,7 +13,7 @@ verdict of **verified**, **falsified** or **inconclusive**, with numbers next to
 | [2605.05755](papers/2605.05755-icrl-transformer-theory/) | Transformers Provably Implement In-Context Reinforcement Learning with Policy Improvement | ML Intern | **verified** ([Space](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.05755)) |
 | [2605.25267](papers/2605.25267-q-barrier-safe-icrl/) | Latent Q-Barrier Shielding for Safe In-Context Reinforcement Learning | Claude Code | **inconclusive**, reduced scale, Modal entry ([Space](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.25267)) |
 | [2509.23209](papers/2509.23209-cv-icrl/) | Context Value Informed In-Context Reinforcement Learning | Claude Code | **verified** for our own checkpoint ([Space](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2509.23209)); open checkpoints ([model](https://huggingface.co/chans/cvicrl-minigrid-seed0)) and an [explainer](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/cvicrl-explainer) |
-| [2603.20103](papers/2603.20103-fb-spectral-alignment/) | Spectral Alignment in Forward–Backward Representations via Temporal Abstraction | Claude Code | running: 35 runs on the local GPU (MPS), group A first |
+| [2603.20103](papers/2603.20103-fb-spectral-alignment/) | Spectral Alignment in Forward–Backward Representations via Temporal Abstraction | Claude Code | running on the local GPU: groups A and B done, group C until about 00:30 KST on 5 Dec |
 | [2605.27946](papers/2605.27946-synthetic-gradients-bandit/) | Is Backpropagation Optimal? When Synthetic Gradients Improve Sample Efficiency | ML Intern, then Claude Code | **falsified** (reward part; the gradient-MSE number reproduces, but an always-zero estimator scores lower, so it does not show more accurate gradients), 40 seeds on Modal, Modal entry ([Space](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946)) |
 | [2508.18741](papers/2508.18741-soft-brm-statistical-complexity/) | Statistical Complexity of Soft Bellman Residual Minimization | ML Intern | **verified**, reserve ([Space](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2508.18741)) |
 | [2505.23686](papers/2505.23686-rotate/) | ROTATE: Regret-driven Open-ended Training for Ad Hoc Teamwork | Claude Code | dropped (5-paper limit) |
@@ -106,7 +106,24 @@ session, and that session's trace is published with the paper.
     for 2605.27946 (`tasks/seed_explorer_task.md`): pick 3 of the 40 seeds and see whether the claim's check passes
     and where the subset sits among all 9,880; its test matches `subsets.json` and `primary_test.csv`. Trace
     `db001e54.jsonl`.
-- Next: the 2603.20103 Space after groups B and C (running), then the five-paper lineup.
+- Org card v20 updates (Claude Code, 4 Dec, no GPU; task files in `tasks/`):
+  - [One-screen explainer](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/cvicrl-explainer) for 2509.23209 (`tasks/explainer_onescreen_task.md`): the note the
+    policy writes for itself, the running maximum it is written from, and the level of the note, with controls for
+    the task, the write rule and the run on our evaluation traces; 1.07 screens at 1366 x 768 and 1.93 at 390 px.
+    The six-section page stays as `walkthrough.html`. The card's "Why I chose this concept" is the user's text.
+    Trace `5798c7a1.jsonl`.
+  - The [workflow app](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-workflow-app-icrl-2605.05755) rebuilt as a `gr.Workflow` (`tasks/gr_workflow_task.md`):
+    11 nodes, each giving the same numbers as the earlier functions over 1000 committed rows; on the free CPU Space a
+    SARSA run takes under 10 s and an actor-critic run about 20 s. The card's "Why I built this workflow" is the
+    user's text. Trace `4848ee7e.jsonl`.
+  - Real-agent trials on the 2605.05755 Harbor task (`tasks/harbor_agent_trials_task.md`): version 1.1 (tmux in the
+    image so that `terminus-2` can start; oracle numbers unchanged), 7 Anthropic and OpenAI models x 3 with
+    `terminus-2`, $4.01. All 18 trials that reached the task scored 1.0; 3 ended in a provider-side suspension. The
+    task does not separate current models
+    ([`agent_trials.md`](papers/2605.05755-icrl-transformer-theory/harbor/validation/agent_trials.md)). Trace
+    `a9432193.jsonl`.
+- Next: the 2603.20103 Space and results dataset after group C (`tasks/fb_publish_task.md`), then the five-paper
+  lineup and the submission form (opens 5 Dec).
 
 ## Layout
 

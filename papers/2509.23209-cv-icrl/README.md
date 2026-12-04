@@ -376,6 +376,7 @@ as expected for a 20-batch model. The fix leaves `results/seed0/summary.json` by
 - Agent trace: [chans/neurips26-repro-traces · 6fd7de92.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/6fd7de92.jsonl) (the full Claude Code
   session, tool calls included; home path, username, machine name and account metadata removed)
 - Agent trace of the award entries (model repo and explainer Space): [chans/neurips26-repro-traces · dd6129c0.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/dd6129c0.jsonl)
+- Agent trace of the one-screen explainer (Claude Code): [chans/neurips26-repro-traces · 5798c7a1.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/5798c7a1.jsonl)
 - Agent trace of the pre-registration section: [chans/neurips26-repro-traces · e6a0339a.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/e6a0339a.jsonl) (the same Claude
   Code session did this for 2605.27946 and 2605.25267)
 - Agent trace of the page polish (explainer footer and tags, `license: mit` on the Space card; the same Claude Code

@@ -123,6 +123,7 @@ The figure (seconds, CPU, needs only numpy and matplotlib): `python scripts/plot
 - Agent trace of the UI pass (shared page style: verdict colours, table numbers, links under the title; Claude
   Code, the same session did this for the other four pages and the explainer): [chans/neurips26-repro-traces · 75e34782.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/75e34782.jsonl)
 - Agent trace of the workflow app (Claude Code): [chans/neurips26-repro-traces · a82a3a1c.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/a82a3a1c.jsonl)
+- Agent trace of the `gr.Workflow` rebuild (Claude Code): [chans/neurips26-repro-traces · 4848ee7e.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/4848ee7e.jsonl)
 - Run dashboard (Trackio): [project `2605_05755-icrl`](https://neurips-2026-mlintern-repro-neurips26-repro-trackio.hf.space/?project=2605_05755-icrl&smoothing=0): the ten training runs (loss curves, cosines at
   K = 100 to 5000, held-out returns). Values imported from the committed files and checked one by one
   ([`dashboard/`](https://github.com/goodboychan/hf-neurips-repro/blob/main/dashboard/README.md)). Agent trace of the dashboard (Claude Code, the same session built it for
@@ -152,6 +153,8 @@ agent score 0.
 - Run it: `harbor run --repo https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755 -a oracle`
 - Agent trace of the Claude Code session that built, checked and published the task:
   [chans/neurips26-repro-traces · 9f1ce039.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/9f1ce039.jsonl)
+- Agent trace of the agent trials (Claude Code):
+  [chans/neurips26-repro-traces · a9432193.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/a9432193.jsonl)
 
 ## Workflow app
 
