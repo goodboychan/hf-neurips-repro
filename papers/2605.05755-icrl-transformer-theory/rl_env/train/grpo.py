@@ -11,7 +11,8 @@ seed; no format bonus. Every rollout (step, variant, completion, reward, block e
 the audit. Generation: vLLM in colocate mode, in this process (so the gpu_cap cap covers it).
 Settings (design.md section 6; fixed in the pre-registered plan): 8 prompts x 8 completions per step, temperature
 1.0, completions up to 1,024 tokens, KL coefficient 0, learning rate 2e-5 after 10 warm-up steps (then constant),
-LoRA r = 32, alpha = 64 on all linear layers, an adapter checkpoint every 25 steps.
+LoRA r = 32, alpha = 64 on all linear layers, a checkpoint (adapter and optimizer state) every 25 steps;
+--resume continues from the last one after a crash.
 """
 
 import argparse
@@ -46,6 +47,7 @@ def main():
     ap.add_argument("--sleep-mode", action="store_true", help="vLLM sleep mode between generations")
     ap.add_argument("--sandbox-workers", type=int, default=16)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--resume", action="store_true", help="resume from the last checkpoint in --out")
     args = ap.parse_args()
     assert os.environ.get("VLLM_ENABLE_V1_MULTIPROCESSING") == "0", "run vLLM in this process (see the docstring)"
     for k, v in (("RANK", "0"), ("LOCAL_RANK", "0"), ("WORLD_SIZE", "1"), ("MASTER_ADDR", "127.0.0.1"),
@@ -71,7 +73,7 @@ def main():
 
     runner = SandboxRunner(workers=args.sandbox_workers)
     log = (out / "rollouts.jsonl").open("a")
-    state = {"step": 0, "t": time.time()}
+    trainer = None   # set below; the reward function reads its step
 
     def verifier_reward(prompts, completions, variant, **_):
         jobs = [(extract_program(c), by_id[v]["spec"], by_id[v]["seed"], None) for c, v in zip(completions, variant)]
@@ -81,14 +83,13 @@ def main():
         rewards = [float(r["reward"]) for r in results]
         for c, v, (prog, *_), r in zip(completions, variant, jobs, results):
             run = r.get("run") or {}
-            log.write(json.dumps(dict(step=state["step"], variant=v, reward=r["reward"], valid=r["valid"],
+            log.write(json.dumps(dict(step=trainer.state.global_step, variant=v, reward=r["reward"], valid=r["valid"],
                                       has_program=prog is not None, error_message=r["error_message"],
                                       blocks={b: e["error"] for b, e in (r.get("blocks") or {}).items()},
                                       exit=run.get("exit"), seconds=run.get("seconds"), completion=c)) + "\n")
         log.flush()
-        print(f"[reward] step {state['step']}: {len(rewards)} rollouts scored in {dt:.1f} s, mean "
+        print(f"[reward] step {trainer.state.global_step}: {len(rewards)} rollouts scored in {dt:.1f} s, mean "
               f"{sum(rewards) / len(rewards):.4f}", flush=True)
-        state["step"] += 1
         return rewards
 
     config = GRPOConfig(
@@ -100,7 +101,7 @@ def main():
         beta=0.0, use_vllm=True, vllm_mode="colocate", vllm_gpu_memory_utilization=args.vllm_memory,
         vllm_max_model_length=args.vllm_max_len, vllm_enable_sleep_mode=args.sleep_mode,
         bf16=True, gradient_checkpointing=True, logging_steps=1, save_strategy="steps", save_steps=args.save_steps,
-        save_only_model=True, report_to="none", log_completions=False, shuffle_dataset=False,
+        save_only_model=False, report_to="none", log_completions=False, shuffle_dataset=False,
     )
     model = AutoModelForCausalLM.from_pretrained(path, dtype="bfloat16")
     lora = LoraConfig(r=32, lora_alpha=64, lora_dropout=0.0, target_modules="all-linear", task_type="CAUSAL_LM")
@@ -112,7 +113,7 @@ def main():
          "grpo_config": {k: v for k, v in config.to_dict().items() if isinstance(v, (int, float, str, bool))}},
         indent=1, default=str) + "\n")
     t0 = time.time()
-    trainer.train()
+    trainer.train(resume_from_checkpoint=True if args.resume else None)
     trainer.save_model(str(out / "final"))
     print(f"trained {args.max_steps} steps in {time.time() - t0:.0f} s", flush=True)
 

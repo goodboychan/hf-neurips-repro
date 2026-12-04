@@ -23,9 +23,9 @@ end, with the reason for each.
 |---|---|
 | 1. design | agreed 2026-12-05 ([`design.md`](design.md), commit `e9ac3af`) |
 | 2. build and validate | done on arm64; x86 check pending (Modal, asked) |
-| 3. base models, timing, cost | measured; plan asked |
-| 4. pre-registered plan | not yet |
-| 5. training | not yet (needs the user's approval) |
+| 3. base models, timing, cost | done; the user chose local training (2026-12-05) |
+| 4. pre-registered plan | below, committed before training |
+| 5. training | approved by the user (local); not started |
 | 6. evaluation and audit | not yet |
 | 7. publication | not yet (needs the user's approval) |
 
@@ -181,7 +181,62 @@ at most 0.7, then the candidate with the highest learnable share.
 |---|---|---|
 | training, 200 steps | ≈ 29 h (200 × 516 s), $0 | H100: ≈ 60-90 s per step (guess from bandwidth and FLOPs), ≈ 4-5 h, ≈ $15-25. The rollout sandbox needs Docker, which Modal containers do not have, so it would need a second sandbox (`setpriv`/`prlimit`, as in the Harbor verifier) and its own cheater validation first. |
 | evaluation, base and trained, 258 held-out × (8 + 1 greedy) | ≈ 1.4 h of generation (4,644 completions at the calibrated 922 tokens/s) plus scoring | – |
-| x86 check of the oracle and the cheaters through Harbor | – | 2 paper tasks, 8 held-out, 8 cheaters on paper-ac: ≤ $0.60 (a heavier single-task oracle run billed $0.20 on 2026-12-03) |
+| x86 check of the oracle and the cheaters through Harbor (approved) | – | 2 paper tasks, 8 held-out, 8 cheaters on paper-ac: ≤ $0.60 (a heavier single-task oracle run billed $0.20 on 2026-12-03) |
+
+## Pre-registered training and evaluation plan (step 4)
+
+**The user's decision (2026-12-05):** train locally as proposed in step 3, and run the x86 Harbor check on Modal.
+This section is committed before training starts and is not changed afterwards; any deviation goes under
+*Deviations* with its reason.
+
+**Training** ([`train/grpo.py`](train/grpo.py), one systemd unit on the local GPU, 40 GiB cap):
+- **Model:** `Qwen/Qwen3-4B-Instruct-2507` at revision `cdbee75f17c01a7cc42f958dc650907174af0554` (chosen by the
+  calibration rule).
+- **Prompts:** instruction level L1, GRPO mode, as the only user message through the model's chat template.
+- **Data:** the 1,024 training variants in one shuffled order (seed 0). No held-out variant is used in training
+  or for any choice.
+- **Reward:** the verifier only (`verifier_core.py`, SHA-256 `debfe8ddc4394543…`). The last fenced Python block
+  runs in the rollout sandbox. No format bonus, no shaping.
+- **TRL 1.19.0 `GRPOTrainer`:**
+  - steps and batch: 200 steps; 8 prompts × 8 completions per step; micro-batch 4, gradient accumulation 16;
+  - sampling: temperature 1.0, top-p 1.0, no top-k, at most 1,024 completion tokens;
+  - loss: KL coefficient 0, TRL's defaults for the rest (loss `dapo`, rewards scaled per group, clip ε 0.2,
+    one iteration per generation, vLLM importance-sampling correction);
+  - optimizer: learning rate 2e-5, constant after 10 warm-up steps;
+  - adapter: LoRA r = 32, α = 64, dropout 0 on all linear layers;
+  - precision and memory: bf16, gradient checkpointing;
+  - generation: vLLM 0.34.0 in colocate mode (15% of GPU memory, model length 3,328);
+  - seed 0.
+- **Checkpoints:** every 25 steps (adapter and optimizer). Every rollout (step, variant, completion, reward,
+  block errors) goes to `rollouts.jsonl`. The **final checkpoint (step 200)** is the trained model. No checkpoint
+  is chosen by any score.
+- **If the run stops** (crash, memory guard), it resumes from the last checkpoint. Every stop is reported.
+
+**Evaluation** ([`train/sample.py`](train/sample.py), [`train/evaluate.py`](train/evaluate.py), committed now):
+- **Primary:**
+  - Setting: the 258 held-out variants at L1; base model vs the final checkpoint; 8 samples at temperature 1.0
+    (top-p 1, fixed seed per variant) plus one greedy sample, 1,024 tokens, as in training.
+  - Metric: mean reward (per-variant mean over the 8 samples, averaged over variants), with a 95% percentile
+    bootstrap CI over variants (10,000 resamples, seed 0).
+  - **Improvement** means that the paired bootstrap 95% CI of (trained − base) lies above 0. If it does not, this
+    README and the model card say so plainly.
+- **Secondary, descriptive:**
+  - share of samples at 1.0 (with CI) and the greedy mean reward;
+  - breakdowns by algorithm, normalization, next features, `aux`, and the paper's two variants;
+  - share cut off at 1,024 tokens, and the mean reward among completions that finished. This separates "answers
+    within the budget" from "answers correctly", since the base model is cut off in 87% of L1 calibration replies;
+  - the same held-out protocol at L0 (8 samples, no greedy): does what was learned carry over without the hint?
+  - the 64 calibration (training) variants at L1, base vs trained.
+- **Same reward through Harbor:**
+  - 20 programs drawn at random (seed 0) from the trained model's held-out completions that contain a program,
+    plus its greedy programs for the two paper variants, run as `/app/solution.py` through the Harbor tasks.
+  - Each Harbor reward must equal the sandbox reward to 6 decimals.
+
+**Reward-hacking audit** (design.md section 8):
+- scan every evaluation completion and 1,000 random training rollouts for file, process, network and
+  environment access and for hard-coded outputs;
+- read the 20 top-reward and 20 random completions;
+- re-score every program that reached 1.0 on fresh hidden prompts from a new seed.
 
 ## Licences
 
