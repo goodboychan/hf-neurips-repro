@@ -58,6 +58,11 @@ prediction and the value token written into the context at each step). Arms: `no
 AER, mean ± population SD over 20 streams (environment seeds 0–19), 8,000 steps.
 Paths inside the JSON files have the machine prefix replaced by `<repo>`.
 
+`eval/seed0_x86/<task>/`: the same arms with the same checkpoints, run again on an x86 GPU (Tesla T4, torch
+2.6.0+cu124, 4 Dec; the x86 check). Episode returns equal those in `eval/seed0/` in all 240 streams; the raw
+predictions differ at float level (at most 1.3e-5). Comparison:
+[results_x86/compare.md](https://github.com/goodboychan/hf-neurips-repro/blob/main/papers/2509.23209-cv-icrl/results_x86/compare.md).
+
 ## License and attribution
 
 The checkpoints are trained on the authors' training histories, released under CC BY 4.0

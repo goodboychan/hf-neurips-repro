@@ -31,6 +31,10 @@ for t in $TASKS; do
   cp "$PAPER/results/train/seed$SEED/$t/"*.json "$d/train/seed$SEED/$t/"
   cp "$PAPER/results/eval/seed$SEED/$t/"*.json "$d/eval/seed$SEED/$t/"
   cp "$LOCAL/eval/seed$SEED/$t/"*.npz "$d/eval/seed$SEED/$t/"
+  # x86 check (README, Re-running): evaluator JSON from results_x86/, traces from the Modal run's output
+  mkdir -p "$d/eval/seed${SEED}_x86/$t"
+  cp "$PAPER/results_x86/eval/seed$SEED/$t/"*.json "$d/eval/seed${SEED}_x86/$t/"
+  cp "$LOCAL/x86/full/traces/$t/"*.npz "$d/eval/seed${SEED}_x86/$t/"
 done
 (cd "$d" && find checkpoints -name '*.pt' | sort | xargs sha256sum > checkpoints/SHA256SUMS)
 

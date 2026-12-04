@@ -365,6 +365,8 @@ python scripts/aggregate.py results/eval/seed0 /tmp/cvicrl-check    # needs nump
 # Evaluation of our published checkpoints only (no training data, no training; about 1.4 h on one T4):
 STAGES="setup fetch eval aggregate" OUT=/tmp/cvicrl-x86 RESULTS=/tmp/cvicrl-x86/results \
   LOGS=/tmp/cvicrl-x86/logs ./run.sh
+# The x86 check from the traces in the Hub dataset (CPU, about 35 s with the downloads; numpy, scipy, huggingface_hub):
+python scripts/compare_x86.py --x86-traces hub --ours-traces hub --out /tmp/cvicrl-x86-check
 # Smoke test of the chain (minutes, after the data stage):
 STAGES="train eval aggregate" MAX_BATCHES=20 EPOCHS=1 EVAL_EPOCH=1 NUM_STEPS=200 \
   OUT=/tmp/cvicrl-smoke RESULTS=/tmp/cvicrl-smoke/results LOGS=logs/smoke ./run.sh
@@ -459,7 +461,9 @@ reported results. `STAGES="fetch aggregate" ./run.sh` then ran on a CPU containe
 explainer, and the explainer was to stay as it is. Logs, pip freeze (the same as `env/freeze-x86_64.txt`),
 `nvidia-smi` and `lscpu` in `logs/x86/full/`. The comparison was written by `python scripts/compare_x86.py
 --x86-traces <x86 traces> --ours-traces hub`, which downloads our traces from the dataset at a pinned revision.
-Its output: [`results_x86/compare.md`](results_x86/compare.md) and `compare.json`.
+Its output: [`results_x86/compare.md`](results_x86/compare.md) and `compare.json`. The x86 traces are in the
+Hub dataset under `eval/seed0_x86/` (dataset commit `65cc0c1`), and `--x86-traces hub --ours-traces hub`
+reproduces both files byte for byte from the Hub alone.
 
 | Level (plan above) | Result | Plan's outcome |
 |---|---|---|

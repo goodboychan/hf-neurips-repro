@@ -16,8 +16,9 @@ Reported without a rule: whether the traces are bit-identical, the first step at
 differ, and how many streams have the same episode returns on both machines.
 
 Usage:
-  python scripts/compare_x86.py --x86-traces DIR [--ours-traces DIR | --ours-traces hub] [--out results_x86]
-DIR holds <task>/<arm>.npz. "hub" downloads our traces from the Hub dataset at a pinned revision. The x86 outputs
+  python scripts/compare_x86.py --x86-traces DIR|hub [--ours-traces DIR|hub] [--out results_x86]
+DIR holds <task>/<arm>.npz. "hub" downloads the traces from the Hub dataset at a pinned revision (ours from
+eval/seed0/, the x86 ones from eval/seed0_x86/), so `--x86-traces hub --ours-traces hub` needs no GPU. The x86 outputs
 live in results_x86/ (the layout of `RESULTS=results_x86 ./run.sh`), apart from results/, which the explainer's
 input check covers.
 """
@@ -42,7 +43,8 @@ TOL_V0 = 1e-5            # absolute; CPU against our GPU differs by at most 4.2e
 NORMAL_YARDSTICK = 0.0045  # 3 x 0.0015, the largest range of our normal arm over torch seeds 0, 1, 2
 SE_FACTOR = 2.0
 HUB_DATASET = "chans/cvicrl-minigrid-table11-repro"
-HUB_REVISION = "3a22b240eb39978d7241b93e9144b283d83ca3cc"
+HUB_REVISION = "3a22b240eb39978d7241b93e9144b283d83ca3cc"      # our traces, eval/seed0/
+HUB_REVISION_X86 = "65cc0c10e8fffa50d6492c4ed8232086c53e5ade"  # the x86 traces, eval/seed0_x86/ (uploaded 4 Dec)
 
 
 def condition(arm):
@@ -54,11 +56,11 @@ def load_eval(root, env, arm):
     return d, rows
 
 
-def traces(root, env, arm):
+def traces(root, env, arm, x86=False):
     if root == "hub":
         from huggingface_hub import hf_hub_download
-        path = hf_hub_download(HUB_DATASET, f"eval/seed0/{env}/{arm}.npz", repo_type="dataset",
-                               revision=HUB_REVISION)
+        folder, rev = ("eval/seed0_x86", HUB_REVISION_X86) if x86 else ("eval/seed0", HUB_REVISION)
+        path = hf_hub_download(HUB_DATASET, f"{folder}/{env}/{arm}.npz", repo_type="dataset", revision=rev)
     else:
         path = Path(root, env, f"{arm}.npz")
     z = np.load(path)
@@ -91,7 +93,7 @@ def main():
         for arm in ARMS:
             d, _ = load_eval(a.x86_eval, env, arm)
             sha_ok = d["checkpoint_sha256"] == EXPECTED_SHA256[env]
-            npz, _, _ = traces(a.x86_traces, env, arm)
+            npz, _, _ = traces(a.x86_traces, env, arm, x86=True)
             rule = aggregate.token_checks(npz, condition(arm), (-np.inf, np.inf))["write_back_rule_exact"]
             in_summary = x86_sum["tasks"][env]["tokens"][arm]["write_back_rule_exact"]
             assert rule == in_summary, (env, arm)
@@ -103,10 +105,10 @@ def main():
     close_ok = True
     for env in TASKS:
         _, raw_o, _ = traces(a.ours_traces, env, "normal")
-        _, raw_x, _ = traces(a.x86_traces, env, "normal")
+        _, raw_x, _ = traces(a.x86_traces, env, "normal", x86=True)
         v0o, v0x = raw_o[0].astype(np.float64), raw_x[0].astype(np.float64)
         diff = np.abs(v0x - v0o)
-        same_in_arms = all(np.array_equal(traces(a.x86_traces, env, arm)[1][0], raw_x[0]) for arm in ARMS)
+        same_in_arms = all(np.array_equal(traces(a.x86_traces, env, arm, x86=True)[1][0], raw_x[0]) for arm in ARMS)
         res["close"][env] = {"v0_ours": v0o.tolist(), "v0_x86": v0x.tolist(), "max_abs_diff": float(diff.max()),
                              "mean_abs_diff": float(diff.mean()), "bit_identical": bool(np.array_equal(raw_o[0], raw_x[0])),
                              "within_tol": bool(diff.max() <= TOL_V0), "x86_v0_same_in_all_arms": same_in_arms}
@@ -142,7 +144,7 @@ def main():
                                             "yardstick": yard, "yardstick_kind": kind, "within_noise": bool(ok),
                                             "paired_delta_ci95": [float(dd.mean() - half), float(dd.mean() + half)]}
             _, ro, wo = traces(a.ours_traces, env, arm)
-            _, rx, wx = traces(a.x86_traces, env, arm)
+            _, rx, wx = traces(a.x86_traces, env, arm, x86=True)
             _, rows_o = load_eval(a.ours_eval, env, arm)
             _, rows_x = load_eval(a.x86_eval, env, arm)
             same_eps = sum(r1["episode_returns"] == r2["episode_returns"] for r1, r2 in zip(rows_o, rows_x))
