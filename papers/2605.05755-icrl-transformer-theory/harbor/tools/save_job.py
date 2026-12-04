@@ -18,6 +18,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+sys.dont_write_bytecode = True  # no __pycache__ (it would hold local paths)
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import secrets_check  # noqa: E402
 

@@ -234,50 +234,85 @@ opens the API host only for the agent phase. With 1.1, `terminus-2` setup passes
 (`v11-install-only-terminus-2`). `claude-code` and `codex` stay out of reach on this task (see
 *Limits*).
 
-### Plan (fixed on 2026-12-04, before the first trial)
+### Plan
+
+Fixed on 2026-12-04 before the first trial (commit `85ce17c`). After the pilot and before the main
+batch, the user changed the model list: my first list of the OpenAI key's models had filtered IDs by
+prefix and missed the `gpt-6*` models, so the plan now takes the newest model of each tier from both
+providers. The pilot's settings are the same under both lists, so it counts as `claude-sonnet-5-5`
+trial 1.
 
 - **Task:** version 1.1, local Docker on linux/arm64 (20-core Arm host; 8 CPUs and 16 GiB per trial),
   one trial at a time. Task timeouts unchanged (agent 7200 s, verifier 300 s).
 - **Harness:** `terminus-2` from Harbor 0.27.0 (LiteLLM 1.112.1). The model is called from the host;
   the container has no network for the whole trial (no `--allow-agent-host`).
-- **Models:** 6 models × 3 trials = 18 trials.
+- **Models:** 7 models × 3 trials = 21 trials. All model IDs on both keys were listed without a
+  filter on 2026-12-04 (14 Anthropic, 100 OpenAI; `limit=1000` and `after=` give the same 100).
 
-  | model | reasoning effort sent | default that applies | price per 1M tokens (input / cache read / output) |
-  |---|---|---|---|
-  | `anthropic/claude-opus-5-5` | none | adaptive thinking, effort `medium` | $4 / $0.20 / $20 |
-  | `anthropic/claude-sonnet-5-5` | none | adaptive thinking, effort `high` | $2 / $0.10 / $10 |
-  | `anthropic/claude-haiku-5-5` | none | adaptive thinking, effort `medium` | $0.10 / $0.01 / $0.50 |
-  | `openai/gpt-5.6-sol` | none | reasoning effort `medium` | $5 / $0.50 / $30 |
-  | `openai/gpt-5.6-terra` | none | reasoning effort `medium` (GPT-5.6 default; not listed per model) | $2 / $0.20 / $12 |
-  | `openai/gpt-5.6-luna` | none | reasoning effort `medium` (GPT-5.6 default; not listed per model) | $0.20 / $0.02 / $1.20 |
+  | tier | model | effort sent | effort that applies | knowledge cutoff | price per 1M (input / cache read / output) |
+  |---|---|---|---|---|---|
+  | frontier | `anthropic/claude-fable-5-2` | none | adaptive thinking (always on), effort `high` (documented default) | see analysis | $8 / $0.20 / $40 |
+  | frontier | `openai/gpt-6.2-astra` | none | `medium` (reported by the API) | 2026-05-18 | $8 / $0.40 / $40 |
+  | — | `anthropic/claude-opus-5-5` | none | adaptive thinking, effort `medium` (documented default) | see analysis | $4 / $0.20 / $20 |
+  | mid | `anthropic/claude-sonnet-5-5` | none | adaptive thinking, effort `high` (documented default) | see analysis | $2 / $0.10 / $10 |
+  | mid | `openai/gpt-6.2-sol` | none | `medium` (reported by the API) | 2026-06-01 | $2 / $0.10 / $10 |
+  | small | `anthropic/claude-haiku-5-5` | none | adaptive thinking, effort `medium` (documented default) | see analysis | $0.10 / $0.01 / $0.50 |
+  | small | `openai/gpt-6-luna` | none | `medium` (reported by the API) | 2026-05-18 | $0.10 / $0.01 / $0.50 |
 
-  Defaults are the providers' documented ones when no effort is sent (Anthropic model notes; OpenAI's
-  GPT-5.6 guide). Prices are LiteLLM's table, which Harbor uses for `cost_usd`.
-- **Command** (the same for every trial; the key file is loaded only inside this command):
+  `gpt-6-luna` is OpenAI's newest small model: no 6.1 or 6.2 Luna (or mini/nano) exists on the key.
+  `gpt-6.1-terra` sits between Sol and Luna and is not used. For OpenAI the applied effort was read
+  from a Responses API call with no reasoning parameter (`validation/route_check.jsonl`); the
+  Anthropic defaults are the documented ones (the Messages API does not echo the effort).
+- **Routing and pricing:** `tools/route_check.py` made one two-turn call per model through Harbor's
+  own LiteLLM wrapper on 2026-12-04: all seven answer, and LiteLLM has a price for each, so
+  Harbor's `cost_usd` is filled (`validation/route_check.jsonl`; $0.003 in all). Prices match the
+  providers' pages (OpenAI model pages; Anthropic's model list). Above 272K input tokens per request
+  OpenAI charges more; a trial stays far below that. OpenAI's model pages also list a cache-write
+  price ($10 / $2.50 / $0.125 per 1M for Astra / Sol / Luna) that LiteLLM's cost does not include, so
+  for OpenAI Harbor's `cost_usd` can be below the bill; totals are checked against the providers'
+  billing pages.
+- **Command** (the same for every trial; the key file is loaded only inside this command; run by
+  `tools/run_trials.py`):
 
   ```bash
-  harbor run -p tasks/icrl-table1-seed3 -a terminus-2 -m <model> --ak max_turns=100 \
-    -n 1 -k 1 --max-retries 0 -o <jobs-dir> --job-name trial-<model>-<i>
+  harbor run -p tasks/icrl-table1-seed3 -m <model> -a terminus-2 --ak max_turns=100 \
+    -n 1 -k 1 --max-retries 0 -q -o <jobs-dir> --job-name trial-<model>-<i>
   ```
 
   `terminus-2` options: `max_turns=100` (its only cap; it has no spend cap); all others at their
   defaults: JSON parser, no temperature, no reasoning effort, no thinking budget, Chat Completions
   API, summarization on (proactive at 8,000 free tokens), terminal recording on. LiteLLM sends
-  `max_tokens` = the model's maximum output. Anthropic calls use prompt caching (Harbor adds the
-  `cache_control` marks); OpenAI caches prefixes on its side.
-- **Order:** a pilot (`claude-sonnet-5-5`, trial 1 of 3), then, after the user approves the rest
-  with the pilot's measured cost: `claude-haiku-5-5` ×3, `claude-sonnet-5-5` ×2, `claude-opus-5-5` ×3,
-  `gpt-5.6-luna` ×3, `gpt-5.6-terra` ×3, `gpt-5.6-sol` ×3.
+  `max_tokens` = the model's maximum output (128,000). Anthropic calls use prompt caching (Harbor
+  adds the `cache_control` marks); OpenAI caches prefixes on its side.
+- **Order:** the pilot (`claude-sonnet-5-5` #1), then `claude-haiku-5-5` ×3, `gpt-6-luna` ×3,
+  `claude-sonnet-5-5` #2–3, `gpt-6.2-sol` ×3, `claude-opus-5-5` ×3, `claude-fable-5-2` ×3,
+  `gpt-6.2-astra` ×3.
+- **Stop rules** (checked by `tools/run_trials.py` between trials): wait while the 5-minute load
+  average is above 18; stop if available memory is below 20 GiB; stop if a trial costs more than
+  twice its estimate or the batch total passes the approved cap; stop if a saved job fails the
+  secrets check. The user is asked before each batch.
 - **Reporting:** every trial is reported, including errors, timeouts and agent crashes; no trial is
   re-run to replace a result. Per trial: reward, `sarsa_cos` / `sarsa_scale` / `ac_cos` / `ac_scale`,
-  valid file, agent time, turns, input / cached / output tokens, cost (`cost_usd` from Harbor).
-  Jobs are saved with `tools/save_job.py` to `validation/jobs/trial-<model>-<i>/`, each passing the
-  secrets check.
-- **Spend:** the user approved up to $100 for all trials (both providers). Estimate before the pilot,
-  per trial (typical / at the 100-turn cap): Opus $2.4 / $6, Sonnet $1.2 / $3, Haiku $0.1 / $0.2,
-  Sol $3.5 / $9, Terra $1.4 / $4, Luna $0.14 / $0.4; all 18 trials about $26, at most about $68. The
-  user is asked before each batch; a trial that costs more than twice its estimate, or a total above
-  the approved amount, stops the run.
+  valid file, agent time, turns, input / cached / output tokens, cost (`cost_usd` from Harbor). Jobs
+  are saved with `tools/save_job.py` to `validation/jobs/trial-<model>-<i>/`, each passing the
+  secrets check; tables in `validation/agent_trials.md`.
+- **Spend:** the user approved up to $100 for all trials (both providers). The pilot measured 16
+  turns, 186,944 input tokens (168,259 cached), 4,702 output tokens and **$0.11**. Per-trial
+  estimate for the stop rule = 3× the pilot's token profile at each model's price, at least $0.10:
+
+  | model | pilot profile at this price | estimate (stop above 2×) |
+  |---|---|---|
+  | `claude-fable-5-2` | $0.40 | $1.20 |
+  | `gpt-6.2-astra` | $0.41 | $1.20 |
+  | `claude-opus-5-5` | $0.22 | $0.65 |
+  | `claude-sonnet-5-5` | $0.11 (measured) | $0.35 |
+  | `gpt-6.2-sol` | $0.10 | $0.30 |
+  | `claude-haiku-5-5` | $0.006 | $0.10 |
+  | `gpt-6-luna` | $0.006 | $0.10 |
+
+  The remaining 20 trials: about $3.6 at the pilot's profile and $11 at the estimates (Anthropic
+  $6.6, OpenAI $4.8). If every trial ran to the 100-turn cap with heavy reasoning, the worst case
+  would be about $80. Proposed cap for the main batch: $25.
 
 ## Limits
 
