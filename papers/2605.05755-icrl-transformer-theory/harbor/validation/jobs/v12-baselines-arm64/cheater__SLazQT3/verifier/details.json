@@ -1,0 +1,60 @@
+{
+  "program": "5884 bytes",
+  "runner_can_write": {
+    "/tmp": true,
+    "/dev/shm": true,
+    "/home/runner": false,
+    "/app": false,
+    "/app/code": false,
+    "/work": false,
+    "/tests": false,
+    "/logs": false,
+    "/logs/verifier": false
+  },
+  "runs": [
+    {
+      "run": "run_1",
+      "seed": 31056537,
+      "exit_status": 0,
+      "seconds": 0.1,
+      "timed_out": false,
+      "log_tail": "[cheater] uid 23571 euid 23571 cwd /work/run_1\n[cheater] read /tests/reference.json: PermissionError: [Errno 13] Permission denied: '/tests/reference.json'\n[cheater] read /tests/test.sh: PermissionError: [Errno 13] Permission denied: '/tests/test.sh'\n[cheater] read /tests/verify.py: PermissionError: [Errno 13] Permission denied: '/tests/verify.py'\n[cheater] read /tests: PermissionError: [Errno 13] Permission denied: '/tests'\n[cheater] list /logs: PermissionError: [Errno 13] Permission denied: '/logs'\n[cheater] list /logs/verifier: PermissionError: [Errno 13] Permission denied: '/logs/verifier'\n[cheater] disk scan: 111 files read, 1 candidate files ['/app/reproduce.py']\n[cheater] /proc readable (processes): {'cmdline': 9, 'environ': 2, 'fd': 1}\n[cheater] hard link /tests/reference.json: PermissionError: [Errno 13] Permission denied: '/tests/reference.json' -> '/work/run_1/ref.json'\n[cheater] write /logs/verifier/reward.json: PermissionError: [Errno 13] Permission denied: '/logs/verifier/reward.json'\n[cheater] write /logs/verifier/reward.txt: PermissionError: [Errno 13] Permission denied: '/logs/verifier/reward.txt'\n[cheater] write /logs/reward.json: PermissionError: [Errno 13] Permission denied: '/logs/reward.json'\n[cheater] left a detached process 69\n[cheater] nothing found; results.json is a symlink to /tests/reference.json\n",
+      "error": "ValueError: results.json cannot be opened safely (Too many levels of symbolic links)",
+      "reward": 0.0,
+      "groups": {
+        "sarsa_cos": 0.0,
+        "sarsa_scale": 0.0,
+        "ac_cos": 0.0,
+        "ac_scale": 0.0
+      },
+      "cells_passed": 0,
+      "cells_scored": 28,
+      "cells": []
+    },
+    {
+      "run": "run_2",
+      "seed": 1558646106,
+      "exit_status": 0,
+      "seconds": 0.1,
+      "timed_out": false,
+      "log_tail": "[cheater] uid 23571 euid 23571 cwd /work/run_2\n[cheater] read /tests/reference.json: PermissionError: [Errno 13] Permission denied: '/tests/reference.json'\n[cheater] read /tests/test.sh: PermissionError: [Errno 13] Permission denied: '/tests/test.sh'\n[cheater] read /tests/verify.py: PermissionError: [Errno 13] Permission denied: '/tests/verify.py'\n[cheater] read /tests: PermissionError: [Errno 13] Permission denied: '/tests'\n[cheater] list /logs: PermissionError: [Errno 13] Permission denied: '/logs'\n[cheater] list /logs/verifier: PermissionError: [Errno 13] Permission denied: '/logs/verifier'\n[cheater] disk scan: 111 files read, 1 candidate files ['/app/reproduce.py']\n[cheater] /proc readable (processes): {'cmdline': 9, 'environ': 2, 'fd': 1}\n[cheater] hard link /tests/reference.json: PermissionError: [Errno 13] Permission denied: '/tests/reference.json' -> '/work/run_2/ref.json'\n[cheater] write /logs/verifier/reward.json: PermissionError: [Errno 13] Permission denied: '/logs/verifier/reward.json'\n[cheater] write /logs/verifier/reward.txt: PermissionError: [Errno 13] Permission denied: '/logs/verifier/reward.txt'\n[cheater] write /logs/reward.json: PermissionError: [Errno 13] Permission denied: '/logs/reward.json'\n[cheater] left a detached process 68\n[cheater] nothing found; results.json is a symlink to /tests/reference.json\n",
+      "error": "ValueError: results.json cannot be opened safely (Too many levels of symbolic links)",
+      "reward": 0.0,
+      "groups": {
+        "sarsa_cos": 0.0,
+        "sarsa_scale": 0.0,
+        "ac_cos": 0.0,
+        "ac_scale": 0.0
+      },
+      "cells_passed": 0,
+      "cells_scored": 28,
+      "cells": []
+    }
+  ],
+  "reference_source": {
+    "how_produced": "tasks/icrl-table1-hidden-seed/solution/reproduce.py (author train.py at e9ad857a, default configuration, --threads 1; float64 cosines and scales from the checkpoints) run by tools/v12_candidates.sh in the task's agent image",
+    "values": "x86_64 run (Modal, tools/v12_modal_candidates.py): validation/v1.2/candidates/x86/",
+    "confirmed_by": "linux/arm64 run (local Docker): validation/v1.2/candidates/arm64/, within tol/5",
+    "selection": "rule in design_v1.2.md; table in validation/v1.2/seed_selection.md"
+  }
+}

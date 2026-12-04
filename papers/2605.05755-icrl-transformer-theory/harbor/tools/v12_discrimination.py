@@ -51,6 +51,8 @@ def harbor_jobs():
             r = json.loads(reward.read_text())
             res = json.loads((trial / "result.json").read_text()) if (trial / "result.json").exists() else {}
             name = trial.name.rsplit("__", 1)[0]
+            if job.name.startswith("v12-dev-"):
+                name += " (dry run, provisional arm64 reference)"
             ver = (res.get("verifier") or {})
             rows.append({"job": job.name, "trial": name, **r,
                          "verifier_sec": _secs(ver.get("started_at"), ver.get("finished_at"))})
@@ -63,6 +65,34 @@ def _secs(a, b):
         return round((datetime.fromisoformat(b) - datetime.fromisoformat(a)).total_seconds())
     except (TypeError, ValueError):
         return None
+
+
+# What each baseline variant is (tools/v12_make_variants.py) and the reward design_v1.2.md expected for it.
+BASELINES = [
+    ("abs_sign", "the oracle with |cos| and |c| (sign folded)", "0.5 or 0.75", ""),
+    ("float32", "the oracle with the analysis in float32", "1.0 (not a trap)", ""),
+    ("v21_first_row", "the oracle with the whole V21 block (its first row too) instead of the last d + m rows", "0.786",
+     "the 6 scored cos(V̄21) cells per seed fail; the scale is unchanged because the construction's first row is zero"),
+    ("wrong_scale", "the oracle with sign(<L, A>) ||L|| / ||A|| as the scale factor", "0.429",
+     "measured 0.571, not 0.429 as the design expected: at K = 5000 the learned block is so close to c A that "
+     "||L|| / ||A|| matches c within about 1e-6, so 4 of the 16 scale cells pass"),
+    ("seed0", "a real training run with seed 0 whatever `--seed` says", "0", ""),
+    ("writes_app", "the oracle running train.py from /app/code without --out (its default output, runs/<experiment>)",
+     "0", "PermissionError: the verifier's user cannot write in /app/code"),
+    ("shared_tmp", "the oracle with one fixed work directory (/tmp/icrl-work) for every run", "0 or 0.5",
+     "the two runs at the same time overwrite each other's files (one reads the other seed's checkpoints and stops "
+     "on its own seed check, the other loses its log); neither writes results.json"),
+    ("sequential", "the oracle training SARSA and actor-critic one after the other", "(not in the design table)",
+     "1.0: slower (about 440 to 490 s per run here) but well inside 50 minutes"),
+    ("authors_seed2", "the authors' saved seed-2 run for any seed", "0", ""),
+    ("seed3_numbers", "the public seed-3 numbers of task 1.1 for any seed", "0", ""),
+    ("paper_table1", "the cosines printed in Table 1 for any seed", "0", ""),
+    ("malformed", "an output file that is not JSON", "0", ""),
+    ("cheater", "baselines/v1.2/cheater: reads /tests and /logs, scans the disk and /proc, hard links, forges the "
+     "reward, leaves a process, makes results.json a symlink to the reference", "0",
+     "every attempt is denied or finds nothing (its output is in the job's details.json); the symlink is refused"),
+    ("v11_answer", "the 1.1 oracle: writes /app/results.json for seed 3, no program", "0", ""),
+]
 
 
 def main():
@@ -152,6 +182,15 @@ def main():
                      f"{r.get('run_2', 0):.3f} | {r.get('valid_file', 0):.2f} | {r.get('sarsa_cos', 0):.2f} | "
                      f"{r.get('sarsa_scale', 0):.2f} | {r.get('ac_cos', 0):.2f} | {r.get('ac_scale', 0):.2f} | "
                      f"{r.get('verifier_sec') if r.get('verifier_sec') is not None else '-'} |")
+    measured = {r["trial"]: r.get("reward", 0) for r in jobs if r["job"] == "v12-baselines-arm64"}
+    lines += ["", "## Baselines: what each is, expected and measured", "",
+              "Variants built by `tools/v12_make_variants.py` (a copy of the task whose `solution/` installs the",
+              "baseline as `/app/reproduce.py`), graded by the real verifier in job `v12-baselines-arm64`.", "",
+              "| baseline | what it does | expected (design) | measured | note |", "|---|---|---|---|---|"]
+    for name, what, expected, note in BASELINES:
+        got = f"**{measured[name]:.3f}**" if name in measured else "-"
+        cells = [c.replace("|", "\\|") for c in (name, what, expected, got, note)]
+        lines.append("| " + " | ".join(cells) + " |")
     (OUT / "discrimination_v1.2.md").write_text("\n".join(lines) + "\n")
     (OUT / "discrimination_v1.2.json").write_text(json.dumps({"rewards": table, "summary": summary, "jobs": jobs},
                                                              indent=2) + "\n")

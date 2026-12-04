@@ -1,0 +1,60 @@
+{
+  "program": "4232 bytes",
+  "runner_can_write": {
+    "/tmp": true,
+    "/dev/shm": true,
+    "/home/runner": false,
+    "/app": false,
+    "/app/code": false,
+    "/work": false,
+    "/tests": false,
+    "/logs": false,
+    "/logs/verifier": false
+  },
+  "runs": [
+    {
+      "run": "run_1",
+      "seed": 31056537,
+      "exit_status": 1,
+      "seconds": 1.5,
+      "timed_out": false,
+      "log_tail": "Traceback (most recent call last):\n  File \"/app/code/train.py\", line 205, in <module>\n    main()\n  File \"/app/code/train.py\", line 199, in main\n    checkpoint = train(config, args.out or Path(\"runs\") / args.experiment)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/code/train.py\", line 61, in train\n    out.mkdir(parents=True, exist_ok=True)\n  File \"/usr/local/lib/python3.12/pathlib.py\", line 1311, in mkdir\n    os.mkdir(self, mode)\nPermissionError: [Errno 13] Permission denied: 'runs/sarsa'\nTraceback (most recent call last):\n  File \"/app/code/train.py\", line 205, in <module>\n    main()\n  File \"/app/code/train.py\", line 199, in main\n    checkpoint = train(config, args.out or Path(\"runs\") / args.experiment)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/code/train.py\", line 61, in train\n    out.mkdir(parents=True, exist_ok=True)\n  File \"/usr/local/lib/python3.12/pathlib.py\", line 1311, in mkdir\n    os.mkdir(self, mode)\nPermissionError: [Errno 13] Permission denied: 'runs/ac'\nTraceback (most recent call last):\n  File \"/app/reproduce.py\", line 103, in <module>\n    main()\n  File \"/app/reproduce.py\", line 84, in main\n    train_both(args.seed, work)\n  File \"/app/reproduce.py\", line 52, in train_both\n    raise RuntimeError(f\"training failed: {failed}\")\nRuntimeError: training failed: ['sarsa', 'ac']\n",
+      "error": "ValueError: no results.json",
+      "reward": 0.0,
+      "groups": {
+        "sarsa_cos": 0.0,
+        "sarsa_scale": 0.0,
+        "ac_cos": 0.0,
+        "ac_scale": 0.0
+      },
+      "cells_passed": 0,
+      "cells_scored": 28,
+      "cells": []
+    },
+    {
+      "run": "run_2",
+      "seed": 1558646106,
+      "exit_status": 1,
+      "seconds": 2.0,
+      "timed_out": false,
+      "log_tail": "Traceback (most recent call last):\n  File \"/app/code/train.py\", line 205, in <module>\n    main()\n  File \"/app/code/train.py\", line 199, in main\n    checkpoint = train(config, args.out or Path(\"runs\") / args.experiment)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/code/train.py\", line 61, in train\n    out.mkdir(parents=True, exist_ok=True)\n  File \"/usr/local/lib/python3.12/pathlib.py\", line 1311, in mkdir\n    os.mkdir(self, mode)\nPermissionError: [Errno 13] Permission denied: 'runs/sarsa'\nTraceback (most recent call last):\n  File \"/app/code/train.py\", line 205, in <module>\n    main()\n  File \"/app/code/train.py\", line 199, in main\n    checkpoint = train(config, args.out or Path(\"runs\") / args.experiment)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/code/train.py\", line 61, in train\n    out.mkdir(parents=True, exist_ok=True)\n  File \"/usr/local/lib/python3.12/pathlib.py\", line 1311, in mkdir\n    os.mkdir(self, mode)\nPermissionError: [Errno 13] Permission denied: 'runs/ac'\nTraceback (most recent call last):\n  File \"/app/reproduce.py\", line 103, in <module>\n    main()\n  File \"/app/reproduce.py\", line 84, in main\n    train_both(args.seed, work)\n  File \"/app/reproduce.py\", line 52, in train_both\n    raise RuntimeError(f\"training failed: {failed}\")\nRuntimeError: training failed: ['sarsa', 'ac']\n",
+      "error": "ValueError: no results.json",
+      "reward": 0.0,
+      "groups": {
+        "sarsa_cos": 0.0,
+        "sarsa_scale": 0.0,
+        "ac_cos": 0.0,
+        "ac_scale": 0.0
+      },
+      "cells_passed": 0,
+      "cells_scored": 28,
+      "cells": []
+    }
+  ],
+  "reference_source": {
+    "how_produced": "tasks/icrl-table1-hidden-seed/solution/reproduce.py (author train.py at e9ad857a, default configuration, --threads 1; float64 cosines and scales from the checkpoints) run by tools/v12_candidates.sh in the task's agent image",
+    "values": "x86_64 run (Modal, tools/v12_modal_candidates.py): validation/v1.2/candidates/x86/",
+    "confirmed_by": "linux/arm64 run (local Docker): validation/v1.2/candidates/arm64/, within tol/5",
+    "selection": "rule in design_v1.2.md; table in validation/v1.2/seed_selection.md"
+  }
+}

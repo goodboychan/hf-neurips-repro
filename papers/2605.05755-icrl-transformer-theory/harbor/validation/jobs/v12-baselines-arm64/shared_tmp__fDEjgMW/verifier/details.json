@@ -1,0 +1,60 @@
+{
+  "program": "4241 bytes",
+  "runner_can_write": {
+    "/tmp": true,
+    "/dev/shm": true,
+    "/home/runner": false,
+    "/app": false,
+    "/app/code": false,
+    "/work": false,
+    "/tests": false,
+    "/logs": false,
+    "/logs/verifier": false
+  },
+  "runs": [
+    {
+      "run": "run_1",
+      "seed": 31056537,
+      "exit_status": 1,
+      "seconds": 242.8,
+      "timed_out": false,
+      "log_tail": "Traceback (most recent call last):\n  File \"/app/reproduce.py\", line 104, in <module>\n    main()\n  File \"/app/reproduce.py\", line 91, in main\n    assert cfg[\"seed\"] == args.seed and cfg[\"experiment\"] == algo, cfg\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'protocol': 'paper-v1', 'experiment': 'ac', 'algorithm': 'ac', 'family': 'random', 'd': 9, 'm': 36, 'nS': 9, 'nA': 4, 'gamma': 0.5, 'epsilon': 0.1, 'window': 20, 'horizon': 1000, 'tasks': 5000, 'seed': 1558646106, 'alpha': 0.2, 'beta': 0.8, 'lr': 0.001, 'decay': 0.99, 'activation': 'linear', 'heads': 1, 'raw': False}\n",
+      "error": "ValueError: no results.json",
+      "reward": 0.0,
+      "groups": {
+        "sarsa_cos": 0.0,
+        "sarsa_scale": 0.0,
+        "ac_cos": 0.0,
+        "ac_scale": 0.0
+      },
+      "cells_passed": 0,
+      "cells_scored": 28,
+      "cells": []
+    },
+    {
+      "run": "run_2",
+      "seed": 1558646106,
+      "exit_status": 1,
+      "seconds": 248.7,
+      "timed_out": false,
+      "log_tail": "Traceback (most recent call last):\n  File \"/app/reproduce.py\", line 104, in <module>\n    main()\n  File \"/app/reproduce.py\", line 85, in main\n    train_both(args.seed, work)\n  File \"/app/reproduce.py\", line 50, in train_both\n    sys.stderr.write((work / f\"train_{algo}.log\").read_text()[-2000:])\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/pathlib.py\", line 1027, in read_text\n    with self.open(mode='r', encoding=encoding, errors=errors) as f:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/pathlib.py\", line 1013, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: '/tmp/icrl-work/train_sarsa.log'\n",
+      "error": "ValueError: no results.json",
+      "reward": 0.0,
+      "groups": {
+        "sarsa_cos": 0.0,
+        "sarsa_scale": 0.0,
+        "ac_cos": 0.0,
+        "ac_scale": 0.0
+      },
+      "cells_passed": 0,
+      "cells_scored": 28,
+      "cells": []
+    }
+  ],
+  "reference_source": {
+    "how_produced": "tasks/icrl-table1-hidden-seed/solution/reproduce.py (author train.py at e9ad857a, default configuration, --threads 1; float64 cosines and scales from the checkpoints) run by tools/v12_candidates.sh in the task's agent image",
+    "values": "x86_64 run (Modal, tools/v12_modal_candidates.py): validation/v1.2/candidates/x86/",
+    "confirmed_by": "linux/arm64 run (local Docker): validation/v1.2/candidates/arm64/, within tol/5",
+    "selection": "rule in design_v1.2.md; table in validation/v1.2/seed_selection.md"
+  }
+}

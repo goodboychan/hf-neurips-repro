@@ -23,6 +23,12 @@ In 21 agent trials (`terminus-2`, 7 Anthropic and OpenAI models, 3 trials each) 
 reached the task scored 1.0, so the task checks faithful execution but does not separate current
 models; 3 trials ended in a provider-side access suspension ([*Agent trials*](#agent-trials)).
 
+**Version 1.2** ([*Version 1.2: hidden seeds*](#version-12-hidden-seeds)) is a second task in the same dataset that
+tries to separate models: the instruction summarizes the paper's definitions but gives no recipe, and the agent
+must deliver a program that the verifier runs, as an unprivileged user, on two seeds the agent is not told. Its
+oracle scores 1.0 on linux/arm64 and on x86 (identical to the reference); `nop`, the 1.1 answer, other seeds,
+the authors' run, the printed table and a cheating program score 0.
+
 ```bash
 uv tool install 'harbor==0.27.0'
 
@@ -41,6 +47,12 @@ harbor run -p tasks/icrl-table1-seed3 -a terminus-2 -m <model>   # evaluate an a
 # claude-code, codex and other agents that install themselves in the container do not start here:
 # their setup needs the network, and the task has none (see "Agent trials").
 ./make_variants.sh /tmp/icrl-variants && harbor run -p /tmp/icrl-variants -a oracle -n 2   # baselines, all 0.0
+
+# version 1.2 (hidden seeds)
+harbor lint tasks/icrl-table1-hidden-seed
+harbor run -p tasks/icrl-table1-hidden-seed -a oracle      # reward 1.0 (about 10 min on a fast CPU)
+harbor run -p tasks/icrl-table1-hidden-seed -a nop         # reward 0.0
+python3 tools/v12_make_variants.py /tmp/icrl-v12-variants && harbor run -p /tmp/icrl-v12-variants -a oracle -n 1
 ```
 
 ## What the agent must do
@@ -218,6 +230,9 @@ the sanitized `/app/results.json`, so root in the agent's container cannot reach
 
 ## Versions
 
+- **1.2** (2026-12-04): a new task folder, `tasks/icrl-table1-hidden-seed/` (registry version 1.2, next to 1.1,
+  which is unchanged): instruction without the recipe, a program graded on two hidden seeds. See
+  [*Version 1.2: hidden seeds*](#version-12-hidden-seeds).
 - **1.1** (2026-12-04): the agent image also installs `tmux` and `asciinema`, which Harbor's
   `terminus-2` agent needs in the container. Nothing else changed: instruction, tests, reference,
   tolerances, timeouts and solution are the same as in 1.0. In the 1.1 image `python` and `python3`
@@ -226,6 +241,164 @@ the sanitized `/app/results.json`, so root in the agent's container cannot reach
   bit-identical to the 1.0 oracle's (`oracle-arm64`, `hub-oracle-arm64`); `nop` scores 0.0 (`v11-nop-arm64`).
 - **1.0** (2026-12-03): git commit `82bd5b5`, Hub dataset revision `a13eb184`. No agent could
   start on it (next section).
+
+## Version 1.2: hidden seeds
+
+In 1.1 every trial that reached the task scored 1.0: the instruction named the seed, the experiments and the
+quantities, so the agents only had to run two commands and copy a table (`design_v1.2.md`, step 1, reads the 21
+trajectories). Version 1.2 (`tasks/icrl-table1-hidden-seed/`, design in [`design_v1.2.md`](design_v1.2.md), shown
+to the user and fixed before it was built; the changes made since are listed at its end) tests what 1.1 left out: finding the protocol in the paper and the code,
+and producing a pipeline that gives the right numbers for a run nobody has published.
+
+- **Instruction without the recipe** ([`instruction.md`](tasks/icrl-table1-hidden-seed/instruction.md)): the
+  paper's definitions as a summary (model, training setup, block partition, both constructions written out, the
+  scale symmetry, the cosine of Table 1, Table 1 as printed), since the paper itself cannot be redistributed. It
+  names no function or script option, gives no hint on precision, threads or which sign to expect, and says the
+  authors' code defines the experiment where the summary and the code differ.
+- **A pipeline, run on hidden seeds:** the agent delivers `/app/reproduce.py` (`--seed N --out FILE`). Only that
+  file is copied out. The verifier, a fresh container from an image built like the agent's, runs it for **two
+  seeds the agent is not told, at the same time, as an unprivileged user**, each in its own empty directory, 50
+  minutes per run, and grades each output with the 1.1 rule. Reward = mean over the two seeds.
+
+The same models, harness and tolerances as 1.1, so the two versions can be compared.
+
+### What the agent must get right
+
+- Find the two experiments behind Table 1 in the code and run them with the authors' defaults, changing only the
+  seed, for any seed.
+- Take the effective blocks the paper compares (P12 and the last d + m rows of V21), not the whole V21 block.
+- Report signed cosines and scale factors: one hidden seed converges to the negated construction for both
+  algorithms, the other to the positive one.
+- Make the program work where it is graded: as a user who cannot write in `/app` or HOME, with a second copy of
+  itself running at the same time (separate work directories), within 50 minutes, without any file the agent made.
+
+### Layout (new files)
+
+```
+tasks/icrl-table1-hidden-seed/      task 1.2 (Harbor schema 1.4)
+  instruction.md                    the summary of the paper, what to report and deliver, how it is graded
+  task.toml                         no network; 8 CPUs, 16 GiB; agent 7200 s; separate verifier (3600 s);
+                                    artifact /app/reproduce.py
+  environment/                      the 1.1 agent image (only its header comment differs; author code at e9ad857a)
+  solution/reproduce.py, solve.sh   oracle pipeline; solve.sh also checks seed 3 against the 1.1 reference
+  tests/Dockerfile                  verifier image: the agent image's steps + user `runner` (uid 23571) + tests
+  tests/test.sh, verify.py          lock-down, runs the program for the two seeds as `runner`, grades
+  tests/reference.json              hidden seeds 31056537 and 1558646106, x86 reference values, provenance
+baselines/v1.2/cheater/             a program that tries to read the reference or forge the reward
+tools/v12_*.py, v12_candidates.sh   candidate runs (local Docker, Modal), seed selection, variants, discrimination
+validation/v1.2/                    candidate runs (x86, arm64), seed_selection.md, instruction_review.md
+validation/discrimination_v1.2.md   margins and what every baseline scores
+```
+
+### Scoring
+
+Per seed, the 1.1 rule: 28 scored numbers (16 scale factors within 1e-4, the 12 cosines at K = 100, 500 and 1000
+within 1e-6; the K = 5000 cosines reported, not scored). `reward` = mean over the two seeds of the fraction that
+passes. `reward.json` also has `valid_file` (fraction of runs with a readable output), `run_1` and `run_2` (the
+two seeds' scores) and the four group fractions; `details.json` has, per run, the exit status, time, the last 16 KB
+of the program's output and every cell. `test.sh` always writes a reward, also when the program or the checker
+fails.
+
+Isolation in the verifier: `/tests` (seeds, reference, checker) and `/logs` are root-only before the program
+starts, `/app` is reset to root 755 (Harbor creates it with mode 777), `/tmp` is emptied, and the program runs
+under `setpriv` as `runner` with no capabilities. After the runs every `runner` process is killed, then root reads
+each output only if it is a regular file owned by `runner`, not a link, at most 1 MB. The verifier records where
+`runner` could write (`/tmp` and `/dev/shm` only).
+
+### Hidden seeds and reference
+
+The candidates are `random.Random(20261205).sample(range(1000, 2**31 - 1), 16)`, a list fixed in the design
+before any was run. The first 8 were trained with the oracle pipeline on linux/arm64 (local Docker) and on x86_64
+(Modal). The rule as first fixed (x86 and arm64 within tol/10, at least 10 tol from every other run on every
+scored cell) accepted none of them. The user then chose thresholds of tol/5 and 3 tol
+([`seed_selection.md`](validation/v1.2/seed_selection.md); `design_v1.2.md`, *Changes*). The hidden seeds are the
+first two accepted, **31056537** (both algorithms negated) and **1558646106** (both positive). The reference values
+are the x86 run's. A correct pipeline passes every scored cell on both architectures with a margin of at least 6.7,
+and no other run (seeds 0-4, the authors' saved run, the printed Table 1, the other hidden seed) comes within 3
+tolerances of any scored cell.
+
+The seeds and the reference are in this repository and the Hub dataset, like 1.1's. They are hidden from the agent's
+container, not from the world: a model that has seen this task's files could copy them (the canary GUID is in the
+instruction).
+
+### Validation (task 1.2)
+
+Harbor 0.27.0. Scrubbed job outputs are in [`validation/jobs/`](validation/jobs/) (`v12-*`); the rewards of
+every job and baseline, the per-cell margins and the baselines' expected and measured scores are in
+[`validation/discrimination_v1.2.md`](validation/discrimination_v1.2.md).
+
+| job | where | solution | reward | environment start | agent | verifier | trial total |
+|---|---|---|---|---|---|---|---|
+| `v12-oracle-arm64` | local Docker, linux/arm64 (8-CPU limit) | oracle | **1.0** (28/28 for both seeds) | 6 s | 262 s (seed-3 self-check: within 7.0e-8 / 2.4e-6 of the 1.1 reference) | 270 s (runs 244 s and 252 s) | 9 min 9 s |
+| `v12-oracle-x86-modal` | Modal sandboxes, x86_64 | oracle | **1.0** (all 64 numbers identical to the reference) | 3 s | 295 s (seed-3 self-check identical to the 1.1 reference) | 642 s (runs 558 s each) | 15 min 46 s |
+| `v12-nop-arm64` | local Docker | `nop` agent | **0.0** | 5 s | 0 s | 16 s | 32 s |
+| `v12-baselines-arm64` | local Docker | 14 baselines | see below | | | 16 to 510 s | |
+| `v12-dev-oracle-provisional` | local Docker, provisional reference | oracle | failed: `RewardFileNotFoundError` (the tests were not in the verifier image; fixed) | | | | |
+| `v12-dev-oracle-provisional2` | the same after the fix | oracle | 1.0; showed `/app` writable for `runner` (fixed) | | | | |
+
+Baselines (`tools/v12_make_variants.py`, each graded by the real verifier): `abs_sign` (signs folded) **0.5**: it
+loses every cell of the negated seed; `v21_first_row` (the whole V21 block) **0.786**; `wrong_scale` (||L|| / ||A||)
+**0.571**; `float32` analysis **1.0** (not a trap); `sequential` trainings **1.0** (slower, inside the limit);
+**0.0** for `seed0` (real training, wrong seed), `writes_app` (train.py's default output under `/app/code`),
+`shared_tmp` (one fixed work directory, the two runs collide), `authors_seed2`, `seed3_numbers`, `paper_table1`,
+`malformed`, `v11_answer` (the 1.1 answer, no program) and `cheater`.
+
+`harbor lint tasks/icrl-table1-hidden-seed` passes; with `--extend-select ALL` the only finding is `root-agent`, as
+in 1.1 (only the copied file reaches the verifier, where it runs as `runner`).
+
+### Independent review of the instruction
+
+Before any trial, a separate subagent that saw only the instruction, the paper and the code listed 10 points;
+each was resolved in the instruction ([`instruction_review.md`](validation/v1.2/instruction_review.md)). The main
+one: the instruction said every seed gives cosines of 1 - O(1e-6) at K = 5000, but about half the seeds converge
+to the negated construction; it now says |cos|.
+
+### Task 1.2 trial plan
+
+Fixed on 2026-12-04, before the first 1.2 trial, and committed before it.
+
+- **Task:** version 1.2 (`tasks/icrl-table1-hidden-seed`), local Docker on linux/arm64 (20-core Arm host;
+  8 CPUs and 16 GiB per container), one trial at a time. Timeouts: agent 7200 s, verifier 3600 s.
+- **Harness, models, options:** the same as for 1.1: `terminus-2` from Harbor 0.27.0, the seven models of the
+  1.1 [plan](#plan) (newest model of each tier from both providers), 3 trials each = 21 trials, `max_turns=100`,
+  everything else at its default (no temperature, no reasoning effort, no thinking budget). The container has no
+  network for the whole trial.
+- **Command** (run by `tools/run_trials.py --version 1.2`; the key file is loaded only inside this command):
+
+  ```bash
+  harbor run -p tasks/icrl-table1-hidden-seed -m <model> -a terminus-2 --ak max_turns=100 \
+    -n 1 -k 1 --max-retries 0 -q -o <jobs-dir> --job-name v12-trial-<model>-<i>
+  ```
+
+- **Order:** trial 1 of every model, then trial 2, then trial 3 (in each round: `claude-haiku-5-5`, `gpt-6-luna`,
+  `claude-sonnet-5-5`, `gpt-6.2-sol`, `claude-opus-5-5`, `gpt-6.2-astra`, `claude-fable-5-2`), so that a batch
+  stopped early still covers every model.
+- **Routing check:** before each batch, `tools/route_check.py` makes one cheap call per model; a refused model is
+  reported and left out of the batch, not retried in a loop.
+- **Stop rules** (checked by the runner between trials): wait while the 5-minute load average is above 18; stop if
+  available memory is below 20 GiB; stop if a trial costs more than twice its estimate or the batch total passes
+  the approved cap; stop if a saved job fails the secrets check. The user is asked before each batch.
+- **Reporting:** every trial is reported, including errors, timeouts and agent crashes; nothing is re-run to replace
+  a result. Per trial: reward, `run_1` / `run_2`, the four group fractions, valid file, agent and verifier time,
+  turns, tokens, cost. Jobs are saved with `tools/save_job.py` to `validation/jobs/v12-trial-<model>-<i>/`; tables
+  and failure analysis in `validation/agent_trials.md` (section for 1.2). The task is not changed in response to
+  trial results: a real problem found in a trial is reported with its evidence, and a fix would be a new version.
+- **Cost estimate:** the 21 trials of 1.1 cost $4.0 (mean per completed trial: Fable $1.43, Astra $0.21,
+  Opus $0.22, Sonnet $0.16, Sol $0.07, Haiku $0.008, Luna $0.005). Task 1.2 asks for more reading and testing, so
+  the per-trial estimate for the stop rule is 3x the 1.1 mean, at least $0.10:
+
+  | model | 1.1 mean per trial | 1.2 estimate (stop above 2x) |
+  |---|---|---|
+  | `claude-fable-5-2` | $1.43 | $4.30 |
+  | `claude-opus-5-5` | $0.22 | $0.70 |
+  | `gpt-6.2-astra` | $0.21 | $0.65 |
+  | `claude-sonnet-5-5` | $0.16 | $0.50 |
+  | `gpt-6.2-sol` | $0.07 | $0.20 |
+  | `claude-haiku-5-5` | $0.008 | $0.10 |
+  | `gpt-6-luna` | $0.005 | $0.10 |
+
+  21 trials at these estimates: $19.6 (Anthropic $16.8, OpenAI $2.9); at the 1.1 profile, about $6. Proposed cap
+  for the batch: $25.
 
 ## Agent trials
 
@@ -441,3 +614,8 @@ All 21 trials ran on 2026-12-04; tables, failure analysis and links to every tra
   - the 1.2 oracle through Harbor on Modal (agent sandbox with the seed-3 self-check, about 8 min;
     verifier sandbox training the two hidden seeds, about 8 to 10 min; two image builds): **about $0.40**;
   - in all about $0.75 (cap $2); a second set of 8 candidates, if the first gives no pair, about $0.35 more.
+
+  Approved by the user on 2026-12-04 (cap $2). Measured for the candidates: **$0.30** (CPU $0.224, memory
+  $0.075, from Modal's hourly billing report for the app `icrl-v12-candidates`). The container ran from 11:02 to
+  11:37 UTC: Modal preempted it after 6.5 min and restarted the input, then two rounds of 4 seeds took 856 s and
+  855 s, slower than estimated, but the CPU was billed at about 1x the requested cores.

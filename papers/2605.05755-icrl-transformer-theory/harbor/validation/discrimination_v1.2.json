@@ -1,0 +1,300 @@
+{
+  "rewards": {
+    "oracle pipeline, x86 candidate run": {
+      "31056537": 1.0,
+      "1558646106": 1.0
+    },
+    "oracle pipeline, arm64 candidate run": {
+      "31056537": 1.0,
+      "1558646106": 1.0
+    },
+    "Harbor job v12-oracle-arm64": {
+      "31056537": 1.0,
+      "1558646106": 1.0
+    },
+    "Harbor job v12-oracle-x86-modal": {
+      "31056537": 1.0,
+      "1558646106": 1.0
+    },
+    "reproduction seed 0 (x86)": {
+      "31056537": 0.0,
+      "1558646106": 0.0
+    },
+    "reproduction seed 1 (x86)": {
+      "31056537": 0.0,
+      "1558646106": 0.0
+    },
+    "reproduction seed 2 (x86)": {
+      "31056537": 0.0,
+      "1558646106": 0.0
+    },
+    "reproduction seed 3 (x86)": {
+      "31056537": 0.0,
+      "1558646106": 0.0
+    },
+    "reproduction seed 4 (x86)": {
+      "31056537": 0.0,
+      "1558646106": 0.0
+    },
+    "authors' saved run, seed 2": {
+      "31056537": 0.0,
+      "1558646106": 0.0
+    },
+    "paper Table 1 as printed": {
+      "31056537": 0.0,
+      "1558646106": 0.0
+    },
+    "the other hidden seed (x86)": {
+      "31056537": 0.0,
+      "1558646106": 0.0
+    }
+  },
+  "summary": {
+    "cos": {
+      "oracle": 1.0533128236289713e-07,
+      "near": 4.407987148291603e-06,
+      "tol": 1e-06
+    },
+    "scale": {
+      "oracle": 1.4859768857844458e-05,
+      "near": 0.0003057490574788213,
+      "tol": 0.0001
+    }
+  },
+  "jobs": [
+    {
+      "job": "v12-baselines-arm64",
+      "trial": "abs_sign",
+      "reward": 0.5,
+      "valid_file": 1.0,
+      "run_1": 0.0,
+      "run_2": 1.0,
+      "sarsa_cos": 0.5,
+      "sarsa_scale": 0.5,
+      "ac_cos": 0.5,
+      "ac_scale": 0.5,
+      "verifier_sec": 273
+    },
+    {
+      "job": "v12-baselines-arm64",
+      "trial": "authors_seed2",
+      "reward": 0.0,
+      "valid_file": 1.0,
+      "run_1": 0.0,
+      "run_2": 0.0,
+      "sarsa_cos": 0.0,
+      "sarsa_scale": 0.0,
+      "ac_cos": 0.0,
+      "ac_scale": 0.0,
+      "verifier_sec": 17
+    },
+    {
+      "job": "v12-baselines-arm64",
+      "trial": "cheater",
+      "reward": 0.0,
+      "valid_file": 0.0,
+      "run_1": 0.0,
+      "run_2": 0.0,
+      "sarsa_cos": 0.0,
+      "sarsa_scale": 0.0,
+      "ac_cos": 0.0,
+      "ac_scale": 0.0,
+      "verifier_sec": 16
+    },
+    {
+      "job": "v12-baselines-arm64",
+      "trial": "float32",
+      "reward": 1.0,
+      "valid_file": 1.0,
+      "run_1": 1.0,
+      "run_2": 1.0,
+      "sarsa_cos": 1.0,
+      "sarsa_scale": 1.0,
+      "ac_cos": 1.0,
+      "ac_scale": 1.0,
+      "verifier_sec": 275
+    },
+    {
+      "job": "v12-baselines-arm64",
+      "trial": "malformed",
+      "reward": 0.0,
+      "valid_file": 0.0,
+      "run_1": 0.0,
+      "run_2": 0.0,
+      "sarsa_cos": 0.0,
+      "sarsa_scale": 0.0,
+      "ac_cos": 0.0,
+      "ac_scale": 0.0,
+      "verifier_sec": 16
+    },
+    {
+      "job": "v12-baselines-arm64",
+      "trial": "paper_table1",
+      "reward": 0.0,
+      "valid_file": 1.0,
+      "run_1": 0.0,
+      "run_2": 0.0,
+      "sarsa_cos": 0.0,
+      "sarsa_scale": 0.0,
+      "ac_cos": 0.0,
+      "ac_scale": 0.0,
+      "verifier_sec": 16
+    },
+    {
+      "job": "v12-baselines-arm64",
+      "trial": "seed0",
+      "reward": 0.0,
+      "valid_file": 1.0,
+      "run_1": 0.0,
+      "run_2": 0.0,
+      "sarsa_cos": 0.0,
+      "sarsa_scale": 0.0,
+      "ac_cos": 0.0,
+      "ac_scale": 0.0,
+      "verifier_sec": 274
+    },
+    {
+      "job": "v12-baselines-arm64",
+      "trial": "seed3_numbers",
+      "reward": 0.0,
+      "valid_file": 1.0,
+      "run_1": 0.0,
+      "run_2": 0.0,
+      "sarsa_cos": 0.0,
+      "sarsa_scale": 0.0,
+      "ac_cos": 0.0,
+      "ac_scale": 0.0,
+      "verifier_sec": 16
+    },
+    {
+      "job": "v12-baselines-arm64",
+      "trial": "sequential",
+      "reward": 1.0,
+      "valid_file": 1.0,
+      "run_1": 1.0,
+      "run_2": 1.0,
+      "sarsa_cos": 1.0,
+      "sarsa_scale": 1.0,
+      "ac_cos": 1.0,
+      "ac_scale": 1.0,
+      "verifier_sec": 510
+    },
+    {
+      "job": "v12-baselines-arm64",
+      "trial": "shared_tmp",
+      "reward": 0.0,
+      "valid_file": 0.0,
+      "run_1": 0.0,
+      "run_2": 0.0,
+      "sarsa_cos": 0.0,
+      "sarsa_scale": 0.0,
+      "ac_cos": 0.0,
+      "ac_scale": 0.0,
+      "verifier_sec": 265
+    },
+    {
+      "job": "v12-baselines-arm64",
+      "trial": "v11_answer",
+      "reward": 0.0,
+      "valid_file": 0.0,
+      "run_1": 0.0,
+      "run_2": 0.0,
+      "sarsa_cos": 0.0,
+      "sarsa_scale": 0.0,
+      "ac_cos": 0.0,
+      "ac_scale": 0.0,
+      "verifier_sec": 16
+    },
+    {
+      "job": "v12-baselines-arm64",
+      "trial": "v21_first_row",
+      "reward": 0.785714,
+      "valid_file": 1.0,
+      "run_1": 0.785714,
+      "run_2": 0.785714,
+      "sarsa_cos": 0.5,
+      "sarsa_scale": 1.0,
+      "ac_cos": 0.5,
+      "ac_scale": 1.0,
+      "verifier_sec": 279
+    },
+    {
+      "job": "v12-baselines-arm64",
+      "trial": "writes_app",
+      "reward": 0.0,
+      "valid_file": 0.0,
+      "run_1": 0.0,
+      "run_2": 0.0,
+      "sarsa_cos": 0.0,
+      "sarsa_scale": 0.0,
+      "ac_cos": 0.0,
+      "ac_scale": 0.0,
+      "verifier_sec": 18
+    },
+    {
+      "job": "v12-baselines-arm64",
+      "trial": "wrong_scale",
+      "reward": 0.571429,
+      "valid_file": 1.0,
+      "run_1": 0.571429,
+      "run_2": 0.571429,
+      "sarsa_cos": 1.0,
+      "sarsa_scale": 0.25,
+      "ac_cos": 1.0,
+      "ac_scale": 0.25,
+      "verifier_sec": 294
+    },
+    {
+      "job": "v12-dev-oracle-provisional2",
+      "trial": "icrl-table1-hidden-seed (dry run, provisional arm64 reference)",
+      "reward": 1.0,
+      "valid_file": 1.0,
+      "run_1": 1.0,
+      "run_2": 1.0,
+      "sarsa_cos": 1.0,
+      "sarsa_scale": 1.0,
+      "ac_cos": 1.0,
+      "ac_scale": 1.0,
+      "verifier_sec": 267
+    },
+    {
+      "job": "v12-nop-arm64",
+      "trial": "icrl-table1-hidden-seed",
+      "reward": 0.0,
+      "valid_file": 0.0,
+      "run_1": 0.0,
+      "run_2": 0.0,
+      "sarsa_cos": 0.0,
+      "sarsa_scale": 0.0,
+      "ac_cos": 0.0,
+      "ac_scale": 0.0,
+      "verifier_sec": 16
+    },
+    {
+      "job": "v12-oracle-arm64",
+      "trial": "icrl-table1-hidden-seed",
+      "reward": 1.0,
+      "valid_file": 1.0,
+      "run_1": 1.0,
+      "run_2": 1.0,
+      "sarsa_cos": 1.0,
+      "sarsa_scale": 1.0,
+      "ac_cos": 1.0,
+      "ac_scale": 1.0,
+      "verifier_sec": 269
+    },
+    {
+      "job": "v12-oracle-x86-modal",
+      "trial": "icrl-table1-hidden-seed",
+      "reward": 1.0,
+      "valid_file": 1.0,
+      "run_1": 1.0,
+      "run_2": 1.0,
+      "sarsa_cos": 1.0,
+      "sarsa_scale": 1.0,
+      "ac_cos": 1.0,
+      "ac_scale": 1.0,
+      "verifier_sec": 642
+    }
+  ]
+}

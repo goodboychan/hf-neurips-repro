@@ -219,3 +219,17 @@ instruction. None changes the challenge (A + B), the scoring rule, the tolerance
    printed cell that differs from the authors' saved run; "where this summary and the code differ, the code defines
    the experiment"; the file may use `/app/code`; the CPU quota, the user's uid, `/dev/shm` among the writable places
    (it was always writable), HOME not writable, the file made readable; what counts as an invalid number or file.
+6. **Seed-selection thresholds (user's decision, 2026-12-04, made after seeing the candidate data).** None of
+   the first 8 candidates passed the rule as fixed above. (a) x86 vs arm64 within tol/10 failed for 6 of 8: the
+   cosines differ by 1.1e-7 to 2.4e-7 between the architectures (tol 1e-6), and one seed (1762033409) diverges
+   (2.7e-4 in a SARSA scale factor). (b) "At least 10 tol from every other run on every scored cell" failed for
+   6 of 8: over 28 cells and 7 other runs, chance near-collisions on one cell are common. 8 more candidates under
+   the same rule were likely to fail again. The user chose to relax the thresholds to what the scoring needs:
+   (a) tol/5 and (b) 3 tol, the rest of the rule unchanged. (When asking, I also said that 8 more would cost about
+   $1.1 on Modal and pass the approved cap; Modal then billed $0.30 for the first 8, so 8 more would have cost
+   about $0.30. Told of the correction, the user kept the decision.) Accepted:
+   31056537, 1558646106 and 48744969; the hidden seeds are the first two in list order, **31056537** (both
+   algorithms converge to the negated construction) and **1558646106** (both positive). For these two, a correct
+   pipeline passes every scored cell on both architectures with a margin of at least 6.7 (worst cell: a scale
+   factor of 1558646106, 1.5e-5 against 1e-4), and no other run comes within 3 tolerances of any scored cell, so
+   none passes a cell. The table with both rules' verdicts is `validation/v1.2/seed_selection.md`.
