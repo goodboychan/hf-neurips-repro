@@ -1,0 +1,4 @@
+$ scripts/v0_cpu_check.sh <scratch> local/eval/seed0   (2026-12-04T10:36:27Z, aarch64 CPU)
+torch 2.7.1+cu128 on the CPU, float32; ours: the reported GPU traces
+MiniGrid-SimpleCrossingS9N3-v0: v_0 mean 0.5112, range 0.3262-0.6546; |CPU - GPU| max 4.17e-07, mean 1.09e-07, bit-identical streams 0 of 20
+MiniGrid-BlockedUnlockPickup-v0: v_0 mean 0.5281, range 0.4399-0.6081; |CPU - GPU| max 1.79e-07, mean 7.75e-08, bit-identical streams 6 of 20

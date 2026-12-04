@@ -8,6 +8,11 @@
 #              SHA-256 against the authors' manifest, cut the validation stand-in (last 1,000 rows)
 #   parity     optional: 30 training batches with the author loader and with scripts/train_uint8.py,
 #              compared bit for bit (needs ~60 GB RAM for the author loader)
+#   fetch      optional, instead of data + train: download our epoch-15 checkpoints (training seed 0)
+#              from the model repo chans/cvicrl-minigrid-seed0 at a pinned revision into the place the
+#              eval stage reads ($OUT/train/seed0/<task>/epoch_15.pt) and check their SHA-256; copy the
+#              training token range that the data stage measured (logs/download/val_split_<task>.log,
+#              the JSON make_val_split.py wrote) to $DATA for aggregate. No 22 GB download, no training.
 #   train      train_cv_minigrid.py --method cv with the author settings for each task and seed
 #   eval       the three arms of scripts/run_minigrid_feedback.sh (same flags, one arm per process)
 #              on epoch EVAL_EPOCH, normal repeated with --torch-seed 1 and 2, and the exploratory
@@ -23,11 +28,20 @@
 # Smoke test (after the data stage): STAGES="train eval aggregate" MAX_BATCHES=20 EPOCHS=1 EVAL_EPOCH=1 \
 #   NUM_STEPS=200 DATA=local/datasets OUT=/tmp/cvicrl-smoke RESULTS=/tmp/cvicrl-smoke/results \
 #   LOGS=logs/smoke ./run.sh
+# Evaluation of our published checkpoints only (about 1 GPU hour, no training data; README, Re-running):
+#   STAGES="setup fetch eval aggregate" OUT=/tmp/cvicrl-x86 RESULTS=/tmp/cvicrl-x86/results \
+#   LOGS=/tmp/cvicrl-x86/logs ./run.sh
 set -euo pipefail
 
 PAPER="$(cd "$(dirname "$0")" && pwd)"
 COMMIT=8b3b44e85ef652678691dba3c4c0a5912b8f1207
 DATA_REVISION=fefa021a1692670c991f3d63b80412ef2057babc
+MODEL_REPO=chans/cvicrl-minigrid-seed0          # our epoch-15 checkpoints (stage fetch)
+MODEL_REVISION=508db865efac8fdf8c88ee15962c61e22784f738
+declare -A CKPT_SHA256=(                         # README, Results; same files as in the Hub dataset
+  [MiniGrid-SimpleCrossingS9N3-v0]=130bb86455ad5f4bbd03f9595e715e4c560593b890a485db934359459f8195c7
+  [MiniGrid-BlockedUnlockPickup-v0]=39926706d35dfa22d7a646ec600a24e7c0e63d70c135d3e8a5c344524de27271
+)
 EXT="$PAPER/external/CV-ICRL"
 VENV="${VENV:-$PAPER/.venv}"
 PY="$VENV/bin/python"
@@ -108,6 +122,36 @@ print(next(x['sha256'] for x in m['files'] if x['task'] == sys.argv[2]))" "$tool
     log "$t: SHA-256 $got matches the authors' manifest"
     [ -f "$DATA/MiniGrid/$t/val_last1000.pkl" ] || \
       "$PY" -I "$PAPER/scripts/make_val_split.py" "$f" "$DATA/MiniGrid/$t/val_last1000.pkl" --rows 1000 >/dev/null
+  done
+fi
+
+if has_stage fetch; then
+  if [ "$SEEDS" != 0 ] || [ "$EVAL_EPOCH" != 15 ]; then
+    log "fetch: $MODEL_REPO holds training seed 0, epoch 15 only (SEEDS=$SEEDS EVAL_EPOCH=$EVAL_EPOCH)"; exit 1
+  fi
+  flog="$OUT/raw_logs/fetch/fetch.log"; mkdir -p "$(dirname "$flog")"
+  "$PY" -I -c "
+import sys
+from huggingface_hub import hf_hub_download
+repo, rev, dest = sys.argv[1:4]
+for t in sys.argv[4:]:
+    print(hf_hub_download(repo, t + '/epoch_15.pt', revision=rev, local_dir=dest))
+" "$MODEL_REPO" "$MODEL_REVISION" "$OUT/model-repo" $TASKS >> "$flog" 2>&1
+  for t in $TASKS; do
+    src="$OUT/model-repo/$t/epoch_15.pt"; dst="$OUT/train/seed0/$t/epoch_15.pt"; want="${CKPT_SHA256[$t]}"
+    got=$(sha256sum "$src" | cut -d' ' -f1)
+    [ "$got" = "$want" ] || { log "SHA-256 mismatch for the $t checkpoint: $got != $want" | tee -a "$flog"; exit 1; }
+    if [ -f "$dst" ]; then  # e.g. our own training run: it must be the same file
+      [ "$(sha256sum "$dst" | cut -d' ' -f1)" = "$want" ] || { log "$dst exists with another SHA-256"; exit 1; }
+    else
+      mkdir -p "$(dirname "$dst")"; cp "$src" "$dst"
+    fi
+    log "$t: checkpoint from $MODEL_REPO@${MODEL_REVISION:0:7}, SHA-256 $got matches" | tee -a "$flog"
+    tr="$DATA/MiniGrid/$t/val_last1000.pkl.json"
+    if [ ! -f "$tr" ]; then
+      mkdir -p "$(dirname "$tr")"; cp "$PAPER/logs/download/val_split_$t.log" "$tr"
+      log "$t: training token range from logs/download/val_split_$t.log" | tee -a "$flog"
+    fi
   done
 fi
 

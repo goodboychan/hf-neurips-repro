@@ -216,6 +216,13 @@ Task for the Claude Code session: [`task.md`](task.md).
 - [x] Award entry B, explainer Space for a general audience: static page in `explainer/`, data built from the result files
   and traces by `scripts/build_explainer.py` and re-derived by `scripts/check_explainer.py`; illustrative clips by
   `scripts/render_episodes.py` (`logs/explainer/`).
+- [ ] x86 check of the published checkpoints in the judges' environment (task:
+  [`tasks/cvicrl_x86_eval_task.md`](../../tasks/cvicrl_x86_eval_task.md); *Re-running*, *x86 check*):
+  - [x] `fetch` stage in `run.sh`, comparison plan and `scripts/compare_x86.py` committed before any x86 run
+  - [x] smoke test of the chain on the CPU (`logs/smoke_fetch/cpu/`)
+  - [ ] smoke test on the local GPU with `LOCAL_GUARD=1` (after the FB runs end)
+  - [ ] Modal: authors' tests and timing on x86, cost estimate, user's approval
+  - [ ] full x86 evaluation, comparison, README / model card / Space page lines
 
 ## Deviations from the paper
 
@@ -344,6 +351,9 @@ Limits of this verdict:
 python scripts/aggregate.py results/eval/seed0 /tmp/cvicrl-check    # needs numpy and scipy
 # Full reproduction on an x86 CUDA machine (~22 GB download, ~10 h on one GPU, 64 GB RAM):
 ./run.sh                                   # setup, data, train, eval, aggregate
+# Evaluation of our published checkpoints only (no training data, no training; one GPU):
+STAGES="setup fetch eval aggregate" OUT=/tmp/cvicrl-x86 RESULTS=/tmp/cvicrl-x86/results \
+  LOGS=/tmp/cvicrl-x86/logs ./run.sh
 # Smoke test of the chain (minutes, after the data stage):
 STAGES="train eval aggregate" MAX_BATCHES=20 EPOCHS=1 EVAL_EPOCH=1 NUM_STEPS=200 \
   OUT=/tmp/cvicrl-smoke RESULTS=/tmp/cvicrl-smoke/results LOGS=logs/smoke ./run.sh
@@ -356,6 +366,56 @@ The first two attempts failed after all evaluations had finished (`driver_try1_F
 `aggregate.py` and `plot_results.py` did not handle a null AER. Both now do, and the gate marks such
 arms as failing. The third attempt (`driver_try3.log`) completed and gave "inconclusive (gate failed)",
 as expected for a 20-batch model. The fix leaves `results/seed0/summary.json` byte-identical.
+
+The `fetch` stage (added 4 Dec, not in the default stages) replaces `data` and `train`. It downloads our two
+epoch-15 checkpoints from [chans/cvicrl-minigrid-seed0](https://huggingface.co/chans/cvicrl-minigrid-seed0) at
+revision `508db86` into `$OUT/train/seed0/<task>/epoch_15.pt`, where the eval stage reads them, and stops if a
+SHA-256 differs from the ones under *Results*. Without the training files, `aggregate.py` still needs the
+training token range (`--data-root`, used for the token-range fields of the token checks; the gate, the cells
+and the verdict do not use it). `fetch` copies the JSON that `make_val_split.py` wrote during our data stage,
+committed as `logs/download/val_split_<task>.log`, to `$DATA/MiniGrid/<task>/val_last1000.pkl.json`, unless the
+data stage has written it. The default stages and the reported results are unchanged. Chain test on the local
+CPU (4 Dec, GPU hidden, `STAGES="fetch eval aggregate" NUM_STEPS=200`, `logs/smoke_fetch/cpu/`): both checkpoint
+SHA-256 match, all 12 arms, the aggregation and the figures ran in 6 min. The write-back rule is exact in all 12
+traces, and the gate fails, as it should at 200 steps.
+
+### x86 check: plan (fixed before the x86 evaluation)
+
+**Why.** Judges re-run on x86. Our runs used the local aarch64 GPU with torch 2.7.1+cu128, while `env/setup.sh`
+gives x86 machines the authors' torch 2.6.0 (CUDA 12.4 wheel), a path that had not been run. The evaluation of
+our published checkpoints decides the verdict and needs no retraining, so it is re-run on x86 in that environment.
+
+**Setup.** Modal (`modal_app.py`), one T4 per task: Turing is supported by the CUDA 12.4 build, and it has no
+TF32, so the maths stays float32. The image follows the public instructions: our repository at a pinned commit,
+then `STAGES=setup ./run.sh` (author code at `8b3b44e`, `env/setup.sh`: Python 3.9.15 from uv, torch 2.6.0 from
+the CUDA 12.4 index, the author pins). Each task runs `STAGES="setup fetch eval" TASKS=<task> ./run.sh` with the
+settings of the reported results (20 streams, 8,000 steps, epoch 15, all six arms: normal, zero, frozen; normal
+with torch seeds 1 and 2; frozen_final, held at the last token of the x86 normal trace). A CPU container then runs
+`STAGES="fetch aggregate" ./run.sh` on both tasks. The x86 output stays apart from the reported results:
+`results/eval/seed0_x86/`, `results/seed0_x86/`, the comparison in `results/x86_check/`, logs, pip freeze,
+`nvidia-smi` and `lscpu` in `logs/x86/`. Before the full run: the authors' tests (`pytest -q tests`) and a timing
+run on the same image, then a cost estimate here and the user's approval.
+
+**Comparison** (`scripts/compare_x86.py`, committed with this plan; it reads both result sets and both sets of
+traces). We do not assume that the x86 trajectories are bit-identical to ours: one different sampled action
+changes the rest of a stream. If they are, the script reports it.
+
+| Level | What is compared | Agreement | Disagreement |
+|---|---|---|---|
+| Exact | SHA-256 of both downloaded checkpoints (the fetch stage stops otherwise, and every x86 evaluator JSON records it); the write-back rule in all 12 x86 traces: written token = max(0, running max of the raw prediction) under normal, 0 under zero, max(0, v̂_0) under frozen, the preset under frozen_final (`np.array_equal`, `aggregate.token_checks`) | equal, and exact in all 12 | any difference |
+| Close | v̂_0, the first raw prediction, in each of the 20 streams per task, x86 against our trace: the model sees the same first observation and context on both machines | \|difference\| ≤ **1e-5** in all 40 streams | any stream above 1e-5 |
+| Same conclusion | the gate on both tasks, the four cell outcomes and the verdict, all from `aggregate.py` | the gate passes and all four cells give our outcome (holds), verdict *verified* | any change |
+| Within noise | AER per arm, x86 minus ours | normal arms (torch seeds 0, 1, 2): \|Δ\| ≤ **0.0045** (3 × 0.0015, the largest range of our normal arm over torch seeds); zero, frozen, frozen_final: \|Δ\| ≤ **2 SE**, SE = sample SD of our 20 per-stream AER / √20 | larger |
+
+The 2 SE thresholds are 0.063 / 0.133 / 0.0074 (SimpleCrossingS9N3 zero / frozen / frozen_final) and 0.043 /
+0.110 / 0.0079 (BlockedUnlockPickup). The SE over streams includes the spread between layouts, which the two runs
+share (same stream seeds), so it is a generous yardstick. Basis for the v̂_0 tolerance: computed on the CPU in
+float32, v̂_0 differs from our GPU traces by at most 4.2e-7 (SimpleCrossingS9N3) and 1.8e-7
+(BlockedUnlockPickup) (`scripts/v0_cpu_check.sh`, `logs/x86/v0_cpu_check.log`). 1e-5 is about 25 times that,
+and still float32 scale (one float32 step at 0.5 is 6e-8). Also reported, with no rule: whether the traces are
+bit-identical, the first step at which the raw predictions differ, and how many streams have the same episode
+returns. A disagreement at any level would be reported here as a finding. It would not change the verdict, which
+comes from the reported runs under the rule fixed in `6ec48a6`.
 
 ## Artifacts
 
