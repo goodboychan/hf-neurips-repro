@@ -399,6 +399,9 @@ Fixed on 2026-12-04, before the first 1.2 trial, and committed before it.
 
   21 trials at these estimates: $19.6 (Anthropic $16.8, OpenAI $2.9); at the 1.1 profile, about $6. Proposed cap
   for the batch: $25.
+- **Approval:** route check before the batch (2026-12-04): all seven models answer
+  (`validation/route_check_v1.2.jsonl`, $0.002). The user approved all 21 trials with a cap of $25 on 2026-12-04;
+  the batch started at 12:48 UTC (`validation/trials_run_v1.2.log`).
 
 ## Agent trials
 
