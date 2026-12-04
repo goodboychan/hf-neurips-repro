@@ -40,7 +40,8 @@ Task for the Claude Code session: [`task.md`](task.md).
       by the user with `scripts/publish_hub.py` on 5 Dec (dataset commit `6ff6a22`, Space commit `b2d709d`); checked
       after upload: same file lists as the staged folders, all 177 large files match `SHA256SUMS`, page and figures
       served.
-- [ ] Dashboard: `dashboard/add_paper.sh 2603.20103 --validation-hub chans/fb-fourrooms-spectral-repro@6ff6a22aff56a631a20ef2ebf3db0df5f5af78cc`.
+- [x] Dashboard: `dashboard/add_paper.sh 2603.20103 --validation-hub chans/fb-fourrooms-spectral-repro@6ff6a22aff56a631a20ef2ebf3db0df5f5af78cc`,
+      run by the user on 5 Dec: 35 runs, 3,605 values, all identical on read-back (`dashboard/logs/`); card row added.
 
 ## How the authors' code trains and evaluates (what we run)
 
