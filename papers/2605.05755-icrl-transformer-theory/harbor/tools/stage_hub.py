@@ -11,7 +11,7 @@ from pathlib import Path
 
 HARBOR = Path(__file__).resolve().parents[1]
 FRONT_MATTER = """---
-pretty_name: "In-context RL transformers, Table 1 with seed 3 (Harbor RL environment, arXiv 2605.05755)"
+pretty_name: "In-context RL transformers, Table 1 for unseen seeds (Harbor RL environment, arXiv 2605.05755, tasks 1.1 and 1.2)"
 license: mit
 task_categories:
   - reinforcement-learning

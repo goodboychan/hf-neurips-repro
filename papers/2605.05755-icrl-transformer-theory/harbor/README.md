@@ -34,11 +34,14 @@ so 1.2 does not separate current models either ([*Task 1.2 results*](#task-12-re
 ```bash
 uv tool install 'harbor==0.27.0'
 
-# from the Hugging Face Hub dataset (--repo runs the tasks/ folder, which holds this one task)
+# from the Hugging Face Hub dataset, through registry.json (without -d, --repo runs every task in tasks/,
+# both versions; without @version, -d takes the newest)
 harbor run --repo https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755 \
-  -a oracle                                                # reference solution: reward 1.0
+  -d icrl-2605.05755@1.1 -a oracle                         # task 1.1, reference solution: reward 1.0
 harbor run --repo https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755 \
-  -d icrl-2605.05755@1.1 -a nop                            # the same task through registry.json: reward 0.0
+  -d icrl-2605.05755@1.1 -a nop                            # reward 0.0
+harbor run --repo https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755 \
+  -d icrl-2605.05755@1.2 -a oracle                         # task 1.2 (hidden seeds): reward 1.0
 
 # from a clone of this repo
 cd papers/2605.05755-icrl-transformer-theory/harbor
