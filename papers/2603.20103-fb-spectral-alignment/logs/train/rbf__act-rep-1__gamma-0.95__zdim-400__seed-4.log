@@ -1,0 +1,160 @@
+2026-12-03T15:58:08 RUN k=1 gamma=0.95 d=400 seed=4 gpu=0 train_steps=1000000 models_dir=models cap=6GiB arch=aarch64 launch=systemd mps=1
+2026-12-03T15:58:08 python main.py mode=train environment=rooms environment.action_repeat_count=1 environment.action_chunk_count=1 environment.visual=False algorithm=fbrl algorithm.z_dim=400 algorithm.gamma=0.95 algorithm.buffer_size=1000000 algorithm/features_extractor=rbf train.device=cuda:0 train.seed=4 train.batch_size=512 train.train_steps=1000000 experiment_name=rbf__act-rep-1__gamma-0.95__zdim-400 logger.entity=null logger.project=spectral_alignment algorithm/features_extractor@algorithm.goal_features_extractor=rbf
+2026-12-03T15:58:09 [gpu_cap] CUDA memory capped at 6 GiB (0.049 of 121.6 GiB)
+2026-12-03T15:58:09 [2026-12-03 15:58:09,603][root][INFO] - Training: FBRL on RoomsEnv
+2026-12-03T15:58:09 <repo>/papers/2603.20103-fb-spectral-alignment/external/spectral_alignment/.venv/lib/python3.10/site-packages/gymnasium/spaces/box.py:297: UserWarning: WARN: Box low's precision lowered by casting to float32, current low.dtype=float64
+2026-12-03T15:58:09   gym.logger.warn(
+2026-12-03T15:58:09 <repo>/papers/2603.20103-fb-spectral-alignment/external/spectral_alignment/.venv/lib/python3.10/site-packages/gymnasium/spaces/box.py:364: UserWarning: WARN: Box high's precision lowered by casting to float32, current high.dtype=float64
+2026-12-03T15:58:09   gym.logger.warn(
+2026-12-03T15:58:10 2026-12-03 15:58:10 root INFO Starting training...
+2026-12-03T15:58:10 2026-12-03 15:58:10 root INFO Validating at step 0
+2026-12-03T15:58:38 2026-12-03 15:58:38 root INFO models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270/model_top_1.zip saved with mean return 0.0
+2026-12-03T16:04:23 2026-12-03 16:04:23 root INFO Validating at step 10000
+2026-12-03T16:04:54 2026-12-03 16:04:54 root INFO models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270/model_top_1.zip saved with mean return 0.0
+2026-12-03T16:12:06 2026-12-03 16:12:06 root INFO Validating at step 20000
+2026-12-03T16:12:38 2026-12-03 16:12:38 root INFO models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270/model_top_1.zip saved with mean return 0.0
+2026-12-03T16:19:49 2026-12-03 16:19:49 root INFO Validating at step 30000
+2026-12-03T16:20:17 2026-12-03 16:20:17 root INFO models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270/model_top_1.zip saved with mean return 0.05
+2026-12-03T16:27:30 2026-12-03 16:27:30 root INFO Validating at step 40000
+2026-12-03T16:28:03 2026-12-03 16:28:03 root INFO models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270/model_top_2.zip saved with mean return 0.0
+2026-12-03T16:35:15 2026-12-03 16:35:15 root INFO Validating at step 50000
+2026-12-03T16:35:47 2026-12-03 16:35:47 root INFO models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270/model_top_1.zip saved with mean return 0.05
+2026-12-03T16:42:58 2026-12-03 16:42:58 root INFO Validating at step 60000
+2026-12-03T16:43:30 2026-12-03 16:43:30 root INFO models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270/model_top_1.zip saved with mean return 0.05
+2026-12-03T16:50:42 2026-12-03 16:50:42 root INFO Validating at step 70000
+2026-12-03T16:51:17 2026-12-03 16:51:17 root INFO models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270/model_top_2.zip saved with mean return 0.0
+2026-12-03T16:58:27 2026-12-03 16:58:27 root INFO Validating at step 80000
+2026-12-03T16:58:58 2026-12-03 16:58:58 root INFO models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270/model_top_1.zip saved with mean return 0.1
+2026-12-03T17:06:10 2026-12-03 17:06:10 root INFO Validating at step 90000
+2026-12-03T17:06:45 2026-12-03 17:06:45 root INFO models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270/model_top_2.zip saved with mean return 0.0
+2026-12-03T17:13:55 2026-12-03 17:13:55 root INFO Validating at step 100000
+2026-12-03T17:14:26 2026-12-03 17:14:26 root INFO models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270/model_top_1.zip saved with mean return 0.1
+2026-12-03T17:21:36 2026-12-03 17:21:36 root INFO Validating at step 110000
+2026-12-03T17:22:11 2026-12-03 17:22:11 root INFO models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270/model_top_2.zip saved with mean return 0.0
+2026-12-03T17:29:19 2026-12-03 17:29:19 root INFO Validating at step 120000
+2026-12-03T17:29:49 2026-12-03 17:29:49 root INFO models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270/model_top_2.zip saved with mean return 0.05
+2026-12-03T17:36:59 2026-12-03 17:36:59 root INFO Validating at step 130000
+2026-12-03T17:37:33 2026-12-03 17:37:33 root INFO models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270/model_top_2.zip saved with mean return 0.05
+2026-12-03T17:44:41 2026-12-03 17:44:41 root INFO Validating at step 140000
+2026-12-03T17:52:25 2026-12-03 17:52:25 root INFO Validating at step 150000
+2026-12-03T18:00:08 2026-12-03 18:00:08 root INFO Validating at step 160000
+2026-12-03T18:00:40 2026-12-03 18:00:40 root INFO models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270/model_top_1.zip saved with mean return 0.1
+2026-12-03T18:07:54 2026-12-03 18:07:54 root INFO Validating at step 170000
+2026-12-03T18:08:27 2026-12-03 18:08:27 root INFO models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270/model_top_1.zip saved with mean return 0.15
+2026-12-03T18:16:19 2026-12-03 18:16:19 root INFO Validating at step 180000
+2026-12-03T18:16:58 2026-12-03 18:16:58 root INFO models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270/model_top_2.zip saved with mean return 0.05
+2026-12-03T18:24:15 2026-12-03 18:24:15 root INFO Validating at step 190000
+2026-12-03T18:24:46 2026-12-03 18:24:46 root INFO models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270/model_top_1.zip saved with mean return 0.15
+2026-12-03T18:32:22 2026-12-03 18:32:22 root INFO Validating at step 200000
+2026-12-03T18:40:44 2026-12-03 18:40:44 root INFO Validating at step 210000
+2026-12-03T18:41:07 2026-12-03 18:41:07 root INFO models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270/model_top_2.zip saved with mean return 0.1
+2026-12-03T18:48:49 2026-12-03 18:48:49 root INFO Validating at step 220000
+2026-12-03T18:49:20 2026-12-03 18:49:20 root INFO models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270/model_top_2.zip saved with mean return 0.1
+2026-12-03T18:56:55 2026-12-03 18:56:55 root INFO Validating at step 230000
+2026-12-03T19:04:43 2026-12-03 19:04:43 root INFO Validating at step 240000
+2026-12-03T19:12:27 2026-12-03 19:12:27 root INFO Validating at step 250000
+2026-12-03T19:13:00 2026-12-03 19:13:00 root INFO models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270/model_top_2.zip saved with mean return 0.1
+2026-12-03T19:20:50 2026-12-03 19:20:50 root INFO Validating at step 260000
+2026-12-03T19:28:31 2026-12-03 19:28:31 root INFO Validating at step 270000
+2026-12-03T19:36:11 2026-12-03 19:36:11 root INFO Validating at step 280000
+2026-12-03T19:44:35 2026-12-03 19:44:35 root INFO Validating at step 290000
+2026-12-03T19:52:20 2026-12-03 19:52:20 root INFO Validating at step 300000
+2026-12-03T19:52:47 2026-12-03 19:52:47 root INFO models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270/model_top_1.zip saved with mean return 0.2
+2026-12-03T20:00:32 2026-12-03 20:00:32 root INFO Validating at step 310000
+2026-12-03T20:08:17 2026-12-03 20:08:17 root INFO Validating at step 320000
+2026-12-03T20:08:46 2026-12-03 20:08:46 root INFO models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270/model_top_1.zip saved with mean return 0.2
+2026-12-03T20:16:17 2026-12-03 20:16:17 root INFO Validating at step 330000
+2026-12-03T20:17:00 2026-12-03 20:17:00 root INFO models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270/model_top_2.zip saved with mean return 0.15
+2026-12-03T20:24:25 2026-12-03 20:24:25 root INFO Validating at step 340000
+2026-12-03T20:24:54 2026-12-03 20:24:54 root INFO models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270/model_top_2.zip saved with mean return 0.15
+2026-12-03T20:32:01 2026-12-03 20:32:01 root INFO Validating at step 350000
+2026-12-03T20:32:30 2026-12-03 20:32:30 root INFO models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270/model_top_2.zip saved with mean return 0.15
+2026-12-03T20:39:40 2026-12-03 20:39:40 root INFO Validating at step 360000
+2026-12-03T20:40:07 2026-12-03 20:40:07 root INFO models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270/model_top_1.zip saved with mean return 0.2
+2026-12-03T20:47:17 2026-12-03 20:47:17 root INFO Validating at step 370000
+2026-12-03T20:55:00 2026-12-03 20:55:00 root INFO Validating at step 380000
+2026-12-03T21:02:36 2026-12-03 21:02:36 root INFO Validating at step 390000
+2026-12-03T21:03:04 2026-12-03 21:03:04 root INFO models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270/model_top_2.zip saved with mean return 0.15
+2026-12-03T21:10:22 2026-12-03 21:10:22 root INFO Validating at step 400000
+2026-12-03T21:18:27 2026-12-03 21:18:27 root INFO Validating at step 410000
+2026-12-03T21:18:57 2026-12-03 21:18:57 root INFO models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270/model_top_2.zip saved with mean return 0.15
+2026-12-03T21:26:28 2026-12-03 21:26:28 root INFO Validating at step 420000
+2026-12-03T21:34:31 2026-12-03 21:34:31 root INFO Validating at step 430000
+2026-12-03T21:35:00 2026-12-03 21:35:00 root INFO models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270/model_top_2.zip saved with mean return 0.15
+2026-12-03T21:42:24 2026-12-03 21:42:24 root INFO Validating at step 440000
+2026-12-03T21:50:06 2026-12-03 21:50:06 root INFO Validating at step 450000
+2026-12-03T21:50:33 2026-12-03 21:50:33 root INFO models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270/model_top_1.zip saved with mean return 0.2
+2026-12-03T21:57:43 2026-12-03 21:57:43 root INFO Validating at step 460000
+2026-12-03T21:58:09 2026-12-03 21:58:09 root INFO models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270/model_top_1.zip saved with mean return 0.2
+2026-12-03T22:05:18 2026-12-03 22:05:18 root INFO Validating at step 470000
+2026-12-03T22:12:58 2026-12-03 22:12:58 root INFO Validating at step 480000
+2026-12-03T22:13:27 2026-12-03 22:13:27 root INFO models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270/model_top_2.zip saved with mean return 0.15
+2026-12-03T22:20:37 2026-12-03 22:20:37 root INFO Validating at step 490000
+2026-12-03T22:21:06 2026-12-03 22:21:06 root INFO models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270/model_top_2.zip saved with mean return 0.15
+2026-12-03T22:28:15 2026-12-03 22:28:15 root INFO Validating at step 500000
+2026-12-03T22:28:42 2026-12-03 22:28:42 root INFO models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270/model_top_1.zip saved with mean return 0.2
+2026-12-03T22:35:52 2026-12-03 22:35:52 root INFO Validating at step 510000
+2026-12-03T22:36:17 2026-12-03 22:36:17 root INFO models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270/model_top_1.zip saved with mean return 0.25
+2026-12-03T22:43:25 2026-12-03 22:43:25 root INFO Validating at step 520000
+2026-12-03T22:51:04 2026-12-03 22:51:04 root INFO Validating at step 530000
+2026-12-03T22:51:30 2026-12-03 22:51:30 root INFO models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270/model_top_2.zip saved with mean return 0.15
+2026-12-03T22:58:38 2026-12-03 22:58:38 root INFO Validating at step 540000
+2026-12-03T23:06:18 2026-12-03 23:06:18 root INFO Validating at step 550000
+2026-12-03T23:13:52 2026-12-03 23:13:52 root INFO Validating at step 560000
+2026-12-03T23:14:21 2026-12-03 23:14:21 root INFO models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270/model_top_2.zip saved with mean return 0.2
+2026-12-03T23:21:31 2026-12-03 23:21:31 root INFO Validating at step 570000
+2026-12-03T23:29:11 2026-12-03 23:29:11 root INFO Validating at step 580000
+2026-12-03T23:36:54 2026-12-03 23:36:54 root INFO Validating at step 590000
+2026-12-03T23:44:33 2026-12-03 23:44:33 root INFO Validating at step 600000
+2026-12-03T23:52:12 2026-12-03 23:52:12 root INFO Validating at step 610000
+2026-12-03T23:59:54 2026-12-03 23:59:54 root INFO Validating at step 620000
+2026-12-04T00:07:37 2026-12-04 00:07:37 root INFO Validating at step 630000
+2026-12-04T00:15:16 2026-12-04 00:15:16 root INFO Validating at step 640000
+2026-12-04T00:22:55 2026-12-04 00:22:55 root INFO Validating at step 650000
+2026-12-04T00:30:35 2026-12-04 00:30:35 root INFO Validating at step 660000
+2026-12-04T00:38:16 2026-12-04 00:38:16 root INFO Validating at step 670000
+2026-12-04T00:45:55 2026-12-04 00:45:55 root INFO Validating at step 680000
+2026-12-04T00:53:33 2026-12-04 00:53:33 root INFO Validating at step 690000
+2026-12-04T00:54:02 2026-12-04 00:54:02 root INFO models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270/model_top_2.zip saved with mean return 0.2
+2026-12-04T01:01:11 2026-12-04 01:01:11 root INFO Validating at step 700000
+2026-12-04T01:08:52 2026-12-04 01:08:52 root INFO Validating at step 710000
+2026-12-04T01:16:35 2026-12-04 01:16:35 root INFO Validating at step 720000
+2026-12-04T01:17:01 2026-12-04 01:17:01 root INFO models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270/model_top_2.zip saved with mean return 0.2
+2026-12-04T01:24:13 2026-12-04 01:24:13 root INFO Validating at step 730000
+2026-12-04T01:31:53 2026-12-04 01:31:53 root INFO Validating at step 740000
+2026-12-04T01:32:20 2026-12-04 01:32:20 root INFO models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270/model_top_1.zip saved with mean return 0.25
+2026-12-04T01:39:31 2026-12-04 01:39:31 root INFO Validating at step 750000
+2026-12-04T01:47:11 2026-12-04 01:47:11 root INFO Validating at step 760000
+2026-12-04T01:47:40 2026-12-04 01:47:40 root INFO models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270/model_top_2.zip saved with mean return 0.2
+2026-12-04T01:54:48 2026-12-04 01:54:48 root INFO Validating at step 770000
+2026-12-04T02:02:32 2026-12-04 02:02:32 root INFO Validating at step 780000
+2026-12-04T02:10:13 2026-12-04 02:10:13 root INFO Validating at step 790000
+2026-12-04T02:17:54 2026-12-04 02:17:54 root INFO Validating at step 800000
+2026-12-04T02:18:20 2026-12-04 02:18:20 root INFO models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270/model_top_2.zip saved with mean return 0.2
+2026-12-04T02:25:31 2026-12-04 02:25:31 root INFO Validating at step 810000
+2026-12-04T02:25:57 2026-12-04 02:25:57 root INFO models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270/model_top_1.zip saved with mean return 0.25
+2026-12-04T02:33:09 2026-12-04 02:33:09 root INFO Validating at step 820000
+2026-12-04T02:40:53 2026-12-04 02:40:53 root INFO Validating at step 830000
+2026-12-04T02:48:34 2026-12-04 02:48:34 root INFO Validating at step 840000
+2026-12-04T02:56:37 2026-12-04 02:56:37 root INFO Validating at step 850000
+2026-12-04T02:57:01 2026-12-04 02:57:01 root INFO models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270/model_top_1.zip saved with mean return 0.25
+2026-12-04T03:04:36 2026-12-04 03:04:36 root INFO Validating at step 860000
+2026-12-04T03:12:42 2026-12-04 03:12:42 root INFO Validating at step 870000
+2026-12-04T03:20:45 2026-12-04 03:20:45 root INFO Validating at step 880000
+2026-12-04T03:28:48 2026-12-04 03:28:48 root INFO Validating at step 890000
+2026-12-04T03:36:50 2026-12-04 03:36:50 root INFO Validating at step 900000
+2026-12-04T03:44:55 2026-12-04 03:44:55 root INFO Validating at step 910000
+2026-12-04T03:52:59 2026-12-04 03:52:59 root INFO Validating at step 920000
+2026-12-04T03:53:27 2026-12-04 03:53:27 root INFO models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270/model_top_2.zip saved with mean return 0.2
+2026-12-04T04:01:00 2026-12-04 04:01:00 root INFO Validating at step 930000
+2026-12-04T04:09:04 2026-12-04 04:09:04 root INFO Validating at step 940000
+2026-12-04T04:09:31 2026-12-04 04:09:31 root INFO models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270/model_top_1.zip saved with mean return 0.25
+2026-12-04T04:17:06 2026-12-04 04:17:06 root INFO Validating at step 950000
+2026-12-04T04:17:33 2026-12-04 04:17:33 root INFO models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270/model_top_1.zip saved with mean return 0.25
+2026-12-04T04:25:07 2026-12-04 04:25:07 root INFO Validating at step 960000
+2026-12-04T04:33:10 2026-12-04 04:33:10 root INFO Validating at step 970000
+2026-12-04T04:33:38 2026-12-04 04:33:38 root INFO models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270/model_top_1.zip saved with mean return 0.25
+2026-12-04T04:41:02 2026-12-04 04:41:02 root INFO Validating at step 980000
+2026-12-04T04:49:02 2026-12-04 04:49:02 root INFO Validating at step 990000
+2026-12-04T04:56:29 2026-12-04 04:56:29 root INFO Validating at step 1000000
+2026-12-04T04:57:01 RUN_DIR=models/FBRL/RoomsEnv/rbf__act-rep-1__gamma-0.95__zdim-400/seed_4/261203_155809__2591270 STATUS=ok

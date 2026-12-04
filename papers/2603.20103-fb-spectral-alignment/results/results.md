@@ -9,23 +9,23 @@ Mean return = success rate over 50 test episodes per seed, averaged over seeds. 
 |---|---|---|---|---|---|---|---|
 | A | k=10, gamma 0.95, d 100 | ~0.87 | 0.896 | [0.860, 0.932] | [0.839, 0.953] | 5 | 0.92, 0.84, 0.96, 0.88, 0.88 |
 | A | k=1, gamma 0.95, d 100 | ~0.20 | 0.108 | [0.080, 0.136] | [0.063, 0.153] | 5 | 0.12, 0.06, 0.08, 0.14, 0.14 |
-| B | k=1, gamma 0.95, d 25 | <= ~0.21 | n/a | n/a | n/a | 0 |  |
-| B | k=1, gamma 0.95, d 400 | <= ~0.21 | n/a | n/a | n/a | 0 |  |
-| C | k=1, gamma 0.9, d 100 | <= ~0.21 | n/a | n/a | n/a | 0 |  |
-| C | k=1, gamma 0.99, d 100 | <= ~0.21 | n/a | n/a | n/a | 0 |  |
-| C | k=1, gamma 0.999, d 100 | <= ~0.21 | n/a | n/a | n/a | 0 |  |
+| B | k=1, gamma 0.95, d 25 | <= ~0.21 | 0.128 | [0.083, 0.173] | [0.056, 0.200] | 5 | 0.12, 0.12, 0.06, 0.22, 0.12 |
+| B | k=1, gamma 0.95, d 400 | <= ~0.21 | 0.148 | [0.115, 0.181] | [0.097, 0.199] | 5 | 0.16, 0.08, 0.18, 0.18, 0.14 |
+| C | k=1, gamma 0.9, d 100 | <= ~0.21 | 0.100 | [0.075, 0.125] | [0.061, 0.139] | 5 | 0.10, 0.06, 0.08, 0.12, 0.14 |
+| C | k=1, gamma 0.99, d 100 | <= ~0.21 | 0.160 | [0.138, 0.182] | [0.125, 0.195] | 5 | 0.18, 0.14, 0.12, 0.18, 0.18 |
+| C | k=1, gamma 0.999, d 100 | <= ~0.21 | 0.144 | [0.121, 0.167] | [0.107, 0.181] | 5 | 0.14, 0.14, 0.16, 0.10, 0.18 |
 
 Falsification rule with the authors' interval:
 
 - Rule 1 (group A): gap k10 - k1 = 0.788 (needs >= 0.3); intervals do not overlap -> passes
-- Rule 2 (k = 1 settings with 5 seeds: 0 of 5): none comparable to k = 10
-- Outcome: incomplete (5 k = 1 settings without 5 seeds)
+- Rule 2 (k = 1 settings with 5 seeds: 5 of 5): none comparable to k = 10
+- Outcome: verified
 
 Falsification rule with the t-interval:
 
 - Rule 1 (group A): gap k10 - k1 = 0.788 (needs >= 0.3); intervals do not overlap -> passes
-- Rule 2 (k = 1 settings with 5 seeds: 0 of 5): none comparable to k = 10
-- Outcome: incomplete (5 k = 1 settings without 5 seeds)
+- Rule 2 (k = 1 settings with 5 seeds: 5 of 5): none comparable to k = 10
+- Outcome: verified
 
 ## `last_1000000.zip` (final checkpoint; selection check)
 
@@ -33,23 +33,23 @@ Falsification rule with the t-interval:
 |---|---|---|---|---|---|---|---|
 | A | k=10, gamma 0.95, d 100 | ~0.87 | 0.912 | [0.878, 0.946] | [0.858, 0.966] | 5 | 0.92, 0.84, 0.96, 0.92, 0.92 |
 | A | k=1, gamma 0.95, d 100 | ~0.20 | 0.148 | [0.099, 0.197] | [0.070, 0.226] | 5 | 0.16, 0.10, 0.08, 0.24, 0.16 |
-| B | k=1, gamma 0.95, d 25 | <= ~0.21 | n/a | n/a | n/a | 0 |  |
-| B | k=1, gamma 0.95, d 400 | <= ~0.21 | n/a | n/a | n/a | 0 |  |
-| C | k=1, gamma 0.9, d 100 | <= ~0.21 | n/a | n/a | n/a | 0 |  |
-| C | k=1, gamma 0.99, d 100 | <= ~0.21 | n/a | n/a | n/a | 0 |  |
-| C | k=1, gamma 0.999, d 100 | <= ~0.21 | n/a | n/a | n/a | 0 |  |
+| B | k=1, gamma 0.95, d 25 | <= ~0.21 | 0.092 | [0.068, 0.116] | [0.054, 0.130] | 5 | 0.06, 0.08, 0.14, 0.08, 0.10 |
+| B | k=1, gamma 0.95, d 400 | <= ~0.21 | 0.148 | [0.117, 0.179] | [0.100, 0.196] | 5 | 0.16, 0.10, 0.16, 0.20, 0.12 |
+| C | k=1, gamma 0.9, d 100 | <= ~0.21 | 0.112 | [0.063, 0.161] | [0.034, 0.190] | 5 | 0.10, 0.10, 0.08, 0.22, 0.06 |
+| C | k=1, gamma 0.99, d 100 | <= ~0.21 | 0.192 | [0.158, 0.226] | [0.138, 0.246] | 5 | 0.18, 0.14, 0.18, 0.26, 0.20 |
+| C | k=1, gamma 0.999, d 100 | <= ~0.21 | 0.128 | [0.100, 0.156] | [0.083, 0.173] | 5 | 0.12, 0.14, 0.12, 0.08, 0.18 |
 
 Falsification rule with the authors' interval:
 
 - Rule 1 (group A): gap k10 - k1 = 0.764 (needs >= 0.3); intervals do not overlap -> passes
-- Rule 2 (k = 1 settings with 5 seeds: 0 of 5): none comparable to k = 10
-- Outcome: incomplete (5 k = 1 settings without 5 seeds)
+- Rule 2 (k = 1 settings with 5 seeds: 5 of 5): none comparable to k = 10
+- Outcome: verified
 
 Falsification rule with the t-interval:
 
 - Rule 1 (group A): gap k10 - k1 = 0.764 (needs >= 0.3); intervals do not overlap -> passes
-- Rule 2 (k = 1 settings with 5 seeds: 0 of 5): none comparable to k = 10
-- Outcome: incomplete (5 k = 1 settings without 5 seeds)
+- Rule 2 (k = 1 settings with 5 seeds: 5 of 5): none comparable to k = 10
+- Outcome: verified
 
 ## Checkpoint selection
 
@@ -65,3 +65,28 @@ Falsification rule with the t-interval:
 | k=1, gamma 0.95, d 100 | 2 | 960000 | 0.25 | 0.08 | 0.08 | 0.14 |
 | k=1, gamma 0.95, d 100 | 3 | 490000 | 0.40 | 0.14 | 0.24 | 0.16 |
 | k=1, gamma 0.95, d 100 | 4 | 580000 | 0.40 | 0.14 | 0.16 | 0.17 |
+| k=1, gamma 0.95, d 25 | 0 | 110000 | 0.25 | 0.12 | 0.06 | 0.06 |
+| k=1, gamma 0.95, d 25 | 1 | 490000 | 0.25 | 0.12 | 0.08 | 0.11 |
+| k=1, gamma 0.95, d 25 | 2 | 300000 | 0.25 | 0.06 | 0.14 | 0.02 |
+| k=1, gamma 0.95, d 25 | 3 | 250000 | 0.25 | 0.22 | 0.08 | 0.06 |
+| k=1, gamma 0.95, d 25 | 4 | 110000 | 0.40 | 0.12 | 0.10 | 0.13 |
+| k=1, gamma 0.95, d 400 | 0 | 950000 | 0.40 | 0.16 | 0.16 | 0.19 |
+| k=1, gamma 0.95, d 400 | 1 | 750000 | 0.45 | 0.08 | 0.10 | 0.14 |
+| k=1, gamma 0.95, d 400 | 2 | 730000 | 0.35 | 0.18 | 0.16 | 0.13 |
+| k=1, gamma 0.95, d 400 | 3 | 720000 | 0.40 | 0.18 | 0.20 | 0.20 |
+| k=1, gamma 0.95, d 400 | 4 | 970000 | 0.25 | 0.14 | 0.12 | 0.17 |
+| k=1, gamma 0.9, d 100 | 0 | 230000 | 0.25 | 0.10 | 0.10 | 0.10 |
+| k=1, gamma 0.9, d 100 | 1 | 900000 | 0.40 | 0.06 | 0.10 | 0.17 |
+| k=1, gamma 0.9, d 100 | 2 | 750000 | 0.20 | 0.08 | 0.08 | 0.05 |
+| k=1, gamma 0.9, d 100 | 3 | 780000 | 0.35 | 0.12 | 0.22 | 0.10 |
+| k=1, gamma 0.9, d 100 | 4 | 510000 | 0.25 | 0.14 | 0.06 | 0.09 |
+| k=1, gamma 0.99, d 100 | 0 | 940000 | 0.40 | 0.18 | 0.18 | 0.27 |
+| k=1, gamma 0.99, d 100 | 1 | 650000 | 0.35 | 0.14 | 0.14 | 0.20 |
+| k=1, gamma 0.99, d 100 | 2 | 660000 | 0.30 | 0.12 | 0.18 | 0.11 |
+| k=1, gamma 0.99, d 100 | 3 | 900000 | 0.50 | 0.18 | 0.26 | 0.17 |
+| k=1, gamma 0.99, d 100 | 4 | 790000 | 0.45 | 0.18 | 0.20 | 0.14 |
+| k=1, gamma 0.999, d 100 | 0 | 710000 | 0.30 | 0.14 | 0.12 | 0.16 |
+| k=1, gamma 0.999, d 100 | 1 | 910000 | 0.35 | 0.14 | 0.14 | 0.16 |
+| k=1, gamma 0.999, d 100 | 2 | 780000 | 0.25 | 0.16 | 0.12 | 0.07 |
+| k=1, gamma 0.999, d 100 | 3 | 370000 | 0.30 | 0.10 | 0.08 | 0.09 |
+| k=1, gamma 0.999, d 100 | 4 | 990000 | 0.25 | 0.18 | 0.18 | 0.14 |

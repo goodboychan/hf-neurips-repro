@@ -65,7 +65,14 @@ fi
 JOBS_DIR="$PAPER/logs/.jobs"   # bg mode: one pid file per running job
 MPS="${MPS:-0}"
 MPS_DIR="${MPS_DIR:-${XDG_RUNTIME_DIR:-/tmp}/fb2603-mps-$(id -u)}"  # short: MPS sockets live here (path limit ~108 chars)
-mps_running() { echo get_server_list | CUDA_MPS_PIPE_DIRECTORY="$MPS_DIR/pipe" timeout 10 nvidia-cuda-mps-control >/dev/null 2>&1; }
+mps_running() {  # retried: with many clients starting at once a single query can fail although the server is up
+    local i
+    for i in 1 2 3 4 5; do
+        echo get_server_list | CUDA_MPS_PIPE_DIRECTORY="$MPS_DIR/pipe" timeout 10 nvidia-cuda-mps-control >/dev/null 2>&1 && return 0
+        sleep $((i * 2))
+    done
+    return 1
+}
 mps_env() {  # export the client settings when MPS=1, and refuse to run without a server
     [ "$MPS" = 1 ] || return 0
     mps_running || { echo "MPS=1 but no MPS server in $MPS_DIR (./run.sh mps-start)" >&2; exit 3; }

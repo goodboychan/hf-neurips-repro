@@ -3,7 +3,7 @@
 - arXiv: https://arxiv.org/abs/2603.20103v5
 - Claim card: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/papers#2603.20103
 - Authors: Seyed Mahdi Basiri Azad, Jasper Hoffmann, Iman Nematollahi, Hao Zhu, Abhinav Valada, Joschka Boedecker
-- Status: **timing done (partly on a shared GPU), waiting for the user's decision on how to run the sweep**
+- Status: **verified** (all 35 runs: 7 settings × 5 seeds, 1M steps each; tests on 50 episodes)
 - Agent: Claude Code
 - Compute: Many small runs (~1.5 GB RAM each) in parallel
 
@@ -33,10 +33,10 @@ Task for the Claude Code session: [`task.md`](task.md).
 - [x] Group A, core: k = 1 and k = 10 at γ = 0.95, d = 100, 5 seeds each (10 runs; 3 Dec, 01:45–13:56 KST,
       all 10 side by side, all finished with `STATUS=ok`).
 - [x] Falsification rule on group A, reported before B and C start: rule 1 passes (below).
-- [ ] Group B: k = 1, d ∈ {25, 400}, γ = 0.95, 5 seeds each (10 runs).
-- [ ] Group C: k = 1, γ ∈ {0.9, 0.99, 0.999}, d = 100, 5 seeds each (15 runs).
-- [ ] Evaluate every run on `model_top_1.zip` and `last_1000000.zip` (50 episodes each); tables, figure, verdict
-      (done for group A).
+- [x] Group B: k = 1, d ∈ {25, 400}, γ = 0.95, 5 seeds each (10 runs; 3 Dec 15:57 – 4 Dec 04:50 KST).
+- [x] Group C: k = 1, γ ∈ {0.9, 0.99, 0.999}, d = 100, 5 seeds each (15 runs; 4 Dec 04:50–23:56 KST).
+- [x] Evaluate every run on `model_top_1.zip` and `last_1000000.zip` (50 episodes each); tables, figure, verdict.
+- [ ] Checkpoints and evaluation files to a Hub dataset; Space page (waiting for the user's go-ahead).
 
 ## How the authors' code trains and evaluates (what we run)
 
@@ -176,9 +176,14 @@ rented node, groups in order, with the falsification rule on group A reported be
 unit per group and a monitor unit sampling GPU, RAM and CPU every 60 s into [`logs/monitor/`](logs/monitor/).
 Group A ran all 10 side by side (3 Dec, 01:45–13:56 KST; 12.6 h for k = 1, 11.7 h for k = 10); queue output in
 [`logs/train/queue_A.log`](logs/train/queue_A.log), one log per run in [`logs/train/`](logs/train/). Groups B and
-C run as one queue, B first, 10 side by side (started 3 Dec, 15:57 KST, after the user saw the group A result;
-12.7 h per run, so B ends about 04:50 on 4 Dec and C, in waves of 10 and 5, about 00:30 on 5 Dec); queue output
-in [`logs/train/queue_BC.log`](logs/train/queue_BC.log).
+C ran as one queue, B first, 10 side by side (after the user saw the group A result): B from 3 Dec 15:57 to
+4 Dec 04:50 KST, C in waves of 10 and 5 until 4 Dec 23:56 (12.7 h per run with 10 side by side, 7 h for the
+last 5); queue output in [`logs/train/queue_BC.log`](logs/train/queue_BC.log). All 35 runs ended with
+`STATUS=ok`, none was restarted. Of the 70 tests, one did not start on the first pass: its check for the MPS
+server timed out while nine other tests were starting, although the server was up
+([`logs/eval/evaluate_BC.log`](logs/eval/evaluate_BC.log)); `run.sh` now retries that check, and the test ran on
+the second `./run.sh evaluate`. An unrelated idle process attached 2.4 GiB of GPU memory during the last 8 h
+of group C; the runs' speed did not change (424–442 s per 10k steps after, 432–438 s before).
 
 ### Running on a rented multi-GPU node
 
@@ -216,45 +221,73 @@ path is long.
 
 ## Results
 
-Group A only so far (B and C not run yet). Mean test return = success rate over 50 test episodes per seed,
-averaged over 5 seeds; 95% intervals with the authors' rule (1.96 · std / √n) and, in brackets after it, the
-Student t interval. Full tables: [`results/results.md`](results/results.md); per seed:
-[`results/per_seed.csv`](results/per_seed.csv); figure: [`results/figure4_reproduction.png`](results/figure4_reproduction.png)
-(validation curves: [`results/validation_curves.png`](results/validation_curves.png)).
+All 35 runs. Mean test return = success rate over 50 test episodes per seed, averaged over 5 seeds; 95%
+intervals with the authors' rule (1.96 · std / √n) and, after it, the Student t interval. Full tables:
+[`results/results.md`](results/results.md); per seed: [`results/per_seed.csv`](results/per_seed.csv); figure:
+[`results/figure4_reproduction.png`](results/figure4_reproduction.png) (PDF alongside); validation curves:
+[`results/validation_curves.png`](results/validation_curves.png).
 
-| Quantity | Paper | Ours | Notes |
-|---|---|---|---|
-| k = 10, γ 0.95, d 100, `model_top_1` | ~0.87 | **0.896** [0.860, 0.932] (t: [0.839, 0.953]) | per seed 0.92, 0.84, 0.96, 0.88, 0.88 |
-| k = 1, γ 0.95, d 100, `model_top_1` | ~0.20 | **0.108** [0.080, 0.136] (t: [0.063, 0.153]) | per seed 0.12, 0.06, 0.08, 0.14, 0.14 |
-| Gap k = 10 − k = 1, `model_top_1` | ~0.67 | **0.788** | rule 1 needs ≥ 0.3 and no overlap: passes with both intervals |
-| k = 10, `last_1000000` | — | 0.912 [0.878, 0.946] | selection check |
-| k = 1, `last_1000000` | — | 0.148 [0.099, 0.197] | selection check |
+`model_top_1.zip` (the latest checkpoint with the best 20-episode validation return; what the paper plots):
 
-![Figure 4 reproduction, group A](results/figure4_reproduction.png)
+| Group | Setting | Paper | Ours | 95% CI, authors | 95% CI, t | Per seed |
+|---|---|---|---|---|---|---|
+| A | k = 10, γ 0.95, d 100 | ~0.87 | **0.896** | [0.860, 0.932] | [0.839, 0.953] | 0.92, 0.84, 0.96, 0.88, 0.88 |
+| A | k = 1, γ 0.95, d 100 | ~0.20 | **0.108** | [0.080, 0.136] | [0.063, 0.153] | 0.12, 0.06, 0.08, 0.14, 0.14 |
+| B | k = 1, γ 0.95, d 25 | ≤ ~0.21 | **0.128** | [0.083, 0.173] | [0.056, 0.200] | 0.12, 0.12, 0.06, 0.22, 0.12 |
+| B | k = 1, γ 0.95, d 400 | ≤ ~0.21 | **0.148** | [0.115, 0.181] | [0.097, 0.199] | 0.16, 0.08, 0.18, 0.18, 0.14 |
+| C | k = 1, γ 0.9, d 100 | ≤ ~0.21 | **0.100** | [0.075, 0.125] | [0.061, 0.139] | 0.10, 0.06, 0.08, 0.12, 0.14 |
+| C | k = 1, γ 0.99, d 100 | ≤ ~0.21 | **0.160** | [0.138, 0.182] | [0.125, 0.195] | 0.18, 0.14, 0.12, 0.18, 0.18 |
+| C | k = 1, γ 0.999, d 100 | ≤ ~0.21 | **0.144** | [0.121, 0.167] | [0.107, 0.181] | 0.14, 0.14, 0.16, 0.10, 0.18 |
 
-What group A shows:
+`last_1000000.zip` (final checkpoint; selection check): k = 10 0.912 [0.878, 0.946]; k = 1 at γ 0.95, d 100
+0.148; d 25 0.092; d 400 0.148; γ 0.9 0.112; γ 0.99 0.192 [0.158, 0.226]; γ 0.999 0.128.
 
-- **k = 10 matches the paper** (0.90 against ~0.87) and **k = 1 lands below it** (0.11 against ~0.20). The
-  lower k = 1 value makes the gap larger, so it does not work against the claim; but our k = 1 number does not
-  reproduce the paper's ~0.20, and with 5 seeds the authors' interval [0.08, 0.14] excludes it.
+Falsification rule (fixed before any run, [above](#falsification-rule-as-we-apply-it-fixed-before-any-run)):
+
+| Rule | `model_top_1`, authors' CI | `model_top_1`, t CI | `last`, authors' CI | `last`, t CI |
+|---|---|---|---|---|
+| 1: k = 10 − k = 1 ≥ 0.3 and intervals apart | 0.788, apart | 0.788, apart | 0.764, apart | 0.764, apart |
+| 2: no k = 1 setting comparable to k = 10 | best k = 1: 0.160, gap 0.736 | same | best k = 1: 0.192, gap 0.720 | same |
+| Outcome | **verified** | verified | verified | verified |
+
+![Figure 4 reproduction](results/figure4_reproduction.png)
+
+What the runs show:
+
+- **Temporal abstraction is the only thing that helps.** k = 10 reaches 0.90; every k = 1 setting stays
+  between 0.10 and 0.16, whatever the embedding dimension or discount. The highest upper interval end of any
+  k = 1 setting is 0.200 and the best single k = 1 seed is 0.22, against a lowest k = 10 seed of 0.84. An
+  untrained policy scores 0.00 at either k (validation at step 0), so k = 1 learns a little and k = 10 a lot.
+- **k = 10 matches the paper** (0.90 against ~0.87). **Our k = 1 baseline is lower than the paper's** (0.11
+  against ~0.20 at γ 0.95, d 100), and the authors' interval [0.08, 0.14] excludes 0.20. All six k = 1
+  settings are at or below the paper's "about 0.21" ceiling, so the lower values agree with the claim's
+  second part; but the paper's own k = 1 number does not reproduce. We have no explanation from the code; the
+  hardware and the CUDA build differ (see Deviations), and the test is 50 episodes with one fixed seed.
 - **The checkpoint selection does not create the gap.** The final checkpoints give the same picture (0.91
-  against 0.15). For k = 1, `model_top_1` picks a validation peak of 0.25–0.40 on 20 episodes that the 50 test
-  episodes do not confirm (0.06–0.14): the selection is noise-driven at k = 1 and, if anything, lowers the
-  k = 1 test return against the last checkpoint. For k = 10, the selected checkpoints had a validation return of
-  1.00 and test at 0.84–0.96.
-- Validation (20 episodes every 10k steps): k = 10 climbs to about 0.9 by 700k steps; k = 1 stays between
-  0.05 and 0.19 for the whole million steps.
+  against 0.09–0.19). For k = 1, `model_top_1` picks a validation peak of 0.20–0.50 on 20 episodes that the 50
+  test episodes do not confirm (0.06–0.22): at k = 1 the pick follows validation noise. For k = 10, the picked
+  checkpoints had a validation return of 1.00 and test at 0.84–0.96.
+- **Validation curves** (20 episodes every 10k steps): k = 10 climbs to about 0.9 by 700k steps; every k = 1
+  setting stays flat below about 0.26 for the whole million steps (γ 0.99 highest).
 
 ## Verdict
 
-_Pending._ Group A passes rule 1 (gap 0.79, intervals far apart), so the claim is not falsified by the core
-comparison. Rule 2 (no k = 1 setting with d ∈ {25, 400} or γ ∈ {0.9, 0.99, 0.999} comparable to k = 10) needs
-groups B and C.
+**Verified.** With 5 seeds at γ 0.95, d 100, k = 10 reaches 0.896 [0.860, 0.932] against 0.108 [0.080, 0.136]
+for k = 1: a gap of 0.79 with the intervals far apart. No k = 1 setting with d ∈ {25, 100, 400} or
+γ ∈ {0.9, 0.95, 0.99, 0.999} gets above 0.16 (highest interval end 0.20), far from k = 10. The verdict holds with
+the t-interval and with the final instead of the best-validation checkpoint. One part of the figure does not
+reproduce: our k = 1 baseline at γ 0.95, d 100 is 0.11, not ~0.20; that difference makes the gap larger, not
+smaller.
 
 ## Artifacts
 
 - Run script: [`run.sh`](run.sh) (`./run.sh all`; see its header for subsets and GPU indices)
 - Environment: [`env/`](env/)
-- Logs: [`logs/`](logs/) (`train/`, `eval/`, `timing/`)
+- Logs: [`logs/`](logs/): `train/` (one log per run, queue logs), `eval/` (one log per test), `monitor/` (GPU,
+  RAM and CPU every 60 s), `timing/`
+- Results: [`results/`](results/) (tables, per-seed CSV, figures), made by [`scripts/analyze.py`](scripts/analyze.py),
+  whose rule logic is checked by [`scripts/test_analyze.py`](scripts/test_analyze.py)
+- Checkpoints (105 files, 2.7 GB: `model_top_1`, `model_top_2`, `last_1000000` per run) and test files: _to be
+  uploaded to a Hub dataset_
 - Agent trace: _TBD (Hub dataset)_
 - HF Space: _TBD_
