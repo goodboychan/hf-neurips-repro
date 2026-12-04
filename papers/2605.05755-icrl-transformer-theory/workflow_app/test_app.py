@@ -19,6 +19,15 @@
    float32 rounding can differ in the last bit and grow over the 3000 actor-critic updates, so a mismatch there that
    `here` shows too is a machine difference, which this test reports and does not hide. With all 100 test MDPs the
    100-MDP means are compared with *_control.json and ours.json "heldout" the same way.
+3b. The constructed transformer, on the same committed test MDPs (--quick: 0 and 1): the construction ->
+   run_constructed nodes (canvas form) against a reference run of check_construction.constructed_model (P*, V* taken
+   from model.theoretical_matrices directly) through core.transformer_run, equal exactly (every point, per-update
+   error, initial and final parameters). On every prompt of that run, the constructed transformer's update is
+   compared with model.teacher_update on the same prompt: PASS at max |difference| <= 1e-6 and <= 8 float32 ulp of
+   the update's largest entry (check_construction.py measured at most 4.8e-7 and 6 ulp on 3.1 million prompts). Also,
+   for all 40 checkpoints, the constructed transformer's P[0], V[0] equal theoretical_matrices value for value and the
+   trained checkpoint's P22 and V22 are exactly zero (so P12 and V21 alone set its update, as the blocks text says),
+   and the node refuses learned blocks.
 4. Blocks, all 40 checkpoints: the learned_blocks and construction nodes (canvas form) and the comparison that the
    compare_blocks node computes, against core.block_stats (the previous app's function; bit for bit) and against the
    cosines and scale factors in results/ours.json (bit-for-bit count and largest difference; PASS at
@@ -28,9 +37,10 @@
    at u = 50, 100.
 6. The app: workflow.json is what build_workflow.py writes; each operator's input ports are its bound function's
    parameters in order; two actor-critic runs through the nodes in parallel threads give their committed rows
-   (core.TORCH_RNG_LOCK); the server-side executor of gr.Workflow runs the whole graph (what the app view's Run
-   does) for a SARSA and an actor-critic selection; the plot node's texts; the cache; and a local server answers the
-   app view's API endpoint through gradio_client.
+   (core.TORCH_RNG_LOCK); the trained and the constructed transformer's nodes started together, as the canvas runs
+   one level of the graph, give the same runs as alone (both touch torch's global stream); the server-side executor of gr.Workflow runs the whole graph (what the app view's Run
+   does) for a SARSA and an actor-critic selection; the plot node's texts, the constructed transformer's included;
+   the cache; and a local server answers the app view's API endpoint through gradio_client.
 Exit code 0 only if every check passes.
 """
 
@@ -102,6 +112,42 @@ def _node_row(algo, seed, i, K=5000):
     return ck, mdp, tf, te, refs, com
 
 
+TOL_ABS, TOL_ULP = 1e-6, 8.0  # one update, constructed transformer against teacher_update (see section 3b)
+
+
+class _Recorder:
+    """A constructed transformer that, on each prompt it predicts from, also computes model.teacher_update on that
+    prompt and records the largest |prediction - teacher| and that difference in float32 ulp of the teacher's largest
+    entry. raw = False in every checkpoint, so the prompt the transformer reads is the teacher's prompt
+    (core._in_context passes prompt.H and prompt.teacher_H, the same tensor). The predictions are returned unchanged."""
+
+    def __init__(self, model, config):
+        from model import teacher_update
+
+        self.model, self.config, self.teacher_update = model, config, teacher_update
+        self.abs, self.ulp = [], []
+
+    def eval(self):
+        self.model.eval()
+        return self
+
+    def predict(self, H):
+        out = self.model.predict(H)
+        c = self.config
+        target = self.teacher_update(H, c["algorithm"], c["d"], c["m"], c["alpha"], c["beta"])
+        diff = float((out.double() - target.double()).abs().max())
+        self.abs.append(diff)
+        self.ulp.append(diff / float(np.spacing(np.float32(target.abs().max()))))
+        return out
+
+
+def _constructed_row(ck, mdp):
+    app = _STATE["app"]
+    cn, = canvas(app.construction, ck)
+    cr, = canvas(app.run_constructed, cn, mdp)
+    return cn, cr
+
+
 def _control_job(job):
     algo, seed, i = job
     core, control = _STATE["core"], _STATE["control"][algo, seed]
@@ -112,6 +158,14 @@ def _control_job(job):
     start = time.time()
     ck, mdp, tf, te, refs, com = _node_row(algo, seed, i)
     seconds_nodes = time.time() - start
+    start = time.time()
+    _, cr = _constructed_row(ck, mdp)
+    seconds_cr_nodes = time.time() - start
+    from check_construction import constructed_model
+
+    recorder = _Recorder(constructed_model(config), config)
+    task, task_seed = core.sample_task(config, i)
+    ref = core.transformer_run(recorder, config, task, i, task_seed)
     same = lambda a, b: bool(np.array_equal(arr(a), np.asarray(b, dtype=float), equal_nan=True))  # noqa: E731
     nodes_eq_fn = (mdp["task_seed"] == fn["task_seed"] and same(tf["steps"], fn["steps"])
                    and same(tf["returns"], fn["transformer"]) and same(te["returns"], fn["teacher"])
@@ -130,10 +184,18 @@ def _control_job(job):
     node_row = dict(steps=np.asarray(tf["steps"]), task_seed=mdp["task_seed"], transformer=arr(tf["returns"]),
                     teacher=arr(te["returns"]), oracle=refs["oracle"], random=refs["random"],
                     diverged=tf["diverged"] or te["diverged"])
+    cons_eq = (same(cr["steps"], ref["steps"]) and same(cr["returns"], ref["returns"])
+               and same(cr["step_error"], ref["step_error"]) and same(cr["theta0"], ref["theta0"])
+               and same(cr["theta"], ref["theta"]) and cr["diverged"] == ref["diverged"]
+               and same(cr["theta0"], tf["theta0"]))  # the trained transformer's start
     return dict(algo=algo, seed=seed, i=i, fn=fn_row, nodes=node_row, nodes_eq_fn=nodes_eq_fn,
                 committed_node_ok=committed_node_ok, seconds_fn=seconds_fn, seconds_nodes=seconds_nodes,
                 seconds_tf=tf["seconds"], seconds_te=te["seconds"],
-                step_error_median=float(np.nanmedian(fn["step_error"])))
+                step_error_median=float(np.nanmedian(fn["step_error"])),
+                cons_eq=cons_eq, cons_prompts=len(recorder.abs), cons_abs=max(recorder.abs),
+                cons_ulp=max(recorder.ulp), cons_step_error_median=float(np.nanmedian(ref["step_error"])),
+                cons_step_error_max=float(np.nanmax(ref["step_error"])), seconds_cr=cr["seconds"],
+                seconds_cr_nodes=seconds_cr_nodes)
 
 
 def _evaluate_job(job):
@@ -278,6 +340,62 @@ def main():
               f"{args.workers} workers): transformer {np.median([r['seconds_tf'] for r in rows]):.2f} s, teacher "
               f"{np.median([r['seconds_te'] for r in rows]):.2f} s (medians)")
 
+    print("\n== 3b. The constructed transformer (P*, V*; no training) on the same test MDPs: nodes = construction -> "
+          "run_constructed (canvas form), ref = check_construction.constructed_model through core.transformer_run")
+    import contextlib
+    import io
+    import warnings
+
+    import torch
+
+    warnings.simplefilter("ignore")
+    with contextlib.redirect_stdout(io.StringIO()):
+        import app
+    from check_construction import constructed_model
+    from model import theoretical_matrices
+
+    for algo in core.ALGORITHMS:
+        for seed in core.SEEDS:
+            rows = [r for r in app_rows if r["algo"] == algo and r["seed"] == seed]
+            eq = sum(r["cons_eq"] for r in rows)
+            check(eq == len(rows), f"{algo} seed {seed}: nodes == ref on {eq}/{len(rows)} test MDPs (every point of the "
+                                   "curve, per-update error, initial and final parameters; the initial parameter is "
+                                   "the trained transformer's)")
+        rows = [r for r in app_rows if r["algo"] == algo]
+        n = sum(r["cons_prompts"] for r in rows)
+        worst_abs, worst_ulp = max(r["cons_abs"] for r in rows), max(r["cons_ulp"] for r in rows)
+        check(worst_abs <= TOL_ABS and worst_ulp <= TOL_ULP and n >= 1000,
+              f"{algo}: one update of the constructed transformer against model.teacher_update on the same prompt, "
+              f"every prompt of its runs on {len(rows)} committed test MDPs ({n} prompts): max |difference| "
+              f"{worst_abs:.2e}, max {worst_ulp:.1f} float32 ulp of the update (pass at <= {TOL_ABS:.0e} and <= "
+              f"{TOL_ULP:.0f} ulp); relative to the step: median {np.median([r['cons_step_error_median'] for r in rows]):.1e}, "
+              f"max {max(r['cons_step_error_max'] for r in rows):.1e}")
+        print(f"REPORT {algo}: run time of the constructed transformer's node per test MDP on this machine: "
+              f"{np.median([r['seconds_cr'] for r in rows]):.2f} s (median)")
+    weights_ok, zero_ok = 0, 0
+    for (algo, seed, K), (model, config) in models.items():
+        ck, _ = canvas(app.load_checkpoint, NAMES[algo], str(K), str(seed))
+        cn, = canvas(app.construction, ck)
+        built = core.constructed_transformer(config, cn)
+        P, V = theoretical_matrices(algo, config["d"], config["m"], config["alpha"], config["beta"])
+        reference = constructed_model(config)
+        weights_ok += (torch.equal(built.P[0], P) and torch.equal(built.V[0], V) and torch.equal(reference.P[0], P)
+                       and torch.equal(reference.V[0], V))
+        r = 2 * config["d"] + config["m"] + 1
+        zero_ok += bool((model.P[0][r:, r:] == 0).all() and (model.V[0][r + 1:, r:] == 0).all())
+    check(weights_ok == 40, f"the constructed transformer's P[0], V[0] (from the construction node's blocks) equal "
+                            f"model.theoretical_matrices value for value for {weights_ok}/40 checkpoint configs")
+    check(zero_ok == 40, f"the trained checkpoints' P22 = P[r:, r:] and V22 = V[r+1:, r:] are exactly zero in "
+                         f"{zero_ok}/40 (the blocks text says P12 and V21 alone set the trained update)")
+    ck, _ = canvas(app.load_checkpoint, "SARSA", "5000", "2")
+    mdp, = canvas(app.sample_task, ck, 0)
+    learned, = canvas(app.learned_blocks, ck)
+    try:
+        canvas(app.run_constructed, learned, mdp)
+        check(False, "the constructed-transformer node refuses learned blocks")
+    except Exception as e:  # gr.Error
+        check("Construction" in str(e), f"the constructed-transformer node refuses learned blocks: {e}")
+
     print("\n== 4. Blocks (40 checkpoints): learned_blocks, construction and compare_blocks nodes against "
           "core.block_stats and results/ours.json")
     import contextlib
@@ -368,6 +486,41 @@ def main():
     check(ok, "two actor-critic runs through the nodes in parallel threads (seed 2, test MDPs 0 and 7) equal their "
               "committed rows")
 
+    # The canvas runs the nodes of one level at the same time, so the trained transformer's node and the constructed
+    # transformer's node start together. Both touch torch's global random stream (the run's initial-parameter draws;
+    # make_model's initial weights, which the constructed node overwrites), so both must hold core.TORCH_RNG_LOCK.
+    # Without the lock in core.constructed_transformer, 3 of 16 such runs came out wrong. Each round starts all four
+    # runs from one barrier; the cache is bypassed (__wrapped__).
+    import threading
+
+    ck, _ = canvas(app.load_checkpoint, "actor-critic", "5000", "2")
+    cn, = canvas(app.construction, ck)
+    mdps = {i: canvas(app.sample_task, ck, i)[0] for i in (0, 7)}
+    alone = {i: canvas(app.run_constructed.__wrapped__, cn, mdps[i])[0] for i in (0, 7)}
+    jobs = [(name, i) for i in (0, 7) for name in ("run_transformer", "run_constructed")]
+    rounds, good = 5, 0
+    for _ in range(rounds):
+        barrier = threading.Barrier(len(jobs))
+
+        def together(job):
+            name, i = job
+            fn = getattr(app, name).__wrapped__
+            barrier.wait()
+            return canvas(fn, ck if name == "run_transformer" else cn, mdps[i])[0]
+
+        with ThreadPoolExecutor(len(jobs)) as threads:
+            outs = list(threads.map(together, jobs))
+        for (name, i), out in zip(jobs, outs):
+            if name == "run_transformer":
+                good += bool(np.array_equal(arr(out["returns"]), control["ac", 2]["tf_returns"][i]))
+            else:
+                good += bool(np.array_equal(arr(out["returns"]), arr(alone[i]["returns"]))
+                             and out["theta0"] == alone[i]["theta0"] and out["theta"] == alone[i]["theta"])
+    check(good == rounds * len(jobs), f"the trained and the constructed transformer's nodes started together, as the "
+                                      f"canvas runs one level (actor-critic seed 2, test MDPs 0 and 7, {rounds} rounds "
+                                      f"of {len(jobs)} threads, cache bypassed): {good}/{rounds * len(jobs)} runs equal "
+                                      "the committed row (trained) or the same run alone (constructed)")
+
     # The app view's Run: gr.Workflow's own server-side executor over the whole graph, with the bound functions.
     callers = app.demo._api_endpoints.callers
     subjects = [s["id"] for s in graph.subjects]
@@ -383,6 +536,14 @@ def main():
               and core.HUB_REVISION in out["sources"],
               f"the gr.Workflow executor runs the whole graph for {inputs}: three figures, the returns text says "
               f"'{expect}', blocks and sources texts ({time.time() - start:.1f} s, cached nodes included)")
+        cons_text = ("| Constructed (P\\*, V\\*) |" in out["returns_numbers"]
+                     and "constructed transformer **" in out["returns_numbers"]
+                     and ("identical curves, largest difference 0." in out["returns_numbers"]
+                          if inputs["algorithm"] == "SARSA" else "Actor-critic start policies" in out["returns_numbers"])
+                     and "Constructed transformer" in out["blocks_numbers"])
+        check(cons_text, f"  and for {inputs['algorithm']}: the constructed transformer's row and one-update error in "
+                         "the returns text" + (", constructed and teacher curves identical" if inputs["algorithm"] ==
+                                               "SARSA" else ", the start policies") + ", and the blocks text")
     start = time.time()
     again = app.run_graph("actor-critic", "5000", "2", 7)
     check(time.time() - start < 1.0 and "identical, largest difference 0." in again["returns_text"],

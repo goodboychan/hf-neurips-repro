@@ -17,6 +17,8 @@ github.com/harris-liang/Transformer-in-context-RL at commit e9ad857, MIT License
 - block_stats compares the learned effective blocks P12 and V21 with model.theoretical_matrices, with the same
   double-precision cosine and least-squares scale as the reproduction's run_all.py; block_pair and block_compare are
   the same computation split into the learned blocks, the construction and the comparison.
+- constructed_transformer builds the authors' Transformer with the paper's P* and V* as weights (no training); the
+  app runs it through transformer_run, the trained transformer's code path.
 """
 
 import hashlib
@@ -478,3 +480,35 @@ def block_compare(learned, target):
     lf = torch.tensor(learned, dtype=torch.float32).flatten().double()
     tf = torch.tensor(target, dtype=torch.float32).flatten().double()
     return dict(cosine=float((lf @ tf) / (lf.norm() * tf.norm())), scale=float((lf @ tf) / (tf @ tf)))
+
+
+# ------------------------------------------------------------------------------------ the constructed transformer
+#
+# The paper's theorem is about the construction itself: a one-layer linear-attention transformer with weights P*, V*
+# carries out the SARSA / actor-critic update. Every nonzero entry of model.theoretical_matrices lies in the two
+# effective blocks P12 = P[:r, r:] and V21 = V[r+1:, :r], so the transformer is determined by construction_pair.
+# check_construction.py measured that it equals model.teacher_update to float32 rounding on 3.1 million prompts
+# (logs/check_construction.log).
+
+def constructed_transformer(config, blocks):
+    """The authors' Transformer (train.make_model(config): one linear-attention head) with P[0] and V[0] zero except
+    P[:r, r:] = blocks["P12"] and V[r+1:, :r] = blocks["V21"], r = 2d + m + 1. With blocks = construction_pair(config)
+    this is P[0] = P*, V[0] = V* of model.theoretical_matrices, value for value (test_app.py checks it). No training.
+    make_model draws its random initial weights from torch's global stream, then they are overwritten. The draw runs
+    inside fork_rng, so the stream is restored afterwards, and under TORCH_RNG_LOCK: fork_rng saves and restores the
+    one global stream, so without the lock it would undo or interleave with the draws of a run that another thread
+    (another node of the same canvas level, or another visitor) is making at that moment (test_app.py runs both nodes
+    together to check this)."""
+    if config["heads"] != 1 or config["activation"] != "linear" or config["raw"]:
+        raise ValueError("the construction is one linear-attention head on the teacher's prompt")
+    d, m = config["d"], config["m"]
+    r = 2 * d + m + 1
+    with TORCH_RNG_LOCK, torch.random.fork_rng(devices=[]):
+        model = make_model(config)
+    with torch.no_grad():
+        P, V = model.P[0], model.V[0]
+        P.zero_()
+        V.zero_()
+        P[:r, r:] = torch.tensor(blocks["P12"], dtype=torch.float32)
+        V[r + 1:, :r] = torch.tensor(blocks["V21"], dtype=torch.float32)
+    return model.eval()

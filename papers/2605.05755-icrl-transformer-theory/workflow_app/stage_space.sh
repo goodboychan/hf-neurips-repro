@@ -3,7 +3,8 @@
 # Usage: bash workflow_app/stage_space.sh [OUT_DIR]        (default: local/workflow_space)
 # The Space (Neurips-2026-MLIntern-Repro/neurips26-workflow-app-icrl-2605.05755, sdk: gradio, free CPU) gets: README.md
 # (the card, this folder's README.md), app.py (the bound nodes and gr.Workflow), workflow.json (the graph),
-# build_workflow.py (writes workflow.json), core.py, requirements.txt, test_app.py, logs/ (the test output), assets/
+# build_workflow.py (writes workflow.json), core.py, requirements.txt, test_app.py, check_construction.py (the check of
+# the constructed transformer; test_app.py imports it), logs/ (the outputs of both), assets/
 # (the card's picture of the graph) and author_code/ (unchanged author files with their LICENSE). These are all the
 # files the Space holds. Every file of the earlier gr.Blocks app has a new version here, so a plain upload replaces
 # them all.
@@ -23,7 +24,7 @@ OUT="${1:-$PAPER/local/workflow_space}"
 rm -rf "$OUT"; mkdir -p "$OUT"
 
 cp "$APP/README.md" "$APP/app.py" "$APP/workflow.json" "$APP/build_workflow.py" "$APP/core.py" \
-   "$APP/requirements.txt" "$APP/test_app.py" "$OUT/"
+   "$APP/requirements.txt" "$APP/test_app.py" "$APP/check_construction.py" "$OUT/"
 cp -r "$APP/logs" "$APP/author_code" "$OUT/"
 if [ -d "$APP/assets" ]; then cp -r "$APP/assets" "$OUT/"; fi
 find "$OUT" -name __pycache__ -prune -exec rm -rf {} +

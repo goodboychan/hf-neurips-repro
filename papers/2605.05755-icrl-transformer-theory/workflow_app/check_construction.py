@@ -50,13 +50,15 @@ sys.path.insert(0, str(HERE))
 
 def constructed_model(config, dtype=torch.float32):
     """make_model(config) with its one head set to P*, V* (built in `dtype`). make_model's random init is drawn
-    inside fork_rng, as load_checkpoint does, so the global torch stream is untouched."""
+    inside fork_rng (the global torch stream is restored afterwards) under core.TORCH_RNG_LOCK (no other thread's
+    draws in between), as core.constructed_transformer does."""
+    import core
     from model import theoretical_matrices
     from train import make_model
 
     if config["heads"] != 1 or config["activation"] != "linear":
         raise ValueError("the construction is one linear-attention head")
-    with torch.random.fork_rng(devices=[]):
+    with core.TORCH_RNG_LOCK, torch.random.fork_rng(devices=[]):
         model = make_model(config)
     previous = torch.get_default_dtype()
     torch.set_default_dtype(dtype)

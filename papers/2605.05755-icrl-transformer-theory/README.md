@@ -160,8 +160,9 @@ agent score 0.
 
 A `gr.Workflow` app ("Workflow app") puts each trained checkpoint next to the classical update it imitates:
 [Neurips-2026-MLIntern-Repro/neurips26-workflow-app-icrl-2605.05755](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-workflow-app-icrl-2605.05755).
-Its graph has 4 inputs, 11 Python nodes and 6 outputs. One sampled test MDP feeds three branches: the transformer in
-context, the SARSA or actor-critic update on the same MDP with the same random streams, and value iteration and a
+Its graph has 4 inputs, 12 Python nodes and 6 outputs. One sampled test MDP feeds four branches: the transformer in
+context, a transformer built from the paper's P\* and V\* (no training; it equals the classical update to float32
+rounding), the SARSA or actor-critic update on the same MDP with the same random streams, and value iteration and a
 random policy. A node next to them reads the committed evaluation row and checks the run against it. A second path
 compares the learned blocks with the closed-form construction and plots the cosine against K = 100 to 5000. The
 SARSA cliff walk of the earlier `gr.Blocks` version is left out of the graph (SARSA only, no committed numbers).

@@ -2,10 +2,12 @@
 
     python build_workflow.py        # rewrites workflow.json next to this file
 
-The graph: four inputs -> one checkpoint -> (a) one sampled test MDP that three branches run on (the transformer in
-context, the classical teacher update, value iteration and a random policy), plus the committed evaluation row, all
-joined in one plot; (b) the learned blocks and the closed-form construction joined in one comparison, and the trend of
-the cosine over the training budget K. Every operator is a Python function of app.py, bound by name (kind "fn"); the
+The graph: four inputs -> one checkpoint -> (a) one sampled test MDP that four branches run on (the trained
+transformer in context, a transformer built from the paper's construction in context, the classical teacher update,
+value iteration and a random policy), plus the committed evaluation row, all joined in one plot; (b) the learned
+blocks and the closed-form construction joined in one comparison, and the trend of the cosine over the training
+budget K. The construction node feeds both paths: the matrices compared with the learned blocks are the ones the
+constructed transformer runs. Every operator is a Python function of app.py, bound by name (kind "fn"); the
 input ports of an operator are listed in the order of that function's parameters, because the app view passes them
 positionally. test_app.py checks this against app.py. Node positions are only the initial layout of the canvas.
 """
@@ -62,6 +64,9 @@ operators = [
     operator("transformer", "run_transformer", "Transformer in context",
              [("checkpoint", "checkpoint", "json"), ("mdp", "test MDP", "json")],
              [("Transformer run", "json")], C3, 60),
+    operator("constructed", "run_constructed", "Constructed transformer (P*, V*)",
+             [("construction", "construction", "json"), ("mdp", "test MDP", "json")],
+             [("Constructed run", "json")], C4, 540),
     operator("teacher", "run_teacher", "Teacher: SARSA / AC update",
              [("mdp", "test MDP", "json"), ("transformer", "final policy (actor-critic)", "json")],
              [("Teacher run", "json")], C4, 200),
@@ -71,8 +76,9 @@ operators = [
              [("checkpoint", "checkpoint", "json"), ("mdp", "test MDP", "json")],
              [("Committed row", "json")], C3, 640),
     operator("plot", "plot_returns", "Plot returns + check",
-             [("transformer", "transformer", "json"), ("teacher", "teacher", "json"),
-              ("references", "references", "json"), ("committed", "committed row", "json")],
+             [("transformer", "transformer", "json"), ("constructed", "constructed transformer", "json"),
+              ("teacher", "teacher", "json"), ("references", "references", "json"),
+              ("committed", "committed row", "json")],
              [("Returns figure", "image"), ("Numbers", "markdown")], C5, 360),
     operator("learned", "learned_blocks", "Learned blocks P12, V21",
              [("checkpoint", "checkpoint", "json")], [("Learned blocks", "json")], C2, 960),
@@ -87,7 +93,7 @@ operators = [
 
 # Declaration order = output order in the app view.
 subjects = [
-    subject("returns_figure", "Returns: transformer vs. teacher, same MDP", "image", C6, 120, 420),
+    subject("returns_figure", "Returns: transformers vs. teacher, same MDP", "image", C6, 120, 420),
     subject("returns_numbers", "Returns: numbers and the committed-row check", "markdown", C6, 560, 420),
     subject("blocks_figure", "Blocks: learned vs. construction", "image", C4, 900, 420),
     subject("blocks_numbers", "Blocks: cosines and scale", "markdown", C4, 1300, 420),
@@ -100,10 +106,12 @@ wires = [
     ("seed", "out", "load", "in_seed"),
     ("load", "out_0", "mdp", "in_checkpoint"), ("test_mdp", "out", "mdp", "in_test_mdp"),
     ("load", "out_0", "transformer", "in_checkpoint"), ("mdp", "out_0", "transformer", "in_mdp"),
+    ("construction", "out_0", "constructed", "in_construction"), ("mdp", "out_0", "constructed", "in_mdp"),
     ("mdp", "out_0", "teacher", "in_mdp"), ("transformer", "out_0", "teacher", "in_transformer"),
     ("mdp", "out_0", "references", "in_mdp"),
     ("load", "out_0", "committed", "in_checkpoint"), ("mdp", "out_0", "committed", "in_mdp"),
-    ("transformer", "out_0", "plot", "in_transformer"), ("teacher", "out_0", "plot", "in_teacher"),
+    ("transformer", "out_0", "plot", "in_transformer"), ("constructed", "out_0", "plot", "in_constructed"),
+    ("teacher", "out_0", "plot", "in_teacher"),
     ("references", "out_0", "plot", "in_references"), ("committed", "out_0", "plot", "in_committed"),
     ("load", "out_0", "learned", "in_checkpoint"), ("load", "out_0", "construction", "in_checkpoint"),
     ("learned", "out_0", "compare", "in_learned"), ("construction", "out_0", "compare", "in_construction"),

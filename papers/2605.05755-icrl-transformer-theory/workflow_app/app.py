@@ -8,12 +8,14 @@ commit e9ad857) through core.py. No training happens here.
     load_checkpoint     algorithm, K, seed  -> checkpoint record (pinned file, SHA-256, config), sources text
     sample_task         checkpoint, test MDP -> the test MDP itself (transition, reward and feature arrays)
     run_transformer     checkpoint, MDP      -> the transformer's in-context run (return curve, per-update error)
+    run_constructed     construction, MDP    -> the same run for a transformer whose weights are the paper's P*, V*
     run_teacher         MDP, transformer run -> the classical SARSA / actor-critic update's run on the same MDP
     reference_policies  MDP                  -> value iteration (oracle) and a uniformly random policy
     committed_row       checkpoint, MDP      -> the same test MDP's row of the committed evaluation, if there is one
-    plot_returns        the four above       -> figure, numbers and the check against the committed row
+    plot_returns        the five above       -> figure, numbers and the check against the committed row
     learned_blocks      checkpoint           -> the learned effective blocks P12 and V21
-    construction        checkpoint           -> the closed-form construction of the same blocks (Eq. 5 / Eq. 15)
+    construction        checkpoint           -> the closed-form construction of the same blocks (Eq. 5 / Eq. 15),
+                                                which is also what the constructed transformer runs
     compare_blocks      learned, construction-> heatmaps, cosines and scale factors
     cosine_vs_budget    checkpoint           -> 1 - |cos| against K for the five seeds (the trend behind Table 1)
 
@@ -64,8 +66,9 @@ AUTHOR_TREE = f"{core.AUTHOR_REPO}/tree/{core.AUTHOR_COMMIT}"
 
 NAMES = {"sarsa": "SARSA", "ac": "Actor-critic"}
 ALGORITHM_INPUTS = {"sarsa": "sarsa", "ac": "ac", "actor-critic": "ac", "actor critic": "ac"}
-# Reference palette (dataviz skill): categorical slots 1 and 2, neutral inks for the reference lines.
-BLUE, ORANGE, INK, INK2, GRID = "#257de0", "#f47230", "#191919", "#666666", "#e6e6e6"
+# Reference palette (dataviz skill): categorical slots 1-3 (validated together: worst adjacent CVD Delta E 12.6),
+# neutral inks for the reference lines.
+BLUE, ORANGE, AQUA, INK, INK2, GRID = "#257de0", "#f47230", "#00b894", "#191919", "#666666", "#e6e6e6"
 DIVERGING = LinearSegmentedColormap.from_list(
     "blue_gray_red", ["#0e3d7e", "#338ced", "#efefef", "#eb6263", "#9b1c1d"])
 
@@ -239,6 +242,27 @@ def run_transformer(checkpoint, mdp):
 
 
 @cached
+def run_constructed(construction, mdp):
+    """A transformer built from the paper's construction, with no training: the authors' Transformer with P[0] = P*
+    and V[0] = V* (the Construction node's blocks; every other entry zero). It runs in context exactly as the trained
+    transformer does (core.transformer_run): the same test MDP, the same initial parameter and random streams, the
+    same return estimates, and on each prompt the teacher's update for the per-update error."""
+    cn = _obj(construction, "blocks", "Construction")
+    mdp = _obj(mdp, "mdp", "Sample test MDP")
+    if cn.get("source") != "construction":
+        raise gr.Error("Connect the 'Construction' node: this node runs the paper's P* and V*, not other blocks.")
+    if (cn["algorithm"], cn["seed"]) != (mdp["algorithm"], mdp["seed"]):
+        raise gr.Error("The test MDP was sampled for another checkpoint (algorithm or training seed differ).")
+    _, config = MODELS[cn["algorithm"], cn["seed"], cn["K"]]  # the run's config; the trained weights are not used
+    if {n: cn[n] for n in core.BLOCKS} != core.construction_pair(config):
+        raise gr.Error("These blocks are not the construction for this checkpoint's d, m, alpha and beta.")
+    model = core.constructed_transformer(config, cn)
+    start = time.time()
+    res = core.transformer_run(model, config, core.task_from_arrays(mdp["arrays"]), mdp["task_index"], mdp["task_seed"])
+    return _run_record("constructed", dict(mdp, K=cn["K"]), res, time.time() - start)
+
+
+@cached
 def run_teacher(mdp, transformer):
     """The classical update (model.teacher_update: SARSA or actor-critic) runs on the same MDP with the same random
     streams. Actor-critic, as in the authors' evaluation: its first window is collected with the policy the
@@ -302,71 +326,117 @@ def fmt(x):
     return "n/a" if x is None or not np.isfinite(x) else f"{x:.4f}"
 
 
+LEARNERS = {"transformer": "Trained transformer", "constructed": "Constructed transformer", "teacher": "Teacher"}
+EPS32 = float(np.finfo(np.float32).eps)  # one float32 rounding step at 1: 2^-23
+
+
+def _gap(a, b):
+    """Largest |a - b| over the points where both curves are finite (nan if there are none)."""
+    both = np.isfinite(a) & np.isfinite(b)
+    return float(np.max(np.abs(a[both] - b[both]))) if both.any() else float("nan")
+
+
 @cached
-def plot_returns(transformer, teacher, references, committed):
-    """Return against in-context update for the transformer, the teacher, the oracle and the random policy; the
-    one-update error on the transformer's own prompts; the check against the committed row."""
+def plot_returns(transformer, constructed, teacher, references, committed):
+    """Return against in-context update for the trained transformer, the constructed transformer, the teacher, the
+    oracle and the random policy; the one-update error of both transformers on their own prompts; the check against
+    the committed row."""
     tf = _obj(transformer, "run", "Transformer in context")
+    cr = _obj(constructed, "run", "Constructed transformer")
     te = _obj(teacher, "run", "Teacher")
     refs = _obj(references, "references", "Value iteration + random policy")
     com = _obj(committed, "committed", "Committed evaluation row")
-    _same_mdp(tf, te, refs)
+    if (tf["learner"], cr["learner"], te["learner"]) != ("transformer", "constructed", "teacher"):
+        raise gr.Error("Connect 'Transformer in context', 'Constructed transformer' and 'Teacher' to the first three "
+                       "inputs, in that order.")
+    _same_mdp(tf, cr, te, refs)
     if (com["algorithm"], com["seed"], com["K"], com["task_index"]) != (tf["algorithm"], tf["seed"], tf["K"],
                                                                          tf["task_index"]):
         raise gr.Error("The committed row is for another checkpoint or test MDP.")
     algo, seed, K, i = tf["algorithm"], tf["seed"], tf["K"], tf["task_index"]
-    steps, tf_ret, te_ret, err = (np.asarray(tf["steps"]), _array(tf["returns"]), _array(te["returns"]),
-                                  _array(tf["step_error"]))
+    steps, tf_ret, cr_ret, te_ret = (np.asarray(tf["steps"]), _array(tf["returns"]), _array(cr["returns"]),
+                                     _array(te["returns"]))
+    err, cerr = _array(tf["step_error"]), _array(cr["step_error"])
 
-    fig = Figure(figsize=(8, 7.4), layout="constrained")
+    fig = Figure(figsize=(8, 8.2), layout="constrained")
     ax, ax2 = fig.subplots(2, 1, height_ratios=(1.6, 1))
     name = "SARSA update" if algo == "sarsa" else "actor-critic update"
-    # Teacher as a wide band under a thin transformer line: where the two runs coincide, blue sits inside orange.
-    ax.plot(steps, te_ret, color=ORANGE, linewidth=4, alpha=0.75, label=f"Teacher: {name}")
-    ax.plot(steps, tf_ret, color=BLUE, linewidth=1.4, label=f"Transformer (K = {K}, seed {seed})")
-    ax.axhline(refs["oracle"], color=INK, linestyle="--", linewidth=1.2, label="Oracle (value iteration)")
-    ax.axhline(refs["random"], color=INK2, linestyle=":", linewidth=1.4, label="Uniformly random policy")
+    # Teacher as a wide band, the constructed transformer as a dashed line, the trained transformer as a thin line on
+    # top: where runs coincide, the lines sit inside the band.
+    h_te, = ax.plot(steps, te_ret, color=ORANGE, linewidth=5, alpha=0.75, label=f"Teacher: {name}")
+    h_cr, = ax.plot(steps, cr_ret, color=AQUA, linewidth=3, linestyle=(0, (3, 1.5)),
+                    label="Constructed transformer (P*, V*; no training)")
+    h_tf, = ax.plot(steps, tf_ret, color=BLUE, linewidth=1.4, label=f"Trained transformer (K = {K}, seed {seed})")
+    h_or = ax.axhline(refs["oracle"], color=INK, linestyle="--", linewidth=1.2, label="Oracle (value iteration)")
+    h_ra = ax.axhline(refs["random"], color=INK2, linestyle=":", linewidth=1.4, label="Uniformly random policy")
     style(ax)
     ax.set_xlabel("In-context update", color=INK, fontsize=10)
     ax.set_ylabel("Discounted return", color=INK, fontsize=10)
     ax.set_title(f"{NAMES[algo]} on test MDP {i} (task seed {tf['task_seed']})", color=INK, fontsize=11, loc="left")
-    ax.legend(fontsize=8.5, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.13), ncols=2)
-    ax2.semilogy(np.arange(1, len(err) + 1), err, color=BLUE, linewidth=1.2 if len(err) > 200 else 2)
+    ax.legend(handles=[h_tf, h_cr, h_te, h_or, h_ra], fontsize=8.5, frameon=False, loc="upper center",
+              bbox_to_anchor=(0.5, -0.13), ncols=2)
+    # An update that equals the teacher's bit for bit has error 0, which a log scale cannot show: left out (nan).
+    width = 1.0 if len(err) > 200 else 2
+    x = np.arange(1, len(err) + 1)
+    ax2.plot(x, err, color=BLUE, linewidth=width, label="Trained transformer")
+    ax2.plot(x, np.where(cerr > 0, cerr, np.nan), color=AQUA, linewidth=width, label="Constructed transformer")
+    ax2.axhline(EPS32, color=INK2, linestyle=":", linewidth=1.2, label="float32 rounding step (1.2e-7)")
+    ax2.set_yscale("log")
     style(ax2)
     ax2.set_xlabel("In-context update", color=INK, fontsize=10)
     ax2.set_ylabel("Relative error", color=INK, fontsize=10)
     ax2.set_title("One update on the same prompt: |transformer - teacher| / |teacher step|",
                   color=INK, fontsize=10, loc="left")
+    ax2.legend(fontsize=8, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.24), ncols=3)
     image = _png(fig, f"returns_{algo}_seed{seed}_K{K}_mdp{i}")
 
     lines = []
-    for run in (tf, te):
+    for run in (tf, cr, te):
         if run["diverged"]:
-            lines.append(f"- **{run['learner'].capitalize()} diverged** at update {run['diverged']} "
+            lines.append(f"- **{LEARNERS[run['learner']]} diverged** at update {run['diverged']} "
                          "(parameter norm above 1e6); its curve stops there.")
+    zeros = int((cerr == 0).sum())
     lines += [
         # One row per policy and short headings, so the table fits a 390 px screen without breaking numbers.
         f"| Return | At update 0 | After update {steps[-1]} | Mean of {len(steps)} points |",
         "|---|---:|---:|---:|",
         *(f"| {label} | {fmt(r[0])} | {fmt(r[-1])} | {fmt(np.nanmean(r))} |"
-          for label, r in (("Transformer", tf_ret), ("Teacher", te_ret))),
+          for label, r in (("Trained transformer", tf_ret), ("Constructed (P\\*, V\\*)", cr_ret),
+                           ("Teacher", te_ret))),
         f"| Oracle | {fmt(refs['oracle'])} | {fmt(refs['oracle'])} | |",
         f"| Random | {fmt(refs['random'])} | {fmt(refs['random'])} | |",
         "",
         f"The mean is over the {len(steps)} evaluation points of the curve (every {core.EVAL_EVERY} updates).",
         "",
-        f"Relative error of one in-context update (median over the {int(np.isfinite(err).sum())} updates of the "
-        f"transformer's run): **{np.nanmedian(err):.1e}** (90th percentile {np.nanpercentile(err, 90):.1e}).",
+        f"Relative error of one in-context update, median over the updates of each run: trained transformer "
+        f"**{np.nanmedian(err):.1e}** (90th percentile {np.nanpercentile(err, 90):.1e}); constructed transformer "
+        f"**{np.nanmedian(cerr):.1e}** (largest {np.nanmax(cerr):.1e}), of the order of one float32 rounding step "
+        f"(1.2e-7)."
+        + (f" On {zeros} of its {int(np.isfinite(cerr).sum())} updates the constructed transformer's update equals the "
+           "teacher's bit for bit (error 0, left out of the log-scale plot)." if zeros else ""),
         "",
     ]
+    same_tf = np.array_equal(cr_ret, tf_ret, equal_nan=True)
+    versus_tf = ("identical, largest difference 0" if same_tf else
+                 f"largest difference over the curve {_gap(cr_ret, tf_ret):.3g}")
+    if algo == "sarsa":
+        same_te = np.array_equal(cr_ret, te_ret, equal_nan=True)
+        lines.append("**Constructed transformer against the teacher** (both start from θ = 0 with the same random "
+                     "streams): " + ("identical curves, largest difference 0." if same_te else
+                                     f"largest difference over the curve {_gap(cr_ret, te_ret):.3g}.")
+                     + f" Against the trained transformer: {versus_tf}.")
+    else:
+        lines.append("**Constructed transformer against the trained transformer** (the same start and the same random "
+                     f"streams, so only the weights differ): {versus_tf}.")
+    lines.append("")
     link = f"[`{com['file']}`]({com['hub_link']})"
     if com["available"]:
         diffs = [np.nanmax(np.abs(tf_ret - _array(com["transformer"]))),
                  np.nanmax(np.abs(te_ret - _array(com["teacher"]))),
                  abs(refs["oracle"] - com["oracle"]), abs(refs["random"] - com["random"])]
         same = (max(diffs) == 0 and com["task_seed"] == tf["task_seed"] and list(com["steps"]) == list(tf["steps"]))
-        lines.append(f"**Check against the committed evaluation:** row {i} of {link} (all {len(steps)} points of both "
-                     "curves, oracle and random): "
+        lines.append(f"**Check against the committed evaluation:** row {i} of {link} (all {len(steps)} points of the "
+                     "trained transformer's and the teacher's curves, oracle and random): "
                      + ("identical, largest difference 0." if same else
                         f"**differs**, largest difference {max(diffs):.3e}. The committed file was written on an x86 "
                         "CPU. Long actor-critic runs depend on the last bit of float32 arithmetic, which can differ "
@@ -375,6 +445,8 @@ def plot_returns(transformer, teacher, references, committed):
                         "(`logs/test_app.log`)."))
     else:
         lines.append(f"**Check against the committed evaluation:** none. {com['reason']}")
+    lines.append("The constructed transformer is not part of the committed evaluation; `test_app.py` checks its "
+                 "one-update error against the teacher's update on every prompt of the committed test MDPs.")
     m = com["means"]
     lines += [
         "",
@@ -382,20 +454,30 @@ def plot_returns(transformer, teacher, references, committed):
         f"after the last update, {link}): transformer {m['tf_returns']:.3f}, teacher {m['teacher_returns']:.3f}, "
         f"oracle {m['oracle_returns']:.3f}, random {m['random_returns']:.3f}.",
         "",
-        "Top: both runs use the same MDP and the same random streams for transitions and return estimates; where the "
-        "blue line runs inside the orange band, the two runs coincide. Bottom: on each prompt of the transformer's "
-        "run, the teacher's update is computed on that same prompt; the error is the distance between the two "
-        "updated parameters divided by the length of the teacher's step (1 is what leaving the parameter unchanged "
-        "would give; 1e-3 means the same update to about three digits).",
+        "Top: all runs use the same MDP and the same random streams for transitions and return estimates; where a "
+        "line runs inside the orange band, that run coincides with the teacher's. The constructed transformer is the "
+        "authors' transformer with the paper's P\\* and V\\* as weights (the Construction node's blocks, every other "
+        "entry zero), run through the same code as the trained one. Bottom: on each prompt of each transformer's run, "
+        "the teacher's update is computed on that same prompt; the error is the distance between the two updated "
+        "parameters divided by the length of the teacher's step (1 is what leaving the parameter unchanged would "
+        "give; 1e-3 means the same update to about three digits).",
     ]
     if algo == "ac":
-        lines.append("\nActor-critic, as in the authors' evaluation: the transformer and the teacher start from two "
-                     "consecutive random draws of the initial parameter, and the teacher's first window of "
-                     "transitions is collected with the policy the transformer's run ended with (the edge from the "
-                     "transformer's node to the teacher's). So the curves start apart even at K = 5000. SARSA starts "
-                     "both runs from zero.")
-    lines.append(f"\nRun time on this server when the runs were computed: transformer {tf['seconds']:.1f} s, teacher "
-                 f"{te['seconds']:.1f} s. A selection that already ran comes from the cache.")
+        lines.append("\nActor-critic start policies. *Trained transformer:* its initial parameter is a random draw "
+                     "(the authors' protocol), and its first window of transitions is collected with the uniform "
+                     "policy. *Constructed transformer:* the same initial parameter, the same first window and the "
+                     "same random streams, so its curve differs from the trained transformer's only through the "
+                     "weights: it is the actor-critic update run from the trained transformer's start. *Teacher,* as "
+                     "in the authors' evaluation: the next random draw, and its first window is collected with the "
+                     "policy the trained transformer's run ended with (the edge from the transformer's node to the "
+                     "teacher's). So the teacher's curve starts apart from the other two even at K = 5000. Over 3000 "
+                     "updates a float32 rounding difference can change one sampled transition: in our check on the "
+                     "500 committed actor-critic test MDPs, the constructed run and a teacher run from the same start "
+                     "sampled the same transitions throughout in 496 and parted after 614 to 2472 updates in 4 "
+                     "(`logs/check_construction.log`). SARSA starts all three runs from zero.")
+    lines.append(f"\nRun time on this server when the runs were computed: trained transformer {tf['seconds']:.1f} s, "
+                 f"constructed transformer {cr['seconds']:.1f} s, teacher {te['seconds']:.1f} s. A selection that "
+                 "already ran comes from the cache.")
     return image, "\n".join(lines)
 
 
@@ -413,7 +495,8 @@ def learned_blocks(checkpoint):
 @cached
 def construction(checkpoint):
     """The paper's closed-form construction of the same blocks (model.theoretical_matrices: Eq. 5 for SARSA,
-    Eq. 15 for actor-critic, unconstrained entries set to zero). It depends on d, m, alpha and beta only."""
+    Eq. 15 for actor-critic, unconstrained entries set to zero). It depends on d, m, alpha and beta only. These are
+    the weights the Constructed transformer node runs."""
     ck = _obj(checkpoint, "checkpoint", "Load checkpoint")
     _, config = _model(ck)
     return _json(dict(kind="blocks", source="construction", algorithm=ck["algorithm"], seed=ck["seed"], K=ck["K"],
@@ -440,7 +523,7 @@ def compare_blocks(learned, construction):
         lim = float(np.abs(learned_m).max()) or 1.0
         tlim = float(np.abs(target).max()) or 1.0
         for col, (matrix, limit, title) in enumerate(((learned_m, lim, f"Learned {n}"),
-                                                      (target, tlim, f"Construction {n}"),
+                                                      (target, tlim, f"Constructed transformer {n}"),
                                                       (residual, lim, "Learned - c x construction"))):
             ax = axes[row, col]
             im = ax.imshow(matrix, cmap=DIVERGING, vmin=-limit, vmax=limit, interpolation="nearest", aspect="auto")
@@ -449,7 +532,8 @@ def compare_blocks(learned, construction):
             for spine in ax.spines.values():
                 spine.set_color("#bbbbbb")
             fig.colorbar(im, ax=ax, shrink=0.85, pad=0.02).ax.tick_params(labelsize=7, colors=INK2)
-    fig.suptitle(f"{NAMES[algo]}, seed {seed}, K = {K}: P12 (top), V21 (bottom)", fontsize=10, color=INK)
+    fig.suptitle(f"{NAMES[algo]}, seed {seed}, K = {K}: P12 (top), V21 (bottom); learned (left) and the paper's "
+                 "construction P*, V* (middle)", fontsize=10, color=INK)
     image = _png(fig, f"blocks_{algo}_seed{seed}_K{K}")
 
     committed = OURS[f"{algo}/seed{seed}"][str(K)]
@@ -471,7 +555,12 @@ def compare_blocks(learned, construction):
                 "leaves every output unchanged, and the construction is the family (c P\\*, V\\*/c) for any nonzero "
                 "c. Four of our ten runs (SARSA seed 4; actor-critic seeds 0, 3, 4) landed on c < 0; on SARSA seed 4 "
                 "and actor-critic seed 0 the reproduction checked that negating P and V changes the output by 0.0.")
-    rows += ["", "Heatmaps: diverging colours, blue negative, gray zero, red positive; the residual (right) uses the "
+    rows += ["", "The middle column is the paper's construction P\\*, V\\* (`model.theoretical_matrices`). The "
+             "*Constructed transformer* node runs exactly these two blocks, with every other entry of its P and V "
+             "zero, and the returns figure shows its run. In every trained checkpoint, the other entries that reach "
+             "the output (P22 = P[r:, r:] and V22 = V[r+1:, r:]) are exactly zero as well, so P12 and V21 alone set "
+             "the trained transformer's update.",
+             "", "Heatmaps: diverging colours, blue negative, gray zero, red positive; the residual (right) uses the "
              "learned block's colour scale. c is the least-squares scale "
              "of the learned block on the construction; the cosine is computed in double precision, as in the "
              "reproduction's `run_all.py`.", "",
@@ -517,8 +606,9 @@ def sources_text(algo, seed, K):
     files = ", ".join(f"`{n}`" for n in core.AUTHOR_SHA256 if n.endswith(".py"))
     return "\n".join([
         "The trained transformer of the paper next to the classical SARSA / actor-critic update it was trained to "
-        "imitate: on the same test MDP with the same random streams, and block by block against the paper's "
-        "closed-form construction. Switch to the *Workflow* view to see the graph and each node's result.",
+        "imitate and next to a transformer built from the paper's construction (weights P\\*, V\\*, no training): "
+        "on the same test MDP with the same random streams, and block by block against that construction. Switch "
+        "to the *Workflow* view to see the graph and each node's result.",
         "",
         "### Where the numbers come from",
         "",
@@ -547,16 +637,19 @@ def sources_text(algo, seed, K):
         "authors' `evaluate_cliff` are not included.",
         "- One test MDP at a time; the 100-MDP means are quoted from the committed files, not recomputed.",
         "- Closed-loop numbers exist in the committed files only for K = 5000 and test MDPs 0-99; other runs are "
-        "computed here and have nothing to be checked against.",
-        "- Actor-critic runs take about 20 s or more on this free CPU Space: two runs of 3000 updates, one after the "
-        "other, because the teacher's run starts from the transformer's final policy.",
+        "computed here and have nothing to be checked against. The constructed transformer is not in the committed "
+        "files at all; `test_app.py` checks its one-update error over the committed test MDPs instead.",
+        "- The constructed transformer runs in float32, like the trained one, so it equals the classical update to "
+        "float32 rounding, not bit for bit.",
+        "- Actor-critic runs take about 30 s or more on this free CPU Space: three runs of 3000 updates, one after "
+        "the other.",
     ])
 
 
 # ------------------------------------------------------------------------------------------------------------- app
 
-NODES = [load_checkpoint, sample_task, run_transformer, run_teacher, reference_policies, committed_row,
-         plot_returns, learned_blocks, construction, compare_blocks, cosine_vs_budget]
+NODES = [load_checkpoint, sample_task, run_transformer, run_constructed, run_teacher, reference_policies,
+         committed_row, plot_returns, learned_blocks, construction, compare_blocks, cosine_vs_budget]
 DEFAULT = dict(algorithm="SARSA", budget="5000", seed="2", test_mdp=0)  # the input nodes' values in workflow.json
 
 
@@ -570,15 +663,16 @@ def run_graph(algorithm, budget, seed, test_mdp):
     ck, sources = node(load_checkpoint, algorithm, budget, seed)
     mdp, = node(sample_task, ck, test_mdp)
     tf, = node(run_transformer, ck, mdp)
+    cn, = node(construction, ck)
+    cr, = node(run_constructed, cn, mdp)
     te, = node(run_teacher, mdp, tf)
     refs, = node(reference_policies, mdp)
     com, = node(committed_row, ck, mdp)
-    returns_image, returns_text = node(plot_returns, tf, te, refs, com)
+    returns_image, returns_text = node(plot_returns, tf, cr, te, refs, com)
     ln, = node(learned_blocks, ck)
-    cn, = node(construction, ck)
     blocks_image, blocks_text = node(compare_blocks, ln, cn)
     trend, = node(cosine_vs_budget, ck)
-    return dict(checkpoint=ck, mdp=mdp, transformer=tf, teacher=te, references=refs, committed=com,
+    return dict(checkpoint=ck, mdp=mdp, transformer=tf, constructed=cr, teacher=te, references=refs, committed=com,
                 returns_image=returns_image, returns_text=returns_text, learned=ln, construction=cn,
                 blocks_image=blocks_image, blocks_text=blocks_text, trend=trend, sources=sources)
 

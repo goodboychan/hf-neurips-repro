@@ -254,6 +254,39 @@
    "width": 280
   },
   {
+   "id": "constructed",
+   "role": "operator",
+   "kind": "fn",
+   "fn": "run_constructed",
+   "label": "Constructed transformer (P*, V*)",
+   "inputs": [
+    {
+     "id": "in_construction",
+     "label": "construction",
+     "type": "json",
+     "required": true
+    },
+    {
+     "id": "in_mdp",
+     "label": "test MDP",
+     "type": "json",
+     "required": true
+    }
+   ],
+   "outputs": [
+    {
+     "id": "out_0",
+     "label": "Constructed run",
+     "type": "json",
+     "output_index": 0
+    }
+   ],
+   "data": {},
+   "x": 1340,
+   "y": 540,
+   "width": 280
+  },
+  {
    "id": "teacher",
    "role": "operator",
    "kind": "fn",
@@ -356,6 +389,12 @@
     {
      "id": "in_transformer",
      "label": "transformer",
+     "type": "json",
+     "required": true
+    },
+    {
+     "id": "in_constructed",
+     "label": "constructed transformer",
      "type": "json",
      "required": true
     },
@@ -522,19 +561,19 @@
   {
    "id": "returns_figure",
    "role": "subject",
-   "label": "Returns: transformer vs. teacher, same MDP",
+   "label": "Returns: transformers vs. teacher, same MDP",
    "asset_type": "image",
    "inputs": [
     {
      "id": "in",
-     "label": "Returns: transformer vs. teacher, same MDP",
+     "label": "Returns: transformers vs. teacher, same MDP",
      "type": "image"
     }
    ],
    "outputs": [
     {
      "id": "out",
-     "label": "Returns: transformer vs. teacher, same MDP",
+     "label": "Returns: transformers vs. teacher, same MDP",
      "type": "image"
     }
    ],
@@ -723,6 +762,22 @@
   },
   {
    "id": "e8",
+   "from_node_id": "construction",
+   "from_port_id": "out_0",
+   "to_node_id": "constructed",
+   "to_port_id": "in_construction",
+   "type": "json"
+  },
+  {
+   "id": "e9",
+   "from_node_id": "mdp",
+   "from_port_id": "out_0",
+   "to_node_id": "constructed",
+   "to_port_id": "in_mdp",
+   "type": "json"
+  },
+  {
+   "id": "e10",
    "from_node_id": "mdp",
    "from_port_id": "out_0",
    "to_node_id": "teacher",
@@ -730,7 +785,7 @@
    "type": "json"
   },
   {
-   "id": "e9",
+   "id": "e11",
    "from_node_id": "transformer",
    "from_port_id": "out_0",
    "to_node_id": "teacher",
@@ -738,7 +793,7 @@
    "type": "json"
   },
   {
-   "id": "e10",
+   "id": "e12",
    "from_node_id": "mdp",
    "from_port_id": "out_0",
    "to_node_id": "references",
@@ -746,7 +801,7 @@
    "type": "json"
   },
   {
-   "id": "e11",
+   "id": "e13",
    "from_node_id": "load",
    "from_port_id": "out_0",
    "to_node_id": "committed",
@@ -754,7 +809,7 @@
    "type": "json"
   },
   {
-   "id": "e12",
+   "id": "e14",
    "from_node_id": "mdp",
    "from_port_id": "out_0",
    "to_node_id": "committed",
@@ -762,7 +817,7 @@
    "type": "json"
   },
   {
-   "id": "e13",
+   "id": "e15",
    "from_node_id": "transformer",
    "from_port_id": "out_0",
    "to_node_id": "plot",
@@ -770,7 +825,15 @@
    "type": "json"
   },
   {
-   "id": "e14",
+   "id": "e16",
+   "from_node_id": "constructed",
+   "from_port_id": "out_0",
+   "to_node_id": "plot",
+   "to_port_id": "in_constructed",
+   "type": "json"
+  },
+  {
+   "id": "e17",
    "from_node_id": "teacher",
    "from_port_id": "out_0",
    "to_node_id": "plot",
@@ -778,7 +841,7 @@
    "type": "json"
   },
   {
-   "id": "e15",
+   "id": "e18",
    "from_node_id": "references",
    "from_port_id": "out_0",
    "to_node_id": "plot",
@@ -786,7 +849,7 @@
    "type": "json"
   },
   {
-   "id": "e16",
+   "id": "e19",
    "from_node_id": "committed",
    "from_port_id": "out_0",
    "to_node_id": "plot",
@@ -794,7 +857,7 @@
    "type": "json"
   },
   {
-   "id": "e17",
+   "id": "e20",
    "from_node_id": "load",
    "from_port_id": "out_0",
    "to_node_id": "learned",
@@ -802,7 +865,7 @@
    "type": "json"
   },
   {
-   "id": "e18",
+   "id": "e21",
    "from_node_id": "load",
    "from_port_id": "out_0",
    "to_node_id": "construction",
@@ -810,7 +873,7 @@
    "type": "json"
   },
   {
-   "id": "e19",
+   "id": "e22",
    "from_node_id": "learned",
    "from_port_id": "out_0",
    "to_node_id": "compare",
@@ -818,7 +881,7 @@
    "type": "json"
   },
   {
-   "id": "e20",
+   "id": "e23",
    "from_node_id": "construction",
    "from_port_id": "out_0",
    "to_node_id": "compare",
@@ -826,7 +889,7 @@
    "type": "json"
   },
   {
-   "id": "e21",
+   "id": "e24",
    "from_node_id": "load",
    "from_port_id": "out_0",
    "to_node_id": "trend",
@@ -834,7 +897,7 @@
    "type": "json"
   },
   {
-   "id": "e22",
+   "id": "e25",
    "from_node_id": "plot",
    "from_port_id": "out_0",
    "to_node_id": "returns_figure",
@@ -842,7 +905,7 @@
    "type": "image"
   },
   {
-   "id": "e23",
+   "id": "e26",
    "from_node_id": "plot",
    "from_port_id": "out_1",
    "to_node_id": "returns_numbers",
@@ -850,7 +913,7 @@
    "type": "markdown"
   },
   {
-   "id": "e24",
+   "id": "e27",
    "from_node_id": "compare",
    "from_port_id": "out_0",
    "to_node_id": "blocks_figure",
@@ -858,7 +921,7 @@
    "type": "image"
   },
   {
-   "id": "e25",
+   "id": "e28",
    "from_node_id": "compare",
    "from_port_id": "out_1",
    "to_node_id": "blocks_numbers",
@@ -866,7 +929,7 @@
    "type": "markdown"
   },
   {
-   "id": "e26",
+   "id": "e29",
    "from_node_id": "trend",
    "from_port_id": "out_0",
    "to_node_id": "trend_figure",
@@ -874,7 +937,7 @@
    "type": "image"
   },
   {
-   "id": "e27",
+   "id": "e30",
    "from_node_id": "load",
    "from_port_id": "out_1",
    "to_node_id": "sources",
