@@ -36,8 +36,8 @@ Task for the Claude Code session: [`task.md`](task.md).
 - [x] Group B: k = 1, d ∈ {25, 400}, γ = 0.95, 5 seeds each (10 runs; 3 Dec 15:57 – 4 Dec 04:50 KST).
 - [x] Group C: k = 1, γ ∈ {0.9, 0.99, 0.999}, d = 100, 5 seeds each (15 runs; 4 Dec 04:50–23:56 KST).
 - [x] Evaluate every run on `model_top_1.zip` and `last_1000000.zip` (50 episodes each); tables, figure, verdict.
-- [ ] Space page and Hub dataset: staged locally and scanned for private strings (`scripts/stage_space.sh`,
-      `scripts/stage_dataset.sh`); created and uploaded only after the user's go-ahead.
+- [ ] Space page and Hub dataset: staged and scanned (`scripts/stage_space.sh`, `scripts/stage_dataset.sh`); the
+      user approved creating and uploading them (5 Dec); upload with `scripts/publish_hub.py`; then the dashboard.
 
 ## How the authors' code trains and evaluates (what we run)
 
@@ -291,11 +291,10 @@ smaller.
 - Evaluation files of every run (validation history, both tests, config; 2 MB): [`results/eval_files/`](results/eval_files/);
   `./run.sh reanalyze` rebuilds all of `results/` from them in about a second
 - Checkpoints that the verdict uses (`model_top_1` and `last_1000000` of all 35 runs, 1.8 GB) with the evaluation
-  files: Hub dataset `chans/fb-fourrooms-spectral-repro` (card: [`hub/dataset_card.md`](hub/dataset_card.md);
-  staged by [`scripts/stage_dataset.sh`](scripts/stage_dataset.sh); not uploaded yet)
-- Space page: [`hub/index.html`](hub/index.html), staged with this folder by
-  [`scripts/stage_space.sh`](scripts/stage_space.sh) for `Neurips-2026-MLIntern-Repro/neurips26-repro-2603.20103`
-  (not uploaded yet); both staging scripts stop on a private string, token or email address
-  ([`scripts/scan_private.sh`](scripts/scan_private.sh))
-- Agent trace: _TBD (Hub dataset)_
-- HF Space: _TBD_
+  files: Hub dataset [chans/fb-fourrooms-spectral-repro](https://huggingface.co/datasets/chans/fb-fourrooms-spectral-repro)
+  (card: [`hub/dataset_card.md`](hub/dataset_card.md); staged by [`scripts/stage_dataset.sh`](scripts/stage_dataset.sh))
+- HF Space: [Neurips-2026-MLIntern-Repro/neurips26-repro-2603.20103](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2603.20103)
+  (page: [`hub/index.html`](hub/index.html); staged with this folder by [`scripts/stage_space.sh`](scripts/stage_space.sh))
+- Both are uploaded by [`scripts/publish_hub.py`](scripts/publish_hub.py), started by the user; the staging scripts stop
+  on a private string, token or email address ([`scripts/scan_private.sh`](scripts/scan_private.sh))
+- Agent trace: not published by this session (task instruction)
