@@ -139,7 +139,10 @@ session, and that session's trace is published with the paper.
     Closed-loop runs go one at a time on the server (a lock), so an actor-critic selection takes 35-46 s on the
     free CPU Space. Trace `8a6d4d73.jsonl`.
 - Next: the submission form (opens 5 Dec) and the five-paper lineup; Harbor task 1.2 for 2605.05755 (hidden seeds;
-  trials running, `tasks/harbor_v12_task.md`).
+  trials running, `tasks/harbor_v12_task.md`); a second 2605.05755 environment for the *Best RL environment*
+  category, which also asks for a post-trained model: short tasks where the agent builds the paper's P\*, V\* for a
+  stated prompt layout and the verifier checks one update against the classical one, plus a GRPO-trained open model
+  with base vs trained reward on held-out variants (`tasks/rl_env_construct_task.md`).
 
 ## Layout
 
