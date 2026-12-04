@@ -12,7 +12,10 @@
 #                                        start RUNs at most N at a time and wait for all of them
 #   ./run.sh status                      list finished, running and failed runs
 #   ./run.sh evaluate [-j N] [--gpus L]  evaluate every finished run: model_top_1.zip and last_<step>.zip
-#   ./run.sh analyze                     tables, falsification rule and figure (results/)
+#   ./run.sh analyze                     tables, falsification rule and figure (results/); also copies each
+#                                        run's evaluation files (npz, config) to results/eval_files/
+#   ./run.sh reanalyze [OUT]             the same tables and figures from results/eval_files/ alone (no GPU, no
+#                                        checkpoints, about 1 s; default OUT is results/)
 #   ./run.sh all [-j N] [--gpus L]       setup, groups A, B, C, evaluate, analyze
 #   ./run.sh mps-start | mps-stop        start / stop a private NVIDIA MPS server for MPS=1 runs
 #
@@ -350,6 +353,19 @@ cmd_evaluate() {
 
 cmd_analyze() {
     "$VENV_PY" "$PAPER/scripts/analyze.py" --author-dir "$AUTHOR" --log-dir "$LOG_DIR" --out "$PAPER/results"
+    # keep the small evaluation files in git (results/eval_files/<run dir>/): enough to redo every number
+    local d f
+    while read -r d; do
+        [ -n "$d" ] || continue
+        mkdir -p "$PAPER/results/eval_files/$d"
+        for f in "$AUTHOR/$d"/*.npz "$AUTHOR/$d/config.yaml"; do [ -e "$f" ] && cp "$f" "$PAPER/results/eval_files/$d/"; done
+    done < <(finished_run_dirs)
+}
+
+cmd_reanalyze() {  # from the committed evaluation files only; works without the author repo and its env
+    local out="${1:-$PAPER/results}" py=("$VENV_PY")
+    [ -x "$VENV_PY" ] || py=(uv run --no-project --python 3.10 --with numpy==2.2.6 --with matplotlib==3.10.9 python)
+    "${py[@]}" "$PAPER/scripts/analyze.py" --author-dir "$PAPER/results/eval_files" --log-dir "$LOG_DIR" --out "$out"
 }
 
 cmd_all() {
@@ -363,6 +379,6 @@ cmd_all() {
 
 sub="${1:-}"; shift || true
 case "$sub" in
-    setup|runs|train|queue|status|evaluate|analyze|all|mps-start|mps-stop|_run_one|_eval_one) "cmd_${sub}" "$@" ;;
+    setup|runs|train|queue|status|evaluate|analyze|reanalyze|all|mps-start|mps-stop|_run_one|_eval_one) "cmd_${sub}" "$@" ;;
     *) sed -n '2,/^set -euo/p' "$0" | sed '$d' | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

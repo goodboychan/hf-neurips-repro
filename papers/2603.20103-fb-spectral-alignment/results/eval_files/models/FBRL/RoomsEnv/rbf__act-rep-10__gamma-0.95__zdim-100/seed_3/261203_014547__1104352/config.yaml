@@ -1,0 +1,101 @@
+environment:
+  _target_: spectral_alignment.environments.ogbench_env.RoomsEnv
+  visual: false
+  single_task: false
+  seed: 3
+  max_episode_steps: 1000
+  render_mode: rgb_array
+  action_repeat_count: 10
+  action_chunk_count: 1
+  dataset_config:
+    dataset_type: null
+    dataset_name: null
+    dataset_dir: ~/.ogbench/data
+    dataset_fraction: 1.0
+algorithm:
+  features_extractor:
+    _target_: spectral_alignment.networks.fb_networks.RadialBasisXYFeaturesExtractor
+    low: -5
+    high: 25
+    dim: 15
+    sigma: 2.0
+    input_dim: ???
+  goal_features_extractor:
+    _target_: spectral_alignment.networks.fb_networks.RadialBasisXYFeaturesExtractor
+    low: -5
+    high: 25
+    dim: 15
+    sigma: 2.0
+    input_dim: ???
+  actor:
+    _target_: spectral_alignment.networks.fb_networks.StochasticActor
+    hidden_dims:
+    - 256
+    - 256
+    action_dim: ???
+    z_dim: ???
+    features_extractor: ???
+  forwardnet:
+    _target_: spectral_alignment.networks.fb_networks.EnsembleForwardNet
+    hidden_dims:
+    - 512
+    - 512
+    ensemble_size: 2
+    action_dim: ???
+    z_dim: ???
+    features_extractor: ???
+  backwardnet:
+    _target_: spectral_alignment.networks.fb_networks.BackwardNet
+    hidden_dims:
+    - 256
+    - 256
+    z_dim: ???
+    features_extractor: ???
+  obs_normalizer:
+    _target_: spectral_alignment.utils.common_utils.IdentityNormalizer
+    channels_first: false
+  _target_: spectral_alignment.algorithms.fbrl.FBRL
+  _recursive_: false
+  env: ???
+  buffer_size: 1000000
+  gamma: 0.95
+  tau: 0.005
+  z_dim: 100
+  orthogonal_loss_coef: 1.0
+  z_sampling_goal_ratio: 0.5
+  learning_starts: 2000
+  batch_size: 512
+  batch_offline_ratio: 0.5
+  device: cuda:0
+  z_hold_steps: 10
+  update_to_data_ratio: 1
+  forwardnet_optimizer:
+    _target_: torch.optim.Adam
+    lr: 1.0e-05
+    weight_decay: 1.0e-06
+  backwardnet_optimizer:
+    _target_: torch.optim.Adam
+    lr: 1.0e-06
+    weight_decay: 1.0e-06
+  actor_optimizer:
+    _target_: torch.optim.Adam
+    lr: 1.0e-06
+    weight_decay: 1.0e-06
+logger:
+  project: spectral_alignment
+  entity: null
+  group: local
+  run_id: ne62pzl1
+train:
+  batch_size: 512
+  train_steps: 1000000
+  log_interval: 1000
+  seed: 3
+  device: cuda:0
+  eval_interval: 10000
+  eval_episodes: 20
+saved_models_dir: models
+experiment_name: rbf__act-rep-10__gamma-0.95__zdim-100
+load_model_path: ???
+eval_task_id: null
+mode: train

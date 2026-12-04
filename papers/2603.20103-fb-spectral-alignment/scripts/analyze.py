@@ -272,7 +272,7 @@ def plot(summ, per_seed, curves, out):
              "error bars: authors' 95% interval (1.96 * std / sqrt(n)).", ha="center", fontsize=8, color=INK2)
     fig.tight_layout(rect=(0, 0, 1, 0.93))
     fig.savefig(out / "figure4_reproduction.png", dpi=150, bbox_inches="tight")
-    fig.savefig(out / "figure4_reproduction.pdf", bbox_inches="tight")
+    fig.savefig(out / "figure4_reproduction.pdf", bbox_inches="tight", metadata={"CreationDate": None})  # reproducible bytes
     plt.close(fig)
 
     # validation curves (20 episodes every 10k steps), mean over seeds; colour follows the setting
