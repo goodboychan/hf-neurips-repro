@@ -125,6 +125,15 @@ session, and that session's trace is published with the paper.
     task does not separate current models
     ([`agent_trials.md`](papers/2605.05755-icrl-transformer-theory/harbor/validation/agent_trials.md)). Trace
     `a9432193.jsonl`.
+  - Harbor task 1.2 for 2605.05755, hidden seeds (`tasks/harbor_v12_task.md`): the instruction no longer gives the
+    recipe, and the agent delivers a program that the verifier runs, as an unprivileged user, on two seeds the agent
+    is not told. The oracle scores 1.0 on x86 (Modal) and linux/arm64 Docker, also from the published Hub revision;
+    14 baselines, a cheater among them, are graded by the real verifier
+    ([`discrimination_v1.2.md`](papers/2605.05755-icrl-transformer-theory/harbor/validation/discrimination_v1.2.md);
+    one partial baseline scores 0.571, not the expected 0.429, for a reason given there).
+    All 21 trials (the same 7 models x 3, $22.33) scored 1.0: the authors' code still holds the recipe, so 1.2 does
+    not separate current models either
+    ([`agent_trials.md`](papers/2605.05755-icrl-transformer-theory/harbor/validation/agent_trials.md#task-12-hidden-seeds)).
   - 2509.23209 explainer guide (`tasks/explainer_guide_task.md`): three step buttons above the controls (note
     zeroed, held high, "updates or level?") that set the typical run and ring the card that answers each step;
     checked by `check_explainer.py` and in the browser at both sizes. Trace `953186d6.jsonl`.
@@ -138,11 +147,13 @@ session, and that session's trace is published with the paper.
     the classical SARSA / actor-critic update to float32 rounding (at most 6.0e-8 and 4.8e-7 on 1.55M prompts).
     Closed-loop runs go one at a time on the server (a lock), so an actor-critic selection takes 35-46 s on the
     free CPU Space. Trace `8a6d4d73.jsonl`.
-- Next: the submission form (opens 5 Dec) and the five-paper lineup; Harbor task 1.2 for 2605.05755 (hidden seeds;
-  trials running, `tasks/harbor_v12_task.md`); a second 2605.05755 environment for the *Best RL environment*
-  category, which also asks for a post-trained model: short tasks where the agent builds the paper's P\*, V\* for a
-  stated prompt layout and the verifier checks one update against the classical one, plus a GRPO-trained open model
-  with base vs trained reward on held-out variants (`tasks/rl_env_construct_task.md`).
+- Next: the submission form (opens 5 Dec) and the five-paper lineup; a second 2605.05755 environment for the
+  *Best RL environment* category, which also asks for a post-trained model: short tasks where the agent builds the
+  paper's P\*, V\* for a stated prompt layout and the verifier checks one update against the classical one, plus a
+  GRPO-trained open model with base vs trained reward on held-out variants (`tasks/rl_env_construct_task.md`). The
+  environment is built and validated on linux/arm64, and training (Qwen3-4B-Instruct-2507, LoRA, 200 GRPO steps
+  on the local GPU) started on 5 Dec under a plan committed before it
+  ([`rl_env/README.md`](papers/2605.05755-icrl-transformer-theory/rl_env/README.md)).
 
 ## Layout
 
