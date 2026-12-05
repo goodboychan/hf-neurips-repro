@@ -159,6 +159,8 @@ agent score 0.
   [chans/neurips26-repro-traces · 9f1ce039.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/9f1ce039.jsonl)
 - Agent trace of the agent trials (Claude Code):
   [chans/neurips26-repro-traces · a9432193.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/a9432193.jsonl)
+- Agent trace of the version 1.2 session (design, validation and the 21 agent trials; Claude Code):
+  [chans/neurips26-repro-traces · 48f20417.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/48f20417.jsonl)
 
 ## Workflow app
 

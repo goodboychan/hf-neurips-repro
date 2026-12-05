@@ -134,6 +134,7 @@ session, and that session's trace is published with the paper.
     All 21 trials (the same 7 models x 3, $22.33) scored 1.0: the authors' code still holds the recipe, so 1.2 does
     not separate current models either
     ([`agent_trials.md`](papers/2605.05755-icrl-transformer-theory/harbor/validation/agent_trials.md#task-12-hidden-seeds)).
+    Trace `48f20417.jsonl`.
   - 2509.23209 explainer guide (`tasks/explainer_guide_task.md`): three step buttons above the controls (note
     zeroed, held high, "updates or level?") that set the typical run and ring the card that answers each step;
     checked by `check_explainer.py` and in the browser at both sizes. Trace `953186d6.jsonl`.
