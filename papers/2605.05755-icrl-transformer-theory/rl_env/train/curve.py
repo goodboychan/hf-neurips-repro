@@ -8,9 +8,14 @@ step step + 1, the count the trainer logs (checked: the mean reward of rollout s
 reward for its first step).
 TRAIN_LOG is the run's console log; the trainer prints one dict per optimizer step (logging_steps = 1) with
 completions/clipped_ratio, completions/mean_length, loss, grad_norm and step_time, read here in order.
-Writes OUT.json (one record per step) and OUT.png (two panels on one step axis: mean reward, and the share of
+Writes OUT.json (one record per step) and OUT.png (panels on one step axis: mean reward, and the share of
 completions cut off at the token limit; thin line per step, thick line the 10-step trailing mean). The PNG needs
 matplotlib (env/requirements-plot.txt); without it only the JSON is written.
+
+Added on 2026-12-05, after seeing the run up to step 74 (not part of the pre-registered plan; diagnostics only): the
+trainer's logged policy entropy and frac_reward_zero_std, and two more panels, the share of groups (8 completions of
+one variant) whose rewards are not all equal, from rollouts.jsonl, and the entropy. With beta = 0 a group without
+reward spread has zero advantage and gives no gradient, so these show why the reward stops rising.
 """
 
 import argparse
@@ -67,7 +72,8 @@ def main():
             rec.update({k: lg.get(f) for k, f in (("cut_off", "completions/clipped_ratio"),
                                                    ("mean_length", "completions/mean_length"),
                                                    ("loss", "loss"), ("grad_norm", "grad_norm"),
-                                                   ("step_time", "step_time"))})
+                                                   ("step_time", "step_time"), ("entropy", "entropy"),
+                                                   ("frac_reward_zero_std", "frac_reward_zero_std"))})
         recs.append(rec)
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -76,7 +82,9 @@ def main():
     first, last = recs[:WINDOW], recs[-WINDOW:]
     mean = lambda rs, k: sum(r[k] for r in rs if r.get(k) is not None) / max(1, sum(r.get(k) is not None for r in rs))  # noqa: E731
     print(f"{n} steps; mean reward first {len(first)}: {mean(first, 'mean_reward'):.4f}, last {len(last)}: "
-          f"{mean(last, 'mean_reward'):.4f}; cut off first: {mean(first, 'cut_off'):.3f}, last: {mean(last, 'cut_off'):.3f}")
+          f"{mean(last, 'mean_reward'):.4f}; cut off first: {mean(first, 'cut_off'):.3f}, last: {mean(last, 'cut_off'):.3f}; "
+          f"groups with spread first: {mean(first, 'learnable_share'):.3f}, last: {mean(last, 'learnable_share'):.3f}; "
+          f"entropy first: {mean(first, 'entropy'):.3f}, last: {mean(last, 'entropy'):.3f}")
     try:
         import matplotlib
         matplotlib.use("Agg")
@@ -85,10 +93,13 @@ def main():
         return
     plt.rcParams.update({"font.size": 10, "text.color": TEXT, "axes.labelcolor": TEXT2, "xtick.color": TEXT2,
                          "ytick.color": TEXT2, "axes.edgecolor": GRID, "font.family": "DejaVu Sans"})
-    fig, axes = plt.subplots(2, 1, figsize=(8, 5.6), sharex=True, dpi=150)
+    fig, axes = plt.subplots(4, 1, figsize=(8, 10), sharex=True, dpi=150)
     xs = [r["step"] for r in recs]
     panels = [("mean_reward", "Mean reward of the 64 rollouts per step", BLUE, None),
-              ("cut_off", "Share of completions cut off at 1,024 tokens", ORANGE, (0, 1.02))]
+              ("cut_off", "Share of completions cut off at 1,024 tokens", ORANGE, (0, 1.02)),
+              ("learnable_share", "Share of the 8 groups per step whose rewards are not all equal "
+               "(diagnostic, added after step 74)", BLUE, (0, 1.02)),
+              ("entropy", "Mean token entropy of the policy (diagnostic, added after step 74)", ORANGE, None)]
     for ax, (key, title, color, ylim) in zip(axes, panels):
         pts = [(x, r[key]) for x, r in zip(xs, recs) if r.get(key) is not None]
         if not pts:
@@ -106,10 +117,10 @@ def main():
             ax.spines[side].set_visible(False)
         ax.set_ylim(*(ylim or (0, max(0.05, max(py) * 1.1))))
         ax.margins(x=0.01)
-    axes[1].set_xlabel("training step")
+    axes[-1].set_xlabel("training step")
     fig.text(0.01, 0.005, f"Qwen3-4B-Instruct-2507, GRPO with LoRA on the construction environment (L1). "
              f"Thin line: each step; thick line: trailing {WINDOW}-step mean.", fontsize=8, color=TEXT2)
-    fig.tight_layout(rect=(0, 0.03, 0.93, 1))
+    fig.tight_layout(rect=(0, 0.02, 0.93, 1))
     fig.savefig(out.with_suffix(".png"))
     print(f"wrote {out.with_suffix('.png')}")
 

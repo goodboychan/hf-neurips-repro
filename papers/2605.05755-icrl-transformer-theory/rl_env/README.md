@@ -259,6 +259,22 @@ This section is committed before training starts and is not changed afterwards; 
 - read the 20 top-reward and 20 random completions;
 - re-score every program that reached 1.0 on fresh hidden prompts from a new seed.
 
+## Training (step 5)
+
+Running (`train/grpo.py`, the settings of the plan above, unchanged). The curve, step times, run conditions and logs
+follow when the run ends.
+
+**Diagnostics added after seeing the run (not pre-registered).** At step 74 the mean training reward had been flat
+at about 0.4 since step 30. Over the same steps two quantities fell:
+- the share of groups (the 8 completions of one variant) whose rewards are not all equal: 0.84 in steps 11-20,
+  0.17 in steps 71-75;
+- the policy's mean token entropy: 0.32 in steps 1-10, 0.037 in steps 71-75.
+With β = 0, a group without reward spread has zero advantage and gives no gradient. So the reward stopped rising
+when the policy became nearly deterministic: it solves some variants every time and fails the others every time.
+`train/curve.py` was changed on 2026-12-05, while the run was at step 74, to report both quantities. They are the
+trainer's logged `entropy` and the group share computed from `rollouts.jsonl`, which agrees with the trainer's
+`frac_reward_zero_std`. The run, the step count and the evaluated checkpoint are not changed.
+
 ## Evaluation (step 6)
 
 In progress. Output files: one JSON line per completion (variant, sample, greedy, reward, block errors, finish
