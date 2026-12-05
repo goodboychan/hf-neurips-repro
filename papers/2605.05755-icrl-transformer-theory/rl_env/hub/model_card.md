@@ -33,7 +33,9 @@ the Harbor tasks use.
   answers with one fenced Python block; the last such block is the program.
 
 <!-- TO FILL after evaluation: results (held-out base vs trained with CIs, breakdowns, L0, calibration, Harbor
-check), what it learned, the audit, training run (curve, times, run conditions). -->
+check), what it learned, the audit, training run (curve, times, run conditions). Include the diagnostics added after
+step 74 (entropy, share of groups with reward spread; marked as not pre-registered) and whether the held-out greedy
+and sampled means end up close (the expected sign of the same collapse). -->
 
 ## Training settings
 
