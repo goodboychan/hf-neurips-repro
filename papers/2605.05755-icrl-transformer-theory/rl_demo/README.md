@@ -124,8 +124,15 @@ Space is staged ([`stage_space.sh`](stage_space.sh)), and the app refuses to sta
 
 **Hidden seed reproduces the recorded reward.** [`test_app.py`](test_app.py) re-scores every recorded program with a
 closed code block: on the stand-in data 65 of 65 give the recorded result, all bit-identical
-([`logs/test_app.log`](logs/test_app.log)), on the aarch64 machine that recorded them. The held-out data's programs
-are checked the same way when they replace the stand-in, and the Space (x86_64) runs the same test after creation.
+([`logs/test_app.log`](logs/test_app.log)), on the aarch64 machine that recorded them. On the Space itself
+(x86_64, CPU Basic), [`check_space.py`](check_space.py) re-scored all 65 through the app's `rescore` endpoint: 65 of
+65 give the recorded result, 35 bit-identical and 30 equal to 1e-9 (floating-point rounding differs between the two
+architectures; the reward shown to three decimals is the same) ([`logs/space_rescore.log`](logs/space_rescore.log)).
+The held-out data's programs are checked the same way when they replace the stand-in.
+
+**On the Space.** Its start-up log says the app runs as root and the probe passed, so the Space runs every program as
+a separate uid (`rl_demo self-check: ... "isolation": "separate user"`); the container run as root is the one that
+matches it.
 
 **Cheaters.** The environment's eight cheater programs (`rl_env/baselines/cheaters/`) are re-scored through the same
 runner inside a container laid out like the Space (its build log: Python and packages installed by root, the app in
@@ -209,7 +216,11 @@ the Space. The GPU time per run and the quota it uses are measured on the Space 
 each of the 7 slides, with both accordions open, after a re-score and with the Live panel shown (its label present,
 its button off while Live is off; Recorded mode comes back after it); the slide buttons, next, pause and the "Skip
 to the demo" link work; with `prefers-reduced-motion` the walkthrough starts paused and does not move; no console
-errors. Run against the app with server-side rendering on, as on Spaces (`GRADIO_SSR_MODE=true`).
+errors. Run against the app with server-side rendering on, as on Spaces (`GRADIO_SSR_MODE=true`), and against the
+private Space itself (`--hf-auth`): no problem at either width, and the re-score there gives the recorded result.
+The Space run lists console errors from Gradio's Space header only: its request for the Space's metadata at
+huggingface.co gets 401 (the Space is private, and the check sends the login to the Space's own host only), and
+the header code then fails on the missing data. They are to be checked again when the Space is public.
 
 ## Files
 
