@@ -1,0 +1,153 @@
+"""Browser check of the demo page at 390 px and 1366 px (headless Chromium through Playwright).
+
+    uv run --no-project --with playwright==1.55.0 python rl_demo/check_pages.py URL OUT_DIR [--chromium PATH]
+
+For each width: no sideways scroll (document scrollWidth equals the viewport width) on the first view, on every
+walkthrough slide, with both accordions open and after a re-score; the walkthrough's controls (next, the slide
+buttons, pause) and its "Skip to the demo" link; that the try-it part is in the page without waiting for the slides;
+that a re-score of a recorded program says it gives the recorded result. With prefers-reduced-motion the walkthrough
+starts paused and does not advance; without it, it advances after one slide's time. Console errors are listed.
+Writes OUT_DIR/check_pages.json and screenshots.
+"""
+
+import argparse
+import gzip
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+HERE = Path(__file__).resolve().parent
+CHROMIUM = os.path.expanduser("~/.cache/ms-playwright/chromium-1217/chrome-linux/chrome")
+
+
+def pick_variant():
+    """A variant whose first base sample holds a program with a reward above 0 (for the re-score check)."""
+    with gzip.open(HERE / "records" / "recorded.json.gz", "rt") as f:
+        rec = json.load(f)
+    for v in rec["variants"]:
+        x = rec["samples"]["base"][v["id"]][0]
+        if x["has_program"] and x["reward"] > 0:
+            return v["id"]
+    return rec["variants"][0]["id"]
+
+
+def overflow(page):
+    return page.evaluate("() => [document.documentElement.scrollWidth, window.innerWidth]")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("url")
+    ap.add_argument("out", type=Path)
+    ap.add_argument("--chromium", default=CHROMIUM)
+    args = ap.parse_args()
+    args.out.mkdir(parents=True, exist_ok=True)
+    vid = pick_variant()
+    report = {"url": args.url, "variant_for_rescore": vid, "widths": {}, "problems": []}
+
+    def problem(msg):
+        report["problems"].append(msg)
+        print("PROBLEM:", msg, flush=True)
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(executable_path=args.chromium)
+        for width, height in ((390, 844), (1366, 768)):
+            ctx = browser.new_context(viewport={"width": width, "height": height}, reduced_motion="reduce")
+            page = ctx.new_page()
+            errors = []
+            page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+            page.on("pageerror", lambda exc: errors.append(str(exc)))
+            t0 = time.time()
+            page.goto(args.url, wait_until="networkidle")
+            page.wait_for_selector(".wt .wt-slide.on", timeout=60000)
+            page.wait_for_selector(".rl-models table", timeout=60000)
+            r = {"load_s": round(time.time() - t0, 1)}
+            r["first_view"] = overflow(page)
+            r["try_in_page"] = page.evaluate("() => !!document.getElementById('try')")
+            r["playing_with_reduced_motion"] = page.evaluate("() => document.querySelector('.wt').classList.contains('playing')")
+            page.screenshot(path=str(args.out / f"w{width}_top.png"))
+            slides = page.locator(".wt-dot").count()
+            r["slides"] = slides
+            r["slide_widths"] = []
+            for k in range(slides):
+                page.locator(".wt-dot").nth(k).click()
+                page.wait_for_timeout(150)
+                on = page.evaluate("() => [...document.querySelectorAll('.wt-slide')].findIndex(s => s.classList.contains('on'))")
+                inner = page.evaluate("() => { const s = document.querySelector('.wt-slide.on');"
+                                      " return [s.scrollWidth, s.clientWidth]; }")
+                r["slide_widths"].append([k, on] + overflow(page) + inner)
+                if on != k:
+                    problem(f"{width}px: slide button {k} shows slide {on}")
+                if inner[0] > inner[1] + 1:
+                    problem(f"{width}px: slide {k} content is wider than the slide ({inner})")
+                page.locator(".wt").screenshot(path=str(args.out / f"w{width}_slide{k + 1}.png"))
+            page.locator("[data-next]").click()
+            r["next_from_last"] = page.evaluate("() => document.querySelector('.wt-count').textContent")
+            page.locator(".wt-skip").click()
+            page.wait_for_timeout(300)
+            r["skip_link_try_top"] = page.evaluate("() => Math.round(document.getElementById('try').getBoundingClientRect().top)")
+            if not (-5 <= r["skip_link_try_top"] <= height // 2):
+                problem(f"{width}px: 'Skip to the demo' left #try at {r['skip_link_try_top']} px")
+            # select the variant for the re-score
+            box = page.locator("#try input[role='listbox'], #try input").nth(4)
+            box.click()
+            box.fill(vid)
+            page.keyboard.press("Enter")
+            page.wait_for_function(f"() => document.querySelector('.rl-spec') && "
+                                   f"document.querySelector('#try').innerText.includes('{vid}')", timeout=20000)
+            page.wait_for_timeout(800)
+            for label in ("Instruction, exactly as the model saw it", "Full reply"):
+                page.get_by_text(label, exact=False).first.click()
+            page.wait_for_timeout(500)
+            r["accordions_open"] = overflow(page)
+            page.get_by_role("button", name="Re-score this program").click()
+            page.wait_for_selector(".rl-check", timeout=90000)
+            page.wait_for_timeout(300)
+            r["rescore_text"] = page.locator(".rl-check .rl-verdict").inner_text()
+            r["after_rescore"] = overflow(page)
+            if "gives the recorded result" not in r["rescore_text"]:
+                problem(f"{width}px: re-score says: {r['rescore_text']}")
+            page.locator(".rl-check").scroll_into_view_if_needed()
+            page.screenshot(path=str(args.out / f"w{width}_rescore.png"))
+            page.screenshot(path=str(args.out / f"w{width}_full.png"), full_page=True)
+            for key in ("first_view", "accordions_open", "after_rescore"):
+                sw, vw = r[key]
+                if sw > vw:
+                    problem(f"{width}px: sideways scroll at {key} ({sw} > {vw})")
+            for row in r["slide_widths"]:
+                if row[2] > row[3]:
+                    problem(f"{width}px: sideways scroll on slide {row[0] + 1} ({row[2]} > {row[3]})")
+            if r["playing_with_reduced_motion"]:
+                problem(f"{width}px: the walkthrough plays under prefers-reduced-motion")
+            r["console_errors"] = errors
+            report["widths"][str(width)] = r
+            ctx.close()
+        # autoplay without reduced motion: slide 2 after one slide's time; then pause stops it
+        ctx = browser.new_context(viewport={"width": 1366, "height": 768}, reduced_motion="no-preference")
+        page = ctx.new_page()
+        page.goto(args.url, wait_until="networkidle")
+        page.wait_for_selector(".wt .wt-slide.on", timeout=60000)
+        page.wait_for_timeout(9600)
+        report["autoplay_count_after_9.6s"] = page.evaluate("() => document.querySelector('.wt-count').textContent")
+        page.locator("[data-play]").click()
+        page.wait_for_timeout(9600)
+        report["after_pause_9.6s"] = page.evaluate("() => document.querySelector('.wt-count').textContent")
+        if not report["autoplay_count_after_9.6s"].startswith("2 "):
+            problem(f"autoplay: {report['autoplay_count_after_9.6s']} after 9.6 s")
+        if report["after_pause_9.6s"] != report["autoplay_count_after_9.6s"]:
+            problem("pause did not stop the walkthrough")
+        ctx.close()
+        browser.close()
+    (args.out / "check_pages.json").write_text(json.dumps(report, indent=1) + "\n")
+    print(json.dumps({k: v for k, v in report.items() if k != "widths"}, indent=1))
+    for w, r in report["widths"].items():
+        print(w, {k: v for k, v in r.items() if k not in ("slide_widths", "rescore_text")})
+    return 1 if report["problems"] else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

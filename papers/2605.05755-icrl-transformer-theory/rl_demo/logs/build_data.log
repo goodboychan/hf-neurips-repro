@@ -1,0 +1,6 @@
+wrote rl_demo/records/recorded.json.gz: stand-in, level L1, 64 variants, models ['base'], 299,749 bytes
+  base: rl_env/calibration/calibration-qwen3-4b-instruct-2507.jsonl.gz (SHA-256 4fdc85f5ab611d78), 512 completions
+chat template: prefix '<|im_start|>user\n' + instruction + suffix '<|im_end|>\n<|im_start|>assistant\n' for all 64 variants
+base: per-variant mean reward equal on all 64 variants; evaluate.summarize() equal: mean reward 0.0284 [0.0102, 0.0521], share at 1.0 0.0254 [0.0078, 0.0488], cut off 0.8730, finished 65 with mean 0.2237, greedy None
+wrote facts.json: 37 facts from rl_env/calibration/calibration-qwen3-4b-instruct-2507.jsonl.gz, rl_env/calibration/calibration-qwen3-4b-instruct-2507.summary.json, rl_env/core/verifier_core.py, rl_env/validation/harbor_baselines_arm64.json, rl_env/validation/harbor_x86_modal.json, rl_env/variants/variants.jsonl
+check passed

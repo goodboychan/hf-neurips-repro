@@ -1,0 +1,265 @@
+{
+ "n_hidden": {
+  "value": 64,
+  "text": "64",
+  "source": "rl_env/core/verifier_core.py"
+ },
+ "n_uniform": {
+  "value": 48,
+  "text": "48",
+  "source": "rl_env/core/verifier_core.py"
+ },
+ "n_scaled": {
+  "value": 16,
+  "text": "16",
+  "source": "rl_env/core/verifier_core.py"
+ },
+ "e_full": {
+  "value": 0.0001,
+  "text": "1e-4",
+  "source": "rl_env/core/verifier_core.py"
+ },
+ "decades": {
+  "value": 4,
+  "text": "4",
+  "source": "rl_env/core/verifier_core.py"
+ },
+ "max_abs": {
+  "value": 1000000.0,
+  "text": "1e6",
+  "source": "rl_env/core/verifier_core.py"
+ },
+ "verifier_sha": {
+  "value": "debfe8ddc43945433528c5ba1b87ecb1cd14434c0332523a64b3dde35fd71fba",
+  "text": "debfe8ddc4394543",
+  "source": "rl_env/core/verifier_core.py"
+ },
+ "layout_paper": {
+  "value": {
+   "id": "paper-sarsa",
+   "algorithm": "sarsa",
+   "blocks": [
+    {
+     "name": "x",
+     "start": 0,
+     "stop": 36
+    },
+    {
+     "name": "xn",
+     "start": 36,
+     "stop": 72
+    },
+    {
+     "name": "r",
+     "start": 72,
+     "stop": 73
+    },
+    {
+     "name": "one",
+     "start": 73,
+     "stop": 74
+    },
+    {
+     "name": "w",
+     "start": 74,
+     "stop": 110
+    }
+   ]
+  },
+  "text": "paper-sarsa",
+  "source": "rl_env/variants/variants.jsonl"
+ },
+ "layout_example": {
+  "value": {
+   "id": "h001",
+   "algorithm": "actor-critic",
+   "blocks": [
+    {
+     "name": "xn",
+     "start": 0,
+     "stop": 16
+    },
+    {
+     "name": "x",
+     "start": 16,
+     "stop": 32
+    },
+    {
+     "name": "r",
+     "start": 32,
+     "stop": 33
+    },
+    {
+     "name": "lam",
+     "start": 33,
+     "stop": 67
+    },
+    {
+     "name": "one",
+     "start": 67,
+     "stop": 68
+    },
+    {
+     "name": "w",
+     "start": 68,
+     "stop": 84
+    },
+    {
+     "name": "g",
+     "start": 84,
+     "stop": 118
+    }
+   ]
+  },
+  "text": "h001",
+  "source": "rl_env/variants/variants.jsonl"
+ },
+ "max_tokens": {
+  "value": 1024,
+  "text": "1,024",
+  "source": "rl_env/calibration/calibration-qwen3-4b-instruct-2507.summary.json"
+ },
+ "n_train": {
+  "value": 1024,
+  "text": "1,024",
+  "source": "rl_env/variants/variants.jsonl"
+ },
+ "n_calibration": {
+  "value": 64,
+  "text": "64",
+  "source": "rl_env/variants/variants.jsonl"
+ },
+ "n_heldout": {
+  "value": 258,
+  "text": "258",
+  "source": "rl_env/variants/variants.jsonl"
+ },
+ "n_heldout_drawn": {
+  "value": 256,
+  "text": "256",
+  "source": "rl_env/variants/variants.jsonl"
+ },
+ "n_paper": {
+  "value": 2,
+  "text": "2",
+  "source": "rl_env/variants/variants.jsonl"
+ },
+ "orders_train": {
+  "value": 561,
+  "text": "561",
+  "source": "rl_env/variants/variants.jsonl"
+ },
+ "orders_heldout": {
+  "value": 173,
+  "text": "173",
+  "source": "rl_env/variants/variants.jsonl"
+ },
+ "orders_shared": {
+  "value": 0,
+  "text": "0",
+  "source": "rl_env/variants/variants.jsonl"
+ },
+ "dims_shared": {
+  "value": 0,
+  "text": "0",
+  "source": "rl_env/variants/variants.jsonl"
+ },
+ "cheaters_x86": {
+  "value": 8,
+  "text": "8",
+  "source": "rl_env/validation/harbor_x86_modal.json"
+ },
+ "cheaters_x86_zero": {
+  "value": 8,
+  "text": "8",
+  "source": "rl_env/validation/harbor_x86_modal.json"
+ },
+ "oracle_x86_trials": {
+  "value": 10,
+  "text": "10",
+  "source": "rl_env/validation/harbor_x86_modal.json"
+ },
+ "oracle_x86_min": {
+  "value": 1.0,
+  "text": "1.0",
+  "source": "rl_env/validation/harbor_x86_modal.json"
+ },
+ "cheaters_arm": {
+  "value": 8,
+  "text": "8",
+  "source": "rl_env/validation/harbor_baselines_arm64.json"
+ },
+ "cheaters_arm_zero": {
+  "value": 8,
+  "text": "8",
+  "source": "rl_env/validation/harbor_baselines_arm64.json"
+ },
+ "oracle_arm_trials": {
+  "value": 2,
+  "text": "2",
+  "source": "rl_env/validation/harbor_baselines_arm64.json"
+ },
+ "oracle_arm_min": {
+  "value": 1.0,
+  "text": "1.0",
+  "source": "rl_env/validation/harbor_baselines_arm64.json"
+ },
+ "phase": {
+  "value": "stand-in",
+  "text": "stand-in",
+  "source": "rl_env/calibration/calibration-qwen3-4b-instruct-2507.jsonl.gz"
+ },
+ "cal_mean": {
+  "value": [
+   0.028403577280488812,
+   0.010169119421356704,
+   0.052133168751933655
+  ],
+  "text": "0.028 [0.010, 0.052]",
+  "source": "rl_env/calibration/calibration-qwen3-4b-instruct-2507.jsonl.gz"
+ },
+ "cal_mean_point": {
+  "value": 0.028403577280488812,
+  "text": "0.028",
+  "source": "rl_env/calibration/calibration-qwen3-4b-instruct-2507.jsonl.gz"
+ },
+ "cal_share1": {
+  "value": [
+   0.025390625,
+   0.0078125,
+   0.048828125
+  ],
+  "text": "0.025",
+  "source": "rl_env/calibration/calibration-qwen3-4b-instruct-2507.jsonl.gz"
+ },
+ "cal_cut": {
+  "value": 0.873046875,
+  "text": "87%",
+  "source": "rl_env/calibration/calibration-qwen3-4b-instruct-2507.jsonl.gz"
+ },
+ "cal_finished_n": {
+  "value": 65,
+  "text": "65",
+  "source": "rl_env/calibration/calibration-qwen3-4b-instruct-2507.jsonl.gz"
+ },
+ "cal_finished_mean": {
+  "value": 0.2237327933478504,
+  "text": "0.22",
+  "source": "rl_env/calibration/calibration-qwen3-4b-instruct-2507.jsonl.gz"
+ },
+ "cal_completions": {
+  "value": 512,
+  "text": "512",
+  "source": "rl_env/calibration/calibration-qwen3-4b-instruct-2507.jsonl.gz"
+ },
+ "cal_learnable": {
+  "value": 0.359375,
+  "text": "0.36",
+  "source": "rl_env/calibration/calibration-qwen3-4b-instruct-2507.summary.json"
+ },
+ "cal_variants": {
+  "value": 64,
+  "text": "64",
+  "source": "rl_env/calibration/calibration-qwen3-4b-instruct-2507.jsonl.gz"
+ }
+}
