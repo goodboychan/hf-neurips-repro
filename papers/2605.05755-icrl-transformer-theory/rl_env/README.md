@@ -275,6 +275,17 @@ when the policy became nearly deterministic: it solves some variants every time 
 trainer's logged `entropy` and the group share computed from `rollouts.jsonl`, which agrees with the trainer's
 `frac_reward_zero_std`. The run, the step count and the evaluated checkpoint are not changed.
 
+Two more diagnostics were added on 2026-12-06, at step 173, also after seeing the run:
+- **Zero-gradient steps.** On 72 of the first 173 steps the logged gradient norm is exactly 0: the first at step 46,
+  and 8 or 9 in every 10-step block from step 101 on. These are exactly the steps on which no group had reward
+  spread.
+- **How far the adapter still moves** ([`train/adapter_drift.py`](train/adapter_drift.py), from the saved weights
+  only). On a zero-gradient step AdamW still steps with its decaying momentum (weight decay is 0), so the adapter
+  keeps moving, but less. The change of the adapter's weight update (α/r)·B·A over 25 steps, relative to its size,
+  fell from 0.52 (steps 26-50) to 0.08 (steps 126-150).
+Final numbers for all 200 steps follow when the run ends. The plan's checkpoint-200 stays the evaluated model, and
+no other checkpoint is evaluated.
+
 **A look at held-out results during training (disclosed here; it changed nothing).** On 2026-12-05 at about 04:30
 UTC I checked that vLLM loads a saved LoRA adapter in `train/sample.py`, before relying on it for the step-6
 evaluation. I ran the step-25 adapter (`checkpoint-25`) on the paper's two variants, which are held-out: 4 samples

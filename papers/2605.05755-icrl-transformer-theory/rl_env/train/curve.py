@@ -16,6 +16,9 @@ Added on 2026-12-05, after seeing the run up to step 74 (not part of the pre-reg
 trainer's logged policy entropy and frac_reward_zero_std, and two more panels, the share of groups (8 completions of
 one variant) whose rewards are not all equal, from rollouts.jsonl, and the entropy. With beta = 0 a group without
 reward spread has zero advantage and gives no gradient, so these show why the reward stops rising.
+Added on 2026-12-06 (step 173), likewise a diagnostic: the steps whose logged gradient norm is exactly 0 (every group
+of the step without reward spread), counted in OUT.json and printed per 10-step block. How far the adapter still
+moves on such steps (AdamW's momentum) is measured from the checkpoints by train/adapter_drift.py.
 """
 
 import argparse
@@ -77,7 +80,13 @@ def main():
         recs.append(rec)
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.with_suffix(".json").write_text(json.dumps({"window": WINDOW, "steps": recs}, indent=1) + "\n")
+    zero = [r["step"] for r in recs if r.get("grad_norm") == 0.0]
+    blocks = {f"{a}-{a + WINDOW - 1}": sum(a <= z < a + WINDOW for z in zero) for a in range(1, len(recs) + 1, WINDOW)}
+    out.with_suffix(".json").write_text(json.dumps({"window": WINDOW, "zero_grad_steps": zero,
+                                                    "zero_grad_per_block": blocks, "steps": recs}, indent=1) + "\n")
+    print(f"steps with gradient norm exactly 0: {len(zero)} of {sum(r.get('grad_norm') is not None for r in recs)} "
+          f"(first: step {zero[0] if zero else '-'}); per {WINDOW}-step block: "
+          + ", ".join(f"{k}: {v}" for k, v in blocks.items()))
     n = len(recs)
     first, last = recs[:WINDOW], recs[-WINDOW:]
     mean = lambda rs, k: sum(r[k] for r in rs if r.get(k) is not None) / max(1, sum(r.get(k) is not None for r in rs))  # noqa: E731

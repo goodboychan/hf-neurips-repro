@@ -93,6 +93,7 @@ stage_calibrate() {
 stage_train() {   # about a day on the project's GPU (README, step 5); add --resume to continue from a checkpoint
     $TPY $CAP --gb 40 rl_env/train/grpo.py --model $MODEL --level L1 --out $RUN --micro-batch 4
     $PPY -I rl_env/train/curve.py $RUN local/rlenv-logs/grpo-4b-L1.log --out rl_env/results/training_curve
+    $TPY -I rl_env/train/adapter_drift.py $RUN --out rl_env/results/adapter_drift.json   # diagnostic, post hoc
 }
 
 stage_evaluate() {
