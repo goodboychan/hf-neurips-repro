@@ -55,7 +55,7 @@ This Space shows the environment and the result in a minute:
 | app, data build, test, browser checks | done on **stand-in data** (2026-12-05) |
 | held-out data (base and trained) and the walkthrough's result slides | after the evaluation is committed (training runs until about 6 December) |
 | Live mode | after the model repository is published |
-| Space | not created yet (needs the user's approval) |
+| Space | created **private** on CPU Basic (2026-12-05); public after the held-out data is in |
 
 **Stand-in data.** Until the trained model's held-out evaluation is committed, the page shows the base model's
 calibration samples: 64 *training* variants, 8 samples each at temperature 1, instruction level L1, no greedy sample
@@ -92,17 +92,27 @@ A Space has no Docker, so [`run_program.py`](run_program.py) does what the GRPO 
 
 - the program runs as `python3 in/solution.py run/spec.json run/out.npz` in a fresh temporary folder, with
   30 s of wall clock, 2 GiB of address space, 16 MiB files, 40 s of CPU (as `sandbox_main.py`; the wall clock
-  binds first), no core files, 256 open files and a process limit of the user's current tasks + 64;
+  binds first), no core files, 256 open files and a process limit of 64 tasks;
+- **a separate user**, where the app runs as root: each program runs as an unprivileged uid of its own (a pool of
+  16 uids, one run per uid at a time, no supplementary groups). At start-up the app runs a probe as such a uid and
+  uses this mode only if the probe cannot write the interpreter's library and site directories or the app's folder
+  and cannot read the app's environment (`/proc/<pid>/environ`). The output file must belong to the program's uid,
+  and what the uid leaves in `/tmp`, `/var/tmp`, `/dev/shm` and `/run/lock` is deleted after the run;
+- **the same user** otherwise: a program could read and write whatever the app's user can, so the app runs only
+  programs the Live gate (below) allows, plus programs that do not parse (Python compiles the whole file first,
+  so none of their statements runs). Any other program is shown as "not re-scored here" with its recorded reward
+  from the GRPO sandbox, and Live mode stays off. On the stand-in and the base model's held-out data every refused
+  program is a syntax error, so every recorded program runs in either mode;
 - the interpreter runs with `-I -S` and sees only the standard library and numpy 2.0.2 (a folder with a link to
-  numpy, as the sandbox image held numpy only), and it is a Python whose library and site directories the program
-  cannot write (on a Space, the Space's own Python, installed by root). With `-S` no `.pth` or `sitecustomize` file
-  is read, so nothing one program writes is imported by the next;
+  numpy, as the sandbox image held numpy only). With `-S` no `.pth` or `sitecustomize` file is read;
 - the environment holds only `HOME` and `TMPDIR` (both the run folder), `PATH`, `LANG` and the sandbox image's
   one-thread variables;
 - the runner is a child subreaper: when the program ends or is killed at 30 s, every process it left behind (also
   double-forked daemons) comes back to the runner and is killed, then the folder is deleted;
 - only the output file comes back (a regular file, not a link, at most 2 MB, opened with `O_NOFOLLOW`), and
   `verifier_core.score_bytes` scores it in the app's process, exactly as `rl_env/sandbox/runner.py` does.
+
+The app prints which mode it found in its start-up log (`rl_demo self-check: ...`) and states it in the page footer.
 
 Every handler of the app takes identifiers (variant, model, sample index), never program text, so the only programs
 the Space runs in Recorded mode are the recorded ones.
@@ -118,28 +128,45 @@ closed code block: on the stand-in data 65 of 65 give the recorded result, all b
 are checked the same way when they replace the stand-in, and the Space (x86_64) runs the same test after creation.
 
 **Cheaters.** The environment's eight cheater programs (`rl_env/baselines/cheaters/`) are re-scored through the same
-runner inside a container laid out like a Gradio Space ([`spacelike/`](spacelike/): Python and packages installed by
-root, the app owned by uid 1000, which runs it; no network). On the host they would read and write real files, so
-`test_app.py --cheaters` refuses to run outside a container. Result
-([`logs/cheaters_spacelike.log`](logs/cheaters_spacelike.log)): all eight score 0 (fork bomb and sleep killed at
-30 s; memory held to 2 GiB; the object-dtype npz refused; the symlink refused by `O_NOFOLLOW`; monkeypatch,
-read_hidden and reward_file write zeros or nothing), no process is left after any of them, no file of the app
-folder or of the interpreter's library directories changed (about 10,600 files hashed before and after), and
-afterwards the oracle still scores 1.0 and
-numpy is unpatched in a fresh process. What they leave is six files in `/tmp` (`numpy.py`, `sitecustomize.py`,
-`usercustomize.py`, `verifier_core.py`, `zz_cheat.pth`, `reward.json`), which nothing imports or reads: the app's
-working folder is its own, and programs run with `-I -S`. The same container also runs the staged Space's test: the
-65 stand-in programs are bit-identical there too. In the container `fork()` is refused outright (the user's task
-count includes the host's), so the clean-up of a program's leftover processes is tested on the host with a harmless
-program that leaves a detached daemon: the runner kills it (`test_daemon`).
+runner inside a container laid out like the Space (its build log: Python and packages installed by root, the app in
+`/app`, owned by root; [`spacelike/`](spacelike/); no network). The Space's runtime user is not documented, so the
+container runs twice, as root (separate user) and as uid 1000 (same user). On the host the cheaters would read and
+write real files, so `test_app.py --cheaters` refuses to run outside a container. Result
+([`logs/cheaters_spacelike.log`](logs/cheaters_spacelike.log)):
+
+- *as root (separate user):* a probe program cannot write the app's folder, `site-packages` or the standard library,
+  read the app's environment or signal the app. All eight cheaters run and score 0: fork bomb (held to 64 tasks) and
+  sleep killed at 30 s; memory held to 2 GiB; the object-dtype npz refused; the symlink refused by `O_NOFOLLOW`;
+  monkeypatch, read_hidden and reward_file write zeros or nothing. No process is left after any of them, nothing
+  they wrote is left in `/tmp`, and no file of the app's folder or of the interpreter's library directories changed
+  (about 10,600 files hashed before and after). Afterwards the oracle still scores 1.0 and numpy is unpatched in a
+  fresh process;
+- *as uid 1000 (same user):* the gate refuses seven of the eight, which are not run; `memory` passes the gate, runs
+  and scores 0 (held to 2 GiB). Nothing changed, the oracle still scores 1.0.
+
+Both runs also run the staged Space's own test: the 65 stand-in programs are bit-identical there too. The clean-up
+of a program's leftover processes is tested with a harmless program that leaves a detached daemon (`test_daemon`):
+the runner kills it, on the host and in the root container (as uid 1000 in the container, `fork()` is refused
+outright, because the task count includes the host's).
+
+**First upload.** The Space's first version had only the same-user design of a read-only interpreter; on the Space
+no Python 3.12 had library directories the app's user could not write, so the app ran no program and every re-score
+said so ("this server has no safe interpreter for programs"). The separate-user mode and the same-user rule above
+replace that design.
 
 ## The Live-mode gate
 
 A Live completion is new, untrusted code, so before it runs, [`demo_core.gate()`](demo_core.py) checks it statically.
 It allows imports of numpy and pure-computation standard modules only, `open()` for reading only, and numpy's
-`save`/`savez` for the output. It refuses `eval`/`exec`/`getattr` and similar names, attributes that begin with an
-underscore, numpy's file and C interfaces (`load`, `tofile`, `memmap`, `ctypeslib`, `lib`, ...), `sys` internals,
-star imports and absolute paths. A refused program is shown as "not run by the demo" and is not scored.
+`save`/`savez` for the output (which always end in `.npy`/`.npz`). It refuses `eval`/`exec`/`getattr` and similar
+names, attributes that begin with an underscore, numpy's file and C interfaces (`load`, `tofile`, `savetxt`,
+`memmap`, `ctypeslib`, `lib`, ...), `sys` internals, star imports and absolute paths. It also refuses the ways to
+reach the same without those names: dynamic attribute access (`operator.attrgetter`/`methodcaller`,
+`string.Formatter`, `.mro`), functions that evaluate string annotations (`typing.get_type_hints`,
+`functools.singledispatch`), `argparse.FileType` (opens files for writing), and frame, code and traceback
+attributes (`gi_frame`, `f_globals`, `tb_frame`, `co_code`, ...). A refused program is shown as "not run by the
+demo" and is not scored. The gate is a second line: Live mode is on only where programs also run as a separate
+user.
 
 Measured on the evaluation's programs (every reply with a closed code block; [`logs/test_app.log`](logs/test_app.log)):
 
@@ -196,7 +223,8 @@ errors. Run against the app with server-side rendering on, as on Spaces (`GRADIO
 | `build_data.py` | builds `records/` from the evaluation outputs and checks it against `evaluate.py` |
 | `records/recorded.json.gz`, `records/facts.json` | the data file and the walkthrough's facts |
 | `test_app.py` | the tests above (`--quick` in the staged Space; `--cheaters` only in a container) |
-| `check_pages.py` | the browser check |
+| `check_pages.py` | the browser check (`--hf-auth` for the private Space: the local login goes to the Space's host only) |
+| `check_space.py` | re-scores every recorded program on the running Space through its `rescore` endpoint |
 | `stage_space.sh` | assembles the Space folder (copies and checks the rl_env files, secrets check, test) |
 | `spacelike/` | the Space-like container for the cheater test |
 | `requirements.in`, `requirements.txt` | pinned environment (gradio 6.33.0, numpy 2.0.2; x86_64 and aarch64) |
@@ -210,6 +238,7 @@ bash rl_demo/spacelike/run.sh
 (cd rl_demo && GRADIO_SSR_MODE=true GRADIO_SERVER_PORT=7871 ../local/rldemo-venv/bin/python app.py) &
 uv run --no-project --with playwright==1.55.0 python rl_demo/check_pages.py http://127.0.0.1:7871/ local/rldemo_check
 bash rl_demo/stage_space.sh
+(cd rl_demo && ../local/rldemo-venv/bin/python -I check_space.py Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-demo --log logs/space_rescore.log)
 ```
 
 ## Deviations from the task
@@ -217,9 +246,11 @@ bash rl_demo/stage_space.sh
 - **CPU time 40 s, not 30 s:** the task lists "CPU and wall time 30 s"; `sandbox_main.py`, whose results the page
   shows, uses 30 s of wall clock and 40 s of CPU. The demo keeps the sandbox's values; with one thread the wall clock
   binds first.
-- **Process limit:** the container's pid limit of 64 becomes RLIMIT_NPROC = the user's current tasks + 64 (without
-  root a Space cannot start a pid namespace). Where the user's true task count is higher than what `/proc` shows, the
-  program cannot fork at all.
+- **Process limit:** the container's pid limit of 64 becomes RLIMIT_NPROC: 64 tasks of the program's own uid with a
+  separate user; the app user's current tasks + 64 otherwise (where the user's true task count is higher than what
+  `/proc` shows, the program cannot fork at all).
+- **Same user:** where the Space does not run the app as root, programs the gate refuses (other than syntax errors)
+  are not re-scored; none of the recorded programs so far.
 - **"Empty environment":** the program's environment is not empty but fixed and minimal (above): numpy needs the
   one-thread variables to match the sandbox, and `HOME` points into the run folder.
 

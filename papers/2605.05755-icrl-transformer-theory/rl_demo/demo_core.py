@@ -21,6 +21,7 @@ import importlib.util
 import json
 import math
 import os
+import queue
 import re
 import secrets
 import subprocess
@@ -183,16 +184,58 @@ def _site_dirs(python):
     return json.loads(out.stdout) if out.returncode == 0 else None
 
 
+SANDBOX_UID_BASE, SANDBOX_SLOTS = 61000, 16     # programs run as uid 61000 + slot (no /etc/passwd entry needed)
+PROBE_UID = SANDBOX_UID_BASE + SANDBOX_SLOTS
+_SLOTS = queue.Queue()
+for _n in range(SANDBOX_SLOTS):
+    _SLOTS.put(_n)
+# Run as the sandbox uid: which of the interpreter's and the app's folders can it write, and can it read this
+# process's environment (argv: this process's pid, then the app's folders)?
+_PROBE = """import json, os, site, sys, sysconfig
+p = sysconfig.get_paths()
+dirs = sorted(set([p["stdlib"], p["purelib"], p["platlib"], os.path.dirname(sys.executable)]
+                  + site.getsitepackages() + sys.argv[2:]))
+writable = [d for d in dirs if os.path.exists(d) and os.access(d, os.W_OK)]
+try:
+    with open("/proc/%s/environ" % sys.argv[1], "rb") as f:
+        f.read(1)
+    environ = True
+except OSError:
+    environ = False
+print(json.dumps({"writable": writable, "environ": environ}))
+"""
+
+
+def _probe_separate_user(python):
+    """(ok, detail): whether programs run as an unprivileged uid are kept out of the interpreter, the app and its
+    environment. Needs this process to be root (setuid); any failure means no."""
+    try:
+        out = subprocess.run([python, "-I", "-S", "-c", _PROBE, str(os.getpid()), str(HERE), str(HERE / "records")],
+                             user=PROBE_UID, group=PROBE_UID, extra_groups=[], cwd="/", capture_output=True,
+                             text=True, timeout=30, env={"PATH": "/usr/local/bin:/usr/bin:/bin", "LANG": "C.UTF-8"})
+        res = json.loads(out.stdout)
+    except (OSError, subprocess.SubprocessError, ValueError) as exc:
+        return False, f"cannot start a program as uid {PROBE_UID} ({type(exc).__name__})"
+    if res["writable"] or res["environ"]:
+        return False, f"uid {PROBE_UID} can write {res['writable']} or read the app's environment ({res['environ']})"
+    return True, "it cannot write the interpreter's or the app's folders or read the app's environment"
+
+
 def program_python():
-    """The interpreter that runs the programs: CPython of this minor version whose library and site directories the
-    program's user cannot write (so a program cannot plant code there for later runs). On a Space that is the
-    Space's own Python (installed by root); in a local venv the venv's directories are writable, so the system
-    Python is used. Returns (path, note); path None if there is no such interpreter."""
+    """The interpreter that runs the programs and how they are kept apart from the app.
+
+    Returns (path, isolation, note). isolation is "separate user" when this process is root and a program run as an
+    unprivileged uid cannot write the interpreter's or the app's folders or read the app's environment (then every
+    program runs, Live mode included); "same user" otherwise (then only programs the Live gate allows, or that do not
+    parse, are run, and Live mode stays off). Among same-user interpreters, one whose library and site directories
+    the app's user cannot write comes first (in a local venv the system Python). path None: no interpreter of this
+    Python version at all."""
     want = f"{sys.version_info[0]}.{sys.version_info[1]}"
     candidates = [os.environ.get("RLDEMO_PROGRAM_PYTHON"), sys.executable, f"/usr/local/bin/python{want}",
                   f"/usr/bin/python{want}", "/usr/local/bin/python3", "/usr/bin/python3"]
+    usable = []
     for cand in candidates:
-        if not cand or not os.path.exists(cand):
+        if not cand or not os.path.exists(cand) or any(os.path.realpath(cand) == os.path.realpath(u) for u, _ in usable):
             continue
         try:
             ver = subprocess.run([cand, "-I", "-c", "import sys; print('%d.%d' % sys.version_info[:2])"],
@@ -202,25 +245,58 @@ def program_python():
             continue
         if ver != want or dirs is None:
             continue
-        writable = [d for d in dirs if os.path.exists(d) and os.access(d, os.W_OK)]
-        if not writable:
-            return os.path.realpath(cand), f"{cand} (Python {ver}; its library and site directories are read-only)"
-    return None, "no Python of this version with read-only library directories"
+        usable.append((cand, [d for d in dirs if os.path.exists(d) and os.access(d, os.W_OK)]))
+    if not usable:
+        return None, None, f"no Python {want} on this server"
+    why_not = "this server does not run as root, so programs run as its own user"
+    if os.geteuid() == 0:
+        for cand, _ in usable:
+            ok, detail = _probe_separate_user(cand)
+            if ok:
+                return (os.path.realpath(cand), "separate user",
+                        f"{cand} (Python {want}), run as an unprivileged uid of its own: {detail}")
+            why_not = detail
+    cand, writable = sorted(usable, key=lambda u: bool(u[1]))[0]
+    return (os.path.realpath(cand), "same user",
+            f"{cand} (Python {want}; its library directories are {'writable' if writable else 'read-only'} for this "
+            f"server's user), run as this server's own user ({why_not}): only programs the Live gate allows are run")
 
 
-PROGRAM_PYTHON, PROGRAM_PYTHON_NOTE = program_python()
+PROGRAM_PYTHON, ISOLATION, PROGRAM_PYTHON_NOTE = program_python()
 
 
-def run_program(program, spec):
-    """Run one program on one spec; dict(exit, seconds, timed_out, log_tail, data (bytes or None), error)."""
+def not_run_reason(program):
+    """Why the demo does not run a program here (None: it runs). Same user: only programs the gate allows, or that
+    do not parse (a file that does not compile runs no statement), are run."""
+    if ISOLATION == "separate user":
+        return None
+    reasons = gate(program)
+    if not reasons or all(": does not parse" in r for r in reasons):
+        return None
+    return ("not run by the demo: this server runs programs as its own user, so it runs only programs the Live gate "
+            "allows (" + "; ".join(reasons[:3]) + ")")
+
+
+def run_program(program, spec, *, test_bypass_gate=False):
+    """Run one program on one spec; dict(exit, seconds, timed_out, log_tail, data (bytes or None), error), or
+    dict(not_run=True, error) when this server does not run it (not_run_reason). test_bypass_gate is for
+    test_app.py's own harmless programs only; the app never sets it."""
     if PROGRAM_PYTHON is None:
-        return dict(error="this server has no safe interpreter for programs", data=None)
-    payload = json.dumps({"program": program, "spec": spec, "python": PROGRAM_PYTHON}).encode()
+        return dict(error="this server has no interpreter for programs", data=None, not_run=True)
+    why = None if test_bypass_gate else not_run_reason(program)
+    if why:
+        return dict(error=why, data=None, not_run=True)
+    slot = _SLOTS.get() if ISOLATION == "separate user" else None
     try:
+        payload = json.dumps({"program": program, "spec": spec, "python": PROGRAM_PYTHON,
+                              "uid": None if slot is None else SANDBOX_UID_BASE + slot}).encode()
         proc = subprocess.run([sys.executable, "-I", str(RUN_PROGRAM)], input=payload, capture_output=True,
                               timeout=HOST_TIMEOUT, start_new_session=True)
     except subprocess.TimeoutExpired:
         return dict(error="the runner timed out", data=None)
+    finally:
+        if slot is not None:
+            _SLOTS.put(slot)
     lines = [raw for raw in proc.stdout.splitlines() if raw.startswith(RESULT_TAG)]
     if len(lines) != 1:   # run_program.py prints exactly one; anything else counts as no output
         return dict(error=f"{len(lines)} result lines (runner exit {proc.returncode}): "
@@ -234,11 +310,14 @@ def run_program(program, spec):
     return result
 
 
-def score(program, spec, seed, extra=None):
-    """Reward of one program on one variant, by the steps of rl_env/sandbox/runner.py SandboxRunner.score."""
+def score(program, spec, seed, extra=None, *, test_bypass_gate=False):
+    """Reward of one program on one variant, by the steps of rl_env/sandbox/runner.py SandboxRunner.score.
+    A program this server does not run gets not_run=True and no reward of its own (reward 0.0 is a placeholder)."""
     if program is None:
         return dict(valid=False, reward=0.0, blocks=None, error_message="no program", run=None)
-    run = run_program(program, spec)
+    run = run_program(program, spec, test_bypass_gate=test_bypass_gate)
+    if run.get("not_run"):
+        return dict(valid=False, reward=0.0, blocks=None, error_message=run["error"], run=run, not_run=True)
     data = run.pop("data")
     if data is None:
         return dict(valid=False, reward=0.0, blocks=None, error_message=run.get("error") or "no output", run=run)
@@ -291,9 +370,15 @@ SYS_ATTRS = {"argv", "exit", "stdin", "stdout", "stderr", "float_info", "maxsize
 JSON_ATTRS = {"load", "loads", "dump", "dumps", "JSONDecodeError"}
 # Attribute names refused on anything but the json module: file and memory access of numpy and ndarray, pickling
 # to a path, the C interfaces, and sys's interpreter internals.
+# Also: dynamic attribute access and evaluation without the refused names (operator.attrgetter/methodcaller,
+# string.Formatter's get_field, typing.get_type_hints and functools.singledispatch, which evaluate string
+# annotations), argparse.FileType (opens files for writing), and frame, code and traceback objects.
 DENY_ATTRS = {"tofile", "dump", "fromfile", "memmap", "ctypes", "ctypeslib", "savetxt", "loadtxt", "genfromtxt",
               "fromregex", "load", "f2py", "DataSource", "lib", "testing", "system", "popen", "modules",
-              "open_memmap"}
+              "open_memmap", "attrgetter", "methodcaller", "Formatter", "get_type_hints", "singledispatch",
+              "singledispatchmethod", "FileType", "f_globals", "f_locals", "f_builtins", "f_back", "f_code",
+              "f_trace", "mro"}
+DENY_PREFIXES = ("gi_", "cr_", "ag_", "tb_", "co_")
 READ_MODES = {"r", "rt", "rb", "tr", "br"}
 
 
@@ -303,7 +388,8 @@ def gate(program):
     Allowed: imports of GATE_MODULES only (numpy and pure-computation standard modules), open() for reading only,
     numpy's save/savez for the output; refused: the names in GATE_NAMES, attributes beginning with an underscore
     (other than GATE_DUNDER_OK), the attributes in DENY_ATTRS, sys attributes other than SYS_ATTRS, star imports and
-    absolute paths in string constants. A program the gate refuses is not run by the demo."""
+    absolute paths in string constants. A program the gate refuses is not run by the demo in Live mode, nor, on a
+    server that runs programs as its own user, in Recorded mode."""
     try:
         tree = ast.parse(program)
     except SyntaxError as exc:
@@ -335,7 +421,7 @@ def gate(program):
                     modules[a.asname or a.name] = f"{mod}.{a.name}"
                 elif mod == "sys" and a.name not in SYS_ATTRS:
                     refuse(node, f"imports sys.{a.name}")
-                elif (a.name in DENY_ATTRS and mod != "json") or a.name.startswith("_"):
+                elif (a.name in DENY_ATTRS and mod != "json") or a.name.startswith(("_",) + DENY_PREFIXES):
                     refuse(node, f"imports {mod}.{a.name}")
         elif isinstance(node, ast.Name):
             if node.id in GATE_NAMES:
@@ -351,6 +437,8 @@ def gate(program):
             elif base == "sys" and node.attr not in SYS_ATTRS:
                 refuse(node, f"uses sys.{node.attr}")
             elif node.attr in DENY_ATTRS and not (base == "json" and node.attr in JSON_ATTRS):
+                refuse(node, f"uses .{node.attr}")
+            elif node.attr.startswith(DENY_PREFIXES):
                 refuse(node, f"uses .{node.attr}")
         elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "open":
             mode = node.args[1] if len(node.args) > 1 else next((k.value for k in node.keywords if k.arg == "mode"),
@@ -372,5 +460,7 @@ def self_check():
     return {"verifier_core_sha256": sha256(copied_path("verifier_core.py")),
             "render_sha256": sha256(copied_path("render.py")),
             "program_python": PROGRAM_PYTHON_NOTE,
+            "isolation": ISOLATION,
+            "server_is_root": os.geteuid() == 0,
             "numpy": np.__version__,
             "purelib_writable": os.access(sysconfig.get_paths()["purelib"], os.W_OK)}

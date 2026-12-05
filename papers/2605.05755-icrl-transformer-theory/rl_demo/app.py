@@ -27,8 +27,12 @@ MODELS = [m for m in ("base", "trained") if m in REC["samples"]]
 MODEL_NAMES = {"base": "Base model", "trained": "Trained model (GRPO, LoRA)"}
 MODEL_COLORS = {"base": walkthrough.BASE, "trained": walkthrough.TRAINED}
 CHECK = dc.self_check()
+print("rl_demo self-check:", json.dumps(CHECK), flush=True)      # the Space's run log
 RESCORE_LOCK = threading.Semaphore(2)     # at most two programs at once on the CPU Space
 LIVE_ON, LIVE_WHY = live.configured()
+if LIVE_ON and dc.ISOLATION != "separate user":
+    LIVE_ON, LIVE_WHY = False, ("Live mode is off: this server cannot run new code as a separate user, so it runs "
+                                "only the recorded programs.")
 if LIVE_ON and live.ON_ZERO_GPU:
     live.load()                           # at start-up, as ZeroGPU asks
 e = html.escape
@@ -226,8 +230,11 @@ def on_rescore(vid, key):
     t0 = time.monotonic()
     with RESCORE_LOCK:
         hidden = dc.score(prog, v["spec"], v["seed"], extra)
-        again = dc.score(prog, v["spec"], fresh, extra)
+        again = None if hidden.get("not_run") else dc.score(prog, v["spec"], fresh, extra)
     wall = time.monotonic() - t0
+    if hidden.get("not_run"):
+        return (f'<div class="rl-check"><p class="rl-verdict">Not re-scored here: {e(hidden["error_message"])}. '
+                f'Its recorded reward ({x["reward"]:.3f}) comes from the GRPO sandbox.</p></div>')
     same, exact = dc.same_result(recorded, hidden)
     if same:
         verdict = ('<span class="rl-tag ok">same as recorded' + (", bit-identical" if exact else ", to 1e-9")
@@ -337,7 +344,8 @@ FOOTER = (
     'target="_blank" rel="noopener">Transformer-in-context-RL</a>, commit e9ad857, MIT licence, Copyright (c) 2026 '
     'Haodong Liang); the construction in the level-L1 instruction is the paper\'s (arXiv 2605.05755). '
     f'verifier_core.py SHA-256 {e(CHECK["verifier_core_sha256"])}; render.py {e(CHECK["render_sha256"][:16])}…; '
-    f'data: {e(REC["kind"])}, {", ".join(f"{m} {e(s["file"])} ({s["sha256"][:12]})" for m, s in REC["sources"].items())}.'
+    f'data: {e(REC["kind"])}, {", ".join(f"{m} {e(s["file"])} ({s["sha256"][:12]})" for m, s in REC["sources"].items())}. '
+    f'Programs run with {e(dc.PROGRAM_PYTHON_NOTE)}.'
     ' Code: <a href="https://github.com/goodboychan/hf-neurips-repro/tree/main/papers/'
     '2605.05755-icrl-transformer-theory/rl_demo" target="_blank" rel="noopener">rl_demo/</a> (MIT).</p>')
 
@@ -378,7 +386,7 @@ with gr.Blocks(title="Construction environment demo · arXiv 2605.05755") as dem
                                         autoscroll=False)
         with gr.Column(visible=True) as rec_panel:
             tables = gr.HTML(apply_default_css=False, padding=False)
-            sample = gr.Dropdown([], label="Sample to read and re-score")
+            sample = gr.Dropdown([], label="Sample to read and re-score", allow_custom_value=True)  # parse_sample checks it
             prog = gr.Code(language="python", interactive=False, label="Program: the reply's last fenced Python "
                            "block, as the sandbox ran it", lines=12, max_lines=28, wrap_lines=True, elem_id="rl-prog")
             gate_note = gr.HTML(apply_default_css=False, padding=False)

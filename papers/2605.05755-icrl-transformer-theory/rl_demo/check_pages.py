@@ -44,6 +44,8 @@ def main():
     ap.add_argument("url")
     ap.add_argument("out", type=Path)
     ap.add_argument("--chromium", default=CHROMIUM)
+    ap.add_argument("--hf-auth", action="store_true",
+                    help="send the local Hugging Face login as a bearer header (a private Space's *.hf.space URL)")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     vid = pick_variant()
@@ -55,12 +57,28 @@ def main():
 
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=args.chromium)
+        if args.hf_auth:                     # the token stays in memory, is never printed or written, and goes
+            from urllib.parse import urlsplit  # only to the Space's own host (not to fonts or CDNs)
+
+            from huggingface_hub import get_token
+            host, bearer = urlsplit(args.url).hostname, f"Bearer {get_token()}"
+
+            def add_auth(route):
+                if urlsplit(route.request.url).hostname == host:
+                    route.continue_(headers={**route.request.headers, "authorization": bearer})
+                else:
+                    route.continue_()
         for width, height in ((390, 844), (1366, 768)):
             ctx = browser.new_context(viewport={"width": width, "height": height}, reduced_motion="reduce")
+            if args.hf_auth:
+                ctx.route("**/*", add_auth)
             page = ctx.new_page()
             errors = []
-            page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
-            page.on("pageerror", lambda exc: errors.append(str(exc)))
+            page.on("console", lambda m: errors.append(f"{m.text} [{m.location.get('url', '')[:100]}]")
+                    if m.type == "error" else None)
+            page.on("pageerror", lambda exc: errors.append(f"{exc} [{(exc.stack or '').splitlines()[1:2]}]"))
+            page.on("response", lambda resp: errors.append(f"HTTP {resp.status} {resp.url[:120]}")
+                    if resp.status >= 400 else None)
             t0 = time.time()
             page.goto(args.url, wait_until="networkidle")
             page.wait_for_selector(".wt .wt-slide.on", timeout=60000)
@@ -116,8 +134,8 @@ def main():
             page.screenshot(path=str(args.out / f"w{width}_full.png"), full_page=True)
             # Live mode: the switch shows its panel (labelled, and with its button off while Live is not on)
             page.get_by_label("Live", exact=True).check()
-            page.wait_for_timeout(600)
             live_btn = page.get_by_role("button", name="Generate one completion")
+            live_btn.wait_for(state="visible", timeout=20000)
             r["live_panel"] = overflow(page)
             r["live_text"] = page.locator(".rl-note.live").first.inner_text()
             r["live_button_enabled"] = live_btn.is_enabled()
@@ -126,8 +144,9 @@ def main():
             live_btn.scroll_into_view_if_needed()
             page.screenshot(path=str(args.out / f"w{width}_live.png"))
             page.get_by_label("Recorded", exact=True).check()
-            page.wait_for_timeout(400)
-            if not page.get_by_role("button", name="Re-score this program").is_visible():
+            try:
+                page.get_by_role("button", name="Re-score this program").wait_for(state="visible", timeout=20000)
+            except Exception:  # noqa: BLE001  playwright's TimeoutError
                 problem(f"{width}px: Recorded mode does not come back after Live")
             for key in ("first_view", "accordions_open", "after_rescore", "live_panel"):
                 sw, vw = r[key]
@@ -143,6 +162,8 @@ def main():
             ctx.close()
         # autoplay without reduced motion: slide 2 after one slide's time; then pause stops it
         ctx = browser.new_context(viewport={"width": 1366, "height": 768}, reduced_motion="no-preference")
+        if args.hf_auth:
+            ctx.route("**/*", add_auth)
         page = ctx.new_page()
         page.goto(args.url, wait_until="networkidle")
         page.wait_for_selector(".wt .wt-slide.on", timeout=60000)

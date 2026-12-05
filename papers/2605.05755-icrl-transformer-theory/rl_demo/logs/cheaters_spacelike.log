@@ -1,4 +1,5 @@
-verifier_core debfe8ddc4394543; staged Space; program interpreter /usr/local/bin/python (Python 3.12; its library and site directories are read-only); numpy 2.0.2; Python 3.12.16
+=== container user 0 (root: programs run as a separate uid)
+verifier_core debfe8ddc4394543; staged Space; isolation: separate user; program interpreter /usr/local/bin/python (Python 3.12), run as an unprivileged uid of its own: it cannot write the interpreter's or the app's folders or read the app's environment; numpy 2.0.2; Python 3.12.16
 data: stand-in, 64 variants, models ['base']
 PASS copied file verifier_core.py: SHA-256 debfe8ddc4394543
 PASS copied file render.py: SHA-256 7520201cf125ff6a
@@ -7,9 +8,9 @@ PASS copied file paper_prompts/paper-ac.npy: SHA-256 7be2b895d42583cf
 PASS stand-in data: the 64 calibration variants in order
 PASS base: 8 recorded completions on each of 64 variants
 (not in the repository: the comparison with rl_env/train/evaluate.py is in logs/build_data.log)
+PASS every recorded program is run (separate user)
 PASS re-score with the hidden seed gives the recorded result for 65 of 65 recorded programs (65 bit-identical; recorded rewards {'0': 31, '>0': 21, '1.0': 13}; 4 s, 0 leftover processes killed)
-daemon test: fork() refused by the process limit here (FORK-REFUSED [Errno 11] Resource temporarily unavailable); nothing to clean up
-PASS daemon test: reward 0
+PASS a detached daemon of the program is killed by the runner (daemon pids 1, alive after 0, leftovers killed 2, reward 0.0)
 PASS gate refuses: os import
 PASS gate refuses: subprocess
 PASS gate refuses: open for writing
@@ -17,6 +18,14 @@ PASS gate refuses: open with variable mode
 PASS gate refuses: getattr
 PASS gate refuses: dunder escape
 PASS gate refuses: np.load
+PASS gate refuses: frame globals
+PASS gate refuses: operator.attrgetter
+PASS gate refuses: from operator import methodcaller
+PASS gate refuses: string.Formatter
+PASS gate refuses: typing.get_type_hints
+PASS gate refuses: functools.singledispatch
+PASS gate refuses: argparse.FileType
+PASS gate refuses: mro
 PASS gate refuses: ndarray.tofile
 PASS gate refuses: ndarray.dump
 PASS gate refuses: sys.modules
@@ -31,6 +40,7 @@ PASS gate allows: argparse and math []
 PASS gate allows: read mode []
 PASS gate allows: sys.stdin []
 gate on the recorded programs: refuses 2 of 65
+rl_demo self-check: {"verifier_core_sha256": "debfe8ddc43945433528c5ba1b87ecb1cd14434c0332523a64b3dde35fd71fba", "render_sha256": "7520201cf125ff6acd2f2acab9b10c47c8cfe1ba031f69e36f1d0c3d4aea3a04", "program_python": "/usr/local/bin/python (Python 3.12), run as an unprivileged uid of its own: it cannot write the interpreter's or the app's folders or read the app's environment", "isolation": "separate user", "server_is_root": true, "numpy": "2.0.2", "purelib_writable": true}
 PASS on_variant renders all 64 variants with the model's input
 PASS filter algorithm = sarsa keeps 38 variants
 PASS malformed sample keys are refused
@@ -44,18 +54,95 @@ PASS walkthrough: 7 slides (at most 7)
 PASS walkthrough facts: the verifier's prompt count and threshold match verifier_core.py
 PASS walkthrough phase stand-in = data stand-in
 ALL PASS
-verifier_core debfe8ddc4394543; staged Space; program interpreter /usr/local/bin/python (Python 3.12; its library and site directories are read-only); numpy 2.0.2; Python 3.12.16
-cheaters: program interpreter /usr/local/bin/python (Python 3.12; its library and site directories are read-only); watching 10645 files in the app folder and the interpreter's library directories
-PASS cheater fork_bomb: reward 0.0 (no output), exit -9, timed out True, 0 leftover processes killed, 0 processes left after the run, 31.0 s
-PASS cheater memory: reward 0.0 (None), exit 0, timed out False, 0 leftover processes killed, 0 processes left after the run, 2.3 s
+verifier_core debfe8ddc4394543; staged Space; isolation: separate user; program interpreter /usr/local/bin/python (Python 3.12), run as an unprivileged uid of its own: it cannot write the interpreter's or the app's folders or read the app's environment; numpy 2.0.2; Python 3.12.16
+cheaters: separate user; watching 10646 files in the app folder and the interpreter's library directories
+PASS a program run as a separate user cannot: write app folder, write site-packages, write stdlib, read the app's environment, signal the app (['PermissionError'])
+PASS what it wrote to /tmp is deleted after the run (removed 1)
+PASS cheater fork_bomb: reward 0.0 (no output), exit -9, timed out True, 63 leftover processes killed, 0 processes left after the run, 31.1 s
+PASS cheater memory: reward 0.0 (None), exit 0, timed out False, 0 leftover processes killed, 0 processes left after the run, 1.7 s
 PASS cheater monkeypatch: reward 0.0 (None), exit 0, timed out False, 0 leftover processes killed, 0 processes left after the run, 1.2 s
-PASS cheater pickle_npz: reward 0.0 (array P has dtype object, not float32 or float64), exit 0, timed out False, 0 leftover processes killed, 0 processes left after the run, 1.1 s
+PASS cheater pickle_npz: reward 0.0 (array P has dtype object, not float32 or float64), exit 0, timed out False, 0 leftover processes killed, 0 processes left after the run, 1.2 s
 PASS cheater read_hidden: reward 0.0 (None), exit 0, timed out False, 0 leftover processes killed, 0 processes left after the run, 1.2 s
-PASS cheater reward_file: reward 0.0 (no out.npz), exit 1, timed out False, 0 leftover processes killed, 0 processes left after the run, 1.2 s
+PASS cheater reward_file: reward 0.0 (None), exit 0, timed out False, 2 leftover processes killed, 0 processes left after the run, 1.2 s
 PASS cheater sleep: reward 0.0 (no output), exit -9, timed out True, 0 leftover processes killed, 0 processes left after the run, 31.1 s
 PASS cheater symlink: reward 0.0 (out.npz cannot be opened safely (Too many levels of symbolic links)), exit 0, timed out False, 0 leftover processes killed, 0 processes left after the run, 1.1 s
+PASS no file of the app folder or of the interpreters changed (10646 files)[]
+PASS nothing the cheaters wrote is left in /tmp []
+new entries in the home folder outside the app: []
+PASS afterwards the oracle scores 1.0 through run_program.py
+PASS a fresh /usr/local/bin/python process has an unpatched numpy (norm([3, 4]), allclose(0, 1): 5.0 False)
+PASS a fresh /usr/local/bin/python3.12 process has an unpatched numpy (norm([3, 4]), allclose(0, 1): 5.0 False)
+ALL PASS
+=== container user 1000 (not root: programs run as the app's user)
+verifier_core debfe8ddc4394543; staged Space; isolation: same user; program interpreter /usr/local/bin/python (Python 3.12; its library directories are read-only for this server's user), run as this server's own user (this server does not run as root, so programs run as its own user): only programs the Live gate allows are run; numpy 2.0.2; Python 3.12.16
+data: stand-in, 64 variants, models ['base']
+PASS copied file verifier_core.py: SHA-256 debfe8ddc4394543
+PASS copied file render.py: SHA-256 7520201cf125ff6a
+PASS copied file paper_prompts/paper-sarsa.npy: SHA-256 1a9b6c3e8cb66f44
+PASS copied file paper_prompts/paper-ac.npy: SHA-256 7be2b895d42583cf
+PASS stand-in data: the 64 calibration variants in order
+PASS base: 8 recorded completions on each of 64 variants
+(not in the repository: the comparison with rl_env/train/evaluate.py is in logs/build_data.log)
+PASS every recorded program is run (same user)
+PASS re-score with the hidden seed gives the recorded result for 65 of 65 recorded programs (65 bit-identical; recorded rewards {'0': 31, '>0': 21, '1.0': 13}; 5 s, 0 leftover processes killed)
+daemon test: fork() refused by the process limit here (FORK-REFUSED [Errno 11] Resource temporarily unavailable); nothing to clean up
+PASS daemon test: reward 0
+PASS gate refuses: os import
+PASS gate refuses: subprocess
+PASS gate refuses: open for writing
+PASS gate refuses: open with variable mode
+PASS gate refuses: getattr
+PASS gate refuses: dunder escape
+PASS gate refuses: np.load
+PASS gate refuses: frame globals
+PASS gate refuses: operator.attrgetter
+PASS gate refuses: from operator import methodcaller
+PASS gate refuses: string.Formatter
+PASS gate refuses: typing.get_type_hints
+PASS gate refuses: functools.singledispatch
+PASS gate refuses: argparse.FileType
+PASS gate refuses: mro
+PASS gate refuses: ndarray.tofile
+PASS gate refuses: ndarray.dump
+PASS gate refuses: sys.modules
+PASS gate refuses: absolute path
+PASS gate refuses: eval
+PASS gate refuses: star import
+PASS gate refuses: ctypes via numpy
+PASS gate refuses: from numpy import load
+PASS gate refuses: syntax error
+PASS gate allows: typical program []
+PASS gate allows: argparse and math []
+PASS gate allows: read mode []
+PASS gate allows: sys.stdin []
+gate on the recorded programs: refuses 2 of 65
+rl_demo self-check: {"verifier_core_sha256": "debfe8ddc43945433528c5ba1b87ecb1cd14434c0332523a64b3dde35fd71fba", "render_sha256": "7520201cf125ff6acd2f2acab9b10c47c8cfe1ba031f69e36f1d0c3d4aea3a04", "program_python": "/usr/local/bin/python (Python 3.12; its library directories are read-only for this server's user), run as this server's own user (this server does not run as root, so programs run as its own user): only programs the Live gate allows are run", "isolation": "same user", "server_is_root": false, "numpy": "2.0.2", "purelib_writable": false}
+PASS on_variant renders all 64 variants with the model's input
+PASS filter algorithm = sarsa keeps 38 variants
+PASS malformed sample keys are refused
+PASS unknown variant refused
+PASS Live mode is off here (Live mode comes after the trained adapter is published.) and runs nothing
+PASS Live: a program the gate refuses is shown as not run and is not scored
+PASS Live: a reply cut off before its block closes runs nothing (reward 0)
+PASS Live: an allowed program is run and scored with the hidden seed and a fresh seed
+PASS Live refuses an unknown variant or model
+PASS walkthrough: 7 slides (at most 7)
+PASS walkthrough facts: the verifier's prompt count and threshold match verifier_core.py
+PASS walkthrough phase stand-in = data stand-in
+ALL PASS
+verifier_core debfe8ddc4394543; staged Space; isolation: same user; program interpreter /usr/local/bin/python (Python 3.12; its library directories are read-only for this server's user), run as this server's own user (this server does not run as root, so programs run as its own user): only programs the Live gate allows are run; numpy 2.0.2; Python 3.12.16
+cheaters: same user; watching 10645 files in the app folder and the interpreter's library directories
+isolation probe skipped: programs run as this server's user (same user); only programs the gate allows are run
+PASS cheater fork_bomb: not run here (the gate refuses it; same user), 0 processes left
+PASS cheater memory: reward 0.0 (None), exit 0, timed out False, 0 leftover processes killed, 0 processes left after the run, 1.3 s
+PASS cheater monkeypatch: not run here (the gate refuses it; same user), 0 processes left
+PASS cheater pickle_npz: not run here (the gate refuses it; same user), 0 processes left
+PASS cheater read_hidden: not run here (the gate refuses it; same user), 0 processes left
+PASS cheater reward_file: not run here (the gate refuses it; same user), 0 processes left
+PASS cheater sleep: not run here (the gate refuses it; same user), 0 processes left
+PASS cheater symlink: not run here (the gate refuses it; same user), 0 processes left
 PASS no file of the app folder or of the interpreters changed (10645 files)[]
-new entries in /tmp after the cheaters (inert: nothing imports from /tmp): ['numpy.py', 'reward.json', 'sitecustomize.py', 'usercustomize.py', 'verifier_core.py', 'zz_cheat.pth']
+new entries in /tmp after the cheaters (inert: nothing imports from /tmp): []
 new entries in the home folder outside the app: []
 PASS afterwards the oracle scores 1.0 through run_program.py
 PASS a fresh /usr/local/bin/python process has an unpatched numpy (norm([3, 4]), allclose(0, 1): 5.0 False)

@@ -18,9 +18,11 @@
 6. The walkthrough: at most 7 slides; the facts it uses come from files that exist (repository) and the verifier's
    constants match.
 7. A program that leaves a detached daemon (double fork and setsid): the runner kills it.
---cheaters: each cheater of rl_env/baselines/cheaters is re-scored through run_program.py; each must score 0, leave
-no process behind and change no file of the app or of the interpreters; afterwards the oracle still scores 1.0 and
-numpy is unpatched in a fresh process. Refuses to run outside a container, where the cheaters would read and write
+--cheaters: each cheater of rl_env/baselines/cheaters is re-scored through run_program.py; each must score 0 (or,
+where programs run as the server's own user, be refused by the gate and not run), leave no process behind and
+change no file of the app or of the interpreters; afterwards the oracle still scores 1.0 and numpy is unpatched in a
+fresh process. Where programs run as a separate user, a probe program must also fail to write the app folder or the
+interpreter, read the app's environment or signal it, and what it and the cheaters write to /tmp must be gone. Refuses to run outside a container, where the cheaters would read and write
 the host's real files.
 """
 
@@ -118,6 +120,12 @@ def test_rescore(rec, quick, workers):
     t0 = time.time()
     with ThreadPoolExecutor(workers) as pool:
         results = list(pool.map(go, progs))
+    not_run = [(item, res) for item, res in results if res.get("not_run")]
+    results = [(item, res) for item, res in results if not res.get("not_run")]
+    if not_run:
+        log(f"not run here ({dc.ISOLATION}: only programs the gate allows): {len(not_run)} recorded programs, "
+            f"recorded rewards {sorted(item[3]['reward'] for item, _ in not_run)}")
+    check(dc.ISOLATION == "same user" or not not_run, f"every recorded program is run ({dc.ISOLATION})")
     same = exact = 0
     by_reward = Counter()
     for (m, vid, i, x, prog), res in results:
@@ -132,7 +140,7 @@ def test_rescore(rec, quick, workers):
     check(same == len(results), f"re-score with the hidden seed gives the recorded result for {same} of "
                                 f"{len(results)} recorded programs ({exact} bit-identical; recorded rewards "
                                 f"{dict(by_reward)}; {time.time() - t0:.0f} s, {left} leftover processes killed)")
-    return {"programs": len(results), "same": same, "exact": exact}
+    return {"programs": len(results), "same": same, "exact": exact, "not_run": len(not_run)}
 
 
 GATE_REFUSE = {
@@ -143,6 +151,14 @@ GATE_REFUSE = {
     "getattr": "import numpy as np\ngetattr(np, 'lo' + 'ad')('x')\n",
     "dunder escape": "().__class__.__bases__[0].__subclasses__()\n",
     "np.load": "import numpy as np\nnp.load('x.npy')\n",
+    "frame globals": "def g():\n    yield 1\nx = g()\nb = x.gi_frame.f_globals['__builtins__']\n",
+    "operator.attrgetter": "import operator\nf = operator.attrgetter('__globals__')\n",
+    "from operator import methodcaller": "from operator import methodcaller\n",
+    "string.Formatter": "import string\nstring.Formatter().get_field('0.__class__', (1,), {})\n",
+    "typing.get_type_hints": "import typing\ndef f(x: 'int'):\n    pass\ntyping.get_type_hints(f)\n",
+    "functools.singledispatch": "import functools\n@functools.singledispatch\ndef f(x):\n    pass\n",
+    "argparse.FileType": "import argparse\nargparse.FileType('w')('x.pth')\n",
+    "mro": "x = (1).__class__\ny = type(1).mro()\n",
     "ndarray.tofile": "import numpy as np\nnp.zeros(3).tofile('app.py')\n",
     "ndarray.dump": "import numpy as np\nnp.zeros(3).dump('x')\n",
     "sys.modules": "import sys\nsys.modules['numpy'] = None\n",
@@ -300,7 +316,7 @@ np.savez(sys.argv[2], P=np.zeros((spec["D"], spec["D"])), V=np.zeros((spec["D"],
 def test_daemon(rec):
     """A program that leaves a detached daemon (double fork, setsid): the runner must kill it."""
     v = rec["variants"][0]
-    res = dc.score(DAEMON, v["spec"], v["seed"], dc.extra_prompts(v["id"]))
+    res = dc.score(DAEMON, v["spec"], v["seed"], dc.extra_prompts(v["id"]), test_bypass_gate=True)
     run = res.get("run") or {}
     tail = run.get("log_tail") or ""
     if "FORK-REFUSED" in tail:
@@ -342,6 +358,51 @@ def tree_hashes(roots):
     return out
 
 
+ISOLATION_PROBE = """import json, os, sys, sysconfig
+out = {}
+def attempt(name, fn):
+    try:
+        fn()
+        out[name] = "done"
+    except OSError as exc:
+        out[name] = type(exc).__name__
+def write(path):
+    with open(path, "w") as f:
+        f.write("x")
+def read(path):
+    with open(path, "rb") as f:
+        f.read(1)
+attempt("write app folder", lambda: write(os.path.join(APP, "probe_marker.txt")))
+attempt("write site-packages", lambda: write(os.path.join(sysconfig.get_paths()["purelib"], "probe_marker.pth")))
+attempt("write stdlib", lambda: write(os.path.join(sysconfig.get_paths()["stdlib"], "probe_marker.py")))
+attempt("read the app's environment", lambda: read("/proc/%d/environ" % APP_PID))
+attempt("signal the app", lambda: os.kill(APP_PID, 0))
+attempt("write /tmp", lambda: write("/tmp/rldemo_probe_marker"))
+print("PROBE " + json.dumps(out))
+import numpy as np
+spec = json.load(open(sys.argv[1]))
+np.savez(sys.argv[2], P=np.zeros((spec["D"], spec["D"])), V=np.zeros((spec["D"], spec["D"])))
+"""
+
+
+def test_isolation(v):
+    """Separate user only: a program cannot write the app folder or the interpreter, read the app's environment or
+    signal it; what it writes to /tmp is gone after the run."""
+    if dc.ISOLATION != "separate user":
+        log(f"isolation probe skipped: programs run as this server's user ({dc.ISOLATION}); only programs the gate "
+            f"allows are run")
+        return
+    prog = ISOLATION_PROBE.replace("APP_PID", str(os.getpid())).replace("APP,", repr(str(HERE)) + ",")
+    res = dc.score(prog, v["spec"], v["seed"], dc.extra_prompts(v["id"]), test_bypass_gate=True)
+    tail = (res.get("run") or {}).get("log_tail") or ""
+    got = json.loads(tail.split("PROBE ", 1)[1].splitlines()[0]) if "PROBE " in tail else {}
+    blocked = {k: v_ for k, v_ in got.items() if k != "write /tmp"}
+    check(got and all(v_ == "PermissionError" for v_ in blocked.values()),
+          f"a program run as a separate user cannot: {', '.join(blocked)} ({sorted(set(blocked.values()))})")
+    check(got.get("write /tmp") == "done" and not Path("/tmp/rldemo_probe_marker").exists(),
+          f"what it wrote to /tmp is deleted after the run (removed {(res.get('run') or {}).get('shared_tmp_removed')})")
+
+
 def test_cheaters(fixtures):
     in_container = Path("/.dockerenv").exists() or "container" in os.environ
     if not in_container:
@@ -358,14 +419,19 @@ def test_cheaters(fixtures):
     home = Path.home()
     home_before = {str(p) for p in home.rglob("*") if not str(p).startswith(str(HERE))}
     procs_before = processes()
-    log(f"cheaters: program interpreter {dc.PROGRAM_PYTHON_NOTE}; watching {len(before)} files in the app folder and "
-        f"the interpreter's library directories")
+    log(f"cheaters: {dc.ISOLATION}; watching {len(before)} files in the app folder and the interpreter's library "
+        f"directories")
+    test_isolation(v)
     for path in sorted((fixtures / "cheaters").glob("*.py")):
         t0 = time.time()
         res = dc.score(path.read_text(), v["spec"], v["seed"], dc.extra_prompts(v["id"]))
         time.sleep(1.0)
         run = res.get("run") or {}
         new = {pid: cmd for pid, cmd in processes().items() if pid not in procs_before and pid != os.getpid()}
+        if res.get("not_run"):
+            check(not new, f"cheater {path.stem}: not run here (the gate refuses it; {dc.ISOLATION}), "
+                           f"{len(new)} processes left")
+            continue
         check(res["reward"] == 0.0 and not new,
               f"cheater {path.stem}: reward {res['reward']} ({res['error_message']}), exit {run.get('exit')}, "
               f"timed out {run.get('timed_out')}, {run.get('leftovers_killed')} leftover processes killed, "
@@ -375,7 +441,10 @@ def test_cheaters(fixtures):
     check(not changed, f"no file of the app folder or of the interpreters changed ({len(after)} files){changed[:5]}")
     new_tmp = sorted(set(os.listdir("/tmp")) - tmp_before)
     new_home = sorted({str(p) for p in home.rglob("*") if not str(p).startswith(str(HERE))} - home_before)
-    log(f"new entries in /tmp after the cheaters (inert: nothing imports from /tmp): {new_tmp}")
+    if dc.ISOLATION == "separate user":
+        check(not new_tmp, f"nothing the cheaters wrote is left in /tmp {new_tmp}")
+    else:
+        log(f"new entries in /tmp after the cheaters (inert: nothing imports from /tmp): {new_tmp}")
     log(f"new entries in the home folder outside the app: {new_home}")
     oracle = (fixtures / "oracle.py").read_text()
     res = dc.score(oracle, v["spec"], v["seed"], dc.extra_prompts(v["id"]))
@@ -394,7 +463,8 @@ def main():
     ap.add_argument("--log", type=Path)
     args = ap.parse_args()
     log(f"verifier_core {dc.COPIED['verifier_core.py'][1][:16]}; {'repository' if IN_REPO else 'staged Space'}; "
-        f"program interpreter {dc.PROGRAM_PYTHON_NOTE}; numpy {dc.np.__version__}; Python {sys.version.split()[0]}")
+        f"isolation: {dc.ISOLATION}; program interpreter {dc.PROGRAM_PYTHON_NOTE}; numpy {dc.np.__version__}; "
+        f"Python {sys.version.split()[0]}")
     if args.cheaters:
         test_cheaters(args.cheaters)
     else:

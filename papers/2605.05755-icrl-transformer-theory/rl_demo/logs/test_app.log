@@ -1,4 +1,4 @@
-verifier_core debfe8ddc4394543; repository; program interpreter /usr/bin/python3.12 (Python 3.12; its library and site directories are read-only); numpy 2.0.2; Python 3.12.13
+verifier_core debfe8ddc4394543; repository; isolation: same user; program interpreter /usr/bin/python3.12 (Python 3.12; its library directories are read-only for this server's user), run as this server's own user (this server does not run as root, so programs run as its own user): only programs the Live gate allows are run; numpy 2.0.2; Python 3.12.13
 data: stand-in, 64 variants, models ['base']
 PASS copied file verifier_core.py: SHA-256 debfe8ddc4394543
 PASS verifier_core.py is rl_env/core/verifier_core.py byte for byte
@@ -12,6 +12,7 @@ PASS stand-in data: the 64 calibration variants in order
 PASS base: 8 recorded completions on each of 64 variants
 PASS base: source rl_env/calibration/calibration-qwen3-4b-instruct-2507.jsonl.gz has the recorded SHA-256
 PASS base: per-variant mean reward equals evaluate.per_variant() on all 64 variants (overall 0.028404)
+PASS every recorded program is run (same user)
 PASS re-score with the hidden seed gives the recorded result for 65 of 65 recorded programs (65 bit-identical; recorded rewards {'0': 31, '>0': 21, '1.0': 13}; 3 s, 0 leftover processes killed)
 PASS a detached daemon of the program is killed by the runner (daemon pids 1, alive after 0, leftovers killed 2, reward 0.0)
 PASS gate refuses: os import
@@ -21,6 +22,14 @@ PASS gate refuses: open with variable mode
 PASS gate refuses: getattr
 PASS gate refuses: dunder escape
 PASS gate refuses: np.load
+PASS gate refuses: frame globals
+PASS gate refuses: operator.attrgetter
+PASS gate refuses: from operator import methodcaller
+PASS gate refuses: string.Formatter
+PASS gate refuses: typing.get_type_hints
+PASS gate refuses: functools.singledispatch
+PASS gate refuses: argparse.FileType
+PASS gate refuses: mro
 PASS gate refuses: ndarray.tofile
 PASS gate refuses: ndarray.dump
 PASS gate refuses: sys.modules
