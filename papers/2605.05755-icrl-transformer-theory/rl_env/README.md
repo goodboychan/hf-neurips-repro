@@ -17,6 +17,9 @@ separate from the reproduction task in [`../harbor/`](../harbor/).
 The design was agreed with the user before building ([`design.md`](design.md)). Changes after that are listed at its
 end, with the reason for each.
 
+Every command behind the results below, stage by stage, is in [`run_all.sh`](run_all.sh) (run from the paper folder:
+`bash rl_env/run_all.sh <stage>`).
+
 ## Status
 
 | step | state |
