@@ -275,6 +275,16 @@ when the policy became nearly deterministic: it solves some variants every time 
 trainer's logged `entropy` and the group share computed from `rollouts.jsonl`, which agrees with the trainer's
 `frac_reward_zero_std`. The run, the step count and the evaluated checkpoint are not changed.
 
+**A look at held-out results during training (disclosed here; it changed nothing).** On 2026-12-05 at about 04:30
+UTC I checked that vLLM loads a saved LoRA adapter in `train/sample.py`, before relying on it for the step-6
+evaluation. I ran the step-25 adapter (`checkpoint-25`) on the paper's two variants, which are held-out: 4 samples
+at T = 1 plus 1 greedy, L1, each. All 10 scored 1.0, with about 500 tokens per reply. The base model's greedy reply
+on `paper-ac` is cut off. This was a look at held-out data that the plan above does not list. It came after the
+plan fixed 200 steps and the step-200 checkpoint, and nothing was changed because of it. Any later load test uses a
+training variant. Log and per-completion file (scrubbed):
+[`logs/test-adapter-ckpt25.log`](logs/test-adapter-ckpt25.log),
+[`logs/test-adapter-ckpt25.jsonl.gz`](logs/test-adapter-ckpt25.jsonl.gz).
+
 ## Evaluation (step 6)
 
 In progress. Output files: one JSON line per completion (variant, sample, greedy, reward, block errors, finish

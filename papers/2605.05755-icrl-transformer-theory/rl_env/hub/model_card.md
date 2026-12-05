@@ -37,6 +37,10 @@ check), what it learned, the audit, training run (curve, times, run conditions).
 step 74 (entropy, share of groups with reward spread; marked as not pre-registered) and whether the held-out greedy
 and sampled means end up close (the expected sign of the same collapse). -->
 
+**Held-out data seen during training.** Once, at step 25, the adapter was run on the paper's two held-out variants
+(10 samples, all at reward 1.0) to check that vLLM loads it. This was not in the pre-registered plan and changed
+nothing: the 200 steps and the evaluated checkpoint were fixed before. Details: `rl_env/README.md`, Training.
+
 ## Training settings
 
 | setting | value |
