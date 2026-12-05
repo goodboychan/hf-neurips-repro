@@ -25,8 +25,8 @@ end, with the reason for each.
 | 2. build and validate | done (arm64 and x86) |
 | 3. base models, timing, cost | done; the user chose local training (2026-12-05) |
 | 4. pre-registered plan | below, committed before training |
-| 5. training | approved by the user (local); not started |
-| 6. evaluation and audit | not yet |
+| 5. training | approved by the user (local); running since 2026-12-04 22:56 UTC (Qwen3-4B-Instruct-2507, L1, 200 steps) |
+| 6. evaluation and audit | base model done (held-out L1 and L0); trained model after training |
 | 7. publication | not yet (needs the user's approval) |
 
 ## The task family
