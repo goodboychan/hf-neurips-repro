@@ -154,7 +154,8 @@ session, and that session's trace is published with the paper.
   GRPO-trained open model with base vs trained reward on held-out variants (`tasks/rl_env_construct_task.md`). The
   environment is built and validated on linux/arm64, and training (Qwen3-4B-Instruct-2507, LoRA, 200 GRPO steps
   on the local GPU) started on 5 Dec under a plan committed before it
-  ([`rl_env/README.md`](papers/2605.05755-icrl-transformer-theory/rl_env/README.md)).
+  ([`rl_env/README.md`](papers/2605.05755-icrl-transformer-theory/rl_env/README.md)); then a demo Space with
+  the base and trained models' held-out programs and a re-score on the verifier (`tasks/rl_env_demo_task.md`).
 
 ## Layout
 
