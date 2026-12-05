@@ -45,7 +45,8 @@ This Space shows the environment and the result in a minute:
   its program. **Re-score** runs the selected recorded program again on the Space's CPU and scores it with the
   environment's `verifier_core.py`: once with the variant's hidden seed (it must give the recorded reward) and once
   with a fresh seed.
-- **Live mode** (ZeroGPU): not yet. It comes after the trained adapter is published.
+- **Live mode** (ZeroGPU): not yet. It comes after the trained adapter is published (the code is in
+  [`live.py`](live.py) and stays off until then; see below).
 
 ## Status
 
@@ -122,8 +123,9 @@ root, the app owned by uid 1000, which runs it; no network). On the host they wo
 `test_app.py --cheaters` refuses to run outside a container. Result
 ([`logs/cheaters_spacelike.log`](logs/cheaters_spacelike.log)): all eight score 0 (fork bomb and sleep killed at
 30 s; memory held to 2 GiB; the object-dtype npz refused; the symlink refused by `O_NOFOLLOW`; monkeypatch,
-read_hidden and reward_file write zeros or nothing), no process is left after any of them, none of the 10,644 files
-of the app folder and the interpreter's library directories changed, and afterwards the oracle still scores 1.0 and
+read_hidden and reward_file write zeros or nothing), no process is left after any of them, no file of the app
+folder or of the interpreter's library directories changed (about 10,600 files hashed before and after), and
+afterwards the oracle still scores 1.0 and
 numpy is unpatched in a fresh process. What they leave is six files in `/tmp` (`numpy.py`, `sitecustomize.py`,
 `usercustomize.py`, `verifier_core.py`, `zz_cheat.pth`, `reward.json`), which nothing imports or reads: the app's
 working folder is its own, and programs run with `-I -S`. The same container also runs the staged Space's test: the
@@ -147,10 +149,38 @@ Measured on the evaluation's programs (every reply with a closed code block; [`l
 | base model, calibration L1 (65) | 2 (3.1%) | 0 | syntax errors |
 | trained model, held-out L1 | after the evaluation | | |
 
+## Live mode (off until the adapter is published)
+
+[`live.py`](live.py) generates one completion from the base model (pinned revision) or the base model with the
+published LoRA adapter (pinned revision, set when the model repository exists), with the training prompt (the chat
+template around the level-L1 instruction) and the training sampling settings (temperature 1.0, top-p 1.0, no top-k,
+no repetition penalty, at most 1,024 new tokens), inside `@spaces.GPU`. The reply then goes through the same steps as
+a recorded one: the last closed Python block, the gate, and if the gate allows it, the runner and the verifier with
+the hidden seed and a fresh seed. The page labels every Live result "not an evaluation result" and adds it to no
+number. It shows the GPU seconds the run took from the visitor's ZeroGPU quota (measured inside the GPU function).
+The app takes only the variant id and the model name from the visitor. Live mode is on only when the adapter's repo
+and revision are set and the Space runs on ZeroGPU. Generation uses transformers, not vLLM, so a Live sample differs
+from the recorded samples even with the same seed.
+
+Tested so far without the real model:
+
+- `test_app.py` (`test_live`) puts fixed replies in place of the model and checks the handler: a program the gate
+  refuses is shown as "not run by the demo" and gets no score; a reply cut off before its block closes runs nothing;
+  an allowed program (the environment's oracle) is run and scores 1.0 with both seeds; every result carries the
+  label and the quota line; an unknown variant or model is refused.
+- `live.generate` ran on the CPU with a tiny random Qwen3 model (the real tokenizer) and a random LoRA adapter
+  (`RLDEMO_LIVE=1`, scratch files, not committed): base and trained give different text, the same seed gives the
+  same text, and a reply that reaches 1,024 tokens is marked as cut off.
+
+Turning it on needs `torch`, `transformers`, `peft` and `accelerate` added to `requirements.txt` (pinned to the
+training environment's versions), `ADAPTER_REPO` and `ADAPTER_REVISION` set in `live.py`, and ZeroGPU hardware for
+the Space. The GPU time per run and the quota it uses are measured on the Space and reported here then.
+
 ## Browser check
 
 [`check_pages.py`](check_pages.py) (headless Chromium) at 390 and 1366 px: no sideways scroll on the first view, on
-each of the 7 slides, with both accordions open and after a re-score; the slide buttons, next, pause and the "Skip
+each of the 7 slides, with both accordions open, after a re-score and with the Live panel shown (its label present,
+its button off while Live is off; Recorded mode comes back after it); the slide buttons, next, pause and the "Skip
 to the demo" link work; with `prefers-reduced-motion` the walkthrough starts paused and does not move; no console
 errors. Run against the app with server-side rendering on, as on Spaces (`GRADIO_SSR_MODE=true`).
 
@@ -158,7 +188,8 @@ errors. Run against the app with server-side rendering on, as on Spaces (`GRADIO
 
 | file | what it is |
 |---|---|
-| `app.py` | the Gradio app (walkthrough, Recorded mode) |
+| `app.py` | the Gradio app (walkthrough, Recorded mode, Live mode when it is on) |
+| `live.py` | Live mode: one completion on ZeroGPU (off until the adapter is published) |
 | `demo_core.py` | data, filters, the instruction, the runner call, `score()` (as `SandboxRunner.score`), the Live gate |
 | `run_program.py` | runs one program with the sandbox's limits and returns its output file |
 | `walkthrough.py`, `walkthrough/` | the slides (HTML built from `records/facts.json`), their CSS and JS |

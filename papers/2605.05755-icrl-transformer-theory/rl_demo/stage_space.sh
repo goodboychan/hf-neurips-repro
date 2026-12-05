@@ -2,7 +2,7 @@
 # Assemble the Hugging Face Space folder of the construction-environment demo (no upload).
 # Usage: bash rl_demo/stage_space.sh [OUT_DIR]          (default: local/rldemo_space)
 # The Space (proposed: Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-demo, sdk: gradio, CPU Basic) gets:
-#   README.md (the card: this folder's README.md), app.py, demo_core.py, run_program.py, walkthrough.py,
+#   README.md (the card: this folder's README.md), app.py, demo_core.py, run_program.py, walkthrough.py, live.py,
 #   walkthrough/, records/ (the data file and the walkthrough's facts), requirements.in/.txt, test_app.py, logs/,
 #   and for reading (they need the repository to run): build_data.py, check_pages.py, stage_space.sh, spacelike/,
 #   assets/ (the card's screenshots), LICENSE (the repository's MIT licence, with the author-code notice, and the
@@ -22,7 +22,7 @@ OUT="${1:-$PAPER/local/rldemo_space}"
 PY="${PY:-$PAPER/local/rldemo-venv/bin/python}"
 rm -rf "$OUT"; mkdir -p "$OUT/paper_prompts"
 
-cp "$DEMO/README.md" "$DEMO/app.py" "$DEMO/demo_core.py" "$DEMO/run_program.py" "$DEMO/walkthrough.py" \
+cp "$DEMO/README.md" "$DEMO/app.py" "$DEMO/demo_core.py" "$DEMO/run_program.py" "$DEMO/walkthrough.py" "$DEMO/live.py" \
    "$DEMO/requirements.in" "$DEMO/requirements.txt" "$DEMO/test_app.py" "$DEMO/build_data.py" "$DEMO/check_pages.py" \
    "$DEMO/stage_space.sh" "$OUT/"
 cp -r "$DEMO/walkthrough" "$DEMO/records" "$DEMO/logs" "$DEMO/spacelike" "$OUT/"

@@ -41,6 +41,11 @@ PASS on_variant renders all 64 variants with the model's input
 PASS filter algorithm = sarsa keeps 38 variants
 PASS malformed sample keys are refused
 PASS unknown variant refused
+PASS Live mode is off here (Live mode comes after the trained adapter is published.) and runs nothing
+PASS Live: a program the gate refuses is shown as not run and is not scored
+PASS Live: a reply cut off before its block closes runs nothing (reward 0)
+PASS Live: an allowed program is run and scored with the hidden seed and a fresh seed
+PASS Live refuses an unknown variant or model
 PASS walkthrough: 7 slides (at most 7)
 PASS walkthrough facts: the verifier's prompt count and threshold match verifier_core.py
 PASS walkthrough phase stand-in = data stand-in

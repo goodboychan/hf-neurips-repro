@@ -218,6 +218,52 @@ def test_app(rec):
         check(True, "unknown variant refused")
 
 
+def test_live(rec):
+    """Live mode's handler, with fixed replies in place of the model (no model is loaded here)."""
+    import app
+    import live
+    v = rec["variants"][0]
+    if not app.LIVE_ON:
+        html_out, prog, reply = app.on_live(v["id"], "trained")
+        check("not an evaluation result" in html_out and "Not available" in html_out and not prog,
+              f"Live mode is off here ({app.LIVE_WHY}) and runs nothing")
+    oracle = (dc.RL_ENV / "solution" / "oracle.py").read_text() if IN_REPO else None
+    replies = {
+        "refused": "Here it is.\n```python\nimport os\nos.system('true')\n```\n",
+        "cut off": "Let me think about the layout.\n```python\nimport numpy as np\nP = np.zeros(",
+        "allowed": "```python\n" + (oracle or GATE_ALLOW["argparse and math"]) + "```\n",
+    }
+    real = (live.generate, app.LIVE_ON)
+    try:
+        app.LIVE_ON = True
+        for name, text in replies.items():
+            live.generate = lambda prompt, which, seed, text=text: {
+                "text": text, "tokens": 77, "finish": "length" if name == "cut off" else "stop",
+                "gpu_seconds": 1.0, "wall_seconds": 1.5}
+            html_out, prog, reply = app.on_live(v["id"], "trained")
+            labelled = "not an evaluation result" in html_out and "ZeroGPU quota" in html_out
+            if name == "refused":
+                check(labelled and "Not run by the demo" in html_out and "reward" not in html_out.split("quota")[1],
+                      "Live: a program the gate refuses is shown as not run and is not scored")
+            elif name == "cut off":
+                check(labelled and "No closed Python block" in html_out and "cut off" in html_out,
+                      "Live: a reply cut off before its block closes runs nothing (reward 0)")
+            else:
+                ok = labelled and "hidden seed" in html_out and "fresh seed" in html_out
+                if oracle:
+                    ok = ok and html_out.count(">1.000<") == 2          # the oracle scores 1.0 with both seeds
+                check(ok, "Live: an allowed program is run and scored with the hidden seed and a fresh seed")
+        for bad in (("no-such-variant", "trained"), (v["id"], "../x")):
+            try:
+                app.on_live(*bad)
+                check(False, f"Live refuses {bad}")
+            except Exception:  # noqa: BLE001  gr.Error
+                pass
+        check(True, "Live refuses an unknown variant or model")
+    finally:
+        live.generate, app.LIVE_ON = real
+
+
 def test_walkthrough(rec):
     import walkthrough
     facts = dc.load_facts()
@@ -360,6 +406,7 @@ def main():
         test_daemon(rec)
         test_gate(rec)
         test_app(rec)
+        test_live(rec)
         test_walkthrough(rec)
     log(f"{'ALL PASS' if not FAILS else f'{len(FAILS)} FAILED'}")
     if args.log:

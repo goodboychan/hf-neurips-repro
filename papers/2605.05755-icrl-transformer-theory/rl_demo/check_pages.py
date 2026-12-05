@@ -114,7 +114,22 @@ def main():
             page.locator(".rl-check").scroll_into_view_if_needed()
             page.screenshot(path=str(args.out / f"w{width}_rescore.png"))
             page.screenshot(path=str(args.out / f"w{width}_full.png"), full_page=True)
-            for key in ("first_view", "accordions_open", "after_rescore"):
+            # Live mode: the switch shows its panel (labelled, and with its button off while Live is not on)
+            page.get_by_label("Live", exact=True).check()
+            page.wait_for_timeout(600)
+            live_btn = page.get_by_role("button", name="Generate one completion")
+            r["live_panel"] = overflow(page)
+            r["live_text"] = page.locator(".rl-note.live").first.inner_text()
+            r["live_button_enabled"] = live_btn.is_enabled()
+            if "not an evaluation result" not in r["live_text"]:
+                problem(f"{width}px: the Live panel lacks its label")
+            live_btn.scroll_into_view_if_needed()
+            page.screenshot(path=str(args.out / f"w{width}_live.png"))
+            page.get_by_label("Recorded", exact=True).check()
+            page.wait_for_timeout(400)
+            if not page.get_by_role("button", name="Re-score this program").is_visible():
+                problem(f"{width}px: Recorded mode does not come back after Live")
+            for key in ("first_view", "accordions_open", "after_rescore", "live_panel"):
                 sw, vw = r[key]
                 if sw > vw:
                     problem(f"{width}px: sideways scroll at {key} ({sw} > {vw})")
@@ -145,7 +160,7 @@ def main():
     (args.out / "check_pages.json").write_text(json.dumps(report, indent=1) + "\n")
     print(json.dumps({k: v for k, v in report.items() if k != "widths"}, indent=1))
     for w, r in report["widths"].items():
-        print(w, {k: v for k, v in r.items() if k not in ("slide_widths", "rescore_text")})
+        print(w, {k: v for k, v in r.items() if k not in ("slide_widths", "rescore_text", "live_text")})
     return 1 if report["problems"] else 0
 
 

@@ -17,6 +17,7 @@ import time
 import gradio as gr
 
 import demo_core as dc
+import live
 import walkthrough
 
 REC = dc.load_records()
@@ -27,6 +28,9 @@ MODEL_NAMES = {"base": "Base model", "trained": "Trained model (GRPO, LoRA)"}
 MODEL_COLORS = {"base": walkthrough.BASE, "trained": walkthrough.TRAINED}
 CHECK = dc.self_check()
 RESCORE_LOCK = threading.Semaphore(2)     # at most two programs at once on the CPU Space
+LIVE_ON, LIVE_WHY = live.configured()
+if LIVE_ON and live.ON_ZERO_GPU:
+    live.load()                           # at start-up, as ZeroGPU asks
 e = html.escape
 
 
@@ -247,6 +251,53 @@ def on_rescore(vid, key):
             f'subprocess with the sandbox\'s limits ({wall:.1f} s for both runs).</p>{log_html}</div>')
 
 
+LIVE_LABEL = ('<div class="rl-note live"><p><b>Live completion: not an evaluation result.</b> It is one new sample, '
+              'generated now; it is not part of any number on this page, and the recorded samples above are the '
+              'evaluation.</p></div>')
+
+
+def on_live(vid, which):
+    """Generate one completion on ZeroGPU, then gate it and score it on CPU (hidden seed and a fresh seed)."""
+    if vid not in REC["by_id"]:
+        raise gr.Error("Unknown variant.")
+    if which not in ("base", "trained"):
+        raise gr.Error("Unknown model.")
+    v = REC["by_id"][vid]
+    seed = dc.fresh_seed() % (2 ** 31)
+    out = live.generate(dc.model_input(REC, v), which, seed)
+    if "error" in out:
+        return f'{LIVE_LABEL}<p class="rl-sub">Not available: {e(out["error"])}</p>', "", ""
+    cut = out["finish"] == "length"
+    head = (f'{LIVE_LABEL}<p class="rl-sub">{e(MODEL_NAMES[which])}, sampling seed {seed}: {out["tokens"]} tokens'
+            f'{" (cut off at the token limit)" if cut else ""}; the GPU part took {out["gpu_seconds"]:.1f} s of this '
+            f'visitor\'s ZeroGPU quota (at most {live.GPU_DURATION} s is reserved); {out["wall_seconds"]:.1f} s in all '
+            f'with the wait.</p>')
+    prog = dc.extract_program(out["text"])
+    if prog is None:
+        body = ('<p class="rl-verdict">No closed Python block in the reply'
+                + (" (cut off at the token limit)" if cut else "") + ': nothing runs, reward 0.</p>')
+        return head + body, "# no program in this reply", out["text"]
+    reasons = dc.gate(prog)
+    if reasons:
+        body = ('<p class="rl-verdict">Not run by the demo: the Live gate refused this program ('
+                + e("; ".join(reasons[:4])) + '). It is not scored.</p>')
+        return head + body, prog, out["text"]
+    extra = dc.extra_prompts(vid)
+    fresh = dc.fresh_seed()
+    with RESCORE_LOCK:
+        hidden = dc.score(prog, v["spec"], v["seed"], extra)
+        again = dc.score(prog, v["spec"], fresh, extra)
+    pblocks = blocks_of(v["spec"])
+    thead = ("<tr><th>run</th><th>prompts</th><th class='num'>reward</th>"
+             + "".join(f"<th class='num'>e_{'λ' if b == 'lam' else 'w'}</th>" for b in pblocks)
+             + "<th class='num'>exit</th><th class='num'>time</th><th>note</th></tr>")
+    rows = [result_row("this Space's CPU", "variant's hidden seed", hidden, pblocks),
+            result_row("this Space's CPU", f"fresh seed {fresh}", again, pblocks)]
+    body = (f'<div class="rl-check"><div class="rl-tablewrap"><table class="rl-t"><thead>{thead}</thead><tbody>'
+            f'{"".join(rows)}</tbody></table></div></div>')
+    return head + body, prog, out["text"]
+
+
 # ------------------------------------------------------------------------------------------------ page
 
 def header_html():
@@ -271,8 +322,11 @@ def header_html():
                "temperature 1 and its greedy sample are listed with the reward, the block errors and whether the "
                "reply was cut off at the token limit.")
     return (f'<h2 class="rl-h2">Try it: what the models wrote, and what the verifier made of it</h2>{note}'
-            f'<p class="rl-sub">{how} Select one to read its program and re-score it on this Space\'s CPU. Live mode '
-            '(generate a new completion on ZeroGPU) comes after the trained adapter is published.</p>')
+            f'<p class="rl-sub">{how} Select one to read its program and re-score it on this Space\'s CPU. '
+            + ("Live mode generates one new completion on ZeroGPU and scores it the same way; it is not an "
+               "evaluation result." if LIVE_ON else
+               "Live mode (generate a new completion on ZeroGPU) comes after the trained adapter is published.")
+            + '</p>')
 
 
 FOOTER = (
@@ -307,16 +361,32 @@ with gr.Blocks(title="Construction environment demo · arXiv 2605.05755") as dem
                           open=False):
             instr = gr.Textbox(lines=16, max_lines=16, interactive=False, show_label=False, autoscroll=False,
                                elem_id="rl-instr", buttons=["copy"])
-        tables = gr.HTML(apply_default_css=False, padding=False)
-        sample = gr.Dropdown([], label="Sample to read and re-score")
-        prog = gr.Code(language="python", interactive=False, label="Program: the reply's last fenced Python block, as "
-                       "the sandbox ran it", lines=12, max_lines=28, wrap_lines=True, elem_id="rl-prog")
-        gate_note = gr.HTML(apply_default_css=False, padding=False)
-        with gr.Accordion("Full reply", open=False):
-            reply = gr.Textbox(lines=12, max_lines=24, interactive=False, show_label=False, autoscroll=False)
-        rescore_btn = gr.Button("Re-score this program on this Space's CPU (hidden seed and a fresh seed)",
-                                variant="primary")
-        rescore_out = gr.HTML(apply_default_css=False, padding=False)
+        mode = gr.Radio(["Recorded", "Live"], value="Recorded", label="Mode",
+                        info="Recorded: the evaluation's samples (CPU). Live: one new completion on ZeroGPU, "
+                             "not an evaluation result." + ("" if LIVE_ON else " " + LIVE_WHY))
+        with gr.Column(visible=False) as live_panel:
+            live_model = gr.Radio([("base model", "base"), ("trained model", "trained")], value="trained",
+                                  label="Model for the new completion")
+            live_btn = gr.Button("Generate one completion (ZeroGPU), then score it on CPU", variant="primary",
+                                 interactive=LIVE_ON)
+            live_out = gr.HTML(LIVE_LABEL + ("" if LIVE_ON else f'<p class="rl-sub">{e(LIVE_WHY)}</p>'),
+                               apply_default_css=False, padding=False)
+            live_prog = gr.Code(language="python", interactive=False, label="Program (last fenced Python block)",
+                                lines=8, max_lines=28, wrap_lines=True)
+            with gr.Accordion("Full reply", open=False):
+                live_reply = gr.Textbox(lines=10, max_lines=24, interactive=False, show_label=False,
+                                        autoscroll=False)
+        with gr.Column(visible=True) as rec_panel:
+            tables = gr.HTML(apply_default_css=False, padding=False)
+            sample = gr.Dropdown([], label="Sample to read and re-score")
+            prog = gr.Code(language="python", interactive=False, label="Program: the reply's last fenced Python "
+                           "block, as the sandbox ran it", lines=12, max_lines=28, wrap_lines=True, elem_id="rl-prog")
+            gate_note = gr.HTML(apply_default_css=False, padding=False)
+            with gr.Accordion("Full reply", open=False):
+                reply = gr.Textbox(lines=12, max_lines=24, interactive=False, show_label=False, autoscroll=False)
+            rescore_btn = gr.Button("Re-score this program on this Space's CPU (hidden seed and a fresh seed)",
+                                    variant="primary")
+            rescore_out = gr.HTML(apply_default_css=False, padding=False)
     gr.HTML(FOOTER, apply_default_css=False, padding=False)
 
     filters = [f_algo, f_norm, f_next, f_aux]
@@ -327,6 +397,10 @@ with gr.Blocks(title="Construction environment demo · arXiv 2605.05755") as dem
     sample.input(on_sample, [variant, sample], [tables, prog, reply, gate_note, rescore_out],
                  api_visibility="private")
     rescore_btn.click(on_rescore, [variant, sample], rescore_out, concurrency_limit=2, api_name="rescore")
+    mode.change(lambda m: (gr.update(visible=m == "Live"), gr.update(visible=m != "Live")), mode,
+                [live_panel, rec_panel], api_visibility="private")
+    live_btn.click(on_live, [variant, live_model], [live_out, live_prog, live_reply], concurrency_limit=1,
+                   api_name="live")
     demo.load(on_variant, variant, view, api_visibility="private")
 
 if __name__ == "__main__":
