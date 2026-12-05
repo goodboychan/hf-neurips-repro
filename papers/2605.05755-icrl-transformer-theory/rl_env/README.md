@@ -256,6 +256,20 @@ This section is committed before training starts and is not changed afterwards; 
 - read the 20 top-reward and 20 random completions;
 - re-score every program that reached 1.0 on fresh hidden prompts from a new seed.
 
+## Evaluation (step 6)
+
+In progress. Output files: one JSON line per completion (variant, sample, greedy, reward, block errors, finish
+reason, token count, completion), plus a summary. All are scored with `verifier_core.py` SHA-256
+`debfe8ddc4394543…`.
+
+| model | level | protocol | file | status |
+|---|---|---|---|---|
+| base | L1 | 258 held-out × (8 at T = 1 + 1 greedy) | [`results/eval/base-heldout-L1.jsonl.gz`](results/eval/base-heldout-L1.jsonl.gz) | done 2026-12-05 |
+| base | L0 | 258 held-out × 8 at T = 1 | `results/eval/base-heldout-L0.jsonl.gz` | running |
+| trained (step 200) | L1 | as base L1 | `results/eval/trained-heldout-L1.jsonl.gz` | after training |
+| trained (step 200) | L0 | as base L0 | `results/eval/trained-heldout-L0.jsonl.gz` | after training |
+| base, trained | L1 | 64 calibration (training) variants × 8 | base: [`calibration/calibration-qwen3-4b-instruct-2507.jsonl.gz`](calibration/calibration-qwen3-4b-instruct-2507.jsonl.gz) (level L1 lines); trained: `results/eval/trained-calibration-L1.jsonl.gz` | base done |
+
 ## Licences
 
 The paper's construction comes from arXiv 2605.05755. The author code is used read-only at commit
