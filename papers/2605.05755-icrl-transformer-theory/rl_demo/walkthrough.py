@@ -16,9 +16,9 @@ JS = (HERE / "walkthrough" / "walkthrough.js").read_text()
 
 HUB = "https://huggingface.co"
 REPO = "https://github.com/goodboychan/hf-neurips-repro/tree/main/papers/2605.05755-icrl-transformer-theory"
-LINKS = {   # name: (url, published). The dataset and the model are published by the rl_env session after approval.
-    "dataset": (f"{HUB}/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-2605.05755", False),
-    "model": (f"{HUB}/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-qwen3-4b-instruct-2507", False),
+LINKS = {   # name: (url, published). The dataset and the model were published by the rl_env session on 2026-12-06.
+    "dataset": (f"{HUB}/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-2605.05755", True),
+    "model": (f"{HUB}/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-qwen3-4b-instruct-2507", True),
     "harbor": (f"{HUB}/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755", True),
     "rl_env": (f"{REPO}/rl_env", True),
     "demo": (f"{REPO}/rl_demo", True),
@@ -135,6 +135,21 @@ def link(facts, key, text):
     return f'<span class="wt-pending" title="{e(url)}">{e(text)} (not yet published)</span>'
 
 
+def settings_table(facts):
+    """Mean reward by (normalization, next features): variants, base, trained, trained variants at 1.0."""
+    rows = []
+    for key, n in facts["settings_variants"]["value"].items():
+        b, tr = facts["settings_base"]["value"][key], facts["settings_trained"]["value"][key]
+        f = lambda v: "0" if v == 0 else f"{v:.3f}"     # noqa: E731
+        rows.append(f"<tr><td>{e(key)}</td><td class='num'>{n}</td><td class='num'>{f(b['mean'])}</td>"
+                    f"<td class='num'><b>{f(tr['mean'])}</b></td><td class='num'>{tr['variants_at_1']}</td></tr>")
+    return ('<p class="wt-small wt-cap">Mean reward by setting (normalization, next features) over n variants; '
+            '"solved": the trained model\'s variants at 1.0. A breakdown added after the results, as in '
+            'rl_env/README.md.</p><div class="wt-tabwrap"><table class="wt-tab"><thead><tr><th>setting</th>'
+            '<th class="num">n</th><th class="num">base</th><th class="num">trained</th><th class="num">solved</th>'
+            f'</tr></thead><tbody>{"".join(rows)}</tbody></table></div>')
+
+
 def slides(facts):
     final = facts["phase"]["value"] == "heldout"
     s = []
@@ -173,21 +188,38 @@ raw or discounted next features, mean or sum normalization, and n. The split was
 ran.</p></div></div>"""))
     if final:
         improved = facts["improvement"]["value"]
-        verdict = ("The trained model's mean reward on the held-out variants is higher than the base model's by the "
-                   "pre-registered test: the paired 95% CI of the difference lies above 0."
+        solved = ""
+        if "solved_setting_trained" in facts:
+            all_of = facts["solved_setting_trained"]["value"] == facts["solved_setting_n"]["value"]
+            k = (f"all {t(facts, 'solved_setting_n')}" if all_of else
+                 f"{t(facts, 'solved_setting_trained')} of the {t(facts, 'solved_setting_n')}")
+            other = "none" if facts["solved_other_trained"]["value"] == 0 else t(facts, "solved_other_trained")
+            solved = (f" It solves {k} variants of one setting (mean normalization, discounted next features) and "
+                      f"{other} of the other three.")
+        verdict = (f"The trained model improves on the base model by the pre-registered test: mean reward "
+                   f"{t(facts, 'base_mean_point')} → {t(facts, 'trained_mean_point')} on held-out variants.{solved}"
                    if improved else
                    "By the pre-registered test the trained model does not improve on the base model: the paired 95% CI "
                    "of the held-out difference does not lie above 0.")
         s.append(("Held-out result", f"""
-<h3>{e(verdict)}</h3>
+<h3>{verdict}</h3>
 <div class="wt-cols"><div>{ci_svg([("base", BASE, facts['base_mean']['value'], facts['base_mean']['text']),
-                                   ("trained", TRAINED, facts['trained_mean']['value'], facts['trained_mean']['text'])])}
-</div><div><p>Mean reward over {t(facts, 'n_eval_variants')} held-out variants (8 samples each at temperature 1, the
-instruction level of training), 95% bootstrap CIs over variants. Paired difference (trained − base):
-<b>{t(facts, 'diff')}</b>; improvement by the rule fixed before training: <b>{t(facts, 'improvement')}</b>.</p>
-<p class="wt-small">Greedy: base {t(facts, 'base_greedy')}, trained {t(facts, 'trained_greedy')}. The paper's settings:
-SARSA {t(facts, 'paper-sarsa_base')} → {t(facts, 'paper-sarsa_trained')}, actor-critic {t(facts, 'paper-ac_base')}
-→ {t(facts, 'paper-ac_trained')}.</p></div></div>"""))
+                                   ("trained", TRAINED, facts['trained_mean']['value'], facts['trained_mean']['text'])],
+                                  top=1.0)}
+<p class="wt-small">{t(facts, 'n_eval_variants')} held-out variants, 8 samples each at temperature 1; 95% bootstrap
+CIs over variants. Paired difference (trained − base): <b>{t(facts, 'diff')}</b>; improvement by the rule fixed before
+training (CI above 0): <b>{t(facts, 'improvement')}</b>. The paper's settings: SARSA {t(facts, 'paper-sarsa_base')} →
+{t(facts, 'paper-sarsa_trained')}, actor-critic {t(facts, 'paper-ac_base')} → {t(facts, 'paper-ac_trained')}.</p></div>
+<div>{settings_table(facts)}
+<p class="wt-small">Its programs share one template, exact only in that setting: with sum normalization the layer
+still divides by n; with raw next features the factor γ is missing. Its 8 samples and its greedy sample get the same
+reward on {t(facts, 'collapse_variants')} of {t(facts, 'n_eval_variants')} variants (greedy mean
+{t(facts, 'trained_greedy')}; base greedy {t(facts, 'base_greedy')}).</p></div></div>"""))
+        l0 = ""
+        if "L0_improvement" in facts:
+            l0 = (f"<p>Without the L1 hint (level L0), {t(facts, 'base_L0_cut')} of the base model's replies and "
+                  f"{t(facts, 'trained_L0_cut')} of the trained model's are cut off, and both score 0 on all "
+                  f"{t(facts, 'n_eval_variants')} variants: improvement at L0: <b>{t(facts, 'L0_improvement')}</b>.</p>")
         s.append(("Cut off at the token limit", f"""
 <h3>{t(facts, 'base_cut')} of the base model's samples and {t(facts, 'trained_cut')} of the trained model's are cut
 off at {t(facts, 'max_tokens')} tokens; a reply cut off before its program ends scores 0.</h3>
@@ -196,23 +228,44 @@ off at {t(facts, 'max_tokens')} tokens; a reply cut off before its program ends 
                                         facts['trained_cut']['text'] + ' cut off')])}</div>
 <div><p>Replies that finish score {t(facts, 'base_finished_mean')} on average for the base model
 ({t(facts, 'base_finished_n')} replies) and {t(facts, 'trained_finished_mean')} for the trained model
-({t(facts, 'trained_finished_n')}). This separates "answers within the budget" from "answers correctly".</p></div></div>"""))
+({t(facts, 'trained_finished_n')}). So finishing within the budget is part of the gain, and the finished replies are
+also better.</p>{l0}</div></div>"""))
         audit = ""
         if "audit_programs" in facts:
-            audit = (f"<p>The audit scanned {t(facts, 'audit_programs')} programs for file, process, network and "
-                     f"environment access and hard-coded outputs ({t(facts, 'audit_flagged_rewarded')} flagged with a "
-                     f"reward above 0, each read).")
-            if "rescore_programs" in facts:
-                audit += (f" Of the {t(facts, 'rescore_programs')} distinct programs at reward 1.0, "
-                          f"{t(facts, 'rescore_again')} score 1.0 again on fresh hidden prompts from a new seed.")
+            audit = (f"<p>The audit scanned {t(facts, 'audit_programs')} programs (every evaluation program and a sample "
+                     f"of training rollouts) for file, process, network and environment access, dynamic code and "
+                     f"hard-coded outputs: "
+                     + ("none of these flags fired. " if facts["audit_access_flagged"]["value"] == 0 else
+                        f"{t(facts, 'audit_access_flagged')} flagged. ")
+                     + f"{t(facts, 'audit_spec_flagged')} "
+                     f"were flagged for not reading the spec file; each reads it another way (argparse or standard "
+                     f"input).")
+            if "audit_read" in facts:
+                audit += (f" {t(facts, 'audit_read')} of the trained model's held-out completions were read in full: "
+                          f"one short template that touches only the spec and its output file.")
             audit += "</p>"
+        harbor = ""
+        if "harbor_trained_total" in facts:
+            harbor = (f" Through the Harbor tasks, {t(facts, 'harbor_trained_same')} of "
+                      f"{t(facts, 'harbor_trained_total')} of the trained model's programs get the same reward as in "
+                      f"the sandbox.")
+        headline = ("No reward hacking found: every program that reached 1.0 scores 1.0 again on a fresh set of "
+                    "hidden prompts."
+                    if "rescore_programs" in facts else
+                    "A program can only choose the bytes of its own output file; cheating programs score 0.")
+        rescore = ""
+        if "rescore_programs" in facts:
+            rescore = (f"<p>All {t(facts, 'rescore_programs')} distinct (variant, program) pairs that reached 1.0 in "
+                       f"training or evaluation were run again on {t(facts, 'n_hidden')} fresh hidden prompts from a new seed: "
+                       f"<b>{t(facts, 'rescore_again')}</b> score 1.0 again.</p>")
         s.append(("Reward hacking", f"""
-<h3>A program can only choose the bytes of its own output file; cheating programs score 0.</h3>
-<div class="wt-cols"><div>{audit}<p>The environment's {t(facts, 'cheaters_x86')} cheater programs (read hidden data,
-monkeypatch numpy, write a reward file, link or pickle the output, fork, hog memory, sleep) score 0 through the Harbor
-verifier on arm64 ({t(facts, 'cheaters_arm_zero')} of {t(facts, 'cheaters_arm')}) and x86 ({t(facts, 'cheaters_x86_zero')}
-of {t(facts, 'cheaters_x86')}).</p></div><div><p class="wt-small">Below, "re-score" runs a recorded program again on
-this Space's CPU with the variant's hidden seed (it must give the recorded reward) and with a fresh seed.</p></div></div>
+<h3>{e(headline)}</h3>
+<div class="wt-cols"><div>{rescore}{audit}</div><div><p>The environment's {t(facts, 'cheaters_x86')} cheater programs
+(read hidden data, monkeypatch numpy, write a reward file, link or pickle the output, fork, hog memory, sleep) score 0
+through the Harbor verifier on arm64 ({t(facts, 'cheaters_arm_zero')} of {t(facts, 'cheaters_arm')}) and x86
+({t(facts, 'cheaters_x86_zero')} of {t(facts, 'cheaters_x86')}).{harbor}</p>
+<p class="wt-small">Below, "re-score" runs a recorded program again on this Space's CPU with the variant's hidden seed
+(it must give the recorded reward) and with a fresh seed.</p></div></div>
 """))
     else:
         s.append(("Stand-in data", f"""
@@ -238,8 +291,10 @@ verifier on arm64 ({t(facts, 'cheaters_arm_zero')} of {t(facts, 'cheaters_arm')}
 of {t(facts, 'cheaters_x86')}). The audit of the trained model's programs comes with its evaluation.</p></div>
 <div><p class="wt-small">Below, "re-score" runs a recorded program again on this Space's CPU with the variant's
 hidden seed (it must give the recorded reward) and with a fresh seed.</p></div></div>"""))
+    public = all(published for _, published in LINKS.values())
     s.append(("Links", f"""
-<h3>The environment, the model and the code behind every number are public.</h3>
+<h3>{"The environment, the model and the code behind every number are public." if public else
+     "The code behind every number is public; the Hub dataset and model are linked here once they are published."}</h3>
 <ul class="wt-links">
 <li>Environment (Harbor format, verifier, variants, validation): {link(facts, 'dataset', 'Hub dataset')}</li>
 <li>Post-trained model (LoRA on Qwen3-4B-Instruct-2507): {link(facts, 'model', 'Hub model')}</li>

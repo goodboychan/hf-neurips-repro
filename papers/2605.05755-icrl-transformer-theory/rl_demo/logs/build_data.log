@@ -1,6 +1,11 @@
-wrote rl_demo/records/recorded.json.gz: stand-in, level L1, 64 variants, models ['base'], 299,749 bytes
-  base: rl_env/calibration/calibration-qwen3-4b-instruct-2507.jsonl.gz (SHA-256 4fdc85f5ab611d78), 512 completions
-chat template: prefix '<|im_start|>user\n' + instruction + suffix '<|im_end|>\n<|im_start|>assistant\n' for all 64 variants
-base: per-variant mean reward equal on all 64 variants; evaluate.summarize() equal: mean reward 0.0284 [0.0102, 0.0521], share at 1.0 0.0254 [0.0078, 0.0488], cut off 0.8730, finished 65 with mean 0.2237, greedy None
-wrote facts.json: 37 facts from rl_env/calibration/calibration-qwen3-4b-instruct-2507.jsonl.gz, rl_env/calibration/calibration-qwen3-4b-instruct-2507.summary.json, rl_env/core/verifier_core.py, rl_env/validation/harbor_baselines_arm64.json, rl_env/validation/harbor_x86_modal.json, rl_env/variants/variants.jsonl
+wrote rl_demo/records/recorded.json.gz: heldout, level L1, 258 variants, models ['base', 'trained'], 1,371,481 bytes
+  base: rl_env/results/eval/base-heldout-L1.jsonl.gz (SHA-256 f4b48a284e8a9aa3), 2322 completions
+  trained: rl_env/results/eval/trained-heldout-L1.jsonl.gz (SHA-256 fc4db72d2cbc1b52), 2322 completions
+chat template: prefix '<|im_start|>user\n' + instruction + suffix '<|im_end|>\n<|im_start|>assistant\n' for all 258 variants
+base: per-variant mean reward equal on all 258 variants; evaluate.summarize() equal: mean reward 0.0339 [0.0248, 0.0437], share at 1.0 0.0291 [0.0203, 0.0388], cut off 0.8479, finished 314 with mean 0.223, greedy 0.16693142126498992
+trained: per-variant mean reward equal on all 258 variants; evaluate.summarize() equal: mean reward 0.4700 [0.4158, 0.5232], share at 1.0 0.3837 [0.3256, 0.4419], cut off 0.0000, finished 2064 with mean 0.47, greedy 0.4699582166390041
+evaluate.py analysis from the data file equals heldout_L1.json: base, trained, paired difference 0.4360 [0.3865, 0.4876], improvement True
+by setting (normalization, next features), from the evaluation files; equal to rl_env/README.md's 2 x 2 table: mean, discounted: 99 variants, base 0.074, trained 1.000 (trained variants at 1.0: 99); mean, raw: 90 variants, base 0.016, trained 0.238 (trained variants at 1.0: 0); sum, discounted: 41 variants, base 0.001, trained 0.013 (trained variants at 1.0: 0); sum, raw: 28 variants, base 0.000, trained 0.009 (trained variants at 1.0: 0)
+trained: all 9 completions get the same reward on 258 of 258 variants
+wrote facts.json: 70 facts from rl_env/audit, rl_env/audit/rescore.json, rl_env/audit/scan.json, rl_env/calibration/calibration-qwen3-4b-instruct-2507.summary.json, rl_env/core/verifier_core.py, rl_env/results/eval/base-heldout-L1.jsonl.gz, rl_env/results/eval/trained-heldout-L1.jsonl.gz, rl_env/results/heldout_L0.json, rl_env/results/heldout_L1.json, rl_env/validation/harbor_baselines_arm64.json, rl_env/validation/harbor_rollouts_trained_L1.json, rl_env/validation/harbor_x86_modal.json, rl_env/variants/variants.jsonl
 check passed

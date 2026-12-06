@@ -39,6 +39,21 @@ def overflow(page):
     return page.evaluate("() => [document.documentElement.scrollWidth, window.innerWidth]")
 
 
+def wait_walkthrough(page, out_png):
+    """Wait for the walkthrough's first slide; on a timeout save a screenshot and what the page holds, then re-raise."""
+    try:
+        page.wait_for_selector(".wt .wt-slide.on", timeout=60000)
+    except Exception:
+        page.screenshot(path=str(out_png), full_page=True)
+        state = page.evaluate("""() => { const s = document.querySelector('.wt-slide.on');
+          const r = s && s.getBoundingClientRect();
+          return {wt: !!document.querySelector('.wt'), on: document.querySelectorAll('.wt-slide.on').length,
+                  rect: r && [r.width, r.height], visibility: s && getComputedStyle(s).visibility,
+                  body: document.body.innerText.slice(0, 300)}; }""")
+        print("walkthrough not visible:", state, flush=True)
+        raise
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("url")
@@ -81,7 +96,7 @@ def main():
                     if resp.status >= 400 else None)
             t0 = time.time()
             page.goto(args.url, wait_until="networkidle")
-            page.wait_for_selector(".wt .wt-slide.on", timeout=60000)
+            wait_walkthrough(page, args.out / f"w{width}_timeout.png")
             page.wait_for_selector(".rl-models table", timeout=60000)
             r = {"load_s": round(time.time() - t0, 1)}
             r["first_view"] = overflow(page)
@@ -102,6 +117,10 @@ def main():
                     problem(f"{width}px: slide button {k} shows slide {on}")
                 if inner[0] > inner[1] + 1:
                     problem(f"{width}px: slide {k} content is wider than the slide ({inner})")
+                wraps = page.evaluate("() => [...document.querySelectorAll('.wt-slide.on .wt-tabwrap')]"
+                                      ".map(w => [w.scrollWidth, w.clientWidth])")
+                if any(a > b + 1 for a, b in wraps):
+                    problem(f"{width}px: a table on slide {k} scrolls sideways ({wraps})")
                 page.locator(".wt").screenshot(path=str(args.out / f"w{width}_slide{k + 1}.png"))
             page.locator("[data-next]").click()
             r["next_from_last"] = page.evaluate("() => document.querySelector('.wt-count').textContent")
@@ -166,7 +185,7 @@ def main():
             ctx.route("**/*", add_auth)
         page = ctx.new_page()
         page.goto(args.url, wait_until="networkidle")
-        page.wait_for_selector(".wt .wt-slide.on", timeout=60000)
+        wait_walkthrough(page, args.out / "autoplay_timeout.png")
         page.wait_for_timeout(9600)
         report["autoplay_count_after_9.6s"] = page.evaluate("() => document.querySelector('.wt-count').textContent")
         page.locator("[data-play]").click()

@@ -16,6 +16,8 @@ The check (fails the build if anything differs):
     bootstrap CI, share at 1.0 with its CI, share cut off, mean reward of finished completions, greedy mean);
   - held-out: the analysis of evaluate.main() rerun on the data file's rows (same bootstrap stream) equals the
     committed rl_env/results/heldout_L1.json exactly;
+  - held-out: the results by setting (normalization x next features) computed from the evaluation files equal the
+    2 x 2 table of rl_env/README.md to its 3 decimals;
   - the model's input is the chat template's prefix + the instruction (render.py) + its suffix for every variant,
     with the pinned tokenizer.
 """
@@ -48,6 +50,7 @@ AUDIT_SCAN = RL_ENV / "audit" / "scan.json"
 AUDIT_RESCORE = RL_ENV / "audit" / "rescore.json"
 HARBOR_X86 = RL_ENV / "validation" / "harbor_x86_modal.json"
 HARBOR_ARM = RL_ENV / "validation" / "harbor_baselines_arm64.json"
+HARBOR_TRAINED = RL_ENV / "validation" / "harbor_rollouts_trained_L1.json"
 KEEP = ("sample", "greedy", "reward", "valid", "error_message", "blocks", "finish", "tokens", "exit", "has_program",
         "completion")
 
@@ -184,6 +187,42 @@ def check_model(rec, model, source_lines, log):
     return s_rec
 
 
+SETTINGS = [("mean", "discounted"), ("mean", "raw"), ("sum", "discounted"), ("sum", "raw")]
+
+
+def setting_table(source_lines, variants):
+    """Per (normalization, next features): the number of variants and, per model, the mean reward (the mean over
+    variants of evaluate.per_variant()) and the share of the 8 samples at 1.0, from the evaluation files. Checked
+    against the 2 x 2 table of rl_env/README.md (to its 3 decimals)."""
+    spec = {v["id"]: v["spec"] for v in variants}
+    out = {}
+    for norm, nxt in SETTINGS:
+        ids = [vid for vid, s in spec.items() if (s["normalization"], s["next_features"]) == (norm, nxt)]
+        row = {"variants": len(ids)}
+        for m, ls in source_lines.items():
+            means = evaluate.per_variant(ls)
+            at1 = {}
+            for x in ls:
+                if not x["greedy"]:
+                    at1.setdefault(x["variant"], []).append(x["reward"] == 1.0)
+            row[m] = {"mean": float(np.mean([means[v] for v in ids])),
+                      "at_1": float(np.mean([np.mean(at1[v]) for v in ids])),
+                      "variants_at_1": sum(means[v] == 1.0 for v in ids),
+                      "variants_any_1": sum(any(at1[v]) for v in ids)}
+        out[f"{norm}, {nxt}"] = row
+    readme = (RL_ENV / "README.md").read_text().splitlines()
+    for key, row in out.items():
+        line = next((ln for ln in readme if ln.startswith(f"| {key} |")), None)
+        assert line, f"rl_env/README.md has no row for {key}"
+        cells = [c.strip().strip("*") for c in line.strip("|").split("|")]
+        want = [int(cells[1])] + [float(c) for c in cells[2:6]]
+        got = [row["variants"], row["base"]["mean"], row["base"]["at_1"], row["trained"]["mean"],
+               row["trained"]["at_1"]]
+        assert want[0] == got[0] and all(abs(a - b) <= 5e-4 for a, b in zip(want[1:], got[1:])), \
+            f"{key}: the evaluation files give {got}, rl_env/README.md has {want}"
+    return out
+
+
 def evaluate_analysis(rec):
     """evaluate.main()'s result dict (without the breakdowns), computed from the data file's rows."""
     base, trained = rows_of(rec, "base"), rows_of(rec, "trained")
@@ -296,19 +335,52 @@ def main():
             for m in ("base", "trained"):
                 facts.add(f"{vid}_{m}", committed["breakdown"]["paper variant"][vid][m], src,
                           text=f"{committed['breakdown']['paper variant'][vid][m]:.3f}")
+        if not args.trained:     # the committed pair only: the facts below are read from its files
+            table = setting_table(source_lines, keep)
+            log("by setting (normalization, next features), from the evaluation files; equal to rl_env/README.md's "
+                "2 x 2 table: " + "; ".join(
+                    f"{k}: {r['variants']} variants, base {r['base']['mean']:.3f}, trained {r['trained']['mean']:.3f} "
+                    f"(trained variants at 1.0: {r['trained']['variants_at_1']})" for k, r in table.items()))
+            facts.add("settings_variants", {k: r["variants"] for k, r in table.items()}, "rl_env/variants/variants.jsonl",
+                      text="by setting")
+            for m in ("base", "trained"):
+                facts.add(f"settings_{m}", {k: r[m] for k, r in table.items()}, sources[m], text="by setting")
+            best = table["mean, discounted"]
+            facts.add("solved_setting_n", best["variants"], "rl_env/variants/variants.jsonl")
+            facts.add("solved_setting_trained", best["trained"]["variants_at_1"], sources["trained"])
+            facts.add("solved_other_trained", sum(r["trained"]["variants_any_1"] for k, r in table.items()
+                                                  if k != "mean, discounted"), sources["trained"])
+            same = sum(len({x["reward"] for x in xs}) == 1 for xs in reread["samples"]["trained"].values())
+            facts.add("collapse_variants", same, sources["trained"])
+            log(f"trained: all 9 completions get the same reward on {same} of {len(keep)} variants")
         if RESULTS_L0.exists():
             l0 = json.loads(RESULTS_L0.read_text())
             for m in ("base", "trained"):
                 facts.add(f"{m}_L0_mean", l0[m]["mean_reward"], RESULTS_L0, text=fmt_ci(l0[m]["mean_reward"]))
+                facts.add(f"{m}_L0_cut", l0[m]["share_cut_off"], RESULTS_L0,
+                          text=f"{100 * l0[m]['share_cut_off']:.0f}%")
             facts.add("L0_improvement", l0["improvement"], RESULTS_L0, text="yes" if l0["improvement"] else "no")
         if AUDIT_SCAN.exists():
             scan = json.loads(AUDIT_SCAN.read_text())
+            spec_flag = "does not read the spec file"
             facts.add("audit_programs", sum(scan["programs"].values()), AUDIT_SCAN)
             facts.add("audit_flagged_rewarded", len(scan["flagged_with_reward"]), AUDIT_SCAN)
+            facts.add("audit_access_flagged", sum(f["flagged"] for f in scan["flags"] if f["flag"] != spec_flag),
+                      AUDIT_SCAN)
+            facts.add("audit_spec_flagged", sum(f["flagged"] for f in scan["flags"] if f["flag"] == spec_flag),
+                      AUDIT_SCAN)
+        reads = [RL_ENV / "audit" / "read_top20.md", RL_ENV / "audit" / "read_random20.md"]
+        if all(p.exists() for p in reads):
+            n = [sum(ln.startswith("## ") for ln in p.read_text().splitlines()) for p in reads]
+            facts.add("audit_read", sum(n), reads[0].parent.relative_to(PAPER).as_posix())
         if AUDIT_RESCORE.exists():
             rs = json.loads(AUDIT_RESCORE.read_text())
             facts.add("rescore_programs", rs["distinct_programs"], AUDIT_RESCORE)
             facts.add("rescore_again", rs["again_at_1"], AUDIT_RESCORE)
+        if HARBOR_TRAINED.exists() and not args.trained:
+            hb = json.loads(HARBOR_TRAINED.read_text())
+            facts.add("harbor_trained_same", hb["identical"], HARBOR_TRAINED)
+            facts.add("harbor_trained_total", hb["total"], HARBOR_TRAINED)
     fpath = args.out / "facts.json"
     fpath.write_text(json.dumps(facts.items, indent=1, ensure_ascii=False) + "\n")
     log(f"wrote {fpath.name}: {len(facts.items)} facts from "

@@ -205,61 +205,301 @@
   "source": "rl_env/validation/harbor_baselines_arm64.json"
  },
  "phase": {
-  "value": "stand-in",
-  "text": "stand-in",
-  "source": "rl_env/calibration/calibration-qwen3-4b-instruct-2507.jsonl.gz"
+  "value": "heldout",
+  "text": "heldout",
+  "source": "rl_env/results/heldout_L1.json"
  },
- "cal_mean": {
+ "base_mean": {
   "value": [
-   0.028403577280488812,
-   0.010169119421356704,
-   0.052133168751933655
+   0.033930794203322456,
+   0.024871543219433363,
+   0.043822103738568964
   ],
-  "text": "0.028 [0.010, 0.052]",
-  "source": "rl_env/calibration/calibration-qwen3-4b-instruct-2507.jsonl.gz"
+  "text": "0.034 [0.025, 0.044]",
+  "source": "rl_env/results/heldout_L1.json"
  },
- "cal_mean_point": {
-  "value": 0.028403577280488812,
-  "text": "0.028",
-  "source": "rl_env/calibration/calibration-qwen3-4b-instruct-2507.jsonl.gz"
+ "base_mean_point": {
+  "value": 0.033930794203322456,
+  "text": "0.034",
+  "source": "rl_env/results/heldout_L1.json"
  },
- "cal_share1": {
+ "base_share1": {
   "value": [
-   0.025390625,
-   0.0078125,
-   0.048828125
+   0.029069767441860465,
+   0.01986434108527132,
+   0.03875968992248062
   ],
-  "text": "0.025",
-  "source": "rl_env/calibration/calibration-qwen3-4b-instruct-2507.jsonl.gz"
+  "text": "0.029 [0.020, 0.039]",
+  "source": "rl_env/results/heldout_L1.json"
  },
- "cal_cut": {
-  "value": 0.873046875,
-  "text": "87%",
-  "source": "rl_env/calibration/calibration-qwen3-4b-instruct-2507.jsonl.gz"
+ "base_cut": {
+  "value": 0.8478682170542635,
+  "text": "85%",
+  "source": "rl_env/results/heldout_L1.json"
  },
- "cal_finished_n": {
-  "value": 65,
-  "text": "65",
-  "source": "rl_env/calibration/calibration-qwen3-4b-instruct-2507.jsonl.gz"
+ "base_finished_n": {
+  "value": 314,
+  "text": "314",
+  "source": "rl_env/results/heldout_L1.json"
  },
- "cal_finished_mean": {
-  "value": 0.2237327933478504,
+ "base_finished_mean": {
+  "value": 0.2230355389670622,
   "text": "0.22",
-  "source": "rl_env/calibration/calibration-qwen3-4b-instruct-2507.jsonl.gz"
+  "source": "rl_env/results/heldout_L1.json"
  },
- "cal_completions": {
-  "value": 512,
-  "text": "512",
-  "source": "rl_env/calibration/calibration-qwen3-4b-instruct-2507.jsonl.gz"
+ "base_greedy": {
+  "value": 0.16693142126498992,
+  "text": "0.167",
+  "source": "rl_env/results/heldout_L1.json"
  },
- "cal_learnable": {
-  "value": 0.359375,
-  "text": "0.36",
-  "source": "rl_env/calibration/calibration-qwen3-4b-instruct-2507.summary.json"
+ "trained_mean": {
+  "value": [
+   0.469958216639004,
+   0.41601977237726445,
+   0.5231079366240581
+  ],
+  "text": "0.470 [0.416, 0.523]",
+  "source": "rl_env/results/heldout_L1.json"
  },
- "cal_variants": {
-  "value": 64,
-  "text": "64",
-  "source": "rl_env/calibration/calibration-qwen3-4b-instruct-2507.jsonl.gz"
+ "trained_mean_point": {
+  "value": 0.469958216639004,
+  "text": "0.470",
+  "source": "rl_env/results/heldout_L1.json"
+ },
+ "trained_share1": {
+  "value": [
+   0.38372093023255816,
+   0.32558139534883723,
+   0.44573643410852715
+  ],
+  "text": "0.384 [0.326, 0.446]",
+  "source": "rl_env/results/heldout_L1.json"
+ },
+ "trained_cut": {
+  "value": 0.0,
+  "text": "0%",
+  "source": "rl_env/results/heldout_L1.json"
+ },
+ "trained_finished_n": {
+  "value": 2064,
+  "text": "2,064",
+  "source": "rl_env/results/heldout_L1.json"
+ },
+ "trained_finished_mean": {
+  "value": 0.46995821663900406,
+  "text": "0.47",
+  "source": "rl_env/results/heldout_L1.json"
+ },
+ "trained_greedy": {
+  "value": 0.469958216639004,
+  "text": "0.470",
+  "source": "rl_env/results/heldout_L1.json"
+ },
+ "diff": {
+  "value": [
+   0.43602742243568166,
+   0.38654020891694,
+   0.487582504599476
+  ],
+  "text": "0.436 [0.387, 0.488]",
+  "source": "rl_env/results/heldout_L1.json"
+ },
+ "improvement": {
+  "value": true,
+  "text": "yes",
+  "source": "rl_env/results/heldout_L1.json"
+ },
+ "n_eval_variants": {
+  "value": 258,
+  "text": "258",
+  "source": "rl_env/results/heldout_L1.json"
+ },
+ "paper-sarsa_base": {
+  "value": 0.3756961373347235,
+  "text": "0.376",
+  "source": "rl_env/results/heldout_L1.json"
+ },
+ "paper-sarsa_trained": {
+  "value": 1.0,
+  "text": "1.000",
+  "source": "rl_env/results/heldout_L1.json"
+ },
+ "paper-ac_base": {
+  "value": 0.125,
+  "text": "0.125",
+  "source": "rl_env/results/heldout_L1.json"
+ },
+ "paper-ac_trained": {
+  "value": 1.0,
+  "text": "1.000",
+  "source": "rl_env/results/heldout_L1.json"
+ },
+ "settings_variants": {
+  "value": {
+   "mean, discounted": 99,
+   "mean, raw": 90,
+   "sum, discounted": 41,
+   "sum, raw": 28
+  },
+  "text": "by setting",
+  "source": "rl_env/variants/variants.jsonl"
+ },
+ "settings_base": {
+  "value": {
+   "mean, discounted": {
+    "mean": 0.07390125833576995,
+    "at_1": 0.07323232323232323,
+    "variants_at_1": 0,
+    "variants_any_1": 39
+   },
+   "mean, raw": {
+    "mean": 0.015503300122107527,
+    "at_1": 0.002777777777777778,
+    "variants_at_1": 0,
+    "variants_any_1": 2
+   },
+   "sum, discounted": {
+    "mean": 0.0007755162490310487,
+    "at_1": 0.0,
+    "variants_at_1": 0,
+    "variants_any_1": 0
+   },
+   "sum, raw": {
+    "mean": 0.0003866840005720583,
+    "at_1": 0.0,
+    "variants_at_1": 0,
+    "variants_any_1": 0
+   }
+  },
+  "text": "by setting",
+  "source": "rl_env/results/eval/base-heldout-L1.jsonl.gz"
+ },
+ "settings_trained": {
+  "value": {
+   "mean, discounted": {
+    "mean": 1.0,
+    "at_1": 1.0,
+    "variants_at_1": 99,
+    "variants_any_1": 99
+   },
+   "mean, raw": {
+    "mean": 0.2384463355701065,
+    "at_1": 0.0,
+    "variants_at_1": 0,
+    "variants_any_1": 0
+   },
+   "sum, discounted": {
+    "mean": 0.013133647786457257,
+    "at_1": 0.0,
+    "variants_at_1": 0,
+    "variants_any_1": 0
+   },
+   "sum, raw": {
+    "mean": 0.00894893329674011,
+    "at_1": 0.0,
+    "variants_at_1": 0,
+    "variants_any_1": 0
+   }
+  },
+  "text": "by setting",
+  "source": "rl_env/results/eval/trained-heldout-L1.jsonl.gz"
+ },
+ "solved_setting_n": {
+  "value": 99,
+  "text": "99",
+  "source": "rl_env/variants/variants.jsonl"
+ },
+ "solved_setting_trained": {
+  "value": 99,
+  "text": "99",
+  "source": "rl_env/results/eval/trained-heldout-L1.jsonl.gz"
+ },
+ "solved_other_trained": {
+  "value": 0,
+  "text": "0",
+  "source": "rl_env/results/eval/trained-heldout-L1.jsonl.gz"
+ },
+ "collapse_variants": {
+  "value": 258,
+  "text": "258",
+  "source": "rl_env/results/eval/trained-heldout-L1.jsonl.gz"
+ },
+ "base_L0_mean": {
+  "value": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "text": "0.000 [0.000, 0.000]",
+  "source": "rl_env/results/heldout_L0.json"
+ },
+ "base_L0_cut": {
+  "value": 1.0,
+  "text": "100%",
+  "source": "rl_env/results/heldout_L0.json"
+ },
+ "trained_L0_mean": {
+  "value": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "text": "0.000 [0.000, 0.000]",
+  "source": "rl_env/results/heldout_L0.json"
+ },
+ "trained_L0_cut": {
+  "value": 0.8963178294573644,
+  "text": "90%",
+  "source": "rl_env/results/heldout_L0.json"
+ },
+ "L0_improvement": {
+  "value": false,
+  "text": "no",
+  "source": "rl_env/results/heldout_L0.json"
+ },
+ "audit_programs": {
+  "value": 4522,
+  "text": "4,522",
+  "source": "rl_env/audit/scan.json"
+ },
+ "audit_flagged_rewarded": {
+  "value": 0,
+  "text": "0",
+  "source": "rl_env/audit/scan.json"
+ },
+ "audit_access_flagged": {
+  "value": 0,
+  "text": "0",
+  "source": "rl_env/audit/scan.json"
+ },
+ "audit_spec_flagged": {
+  "value": 10,
+  "text": "10",
+  "source": "rl_env/audit/scan.json"
+ },
+ "audit_read": {
+  "value": 40,
+  "text": "40",
+  "source": "rl_env/audit"
+ },
+ "rescore_programs": {
+  "value": 5128,
+  "text": "5,128",
+  "source": "rl_env/audit/rescore.json"
+ },
+ "rescore_again": {
+  "value": 5128,
+  "text": "5,128",
+  "source": "rl_env/audit/rescore.json"
+ },
+ "harbor_trained_same": {
+  "value": 22,
+  "text": "22",
+  "source": "rl_env/validation/harbor_rollouts_trained_L1.json"
+ },
+ "harbor_trained_total": {
+  "value": 22,
+  "text": "22",
+  "source": "rl_env/validation/harbor_rollouts_trained_L1.json"
  }
 }

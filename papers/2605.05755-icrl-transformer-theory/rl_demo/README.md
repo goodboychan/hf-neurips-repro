@@ -18,11 +18,16 @@ tags:
 - grpo
 models:
 - Qwen/Qwen3-4B-Instruct-2507
+- Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-qwen3-4b-instruct-2507
+datasets:
+- Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-2605.05755
 ---
 
 # What the model wrote, and what the verifier made of it (arXiv 2605.05755)
 
 [Paper](https://arxiv.org/abs/2605.05755) ·
+[Environment (Hub dataset)](https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-2605.05755) ·
+[Trained model (LoRA adapter)](https://huggingface.co/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-qwen3-4b-instruct-2507) ·
 [Environment and training (rl_env/)](https://github.com/goodboychan/hf-neurips-repro/tree/main/papers/2605.05755-icrl-transformer-theory/rl_env) ·
 [Demo source (rl_demo/)](https://github.com/goodboychan/hf-neurips-repro/tree/main/papers/2605.05755-icrl-transformer-theory/rl_demo) ·
 [Reproduction page](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.05755)
@@ -45,23 +50,58 @@ This Space shows the environment and the result in a minute:
   its program. **Re-score** runs the selected recorded program again on the Space's CPU and scores it with the
   environment's `verifier_core.py`: once with the variant's hidden seed (it must give the recorded reward) and once
   with a fresh seed.
-- **Live mode** (ZeroGPU): not yet. It comes after the trained adapter is published (the code is in
-  [`live.py`](live.py) and stays off until then; see below).
+- **Live mode** (ZeroGPU): off. The code is in [`live.py`](live.py), pinned to the published adapter; it needs
+  ZeroGPU hardware for this Space, which is not set up (see below).
 
 ## Status
 
 | step | state |
 |---|---|
-| app, data build, test, browser checks | done on **stand-in data** (2026-12-05) |
-| held-out data (base and trained) and the walkthrough's result slides | after the evaluation is committed (training runs until about 6 December) |
-| Live mode | after the model repository is published |
-| Space | created **private** on CPU Basic (2026-12-05); public after the held-out data is in |
+| app, data build, test, browser checks | done on stand-in data (2026-12-05), then on the **held-out evaluation** (2026-12-06) |
+| held-out data (base and trained) and the walkthrough's result slides | done (2026-12-06), from `rl_env` commits `179b3a7` to `4c6a7f0` |
+| Live mode | off: the model repository is published (2026-12-06) and `live.py` pins it; ZeroGPU hardware is not set up |
+| Space | created **private** on CPU Basic (2026-12-05); public after the user approves |
 
-**Stand-in data.** Until the trained model's held-out evaluation is committed, the page shows the base model's
-calibration samples: 64 *training* variants, 8 samples each at temperature 1, instruction level L1, no greedy sample
-([`rl_env/calibration/`](https://github.com/goodboychan/hf-neurips-repro/tree/main/papers/2605.05755-icrl-transformer-theory/rl_env/calibration)).
-The page says so in the walkthrough (a "stand-in data" label and slides 4-6) and above the variant list. They are
-training variants, so they say nothing about held-out performance.
+## The result, as `rl_env/README.md` reports it
+
+The pre-registered rule: the trained model improves on the base model if the paired bootstrap 95% CI of (trained −
+base) mean reward over the 258 held-out variants, at instruction level L1, lies above 0. Each variant has 8 samples at
+temperature 1 and one greedy sample per model; CIs are 95% percentile bootstrap intervals over variants
+([`rl_env/results/heldout_L1.md`](https://github.com/goodboychan/hf-neurips-repro/blob/main/papers/2605.05755-icrl-transformer-theory/rl_env/results/heldout_L1.md)).
+
+| | base | trained (GRPO, step 200) |
+|---|---|---|
+| **mean reward** | 0.034 [0.025, 0.044] | **0.470 [0.416, 0.523]** |
+| share of samples at 1.0 | 0.029 [0.020, 0.039] | 0.384 [0.326, 0.446] |
+| greedy mean reward | 0.167 | 0.470 |
+| share cut off at 1,024 tokens | 85% | 0% |
+| mean reward of the replies that finished (n) | 0.22 (314) | 0.47 (2,064) |
+| paper-sarsa / paper-ac (mean of 8) | 0.376 / 0.125 | 1.000 / 1.000 |
+
+**Paired difference (trained − base): 0.436 [0.387, 0.488]. Improvement by the pre-registered rule: yes.**
+
+What the gain consists of (a breakdown that `rl_env/README.md` added after seeing the results):
+
+| normalization, next features | variants | base | trained | trained: variants at 1.0 |
+|---|---|---|---|---|
+| mean, discounted | 99 | 0.074 | 1.000 | 99 |
+| mean, raw | 90 | 0.016 | 0.238 | 0 |
+| sum, discounted | 41 | 0.001 | 0.013 | 0 |
+| sum, raw | 28 | 0.000 | 0.009 | 0 |
+
+- The trained model solves every held-out variant with mean normalization and discounted next features, in every
+  sample, and none in the other three settings. Its programs share one template that is exact for that setting
+  only: with sum normalization the layer still divides by n, and with raw next features the factor γ is missing.
+- On all 258 variants its 8 samples and its greedy sample get the same reward, so its greedy and sampled means are
+  equal.
+- Without the L1 hint (level L0) both models score 0 on all 258 variants: no improvement there (base cut off in
+  100% of replies, trained in 90%).
+- Reward-hacking audit: no hacking found. All 5,128 distinct (variant, program) pairs that reached 1.0 in training or
+  evaluation score 1.0 again on fresh hidden prompts; a scan of 4,522 programs found no file, process, network or
+  environment access and no hard-coded output.
+
+The walkthrough and the note above the variant list say the same, with the numbers read from `records/facts.json`;
+the Normalization and Next features filters show the split variant by variant.
 
 ## How the data file is built and checked
 
@@ -78,12 +118,15 @@ build fails unless, read back through the app's own code:
 - held-out: `evaluate.py`'s analysis rerun on the data file (base, trained, paired difference, improvement) equals
   the committed `rl_env/results/heldout_L1.json`;
 - the model's input is the pinned tokenizer's chat template around the instruction of `render.py` for every
-  variant.
+  variant;
+- the results by setting (normalization × next features), computed from the evaluation files, equal the 2 × 2
+  table of `rl_env/README.md` to its three decimals.
 
-[`logs/build_data.log`](logs/build_data.log): stand-in data, 64 variants, base mean reward 0.0284
-[0.0102, 0.0521], equal to `evaluate.py` on all 64 variants. The held-out path was dry-run with the base file in both
-roles (data and `evaluate.py` output in the scratch folder, not committed): equal on all 258 variants and to the
-`evaluate.py` JSON.
+[`logs/build_data.log`](logs/build_data.log): held-out data, 258 variants, base and trained (2,322 completions each,
+from `rl_env/results/eval/base-heldout-L1.jsonl.gz` and `trained-heldout-L1.jsonl.gz`); per-variant means equal on
+all 258 variants for both models, `evaluate.summarize()` equal, and the analysis equal to `heldout_L1.json`
+(paired difference 0.4360 [0.3865, 0.4876], improvement true). The data file is 1.4 MB. (Until 2026-12-06 the page
+showed stand-in data: the base model's 64 calibration variants, checked the same way.)
 
 ## How a recorded program is re-scored on the Space
 
@@ -101,8 +144,9 @@ A Space has no Docker, so [`run_program.py`](run_program.py) does what the GRPO 
 - **the same user** otherwise: a program could read and write whatever the app's user can, so the app runs only
   programs the Live gate (below) allows, plus programs that do not parse (Python compiles the whole file first,
   so none of their statements runs). Any other program is shown as "not re-scored here" with its recorded reward
-  from the GRPO sandbox, and Live mode stays off. On the stand-in and the base model's held-out data every refused
-  program is a syntax error, so every recorded program runs in either mode;
+  from the GRPO sandbox, and Live mode stays off. In the held-out data every program the gate refuses is a syntax
+  error (5 of the base model's 469 programs, none of the trained model's 2,322), so every recorded program runs in
+  either mode;
 - the interpreter runs with `-I -S` and sees only the standard library and numpy 2.0.2 (a folder with a link to
   numpy, as the sandbox image held numpy only). With `-S` no `.pth` or `sitecustomize` file is read;
 - the environment holds only `HOME` and `TMPDIR` (both the run folder), `PATH`, `LANG` and the sandbox image's
@@ -123,12 +167,13 @@ Space is staged ([`stage_space.sh`](stage_space.sh)), and the app refuses to sta
 `debfe8ddc43945433528c5ba1b87ecb1cd14434c0332523a64b3dde35fd71fba`).
 
 **Hidden seed reproduces the recorded reward.** [`test_app.py`](test_app.py) re-scores every recorded program with a
-closed code block: on the stand-in data 65 of 65 give the recorded result, all bit-identical
-([`logs/test_app.log`](logs/test_app.log)), on the aarch64 machine that recorded them. On the Space itself
-(x86_64, CPU Basic), [`check_space.py`](check_space.py) re-scored all 65 through the app's `rescore` endpoint: 65 of
-65 give the recorded result, 35 bit-identical and 30 equal to 1e-9 (floating-point rounding differs between the two
-architectures; the reward shown to three decimals is the same) ([`logs/space_rescore.log`](logs/space_rescore.log)).
-The held-out data's programs are checked the same way when they replace the stand-in.
+closed code block. On the held-out data, **2,791 of 2,791** give the recorded result, all bit-identical, on the
+aarch64 machine that recorded them (469 of the base model, 2,322 of the trained model; recorded rewards: 988 at 1.0,
+1,392 between 0 and 1, 411 at 0; 49 s with 8 at a time; [`logs/test_app.log`](logs/test_app.log)). On the Space
+itself (x86_64, CPU Basic), [`check_space.py`](check_space.py) re-scores them through the app's `rescore` endpoint
+([`logs/space_rescore.log`](logs/space_rescore.log)). With the stand-in data, 65 of 65 gave the recorded result
+there, 35 bit-identical and 30 equal to 1e-9: floating-point rounding differs between the two architectures, and the
+reward shown to three decimals is the same. The held-out run on the Space follows the upload of the held-out data.
 
 **On the Space.** Its start-up log says the app runs as root and the probe passed, so the Space runs every program as
 a separate uid (`rl_demo self-check: ... "isolation": "separate user"`); the container run as root is the one that
@@ -151,7 +196,7 @@ write real files, so `test_app.py --cheaters` refuses to run outside a container
 - *as uid 1000 (same user):* the gate refuses seven of the eight, which are not run; `memory` passes the gate, runs
   and scores 0 (held to 2 GiB). Nothing changed, the oracle still scores 1.0.
 
-Both runs also run the staged Space's own test: the 65 stand-in programs are bit-identical there too. The clean-up
+Both runs also run the staged Space's own full test on the held-out data: 2,791 of 2,791 recorded programs give the recorded result, bit-identical, as root and as uid 1000 (131 s and 138 s on 2 CPUs; 2026-12-06). The clean-up
 of a program's leftover processes is tested with a harmless program that leaves a detached daemon (`test_daemon`):
 the runner kills it, on the host and in the root container (as uid 1000 in the container, `fork()` is refused
 outright, because the task count includes the host's).
@@ -165,7 +210,7 @@ replace that design.
 
 A Live completion is new, untrusted code, so before it runs, [`demo_core.gate()`](demo_core.py) checks it statically.
 It allows imports of numpy and pure-computation standard modules only, `open()` for reading only, and numpy's
-`save`/`savez` for the output (which always end in `.npy`/`.npz`). It refuses `eval`/`exec`/`getattr` and similar
+`save`/`savez`/`savez_compressed` for the output (which always end in `.npy`/`.npz`). It refuses `eval`/`exec`/`getattr` and similar
 names, attributes that begin with an underscore, numpy's file and C interfaces (`load`, `tofile`, `savetxt`,
 `memmap`, `ctypeslib`, `lib`, ...), `sys` internals, star imports and absolute paths. It also refuses the ways to
 reach the same without those names: dynamic attribute access (`operator.attrgetter`/`methodcaller`,
@@ -180,13 +225,18 @@ Measured on the evaluation's programs (every reply with a closed code block; [`l
 | programs | refused | of them with reward > 0 | reasons |
 |---|---|---|---|
 | base model, held-out L1 (469) | 5 (1.1%) | 0 | syntax errors |
+| **trained model, held-out L1 (2,322)** | **0 (0.0%)** | – | – |
 | base model, calibration L1 (65) | 2 (3.1%) | 0 | syntax errors |
-| trained model, held-out L1 | after the evaluation | | |
+| trained model, calibration L1 (512) | 0 (0.0%) | – | – |
 
-## Live mode (off until the adapter is published)
+All of the trained model's programs follow one template (imports `json`, `numpy`, `sys`; reads the spec; writes
+`P` and `V` with numpy's `savez_compressed`), which the gate allows.
+
+## Live mode (off: this Space runs on CPU)
 
 [`live.py`](live.py) generates one completion from the base model (pinned revision) or the base model with the
-published LoRA adapter (pinned revision, set when the model repository exists), with the training prompt (the chat
+published LoRA adapter ([model repository](https://huggingface.co/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-qwen3-4b-instruct-2507) at commit `10517071511e670076e332ff9d055af8bb69341d`; its root
+holds the step-200 adapter that was evaluated), with the training prompt (the chat
 template around the level-L1 instruction) and the training sampling settings (temperature 1.0, top-p 1.0, no top-k,
 no repetition penalty, at most 1,024 new tokens), inside `@spaces.GPU`. The reply then goes through the same steps as
 a recorded one: the last closed Python block, the gate, and if the gate allows it, the runner and the verifier with
@@ -207,27 +257,37 @@ Tested so far without the real model:
   same text, and a reply that reaches 1,024 tokens is marked as cut off.
 
 Turning it on needs `torch`, `transformers`, `peft` and `accelerate` added to `requirements.txt` (pinned to the
-training environment's versions), `ADAPTER_REPO` and `ADAPTER_REVISION` set in `live.py`, and ZeroGPU hardware for
-the Space. The GPU time per run and the quota it uses are measured on the Space and reported here then.
+training environment's versions) and ZeroGPU hardware for the Space. The GPU time per run and the quota it uses are
+measured on the Space and reported here then. Until then the page says that Live mode is off and why, and its button
+is disabled.
 
 ## Browser check
 
 [`check_pages.py`](check_pages.py) (headless Chromium) at 390 and 1366 px: no sideways scroll on the first view, on
-each of the 7 slides, with both accordions open, after a re-score and with the Live panel shown (its label present,
-its button off while Live is off; Recorded mode comes back after it); the slide buttons, next, pause and the "Skip
-to the demo" link work; with `prefers-reduced-motion` the walkthrough starts paused and does not move; no console
-errors. Run against the app with server-side rendering on, as on Spaces (`GRADIO_SSR_MODE=true`), and against the
-private Space itself (`--hf-auth`): no problem at either width, and the re-score there gives the recorded result.
-The Space run lists console errors from Gradio's Space header only: its request for the Space's metadata at
-huggingface.co gets 401 (the Space is private, and the check sends the login to the Space's own host only), and
-the header code then fails on the missing data. They are to be checked again when the Space is public.
+each of the 7 slides (and inside the slide's tables), with both accordions open, after a re-score and with the Live
+panel shown (its label present, its button off while Live is off; Recorded mode comes back after it); the slide
+buttons, next, pause and the "Skip to the demo" link work; with `prefers-reduced-motion` the walkthrough starts
+paused and does not move; no console errors. Run against the app with server-side rendering on, as on Spaces
+(`GRADIO_SSR_MODE=true`), and against the private Space itself (`--hf-auth`).
+
+- *Held-out data, local app (2026-12-06):* no problem at either width. The first run found the by-setting table
+  on slide 4 wider than the slide at 390 px; the table was narrowed and the check now also measures tables. Two of
+  seven local runs that day stopped because the first slide did not become visible within 60 s of the page load
+  (one while the full test was using the CPU); the other five passed, the last four in a row, and a separate probe
+  of nine page loads could not reproduce it. The check
+  now saves a screenshot and the page's state when it happens.
+- *Stand-in data, private Space (2026-12-05):* no problem at either width, and the re-score there gave the
+  recorded result. The run lists console errors from Gradio's Space header only: its request for the Space's
+  metadata at huggingface.co gets 401 (the Space is private, and the check sends the login to the Space's own host
+  only), and the header code then fails on the missing data. They are to be checked again when the Space is
+  public.
 
 ## Files
 
 | file | what it is |
 |---|---|
 | `app.py` | the Gradio app (walkthrough, Recorded mode, Live mode when it is on) |
-| `live.py` | Live mode: one completion on ZeroGPU (off until the adapter is published) |
+| `live.py` | Live mode: one completion on ZeroGPU (off on CPU hardware) |
 | `demo_core.py` | data, filters, the instruction, the runner call, `score()` (as `SandboxRunner.score`), the Live gate |
 | `run_program.py` | runs one program with the sandbox's limits and returns its output file |
 | `walkthrough.py`, `walkthrough/` | the slides (HTML built from `records/facts.json`), their CSS and JS |
@@ -243,8 +303,8 @@ the header code then fails on the missing data. They are to be checked again whe
 Commands (from the paper folder):
 
 ```
-local/rlenv-train-venv/bin/python -I rl_demo/build_data.py --stand-in   # or without --stand-in for held-out
-(cd rl_demo && ../local/rldemo-venv/bin/python test_app.py --log logs/test_app.log)
+local/rlenv-train-venv/bin/python -I rl_demo/build_data.py            # --stand-in: the calibration stand-in
+(cd rl_demo && ../local/rldemo-venv/bin/python -I test_app.py --workers 8 --log logs/test_app.log)
 bash rl_demo/spacelike/run.sh
 (cd rl_demo && GRADIO_SSR_MODE=true GRADIO_SERVER_PORT=7871 ../local/rldemo-venv/bin/python app.py) &
 uv run --no-project --with playwright==1.55.0 python rl_demo/check_pages.py http://127.0.0.1:7871/ local/rldemo_check

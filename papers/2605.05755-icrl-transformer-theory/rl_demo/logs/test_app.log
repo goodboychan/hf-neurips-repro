@@ -1,5 +1,5 @@
 verifier_core debfe8ddc4394543; repository; isolation: same user; program interpreter /usr/bin/python3.12 (Python 3.12; its library directories are read-only for this server's user), run as this server's own user (this server does not run as root, so programs run as its own user): only programs the Live gate allows are run; numpy 2.0.2; Python 3.12.13
-data: stand-in, 64 variants, models ['base']
+data: heldout, 258 variants, models ['base', 'trained']
 PASS copied file verifier_core.py: SHA-256 debfe8ddc4394543
 PASS verifier_core.py is rl_env/core/verifier_core.py byte for byte
 PASS copied file render.py: SHA-256 7520201cf125ff6a
@@ -8,12 +8,16 @@ PASS copied file paper_prompts/paper-sarsa.npy: SHA-256 1a9b6c3e8cb66f44
 PASS paper_prompts/paper-sarsa.npy is rl_env/variants/paper_prompts/paper-sarsa.npy byte for byte
 PASS copied file paper_prompts/paper-ac.npy: SHA-256 7be2b895d42583cf
 PASS paper_prompts/paper-ac.npy is rl_env/variants/paper_prompts/paper-ac.npy byte for byte
-PASS stand-in data: the 64 calibration variants in order
-PASS base: 8 recorded completions on each of 64 variants
-PASS base: source rl_env/calibration/calibration-qwen3-4b-instruct-2507.jsonl.gz has the recorded SHA-256
-PASS base: per-variant mean reward equals evaluate.per_variant() on all 64 variants (overall 0.028404)
+PASS the paper's two variants come first
+PASS then the held-out variants in held-out order
+PASS base: 9 recorded completions on each of 258 variants
+PASS trained: 9 recorded completions on each of 258 variants
+PASS base: source rl_env/results/eval/base-heldout-L1.jsonl.gz has the recorded SHA-256
+PASS base: per-variant mean reward equals evaluate.per_variant() on all 258 variants (overall 0.033931)
+PASS trained: source rl_env/results/eval/trained-heldout-L1.jsonl.gz has the recorded SHA-256
+PASS trained: per-variant mean reward equals evaluate.per_variant() on all 258 variants (overall 0.469958)
 PASS every recorded program is run (same user)
-PASS re-score with the hidden seed gives the recorded result for 65 of 65 recorded programs (65 bit-identical; recorded rewards {'0': 31, '>0': 21, '1.0': 13}; 3 s, 0 leftover processes killed)
+PASS re-score with the hidden seed gives the recorded result for 2791 of 2791 recorded programs (2791 bit-identical; recorded rewards {'0': 411, '1.0': 988, '>0': 1392}; 48 s, 0 leftover processes killed)
 PASS a detached daemon of the program is killed by the runner (daemon pids 1, alive after 0, leftovers killed 2, reward 0.0)
 PASS gate refuses: os import
 PASS gate refuses: subprocess
@@ -45,18 +49,20 @@ PASS gate allows: read mode []
 PASS gate allows: sys.stdin []
 PASS gate allows the oracle
 gate on rl_env/results/eval/base-heldout-L1.jsonl.gz: refuses 5 of 469 programs (1.1%), 0 of them with reward > 0; reasons {'does not parse': 5}
+gate on rl_env/results/eval/trained-calibration-L1.jsonl.gz: refuses 0 of 512 programs (0.0%), 0 of them with reward > 0; reasons {}
+gate on rl_env/results/eval/trained-heldout-L1.jsonl.gz: refuses 0 of 2322 programs (0.0%), 0 of them with reward > 0; reasons {}
 gate on rl_env/calibration/calibration-qwen3-4b-instruct-2507.jsonl.gz: refuses 2 of 65 programs (3.1%), 0 of them with reward > 0; reasons {'does not parse': 2}
-PASS on_variant renders all 64 variants with the model's input
-PASS filter algorithm = sarsa keeps 38 variants
+PASS on_variant renders all 258 variants with the model's input
+PASS filter algorithm = sarsa keeps 103 variants
 PASS malformed sample keys are refused
 PASS unknown variant refused
-PASS Live mode is off here (Live mode comes after the trained adapter is published.) and runs nothing
+PASS Live mode is off here (Live mode is off: it needs ZeroGPU hardware, and this Space runs on CPU.) and runs nothing
 PASS Live: a program the gate refuses is shown as not run and is not scored
 PASS Live: a reply cut off before its block closes runs nothing (reward 0)
 PASS Live: an allowed program is run and scored with the hidden seed and a fresh seed
 PASS Live refuses an unknown variant or model
 PASS walkthrough: 7 slides (at most 7)
 PASS walkthrough facts: the verifier's prompt count and threshold match verifier_core.py
-PASS walkthrough phase stand-in = data stand-in
-PASS every fact's source file exists (6 files)
+PASS walkthrough phase heldout = data heldout
+PASS every fact's source file exists (13 files)
 ALL PASS

@@ -132,3 +132,13 @@ table.rl-t tr.sel td { background: #eef5ff !important; }
 .rl-demo .rl-sub, .rl-demo p { color: var(--text-primary); }
 .rl-footer { font-size: 12.5px !important; color: var(--text-secondary) !important; }
 .rl-footer a { color: #1f5fb4 !important; }
+.wt-tab { border-collapse: collapse; width: 100%; font-size: 13.5px !important; font-variant-numeric: tabular-nums;
+  margin: 2px 0 10px; }
+.wt-tab th, .wt-tab td { padding: 3px 6px !important; border-bottom: 1px solid var(--line) !important; text-align: left;
+  color: var(--text-primary) !important; }
+.wt-tab th { font-weight: 600 !important; color: var(--text-secondary) !important; font-size: 12.5px !important;
+  vertical-align: bottom; }
+.wt-tab .num { text-align: right !important; }
+.wt-tabwrap { overflow-x: auto; max-width: 100%; }
+@media (max-width: 760px) { .wt-tab { font-size: 12.5px !important; } .wt-tab th, .wt-tab td { padding: 3px 4px !important; } }
+.wt .wt-cap { margin: 0 0 3px !important; font-size: 12.5px !important; }

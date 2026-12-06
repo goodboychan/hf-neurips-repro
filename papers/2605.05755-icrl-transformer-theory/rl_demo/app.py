@@ -320,7 +320,11 @@ def header_html():
                 + f" by the rule fixed before training (paired 95% CI of trained − base mean reward above 0): "
                 f'{e(FACTS["diff"]["text"])}. Base {e(FACTS["base_mean"]["text"])}, trained '
                 f'{e(FACTS["trained_mean"]["text"])}, over {e(FACTS["n_eval_variants"]["text"])} held-out variants.'
-                '</p></div>')
+                + (f' The trained model reaches 1.0 on {e(FACTS["solved_setting_trained"]["text"])} of the '
+                   f'{e(FACTS["solved_setting_n"]["text"])} variants with mean normalization and discounted next '
+                   f'features and on {e(FACTS["solved_other_trained"]["text"])} of the others (use the filters to '
+                   f'compare).' if "solved_setting_trained" in FACTS else "")
+                + '</p></div>')
     if STAND_IN:
         how = ("Pick a variant. The base model's 8 samples at temperature 1 are listed with the reward, the block "
                "errors and whether the reply was cut off at the token limit.")
@@ -332,7 +336,7 @@ def header_html():
             f'<p class="rl-sub">{how} Select one to read its program and re-score it on this Space\'s CPU. '
             + ("Live mode generates one new completion on ZeroGPU and scores it the same way; it is not an "
                "evaluation result." if LIVE_ON else
-               "Live mode (generate a new completion on ZeroGPU) comes after the trained adapter is published.")
+               "Live mode (one new completion on ZeroGPU) is not available here: " + LIVE_WHY.split(": ", 1)[-1])
             + '</p>')
 
 

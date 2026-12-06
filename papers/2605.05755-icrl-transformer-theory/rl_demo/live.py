@@ -7,8 +7,8 @@ new tokens; rl_env/train/grpo.py and sample.py). Generation here uses transforme
 differs from the recorded samples even for the same seed.
 
 The base model is pinned by revision; the trained model is the published LoRA adapter on top of it, pinned by
-revision too (ADAPTER_REPO, ADAPTER_REVISION: set when the model repository is published). Live mode is on only when
-both are set and the Space runs on ZeroGPU (or RLDEMO_LIVE=1, for a local test with RLDEMO_LIVE_BASE and
+revision too (ADAPTER_REPO, ADAPTER_REVISION: the published model repository, whose root holds the step-200
+adapter that was evaluated). Live mode is on only when both are set and the Space runs on ZeroGPU (or RLDEMO_LIVE=1, for a local test with RLDEMO_LIVE_BASE and
 RLDEMO_LIVE_ADAPTER pointing at local folders and RLDEMO_LIVE_DEVICE=cpu).
 """
 
@@ -19,8 +19,8 @@ import time
 
 BASE_REPO = "Qwen/Qwen3-4B-Instruct-2507"
 BASE_REVISION = "cdbee75f17c01a7cc42f958dc650907174af0554"
-ADAPTER_REPO = None          # "Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-qwen3-4b-instruct-2507"
-ADAPTER_REVISION = None      # the commit of the published adapter
+ADAPTER_REPO = "Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-qwen3-4b-instruct-2507"
+ADAPTER_REVISION = "10517071511e670076e332ff9d055af8bb69341d"   # published 2026-12-06; its root is checkpoint-200
 MAX_NEW_TOKENS = 1024
 SAMPLING = dict(do_sample=True, temperature=1.0, top_p=1.0, top_k=0, repetition_penalty=1.0)
 GPU_DURATION = 120           # the most a run may hold the GPU (seconds); ZeroGPU schedules by it
@@ -36,9 +36,9 @@ def configured():
     if LOCAL:
         return True, "local test"
     if ADAPTER_REPO is None or ADAPTER_REVISION is None:
-        return False, "Live mode comes after the trained adapter is published."
+        return False, "Live mode is off: no trained adapter is set."
     if not ON_ZERO_GPU:
-        return False, "Live mode needs ZeroGPU hardware, and this Space runs on CPU."
+        return False, "Live mode is off: it needs ZeroGPU hardware, and this Space runs on CPU."
     return True, "ZeroGPU"
 
 
