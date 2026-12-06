@@ -75,6 +75,7 @@ All runs on 2026-12-05 with `verifier_core.py` SHA-256 `debfe8ddc4394543…`; th
 | GRPO sandbox (Docker), [`validation/sandbox_all.log`](validation/sandbox_all.log) | all 1,282 | 1.0 on every variant |
 | Harbor, local Docker linux/arm64, job `oracle-heldout-arm64` | all 258 held-out tasks | 1.0 on all 258 (38 min, 0 errors) |
 | Harbor on x86_64, Modal sandboxes (gVisor), job `x86-modal` | 2 paper tasks and 8 held-out (h001-h008) | 1.0 on all 10 (5 min with the cheaters below, 0 errors) |
+| Harbor, local Docker linux/arm64, job `baselines-paper-b64` (2026-12-06, after the paper prompts became base64 text; design.md change 4) | the 2 paper tasks, with every baseline and cheater | oracle 1.0 on both; all 58 trials as expected; on paper-ac every reward equals the earlier runs ([`validation/harbor_baselines_paper_b64.json`](validation/harbor_baselines_paper_b64.json)) |
 
 `harbor lint --extend-select ALL` passes on all 258 held-out tasks and on every baseline task. The only exception is
 `root-agent`: the agent is root in its own container, which holds nothing hidden.

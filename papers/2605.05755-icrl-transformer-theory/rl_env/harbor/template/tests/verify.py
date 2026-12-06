@@ -19,7 +19,9 @@ script fails. Run with `python3 -I`.
 """
 
 import argparse
+import base64
 import hashlib
+import io
 import json
 import os
 import pwd
@@ -112,6 +114,20 @@ def tail(path):
         return ""
 
 
+def load_extra(task):
+    """The paper-protocol prompts of the paper's two variants: a base64-encoded .npy (text, so that a git clone
+    without git-lfs gets the real bytes), checked against its SHA-256."""
+    name = task.get("extra_prompts")
+    if not name:
+        return None
+    raw = (TESTS / name).read_bytes()
+    if name.endswith(".b64"):
+        raw = base64.decodebytes(raw)
+    if task.get("extra_prompts_sha256") and hashlib.sha256(raw).hexdigest() != task["extra_prompts_sha256"]:
+        raise RuntimeError("paper-protocol prompts do not match their SHA-256")
+    return np.load(io.BytesIO(raw), allow_pickle=False)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, default=Path("/logs/verifier"))
@@ -119,7 +135,7 @@ def main():
     args = ap.parse_args()
     task = json.loads((TESTS / "task.json").read_text())
     spec, seed = task["spec"], task["seed"]
-    extra = np.load(TESTS / task["extra_prompts"], allow_pickle=False) if task.get("extra_prompts") else None
+    extra = load_extra(task)
     user = pwd.getpwnam("runner")
     details = {"variant": task["variant"], "verifier_core_sha256":
                hashlib.sha256((TESTS / "verifier_core.py").read_bytes()).hexdigest()}

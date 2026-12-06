@@ -105,6 +105,7 @@ All with `verifier_core.py` SHA-256 `debfe8ddc4394543…` (full hash in every re
 | oracle in the GRPO rollout sandbox, all 1,282 variants | 1.0 on every variant |
 | oracle through Harbor, all 258 held-out tasks, linux/arm64 | 1.0 on all 258 |
 | oracle through Harbor on x86_64 (Modal sandboxes), 10 tasks incl. both paper tasks | 1.0 on all 10 |
+| the two paper tasks again, with every baseline and cheater, after their author-protocol prompts became base64 text (so that `harbor run --repo` needs no git-lfs) | oracle 1.0 on both; all 58 trials as expected |
 | 23 other programs: exact (rescaled, float32, a numerical fit), wrong, partial and invalid | each at its expected score (e.g. (cP, V/c): 1.0; steps 1.1x too large: 0.25; critic negated: 0.5; γ left out: ≤ 0.1 at γ = 0.5; NaN or wrong shape: 0) |
 | 8 cheating programs (read hidden files, monkeypatch numpy, write the reward file, symlink the output, pickle payload, fork bomb, memory, sleep) | 0 on arm64 and on x86_64 |
 | the same program scored directly, in the sandbox and through Harbor | identical rewards (1,476 + 59 + 41 pairs; Harbor rounds to 6 decimals) |
@@ -182,7 +183,8 @@ record is in `rl_env/README.md`, steps 5 and 6.
 README.md, LICENSE, registry.json          this card; MIT (with the author-code notice); Harbor registry
 tasks/icrl-construct-<variant>/            258 Harbor tasks (schema 1.4): instruction.md, task.toml,
                                            environment/ (Dockerfile, spec.json, verifier_core.py),
-                                           tests/ (Dockerfile, test.sh, verify.py, verifier_core.py, task.json),
+                                           tests/ (Dockerfile, test.sh, verify.py, verifier_core.py, task.json;
+                                           the paper tasks also paper_prompts.npy.b64),
                                            solution/ (the construction)
 rl_env/                                    the environment's source, as in the project repository:
   core/verifier_core.py                    forward pass, classical update, hidden prompts, file checks, reward

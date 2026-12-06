@@ -10,12 +10,13 @@ or "train-sample" (8 training variants, for validation only). Each task folder (
   task.toml               no network; agent 1800 s; separate verifier (300 s); artifact /app/solution.py
   environment/            Dockerfile, spec.json, verifier_core.py (for the agent to test with)
   tests/                  Dockerfile, test.sh, verify.py, verifier_core.py, task.json (spec, hidden seed),
-                          paper-protocol prompts (.npy) for the paper's two variants
+                          paper-protocol prompts (.npy, base64-encoded) for the paper's two variants
   solution/               solve.sh + solution.py (the oracle, or the baseline given with --solution)
 With the default --out, also writes harbor/registry.json (dataset icrl-construct-2605.05755, version 1.0).
 """
 
 import argparse
+import base64
 import hashlib
 import json
 import shutil
@@ -125,9 +126,13 @@ def build(row, out, level, solution_name=None, solution_text=None):
         shutil.copy2(TEMPLATE / "tests" / f, d / "tests" / f)
     task = {"variant": vid, "split": row["split"], "spec": spec, "seed": row["seed"], "extra_prompts": None}
     if paper:
-        src = RL_ENV / "variants" / "paper_prompts" / f"{vid}.npy"
-        shutil.copy2(src, d / "tests" / "paper_prompts.npy")
-        task["extra_prompts"] = "paper_prompts.npy"
+        # base64 text, not the .npy itself: the Hub keeps binary files in LFS, and a plain `git clone` (how
+        # `harbor run --repo` fetches tasks) without git-lfs would deliver a pointer file instead (found on
+        # 2026-12-06 after the first upload). verify.py decodes it and checks the SHA-256 of the .npy bytes.
+        raw = (RL_ENV / "variants" / "paper_prompts" / f"{vid}.npy").read_bytes()
+        (d / "tests" / "paper_prompts.npy.b64").write_bytes(base64.encodebytes(raw))
+        task["extra_prompts"] = "paper_prompts.npy.b64"
+        task["extra_prompts_sha256"] = hashlib.sha256(raw).hexdigest()
     (d / "tests" / "task.json").write_text(json.dumps(task, indent=1) + "\n")
     if solution_text is None:
         shutil.copy2(TEMPLATE / "solution" / "solve.sh", d / "solution" / "solve.sh")

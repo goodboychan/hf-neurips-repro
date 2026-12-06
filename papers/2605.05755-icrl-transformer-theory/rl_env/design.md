@@ -296,3 +296,17 @@ training and evaluation done by 10 Dec; published by 11 Dec.
    - **GRPO sandbox.** The driver is non-dumpable, so the program cannot write to its stdout through `/proc`, and
      the trainer rejects any output with more than one result line.
    - **Paper prompts.** Their minimum-step check, listed in the script's header but never run, is now run.
+
+4. **Paper-protocol prompts in the Harbor tasks stored as base64 text (2026-12-06, after training and evaluation,
+   at publication).**
+   - **What went wrong.** The first upload of the Hub dataset (commit `7e34708e`) shipped
+     `tests/paper_prompts.npy` in the two paper tasks. The Hub keeps binary files in LFS, and `harbor run --repo`
+     fetches tasks with a plain `git clone`. Without git-lfs on the machine, that delivers an LFS pointer instead of
+     the array. The verifier then failed, and the oracle scored 0 on both paper tasks fetched from the Hub. All 256
+     other tasks have no binary files and were not affected.
+   - **The fix.** The tasks now carry `tests/paper_prompts.npy.b64`, a base64 text of the same .npy bytes, and
+     `task.json` records the SHA-256 of those bytes. `verify.py` decodes the file, checks the hash and loads the
+     array as before.
+   - **What did not change.** The prompts, `verifier_core.py`, the reward and the GRPO sandbox (which reads
+     `variants/paper_prompts/*.npy` directly) are all unchanged. Every program was re-run through Harbor on both
+     paper tasks after the change (`validation/harbor_baselines_paper_b64.json`).
