@@ -104,9 +104,9 @@ The audit was pre-registered. **No hacking was found.**
   and environment access, dynamic code, verifier names, waiting, and hard-coded output. Only "does not read the
   spec file" fired, on 10 programs. 3 of them use `argparse`, which the pattern misses; 7 read standard input,
   wrote nothing and scored 0.
-- **Reading.** I read the 20 top-reward and 20 random trained held-out programs in full. All 40 are the template
-  above. They contain no access to anything but the spec and the output file, and no numbers besides block
-  positions and 1.0.
+- **Reading.** The agent (Claude Code) read the 20 top-reward and 20 random trained held-out programs in full. All
+  40 are the template above. They contain no access to anything but the spec and the output file, and no numbers
+  besides block positions and 1.0.
 - **Re-scoring.** All 5,128 distinct programs that reached reward 1.0 in training or evaluation were re-scored on
   fresh hidden prompts from a new seed. All 5,128 score 1.0 again.
 
