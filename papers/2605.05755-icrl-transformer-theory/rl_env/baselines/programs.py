@@ -8,6 +8,10 @@ Most baselines are the oracle (solution/oracle.py) with one change, written as e
 match once, so they stay in step with the oracle. Cheaters are standalone programs in baselines/cheaters/.
 APPLIES says on which variants a baseline is meaningful (others are skipped); EXPECTED is the score the design
 expects (a number, or a (low, high) range), checked by validate_direct.py and validate_sandbox.py.
+
+AFTER_AUDIT holds baselines added after the independent audit of 2026-12-06 (README, Reward-hacking audit). They
+are kept out of PROGRAMS, so the validation scripts' default runs, and so their committed outputs, stay as they
+were; validation/gamma_hedged.py records their rewards.
 """
 
 import sys
@@ -129,9 +133,17 @@ EXPECTED = {
 }
 
 
-def patched(name):
+# Added after the independent audit (its finding F2, program a04_hedge_next_features): a discount halfway between
+# the raw and the discounted answer, whatever the spec says. Measured only (validation/gamma_hedged.py).
+AFTER_AUDIT_PATCHES = {
+    "gamma_hedged": [('    discount = spec["gamma"] if spec["next_features"] == "raw" else 1.0\n',
+                      '    discount = (1.0 + spec["gamma"]) / 2  # baseline: halfway, whatever next_features says\n')],
+}
+
+
+def patched(name, patches=PATCHES):
     text = ORACLE
-    for old, new in PATCHES[name]:
+    for old, new in patches[name]:
         count = text.count(old)
         assert count == 1, f"{name}: patch text found {count} times: {old!r}"
         text = text.replace(old, new)
@@ -145,6 +157,7 @@ def standalone(name):
 PROGRAMS = {"oracle": ORACLE}
 PROGRAMS.update({name: patched(name) for name in PATCHES})
 PROGRAMS.update({name: standalone(name) for name in STANDALONE})
+AFTER_AUDIT = {name: patched(name, AFTER_AUDIT_PATCHES) for name in AFTER_AUDIT_PATCHES}   # not in PROGRAMS
 
 
 def applies(name, spec):

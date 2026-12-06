@@ -1,0 +1,21 @@
+gamma_hedged on 258 held-out variants, GRPO sandbox, 8 workers, 24 s; verifier_core debfe8ddc4394543
+  valid 258; mean 0.313; max 0.5734; at or above 0.5: 51 (gamma of those: [0.99]); at or above 0.9: 0
+  next features norm  gamma variants   mean    max >=0.5  trained model mean (8 samples)
+  discounted    mean    0.5       29  0.112  0.153     0  1.000
+  discounted    mean    0.9       29  0.293  0.330     0  1.000
+  discounted    mean   0.95       17  0.366  0.404     0  1.000
+  discounted    mean   0.99       24  0.528  0.573    19  1.000
+  discounted    sum     0.5        8  0.111  0.142     0  0.009
+  discounted    sum     0.9       10  0.280  0.319     0  0.014
+  discounted    sum    0.95       14  0.339  0.394     0  0.015
+  discounted    sum    0.99        9  0.546  0.572     9  0.013
+  raw           mean    0.5       24  0.062  0.128     0  0.004
+  raw           mean    0.9       18  0.280  0.313     0  0.204
+  raw           mean   0.95       24  0.354  0.395     0  0.278
+  raw           mean   0.99       24  0.534  0.573    19  0.459
+  raw           sum     0.5        5  0.068  0.080     0  0.008
+  raw           sum     0.9       10  0.302  0.326     0  0.005
+  raw           sum    0.95        8  0.370  0.412     0  0.012
+  raw           sum    0.99        5  0.532  0.566     4  0.012
+  against the audit's a04_hedge_next_features run (x86): 258 variants in common, largest reward difference 1.65e-14
+wrote validation/gamma_hedged.jsonl
