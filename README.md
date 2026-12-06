@@ -162,7 +162,8 @@ session, and that session's trace is published with the paper.
   demo Space
   [Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-demo](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-demo)
   with both models' held-out programs and a re-score on the verifier (`tasks/rl_env_demo_task.md`). Details in
-  [`rl_env/README.md`](papers/2605.05755-icrl-transformer-theory/rl_env/README.md).
+  [`rl_env/README.md`](papers/2605.05755-icrl-transformer-theory/rl_env/README.md). Traces `d7f2501c.jsonl`
+  (environment and training, with a subagent) and `ffd7479d.jsonl` (demo).
 - Next: the submission form (not open yet on 6 Dec) and the five-paper lineup.
 
 ## Layout
