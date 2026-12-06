@@ -28,7 +28,7 @@ Every command behind the results below, stage by stage, is in [`run_all.sh`](run
 | 2. build and validate | done (arm64 and x86) |
 | 3. base models, timing, cost | done; the user chose local training (2026-12-05) |
 | 4. pre-registered plan | below, committed before training |
-| 5. training | approved by the user (local); running since 2026-12-04 22:56 UTC (Qwen3-4B-Instruct-2507, L1, 200 steps) |
+| 5. training | done: 200 steps, 2026-12-04 22:56 to 2026-12-06 01:16 UTC (Qwen3-4B-Instruct-2507, L1) |
 | 6. evaluation and audit | base model done (held-out L1 and L0); trained model after training |
 | 7. publication | not yet (needs the user's approval) |
 
@@ -261,8 +261,54 @@ This section is committed before training starts and is not changed afterwards; 
 
 ## Training (step 5)
 
-Running (`train/grpo.py`, the settings of the plan above, unchanged). The curve, step times, run conditions and logs
-follow when the run ends.
+Done. `train/grpo.py` ran with the settings of the plan above, unchanged
+([`results/train/run_config.json`](results/train/run_config.json)).
+
+**Run.**
+- Started 2026-12-04 22:56 UTC and ended 2026-12-06 01:16 UTC: 200 steps in 94,790 s (26.3 h), exit 0.
+- Hardware: the project's local GPU, capped at 40 GiB (`tools/gpu_cap.py`), in its own systemd unit. A guard unit
+  would have stopped it if available memory fell below 20 GiB; it never fired
+  ([`logs/memguard.log`](logs/memguard.log)).
+- Data: 12,800 rollouts, 64 per step. 1,600 prompt draws over the 1,024 training variants, in order (epoch 1.56).
+
+**Step times** (the trainer's `step_time`):
+- step 1: 499 s;
+- step 2: 801 s, and steps 3-12: 905-1,163 s. The base model's held-out evaluation (step 6) shared the GPU until
+  2026-12-05 02:36 UTC;
+- steps 13-200: 382-531 s, mean 413 s.
+
+The overlap made the run about 2.1 h longer. It did not change what was trained: the same rollouts and rewards,
+only slower.
+
+**Training curve** ([`results/training_curve.png`](results/training_curve.png), per-step values in
+[`results/training_curve.json`](results/training_curve.json)), means over 25-step blocks:
+
+| steps | mean reward | at 1.0 | valid output | cut off at 1,024 | mean length (tokens) | groups with reward spread* | entropy* |
+|---|---|---|---|---|---|---|---|
+| 1-25 | 0.194 | 0.165 | 0.470 | 0.452 | 842 | 0.60 | 0.230 |
+| 26-50 | 0.421 | 0.358 | 0.947 | 0.001 | 575 | 0.32 | 0.059 |
+| 51-75 | 0.407 | 0.325 | 0.977 | 0.000 | 567 | 0.20 | 0.042 |
+| 76-100 | 0.440 | 0.343 | 0.988 | 0.000 | 561 | 0.12 | 0.031 |
+| 101-125 | 0.410 | 0.337 | 0.996 | 0.001 | 541 | 0.02 | 0.019 |
+| 126-150 | 0.412 | 0.341 | 0.994 | 0.000 | 534 | 0.02 | 0.015 |
+| 151-175 | 0.440 | 0.373 | 0.999 | 0.000 | 529 | 0.03 | 0.015 |
+| 176-200 | 0.415 | 0.325 | 0.996 | 0.000 | 542 | 0.03 | 0.013 |
+
+\* Diagnostics added after seeing the run (below).
+
+**What the run shows:**
+- In the first 30 steps the model learned to finish within the budget. The share of replies cut off fell from 0.84
+  (steps 1-10) to 0, and the share with a valid output file rose from 0.47 to about 0.99.
+- The mean training reward rose from 0.04 (steps 1-10) to about 0.42 and stayed there from step 30 to step 200.
+
+The rest of this section explains the plateau.
+
+Logs and rollouts (scrubbed):
+- [`logs/grpo-4b-L1.log`](logs/grpo-4b-L1.log): the console log;
+- [`results/train/rollouts.jsonl.gz`](results/train/rollouts.jsonl.gz): every rollout, with its completion,
+  reward and block errors;
+- [`results/train/trainer_state_step200.json`](results/train/trainer_state_step200.json): the trainer's log
+  history.
 
 **Diagnostics added after seeing the run (not pre-registered).** At step 74 the mean training reward had been flat
 at about 0.4 since step 30. Over the same steps two quantities fell:
@@ -283,8 +329,22 @@ Two more diagnostics were added on 2026-12-06, at step 173, also after seeing th
   only). On a zero-gradient step AdamW still steps with its decaying momentum (weight decay is 0), so the adapter
   keeps moving, but less. The change of the adapter's weight update (α/r)·B·A over 25 steps, relative to its size,
   fell from 0.52 (steps 26-50) to 0.08 (steps 126-150).
-Final numbers for all 200 steps follow when the run ends. The plan's checkpoint-200 stays the evaluated model, and
-no other checkpoint is evaluated.
+
+Final numbers over all 200 steps:
+- **Zero-gradient steps:** 95 of 200. Per 10-step block from step 101: 8, 8, 8, 9, 9, 8, 8, 9, 8, 9. On the
+  steps from 101 on that had a gradient, a single group had reward spread (two groups at steps 154 and 185).
+- **Adapter change over each 25 steps,** relative to ‖(α/r)·B·A‖ ([`results/adapter_drift.json`](results/adapter_drift.json)):
+
+  | steps | 26-50 | 51-75 | 76-100 | 101-125 | 126-150 | 151-175 | 176-200 |
+  |---|---|---|---|---|---|---|---|
+  | change | 0.52 | 0.31 | 0.27 | 0.18 | 0.08 | 0.12 | 0.26 |
+
+  The adapter's size ‖(α/r)·B·A‖ grew from 0.68 at step 25 to 1.30 at step 200.
+- **Steps with a gradient:** every 25-step block from step 101 on had 4 of them. The last block (179, 181, 185,
+  193) moved the adapter more than steps 126-150. It includes step 185, the largest gradient norm since step 100
+  (0.12).
+
+The plan's checkpoint-200 stays the evaluated model, and no other checkpoint is evaluated.
 
 **A look at held-out results during training (disclosed here; it changed nothing).** On 2026-12-05 at about 04:30
 UTC I checked that vLLM loads a saved LoRA adapter in `train/sample.py`, before relying on it for the step-6
