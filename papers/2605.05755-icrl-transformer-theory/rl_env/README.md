@@ -30,7 +30,7 @@ Every command behind the results below, stage by stage, is in [`run_all.sh`](run
 | 4. pre-registered plan | below, committed before training |
 | 5. training | done: 200 steps, 2026-12-04 22:56 to 2026-12-06 01:16 UTC (Qwen3-4B-Instruct-2507, L1) |
 | 6. evaluation and audit | done: trained 0.470 vs base 0.034 on held-out L1 (paired CI [0.387, 0.488]); L0: no gain; audit below |
-| 7. publication | not yet (needs the user's approval) |
+| 7. publication | Hub dataset and model folders staged locally (`hub/stage.py`, `hub/stage_model.py`; secrets check passed); waiting for the user's approval to upload |
 
 ## The task family
 
