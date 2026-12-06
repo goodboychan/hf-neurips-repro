@@ -49,10 +49,20 @@ def main():
                     jobs.append((v["id"], f"{m}:{i}", x["reward"]))
     client = Client(args.space, token=get_token(), verbose=False)
 
+    retries = Counter()
+
     def one(job):
         vid, key, reward = job
         t0 = time.monotonic()
-        html = client.predict(vid, key, api_name="/rescore")
+        for attempt in range(4):            # a dropped connection is retried; a verdict is never retried
+            try:
+                html = client.predict(vid, key, api_name="/rescore")
+                break
+            except Exception as exc:  # noqa: BLE001
+                if attempt == 3:
+                    return vid, key, reward, f"other: no answer ({type(exc).__name__})", time.monotonic() - t0
+                retries[type(exc).__name__] += 1
+                time.sleep(5 * (attempt + 1))
         return vid, key, reward, verdict(html), time.monotonic() - t0
 
     t0 = time.monotonic()
@@ -64,8 +74,9 @@ def main():
         f"Space {args.space}: data file {rec['kind']}, {len(rec['variants'])} variants, models {sorted(rec['samples'])}",
         f"re-scored {len(results)} recorded programs with the hidden seed through the Space's rescore endpoint in "
         f"{time.monotonic() - t0:.0f} s ({args.workers} at a time; slowest call {max(r[4] for r in results):.1f} s)",
-        f"verdicts: {dict(counts)}",
-    ] + [f"  {vid} {key} (recorded reward {reward}): {v}" for vid, key, reward, v, _ in bad]
+        f"verdicts: {dict(counts)}" + (f"; calls retried after a connection error: {dict(retries)}" if retries else ""),
+    ] + [f"  {m}: {dict(Counter(r[3] for r in results if r[1].startswith(m + ':')))}" for m in sorted(rec["samples"])
+          ] + [f"  {vid} {key} (recorded reward {reward}): {v}" for vid, key, reward, v, _ in bad]
     lines.append("PASS every recorded program gives the recorded result on the Space" if not bad else
                  f"FAIL {len(bad)} programs differ on the Space")
     print("\n".join(lines))

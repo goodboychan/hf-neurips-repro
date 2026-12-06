@@ -60,7 +60,7 @@ This Space shows the environment and the result in a minute:
 | app, data build, test, browser checks | done on stand-in data (2026-12-05), then on the **held-out evaluation** (2026-12-06) |
 | held-out data (base and trained) and the walkthrough's result slides | done (2026-12-06), from `rl_env` commits `179b3a7` to `4c6a7f0` |
 | Live mode | off: the model repository is published (2026-12-06) and `live.py` pins it; ZeroGPU hardware is not set up |
-| Space | created **private** on CPU Basic (2026-12-05); public after the user approves |
+| Space | created **private** on CPU Basic (2026-12-05); held-out version uploaded 2026-12-06 (Space commit `740626c9`, from project commit `79fbc89`) and checked there; public after the user approves |
 
 ## The result, as `rl_env/README.md` reports it
 
@@ -170,10 +170,11 @@ Space is staged ([`stage_space.sh`](stage_space.sh)), and the app refuses to sta
 closed code block. On the held-out data, **2,791 of 2,791** give the recorded result, all bit-identical, on the
 aarch64 machine that recorded them (469 of the base model, 2,322 of the trained model; recorded rewards: 988 at 1.0,
 1,392 between 0 and 1, 411 at 0; 49 s with 8 at a time; [`logs/test_app.log`](logs/test_app.log)). On the Space
-itself (x86_64, CPU Basic), [`check_space.py`](check_space.py) re-scores them through the app's `rescore` endpoint
-([`logs/space_rescore.log`](logs/space_rescore.log)). With the stand-in data, 65 of 65 gave the recorded result
-there, 35 bit-identical and 30 equal to 1e-9: floating-point rounding differs between the two architectures, and the
-reward shown to three decimals is the same. The held-out run on the Space follows the upload of the held-out data.
+itself (x86_64, CPU Basic, Space commit `740626c9`), [`check_space.py`](check_space.py) re-scored all of them through
+the app's `rescore` endpoint: **2,791 of 2,791 give the recorded result**, 665 bit-identical and 2,126 equal to 1e-9
+(base 242 and 227, trained 423 and 1,899; 1,767 s at 2 at a time, slowest call 2.1 s;
+[`logs/space_rescore.log`](logs/space_rescore.log)). Floating-point rounding differs between the two architectures;
+the reward shown to three decimals is the same. (With the stand-in data on 2026-12-05: 65 of 65, 35 bit-identical.)
 
 **On the Space.** Its start-up log says the app runs as root and the probe passed, so the Space runs every program as
 a separate uid (`rl_demo self-check: ... "isolation": "separate user"`); the container run as root is the one that
@@ -276,6 +277,9 @@ paused and does not move; no console errors. Run against the app with server-sid
   (one while the full test was using the CPU); the other five passed, the last four in a row, and a separate probe
   of nine page loads could not reproduce it. The check
   now saves a screenshot and the page's state when it happens.
+- *Held-out data, private Space (2026-12-06, Space commit `740626c9`):* no problem at either width, and the
+  re-score there gives the recorded result. The console errors are the same three as with the stand-in data
+  (below), from Gradio's Space header only.
 - *Stand-in data, private Space (2026-12-05):* no problem at either width, and the re-score there gave the
   recorded result. The run lists console errors from Gradio's Space header only: its request for the Space's
   metadata at huggingface.co gets 401 (the Space is private, and the check sends the login to the Space's own host
