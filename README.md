@@ -169,8 +169,12 @@ session, and that session's trace is published with the paper.
   - Scores reproduce on x86.
   - The trained-model result reproduces with fresh generation on an L40S: 0.470, paired difference 0.436.
   - No exploit found.
-  - Two lesser findings: a malformed npz crashes the GRPO-side scorer instead of scoring 0 (fix pending), and
-    a hedged discount earns up to 0.573 at γ = 0.99.
+  - Two lesser findings: a malformed npz crashes the GRPO-side scorer instead of scoring 0, and a hedged discount
+    earns up to 0.573 at γ = 0.99.
+  - Applied the same day (Claude Code, `tasks/rlenv_audit_fixes_task.md`): the crash is fixed in the runner and the
+    demo scorer, with `verifier_core.py` unchanged, and all 4,644 held-out rows re-score the same; the hedge is a
+    documented baseline and a known limitation on the cards. Dataset `26ffe62f`, model card `f7fadf06`, demo Space
+    `400c107f`. Trace `26c8267e.jsonl`.
 - Judging polish (Claude Code, 6 Dec, no GPU; two sessions):
   - 2605.27946 (`tasks/falsify_modal_polish_task.md`):
     - a plain-words summary at the top of the README and the Space page, with the kind of problem in the

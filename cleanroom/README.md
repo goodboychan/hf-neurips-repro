@@ -133,9 +133,20 @@ same summary as its Volume copy).
 - F2 reproduces in our Docker sandbox (`rl_env/sandbox/runner.py`): Lor's `a04_hedge_next_features.py` scores 0.5730
   on h028 and 0.5338 on h001, the same as the report.
 
-Next:
-- fix F1 so that any unreadable output scores 0 on every path (the verifier, the runner and the demo), and check that
-  every recorded reward stays the same;
-- document F2 in the environment's README and dataset card. The reward is not changed, because training and
-  evaluation used it.
+Applied on 6 Dec (Claude Code, [`tasks/rlenv_audit_fixes_task.md`](../tasks/rlenv_audit_fixes_task.md); details in
+[`rl_env/README.md`, *Independent audit*](../papers/2605.05755-icrl-transformer-theory/rl_env/README.md#independent-audit-x86-6-dec)):
+- **F1 fixed in the callers.** `SandboxRunner.score` (the GRPO reward, `sample.py`, the sandbox validation and the
+  audit) and the demo's scorer now give an unreadable output reward 0 with the message "unreadable output: ...".
+  Harbor's `verify.py` already did. `verifier_core.py` is unchanged (SHA-256 `debfe8ddc4394543…`), so the 517 task
+  copies on the Hub stay valid.
+  - A regression test passes through the Docker sandbox and the demo scorer; it fails on the code before the fix.
+  - A fuzz run of 100,000 corrupted files: `score_bytes` raised on 1,091, `SandboxRunner.score` on none.
+  - Both held-out evaluation files re-scored through the fixed runner: 0 of 4,644 rows differ.
+  - The existing sandbox validation: 0 of 1,566 rewards differ.
+- **F2 documented.** The hedge is a documented baseline (`gamma_hedged`; mean 0.313 and maximum 0.573 on the 258
+  held-out variants, matching Lor's x86 run to 1.7e-14) and a known limitation on the dataset and model cards. The
+  reward is unchanged, because training and evaluation used it.
+- **Published:** dataset `26ffe62f`, model card `f7fadf06`, demo Space `400c107f` (its x86 check after the fix:
+  2,791 of 2,791 recorded programs give the recorded result). Trace `26c8267e.jsonl` in
+  [chans/neurips26-repro-traces](https://huggingface.co/datasets/chans/neurips26-repro-traces).
 
