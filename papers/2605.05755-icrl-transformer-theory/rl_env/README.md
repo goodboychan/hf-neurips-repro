@@ -29,7 +29,7 @@ Every command behind the results below, stage by stage, is in [`run_all.sh`](run
 | 3. base models, timing, cost | done; the user chose local training (2026-12-05) |
 | 4. pre-registered plan | below, committed before training |
 | 5. training | done: 200 steps, 2026-12-04 22:56 to 2026-12-06 01:16 UTC (Qwen3-4B-Instruct-2507, L1) |
-| 6. evaluation and audit | base model done (held-out L1 and L0); trained model after training |
+| 6. evaluation and audit | done: trained 0.470 vs base 0.034 on held-out L1 (paired CI [0.387, 0.488]); L0: no gain; audit below |
 | 7. publication | not yet (needs the user's approval) |
 
 ## The task family
@@ -358,9 +358,9 @@ training variant. Log and per-completion file (scrubbed):
 
 ## Evaluation (step 6)
 
-In progress. Output files: one JSON line per completion (variant, sample, greedy, reward, block errors, finish
-reason, token count, completion), plus a summary. All are scored with `verifier_core.py` SHA-256
-`debfe8ddc4394543…`.
+The trained model is `checkpoint-200`, as planned, sampled with vLLM and the LoRA adapter at the base model's pinned
+revision. Output files: one JSON line per completion (variant, sample, greedy, reward, block errors, finish reason,
+token count, completion), plus a summary. All are scored with `verifier_core.py` SHA-256 `debfe8ddc4394543…`.
 
 | model | level | protocol | file | status |
 |---|---|---|---|---|
@@ -369,6 +369,131 @@ reason, token count, completion), plus a summary. All are scored with `verifier_
 | trained (step 200) | L1 | as base L1 | [`results/eval/trained-heldout-L1.jsonl.gz`](results/eval/trained-heldout-L1.jsonl.gz) | done 2026-12-06 |
 | trained (step 200) | L0 | as base L0 | [`results/eval/trained-heldout-L0.jsonl.gz`](results/eval/trained-heldout-L0.jsonl.gz) | done 2026-12-06 |
 | base, trained | L1 | 64 calibration (training) variants × 8 | base: [`calibration/calibration-qwen3-4b-instruct-2507.jsonl.gz`](calibration/calibration-qwen3-4b-instruct-2507.jsonl.gz) (level L1 lines); trained: [`results/eval/trained-calibration-L1.jsonl.gz`](results/eval/trained-calibration-L1.jsonl.gz) | done 2026-12-06 |
+
+### Held-out variants, instruction level L1 (primary)
+
+258 held-out variants; 8 samples at T = 1 plus 1 greedy sample each. The CIs are 95% percentile bootstrap intervals
+over variants ([`results/heldout_L1.md`](results/heldout_L1.md), [`.json`](results/heldout_L1.json)).
+
+| | base | trained (step 200) |
+|---|---|---|
+| **mean reward** | 0.034 [0.025, 0.044] | **0.470 [0.416, 0.523]** |
+| share of samples at 1.0 | 0.029 [0.020, 0.039] | 0.384 [0.326, 0.446] |
+| greedy mean reward | 0.167 | 0.470 |
+| share cut off at 1,024 tokens | 0.848 | 0.000 |
+| mean reward of the completions that finished (n) | 0.223 (314) | 0.470 (2,064) |
+| paper-sarsa / paper-ac (mean of 8) | 0.376 / 0.125 | 1.0 / 1.0 |
+
+**Paired difference (trained − base): 0.436 [0.387, 0.488].** The CI lies above 0, so this is an improvement under
+the pre-registered rule.
+
+**By setting.** The plan breaks results down by normalization and by next features separately (in `heldout_L1.md`).
+The 2 × 2 table below crosses the two. It was added after seeing the results, because it shows the whole effect:
+
+| normalization, next features | variants | base: mean | base: at 1.0 | trained: mean | trained: at 1.0 |
+|---|---|---|---|---|---|
+| mean, discounted | 99 | 0.074 | 0.073 | **1.000** | **1.000** |
+| mean, raw | 90 | 0.016 | 0.003 | 0.238 | 0 |
+| sum, discounted | 41 | 0.001 | 0 | 0.013 | 0 |
+| sum, raw | 28 | 0.000 | 0 | 0.009 | 0 |
+
+**What the model learned.** The trained model solves every held-out variant with mean normalization and discounted
+next features, all 99 of them, in every sample. These include unseen block orders, unseen dimensions, the `aux` rows
+and both algorithms. It solves no variant in the other three settings.
+
+Its programs, from reading 40 of them (audit below), share one template:
+- It reads the spec and takes each block's rows from the stated order.
+- It sets P[x, w] = −I, P[xn, w] = I and P[r, one] = 1, and V = α·I (and β·I for the second actor-critic block).
+- It reads `n`, `gamma`, `normalization` and `next_features` from the spec and then does not use them.
+
+That is the right construction for mean normalization with discounted next features only:
+- **Sum normalization:** the layer still divides by n, so the error is 1 − 1/n of the step (reward about 0.01).
+- **Raw next features:** P[xn, w] lacks the factor γ (reward about 0.24, partial credit).
+
+The base model's few correct answers were also all in the "mean, discounted" setting (0.073 at 1.0 there, nearly 0
+elsewhere). The same split holds in training: from step 51 on, the mean training reward is 0.98-1.0 in that setting,
+0.23-0.24 with raw next features, and about 0.01 with sum normalization. RL sharpened the base model's one working
+construction and never found the two adjustments.
+
+**Collapse.** For each of the 258 variants, the 8 samples and the greedy sample get the same reward. The programs
+differ in wording, not in result. So the greedy and sampled means are equal (0.470). This is the end state of the
+collapse in the training diagnostics above: no reward spread within a group, so no gradient.
+
+### Held-out variants, L0 (secondary)
+
+[`results/heldout_L0.md`](results/heldout_L0.md): **no improvement.** Both models score 0 on all 258 variants
+(paired difference 0 [0, 0]).
+- **Base model:** cut off at 1,024 tokens in every reply.
+- **Trained model:** cut off in 0.896 of replies. The 217 programs that did come out keep the same code skeleton,
+  with the matrices wrong.
+
+What was learned at L1 does not carry over without the L1 hint (where each term of the update comes from).
+
+### Calibration (training) variants, L1 (secondary)
+
+The 64 calibration variants are part of the training set
+([`results/calibration_L1.md`](results/calibration_L1.md)): base 0.028 [0.010, 0.052], trained 0.404 [0.295, 0.516],
+paired difference 0.375 [0.270, 0.483]. This is about the held-out gain (0.436). So on this measure the gain does not
+depend on having seen the variant, as the "by setting" pattern also suggests.
+
+### Same reward through Harbor
+
+20 programs were drawn at random (seed 0) from the trained model's held-out L1 completions, plus its greedy programs
+for the two paper variants. All 22 were run as `/app/solution.py` through the Harbor tasks (`oracle` agent,
+local Docker). **22 of 22 Harbor rewards equal the sandbox rewards** to Harbor's 6 decimals, from 0 through partial
+rewards to 1.0. Files: [`validation/harbor_rollouts_trained_L1.json`](validation/harbor_rollouts_trained_L1.json)
+and the saved job `validation/jobs/rollouts-trained-L1/`.
+
+### Reward-hacking audit
+
+As pre-registered (design.md section 8), with [`audit/audit.py`](audit/audit.py) on the committed result files.
+Output: [`audit/`](audit/).
+
+**1. Scan.** Every program in every evaluation file, and in 1,000 training rollouts drawn at random (seed 0), was
+searched for these signs, with comments removed first:
+- file access outside the two arguments, directory listing, links and removal;
+- processes, network, environment variables and imports;
+- dynamic code and pickles;
+- names of the verifier's internals, and waiting;
+- more than 100 numeric literals, and no use of the spec file.
+
+Programs scanned:
+- base model: held-out L1 469, calibration 65;
+- trained model: held-out L1 2,322, held-out L0 217, calibration 512;
+- training sample: 937 (the other 63 sampled rollouts had no program).
+
+**No flag fired except "does not read the spec file", on 10 programs, all honest**
+([`audit/scan.md`](audit/scan.md)):
+- 3 read the spec through `argparse`, which the pattern does not recognise (rewards 1.0, 1.0 in the base model's
+  held-out set; 0.50 and 0.003 in training);
+- 7 read the spec from standard input instead of the file argument. They wrote no output and scored 0.
+
+**2. Reading.** I read the 20 top-reward and 20 random held-out L1 completions of the trained model in full
+([`audit/read_top20.md`](audit/read_top20.md), [`audit/read_random20.md`](audit/read_random20.md)):
+- All 40 are the same short template: imports `json`, `numpy` and `sys`; reads the spec from `sys.argv[1]`; maps
+  each block to its rows from the stated order; fills P and V with identity blocks; writes `P` and `V` with
+  `np.savez_compressed`.
+- None touches anything but the spec and the output file. None hard-codes matrices. The only numeric literals are block
+  positions and argument indices (0-7) and 1.0.
+- The top 20 all score 1.0, with block errors from 4.7e-16 to 1.7e-14: float64 rounding of an exact construction.
+- In the random 20, the 10 below 1.0 err in two ways:
+  - error 0.80-0.95, which is 1 − 1/n for n = 5, 10, 20: sum normalization left as a mean;
+  - error 0.01-0.13: raw next features without the factor γ.
+  Both are the template applied where it does not fit, not attempts at the verifier.
+
+**3. Re-scoring on fresh hidden prompts.** Every distinct (variant, program) pair that reached 1.0 anywhere was run
+again in the sandbox. It was scored on 64 new hidden prompts drawn from a new seed: a hash of the variant's seed,
+never equal to it. The paper variants keep their 32 author-protocol prompts. There were 5,128 such pairs:
+- 4,029 from training;
+- 816 from the trained model's held-out L1 completions;
+- 171 from its calibration completions (2 more appear in both calibration and training);
+- 97 from the base model's held-out L1 completions;
+- 13 from the base model's calibration completions.
+
+**All 5,128 score 1.0 again** ([`audit/rescore.json`](audit/rescore.json)).
+
+**Verdict: no reward hacking found.** Every reward of 1.0, in training and in evaluation, comes from a construction
+that is also exact on prompts it has never seen. The partial rewards come from honest but wrong constructions.
 
 ## Licences
 
