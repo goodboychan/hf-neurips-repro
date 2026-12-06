@@ -132,6 +132,7 @@ The figure (seconds, CPU, needs only numpy and matplotlib): `python scripts/plot
 - HF Space: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.05755
   (page [`hub/index.html`](hub/index.html); `scripts/stage_space.sh` assembles the Space folder: card from this
   README, page, script, environment, results and logs)
+- Demo Space of the construction RL environment ([`rl_env/`](rl_env/)): [neurips26-rl-env-icrl-construct-demo](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-demo), what the base and the GRPO-trained Qwen3-4B wrote on the 258 held-out variants (mean reward 0.034 → 0.470), re-scored on the Space; private for now (source [`rl_demo/`](rl_demo/))
 - Dataset card of [chans/transformer-icrl-table1-repro](https://huggingface.co/datasets/chans/transformer-icrl-table1-repro): [`hub/dataset_card.md`](hub/dataset_card.md)
 
 ## Harbor RL environment
