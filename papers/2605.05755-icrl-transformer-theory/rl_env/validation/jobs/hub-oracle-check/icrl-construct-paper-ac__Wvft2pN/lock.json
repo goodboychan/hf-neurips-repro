@@ -1,0 +1,43 @@
+{
+    "schema_version": 2,
+    "task": {
+        "name": "icrl-construct-paper-ac",
+        "version": "1.0",
+        "type": "git",
+        "digest": "sha256:6708d5bf220f5cc8c16fbafd3c2ec17e733d3b5b86aac6458e3722eb3390e645",
+        "source": "icrl-construct-2605.05755",
+        "path": "tasks/icrl-construct-paper-ac",
+        "git_url": "https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-2605.05755",
+        "git_commit_id": "7e34708ec2b6da9e32c68a35e1813ecae82a4b0a"
+    },
+    "install_only": false,
+    "timeout_multiplier": 1.0,
+    "agent": {
+        "name": "oracle",
+        "skip_model_parsing": false,
+        "skills": [],
+        "resume_trajectory": false,
+        "extra_allowed_hosts": [],
+        "kwargs": {},
+        "mcp_servers": []
+    },
+    "bridge_inputs": {},
+    "skills": [],
+    "environment": {
+        "type": "docker",
+        "force_build": false,
+        "delete": true,
+        "stream": false,
+        "cpu_enforcement_policy": "auto",
+        "memory_enforcement_policy": "auto",
+        "extra_docker_compose": [],
+        "kwargs": {},
+        "extra_allowed_hosts": []
+    },
+    "verifier": {
+        "disable": false,
+        "environment_mode": "separate"
+    },
+    "artifacts": [],
+    "override_error_policy": {}
+}

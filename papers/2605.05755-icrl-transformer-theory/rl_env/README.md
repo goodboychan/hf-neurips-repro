@@ -30,7 +30,7 @@ Every command behind the results below, stage by stage, is in [`run_all.sh`](run
 | 4. pre-registered plan | below, committed before training |
 | 5. training | done: 200 steps, 2026-12-04 22:56 to 2026-12-06 01:16 UTC (Qwen3-4B-Instruct-2507, L1) |
 | 6. evaluation and audit | done: trained 0.470 vs base 0.034 on held-out L1 (paired CI [0.387, 0.488]); L0: no gain; audit below |
-| 7. publication | Hub dataset and model folders staged locally (`hub/stage.py`, `hub/stage_model.py`; secrets check passed); waiting for the user's approval to upload |
+| 7. publication | uploaded with the user's approval (public), see Publication below; GitHub push not yet |
 
 ## The task family
 
@@ -495,6 +495,24 @@ never equal to it. The paper variants keep their 32 author-protocol prompts. The
 
 **Verdict: no reward hacking found.** Every reward of 1.0, in training and in evaluation, comes from a construction
 that is also exact on prompts it has never seen. The partial rewards come from honest but wrong constructions.
+
+## Publication (step 7)
+
+Uploaded on 2026-12-06 with the user's approval, both public. Each folder was staged by `hub/stage.py` or
+`hub/stage_model.py` from a clean commit and passed the secrets check before upload.
+
+| repo | Hub commits | content |
+|---|---|---|
+| dataset [Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-2605.05755](https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-2605.05755) | `7e34708e` (first upload, from project commit 4c6a7f0); **`5bb6a319`** (current, from ff915a2) | 258 Harbor tasks, `registry.json`, `rl_env/` as committed, card, MIT licence with the author notice: 4,941 files |
+| model [Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-qwen3-4b-instruct-2507](https://huggingface.co/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-qwen3-4b-instruct-2507) | `4ddcbb57` (first upload, from 4c6a7f0); **`10517071`** (current, from ff915a2: card wording only) | LoRA adapters (root = `checkpoint-200`), checkpoints 25-200 (adapters and trainer state), card, `run_config.json`, training curve, Apache-2.0 notice: 31 files, 2.38 GB |
+
+**Checked from the Hub.** The oracle was run with `harbor run --repo <dataset>@<commit> -d
+icrl-construct-2605.05755@1.0` on the two paper tasks and h001:
+- **First upload (`7e34708e`):** h001 scored 1.0, both paper tasks 0 (job `validation/jobs/hub-oracle-check/`).
+  Their `.npy` prompts arrived as git-lfs pointers; design.md change 4 has the cause and the fix.
+- **Current (`5bb6a319`):** all three score 1.0 (`validation/jobs/hub-oracle-check-2/`).
+
+The staged adapter was also loaded with PEFT on the pinned base model before upload.
 
 ## Licences
 

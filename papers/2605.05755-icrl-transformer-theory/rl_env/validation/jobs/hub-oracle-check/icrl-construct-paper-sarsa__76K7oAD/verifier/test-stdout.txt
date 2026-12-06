@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/tests/verify.py", line 191, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/tests/verify.py", line 122, in main
+    extra = np.load(TESTS / task["extra_prompts"], allow_pickle=False) if task.get("extra_prompts") else None
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/numpy/lib/_npyio_impl.py", line 490, in load
+    raise ValueError("Cannot load file containing pickled data "
+ValueError: Cannot load file containing pickled data when allow_pickle=False
