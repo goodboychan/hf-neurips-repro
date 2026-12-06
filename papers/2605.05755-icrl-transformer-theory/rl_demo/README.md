@@ -60,7 +60,7 @@ This Space shows the environment and the result in a minute:
 | app, data build, test, browser checks | done on stand-in data (2026-12-05), then on the **held-out evaluation** (2026-12-06) |
 | held-out data (base and trained) and the walkthrough's result slides | done (2026-12-06), from `rl_env` commits `179b3a7` to `4c6a7f0` |
 | Live mode | off: the model repository is published (2026-12-06) and `live.py` pins it; ZeroGPU hardware is not set up |
-| Space | created **private** on CPU Basic (2026-12-05); held-out version uploaded 2026-12-06 (Space commit `740626c9`, from project commit `79fbc89`) and checked there; public after the user approves |
+| Space | created **private** on CPU Basic (2026-12-05); held-out version uploaded 2026-12-06 (Space commit `740626c9`, from project commit `79fbc89`) and checked there; **public** since 2026-12-06, with the user's approval |
 
 ## The result, as `rl_env/README.md` reports it
 
@@ -277,14 +277,17 @@ paused and does not move; no console errors. Run against the app with server-sid
   (one while the full test was using the CPU); the other five passed, the last four in a row, and a separate probe
   of nine page loads could not reproduce it. The check
   now saves a screenshot and the page's state when it happens.
+- *Held-out data, public Space (2026-12-06, Space commit `4af03a8f`), without a login:* no problem at either
+  width, and the re-score there gives the recorded result. The header errors of the private Space are gone; one
+  console error is left, a 404 for the owner's avatar at `huggingface.co/api/users/<organization>/avatar`, requested
+  by Gradio's Space header (the owner is an organization, not a user), not by the app.
 - *Held-out data, private Space (2026-12-06, Space commit `740626c9`):* no problem at either width, and the
   re-score there gives the recorded result. The console errors are the same three as with the stand-in data
   (below), from Gradio's Space header only.
 - *Stand-in data, private Space (2026-12-05):* no problem at either width, and the re-score there gave the
   recorded result. The run lists console errors from Gradio's Space header only: its request for the Space's
   metadata at huggingface.co gets 401 (the Space is private, and the check sends the login to the Space's own host
-  only), and the header code then fails on the missing data. They are to be checked again when the Space is
-  public.
+  only), and the header code then fails on the missing data. They are gone on the public Space (above).
 
 ## Files
 
