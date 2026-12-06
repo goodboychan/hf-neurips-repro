@@ -56,12 +56,12 @@ core.ROOT = explorer/.. (paper folder); numpy 2.5.4, pandas 3.1.2
   OK   decision: app 'excluded' | committed lead_decision.md 'excluded'
 
 [3] plr1e-3: 'Your seeds' (one-subset call) vs the all-subsets table, every 3-seed subset
-  OK   mode 1e-5: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 13 (53 s)
-  OK   mode 3e-5: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 263 (42 s)
-  OK   mode 1e-4: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 1 (44 s)
-  OK   mode 3e-4: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 0 (55 s)
-  OK   mode 1e-3: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 0 (46 s)
-  OK   mode pick: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 262 (47 s)
+  OK   mode 1e-5: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 13 (30 s)
+  OK   mode 3e-5: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 263 (31 s)
+  OK   mode 1e-4: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 1 (30 s)
+  OK   mode 3e-4: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 0 (31 s)
+  OK   mode 1e-3: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 0 (31 s)
+  OK   mode pick: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 262 (33 s)
   OK   4 seeds (0-3), mode 3e-5: lr 3e-5, check False (2 of 4), reach False
   OK   4 seeds (0-3), mode pick: lr 3e-5, check False (2 of 4), reach False
   OK   10 seeds (0-9), mode 3e-5: lr 3e-5, check False (1 of 4), reach False
@@ -70,12 +70,12 @@ core.ROOT = explorer/.. (paper folder); numpy 2.5.4, pandas 3.1.2
   OK   40 seeds (0-39), mode pick: lr 3e-5, check False (1 of 4), reach False
 
 [3] plr3e-3: 'Your seeds' (one-subset call) vs the all-subsets table, every 3-seed subset
-  OK   mode 1e-5: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 0 (31 s)
-  OK   mode 3e-5: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 0 (32 s)
-  OK   mode 1e-4: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 33 (32 s)
-  OK   mode 3e-4: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 0 (38 s)
-  OK   mode 1e-3: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 0 (51 s)
-  OK   mode pick: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 33 (51 s)
+  OK   mode 1e-5: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 0 (30 s)
+  OK   mode 3e-5: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 0 (31 s)
+  OK   mode 1e-4: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 33 (30 s)
+  OK   mode 3e-4: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 0 (31 s)
+  OK   mode 1e-3: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 0 (31 s)
+  OK   mode pick: 9880 subsets, 0 disagree (check, reach, lr), max gap diff 0; claim's check passes in 33 (33 s)
   OK   4 seeds (0-3), mode 3e-5: lr 3e-5, check False (0 of 4), reach False
   OK   4 seeds (0-3), mode pick: lr 3e-4, check False (0 of 4), reach False
   OK   10 seeds (0-9), mode 3e-5: lr 3e-5, check False (0 of 4), reach False
@@ -91,11 +91,11 @@ core.ROOT = explorer/.. (paper folder); numpy 2.5.4, pandas 3.1.2
   OK   step 1000: share >= paper 0.041296 (figure 0.041296), median +0.000521, max +0.152994
 
 [5] app handlers (this machine; the free CPU Space is slower)
-  refresh('plr1e-3', [0, 1, 2], 'pick', 600): 23 ms, 6 outputs
-  refresh('plr1e-3', [3, 15, 20], '3e-5', 1000): 21 ms, 6 outputs
-  refresh('plr3e-3', [11, 13, 15], 'pick', 400): 26 ms, 6 outputs
-  refresh('plr1e-3', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], '1e-4', 800): 25 ms, 6 outputs
-  refresh('plr1e-3', [5], 'pick', 600): 16 ms, 6 outputs
+  refresh('plr1e-3', [0, 1, 2], 'pick', 600): 33 ms, 8 outputs
+  refresh('plr1e-3', [3, 15, 20], '3e-5', 1000): 31 ms, 8 outputs
+  refresh('plr3e-3', [11, 13, 15], 'pick', 400): 17 ms, 8 outputs
+  refresh('plr1e-3', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], '1e-4', 800): 32 ms, 8 outputs
+  refresh('plr1e-3', [5], 'pick', 600): 11 ms, 8 outputs
   closest by  gap (plr1e-3, mode pick): seeds [3, 15, 20], lr 3e-5, worst-step margin to the paper's gap -0.0069, RMS to Table 4 0.0229
   closest by rows (plr1e-3, mode pick): seeds [11, 23, 33], lr 3e-5, worst-step margin to the paper's gap -0.0389, RMS to Table 4 0.0164
   closest by  gap (plr1e-3, mode 3e-5): seeds [3, 15, 20], lr 3e-5, worst-step margin to the paper's gap -0.0069, RMS to Table 4 0.0229
@@ -105,11 +105,22 @@ core.ROOT = explorer/.. (paper folder); numpy 2.5.4, pandas 3.1.2
   closest by  gap (plr3e-3, mode 3e-5): seeds [2, 4, 14], lr 3e-5, worst-step margin to the paper's gap -0.1158, RMS to Table 4 0.0583
   closest by rows (plr3e-3, mode 3e-5): seeds [4, 14, 39], lr 3e-5, worst-step margin to the paper's gap -0.1487, RMS to Table 4 0.0580
 
+[6] plr1e-3: always-zero estimator panel vs results/mse_baseline/summary.csv (all 40 seeds, written with 6 significant digits)
+  OK   SG lr 1e-5: 60 values (backprop and sgprop rows, steps 200-1000, mse, mse_sem, zero, zero_sem, mse_over_zero, runs_mse_above_zero), largest relative difference 3.9e-06; zero below the method's MSE at every step in 40 and 40 of 40 runs
+  OK   SG lr 3e-5: 60 values (backprop and sgprop rows, steps 200-1000, mse, mse_sem, zero, zero_sem, mse_over_zero, runs_mse_above_zero), largest relative difference 3.9e-06; zero below the method's MSE at every step in 40 and 40 of 40 runs
+  OK   SG lr 1e-4: 60 values (backprop and sgprop rows, steps 200-1000, mse, mse_sem, zero, zero_sem, mse_over_zero, runs_mse_above_zero), largest relative difference 4.4e-06; zero below the method's MSE at every step in 40 and 40 of 40 runs
+  OK   SG lr 3e-4: 60 values (backprop and sgprop rows, steps 200-1000, mse, mse_sem, zero, zero_sem, mse_over_zero, runs_mse_above_zero), largest relative difference 4.3e-06; zero below the method's MSE at every step in 40 and 40 of 40 runs
+  OK   SG lr 1e-3: 60 values (backprop and sgprop rows, steps 200-1000, mse, mse_sem, zero, zero_sem, mse_over_zero, runs_mse_above_zero), largest relative difference 3.9e-06; zero below the method's MSE at every step in 40 and 40 of 40 runs
+  OK   per-run rows: MSE and reward of the 1200 (run, step) rows equal results/modal/seeds_cpu2/analysis/runs_long.csv bitwise (the rows of panels 1-3)
+  OK   54 seed selections (3, 2, 10 and 40 seeds; fixed SG lrs and the pick): panel values against a plain recomputation from the per-run file, largest difference 0 (x10^-3); every shown cell (mean ± SEM, ratio) and both counts found in the panel HTML; 0 mismatches
+  OK   open lead: the panel shows a note and hides the chart (no zero-estimator file for those runs)
+
 Summary
   PASS test_subsets_json
   PASS test_held_out
   PASS test_your_seeds_consistency
   PASS test_figure_values
   PASS test_app_handlers
-5 of 5 checks pass (525 s)
+  PASS test_zero_estimator
+6 of 6 checks pass (373 s)
 exit status 0

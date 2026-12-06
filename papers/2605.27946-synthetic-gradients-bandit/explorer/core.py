@@ -20,6 +20,12 @@ Every definition comes from scripts/analysis_seeds.py, the analysis committed be
 its check is computed the same way as in the table of all subsets. test_explorer.py checks this for all 9,880
 subsets, and checks the shares against the committed subsets.json and the held-out panel against the committed
 primary_test.csv.
+
+The always-zero estimator view (README, "What the MSE number measures") reads the committed per-run file
+results/mse_baseline/seeds_cpu2_overall.csv (run B, scope "overall": per run and step, the MSE of each estimator and
+zero_mse = target_gradient_norm**2, the MSE of an estimator that always outputs zero) and summarizes the chosen seeds
+with scripts/mse_baseline.py's own runs() and describe(). It covers run B only: the open-lead runs are not in that
+file. test_explorer.py checks it against the committed summary.csv (all 40 seeds) and against the per-run rows.
 """
 import functools
 import itertools
@@ -36,6 +42,7 @@ ROOT = HERE if (HERE / "scripts" / "analysis_seeds.py").exists() else HERE.paren
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import analysis_seeds as A  # noqa: E402
+import mse_baseline as M  # noqa: E402
 from lead_policy_lr import lead_decide  # noqa: E402
 
 STEPS, TEST_STEPS = A.STEPS, A.TEST_STEPS
@@ -47,6 +54,8 @@ PICK = "pick"   # mode: SG lr chosen on the subset's own seeds
 
 RUN_B = ROOT / "results/modal/seeds_cpu2/analysis"
 LEAD = ROOT / "results/modal/seeds_cpu2_plr3e-3/analysis"
+MSE_RUNS = ROOT / "results/mse_baseline/seeds_cpu2_overall.csv"     # run B, per run, step and estimator
+MSE_SUMMARY = ROOT / "results/mse_baseline/summary.csv"             # written by mse_baseline.py from that file
 DATASETS = {
     "plr1e-3": {"label": "Table 4 settings: policy lr 1e-3 for both methods (run B)",
                 "analysis_dir": RUN_B,
@@ -231,3 +240,35 @@ def held_out(key):
     else:
         code, text = lead_decide(t)
     return {"table": t, "sel": sel, "scores": scores, "code": code, "text": text}
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# the always-zero estimator (README, "What the MSE number measures"; run B only)
+
+ZERO_ROWS = (("backprop", "backprop", "none", "backprop"),    # (key, variant, SG lr or None for the chosen one,
+             ("sgprop", "sg_same", None, "sgprop"))           #  estimator): each method's MSE in its own runs
+
+
+@functools.lru_cache(maxsize=None)
+def mse_runs():
+    """The committed per-run file of scripts/mse_baseline.py (run B, scope overall), as that script reads it."""
+    return pd.read_csv(MSE_RUNS, dtype={"sg_lr": str})
+
+
+def zero_view(seeds, lr):
+    """For the chosen seeds: per step 200-1000, backprop's MSE in the backprop runs and sgprop's MSE in the sg_same
+    runs at SG lr `lr`, each next to the always-zero estimator of the same runs (zero_mse = ||t||^2), summarized by
+    mse_baseline.describe (x10^-3, mean and SEM over the seeds). Also, per run set, the seeds whose MSE is above the
+    zero estimator's at every step 200-1000."""
+    d = mse_runs()
+    seeds = sorted({int(s) for s in seeds})
+    out = {"seeds": seeds, "lr": lr, "steps": list(STEPS)}
+    for key, variant, fixed_lr, est in ZERO_ROWS:
+        per_step, above = [], np.ones(len(seeds), bool)
+        for s in STEPS:
+            x = M.runs(d, variant, fixed_lr or lr, est, s).loc[seeds]
+            per_step.append(M.describe(x))
+            above &= (x.mse > x.zero_mse).to_numpy()
+        out[key] = per_step
+        out[key + "_above_zero_every_step"] = int(above.sum())
+    return out

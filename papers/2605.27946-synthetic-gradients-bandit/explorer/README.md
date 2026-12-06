@@ -10,6 +10,8 @@ app_file: app.py
 pinned: false
 license: mit
 short_description: Pick 3 of 40 seeds; does Table 4's sgprop gap appear?
+datasets:
+- chans/sgprop-mnist-bandit-repro
 tags:
 - neurips2026-repro
 - paper-2605.27946
@@ -39,6 +41,11 @@ One question a reader may ask is whether the paper simply drew 3 lucky seeds. Th
    and the one closest to Table 4's two rows.
 3. **The held-out test.** The pre-registered result (SG lr chosen on seeds 0-9, gap on seeds 10-39 with 95%
    t-intervals) as a fixed reference.
+4. **What the MSE number measures.** For your seeds, the gradient-estimation MSE of backprop (backprop runs) and of
+   sgprop (sg_same runs at the SG lr above), each next to an estimator that always outputs zero (its MSE is ‖t‖²,
+   the squared size of the target gradient), at steps 200-1000. The zero estimator is lower than both, so the MSE
+   mainly measures how large the estimates are, not how accurate they are (README, *What the MSE number measures*).
+   This view covers the runs at the Table 4 settings only.
 
 A switch selects the open lead instead: sgprop at policy lr 3e-3 (the default in `train.py`) against backprop at
 1e-3, 40 seeds, also excluded.
@@ -48,11 +55,15 @@ sweeps (`results/modal/seeds_cpu2/analysis/runs_long.csv` and `results/modal/see
 Modal CPU runs of the authors' code) and computes every statistic at start-up with the functions of
 `scripts/analysis_seeds.py`, the analysis committed before those runs (gap, SEM, combined SEM, the claim's check,
 SG lr selection, all 3-seed subsets). The paper's numbers are Table 4 (Appendix K.1), as coded in that script.
+The MSE view reads the committed per-run file `results/mse_baseline/seeds_cpu2_overall.csv` (the same runs, scope
+`overall`, with `zero_mse` = ‖t‖²) and summarizes it with `describe()` of `scripts/mse_baseline.py`.
 
 **Checked.** `test_explorer.py` compares the app's numbers with the committed analysis outputs: the subset shares
 with `subsets.json`, the held-out panel with `primary_test.csv` and its decision with the committed report, and,
-for all 9,880 subsets under every SG lr setting, the "Your seeds" result with the all-subsets table. Its output is
-in [`logs/test_explorer.log`](logs/test_explorer.log).
+for all 9,880 subsets under every SG lr setting, the "Your seeds" result with the all-subsets table. For the MSE
+view it compares all 40 seeds at every SG lr with the committed `results/mse_baseline/summary.csv`, the per-run file
+with the committed `runs_long.csv`, and, for 54 seed selections, every shown cell with a plain recomputation from the
+per-run file. Its output is in [`logs/test_explorer.log`](logs/test_explorer.log).
 
 **Files.** `app.py` (Gradio UI), `core.py` (numbers), `test_explorer.py`, `requirements.txt` (pinned direct
 dependencies) and `requirements.lock.txt` (full resolved set); `scripts/` and `results/` are copies of the committed
@@ -64,7 +75,7 @@ Run it locally (Python 3.12):
 ```bash
 pip install -r requirements.txt
 python app.py               # http://127.0.0.1:7860
-python test_explorer.py     # about 7 min; exit 0 if every check passes
+python test_explorer.py     # about 6 min; exit 0 if every check passes
 ```
 
 Code: MIT. Results and data: from the reproduction repository

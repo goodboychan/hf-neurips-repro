@@ -11,6 +11,10 @@ Checks, for both runs switches (run B at policy lr 1e-3, and the open lead with 
      "gap at least the paper's", the gap, and the picked lr (select_lr) against the pick inside subsets().
   4. Per-step shares of the all-subsets panel = the README figure's values (results/figures/gap_vs_paper.csv).
   5. The app builds, and each interaction's handler runs in a few hundred milliseconds here.
+  6. The always-zero estimator panel (run B): for all 40 seeds at every SG lr, its MSE and zero-estimator means, SEMs,
+     ratios and counts = the committed results/mse_baseline/summary.csv; the per-run file's MSE and reward = the
+     committed runs_long.csv of panels 1-3; for 54 seed selections, its values = a plain recomputation from the
+     per-run file, and every shown cell and count is in the panel's HTML; for the open lead it shows a note.
 
 Run from the paper folder:  python explorer/test_explorer.py   (also works under pytest)
 Exit status 0 if every check passes.
@@ -177,6 +181,100 @@ def test_app_handlers():
                 print(f"  closest by {by:>4} ({key}, mode {mode}): seeds {seeds}, lr {info['lr']}, "
                       f"worst-step margin to the paper's gap {info['margin']:+.4f}, RMS to Table 4 {info['rms']:.4f}")
     assert worst < 3.0
+
+
+def _plain_zero(d, seeds, variant, lr, est):
+    """Independent of mse_baseline.py: mean and SEM (x10^3) of MSE and zero_mse per step, plain pandas."""
+    out = []
+    for s in C.STEPS:
+        x = d[(d.variant == variant) & (d.sg_lr == lr) & (d.estimator == est) & (d.step == s) & d.seed.isin(seeds)]
+        assert sorted(x.seed) == sorted(seeds)
+        m, z = x.mse.to_numpy(float) * 1e3, x.zero_mse.to_numpy(float) * 1e3
+        out.append({"mse": m.mean(), "mse_sem": m.std(ddof=1) / np.sqrt(len(m)),
+                    "zero": z.mean(), "zero_sem": z.std(ddof=1) / np.sqrt(len(z)), "above": x.mse > x.zero_mse,
+                    "seeds": list(x.seed)})
+    above = np.ones(len(seeds), bool)
+    for o in out:
+        above &= pd.Series(o["above"].to_numpy(), index=o["seeds"]).reindex(sorted(seeds)).to_numpy()
+    return out, int(above.sum())
+
+
+def _fpm(m, s):
+    d = 1 if abs(m) >= 10 else (2 if abs(m) >= 1 else 3)
+    return f"{m:.{d}f} ± {s:.{d}f}"
+
+
+def test_zero_estimator():
+    """Panel 4 (always-zero estimator) against the committed files: summary.csv for all 40 seeds, the per-run rows
+    for chosen seeds (an independent recomputation), the shown table cells and counts, and runs_long.csv."""
+    import app
+    ok = True
+    d = C.mse_runs()
+    summ = pd.read_csv(C.MSE_SUMMARY, dtype={"sg_lr": str})
+    data = C.load("plr1e-3")
+    print(f"\n[6] plr1e-3: always-zero estimator panel vs {rel(C.MSE_SUMMARY)} (all 40 seeds, written with 6 "
+          "significant digits)")
+    fields = ["mse", "mse_sem", "zero", "zero_sem", "mse_over_zero", "runs_mse_above_zero"]
+    for lr in data.lrs:
+        v = C.zero_view(data.seeds, lr)
+        worst, n = 0.0, 0
+        for key, label in (("backprop", "backprop runs, backprop estimator"),
+                           ("sgprop", f"sg_same lr {lr} runs, sgprop estimator")):
+            for s, got in zip(v["steps"], v[key]):
+                row = summ[(summ.sweep == "seeds_cpu2") & (summ.row == label) & (summ.step == s)]
+                assert len(row) == 1, (label, s)
+                for f in fields:
+                    want = float(row[f].iloc[0])
+                    worst = max(worst, abs(got[f] - want) / max(abs(want), 1e-300))
+                    n += 1
+        same = worst <= 5e-6
+        ok &= same
+        print(f"  {'OK  ' if same else 'DIFF'} SG lr {lr}: {n} values (backprop and sgprop rows, steps 200-1000, "
+              f"{', '.join(fields)}), largest relative difference {worst:.2g}; zero below the method's MSE at every "
+              f"step in {v['backprop_above_zero_every_step']} and {v['sgprop_above_zero_every_step']} of 40 runs")
+
+    rl = pd.read_csv(C.RUN_B / "runs_long.csv", dtype={"sg_lr": str})
+    own = d[(d.step >= 200) & (((d.variant == "backprop") & (d.estimator == "backprop"))
+                               | ((d.variant == "sg_same") & (d.estimator == "sgprop")))]
+    j = own.merge(rl, on=["variant", "sg_lr", "seed", "step"], suffixes=("", "_rl"))
+    same = len(j) == len(rl) == len(own) and (j.mse == j.mse_rl).all() and (j.reward == j.reward_rl).all()
+    ok &= bool(same)
+    print(f"  {'OK  ' if same else 'DIFF'} per-run rows: MSE and reward of the {len(j)} (run, step) rows equal "
+          f"{rel(C.RUN_B / 'runs_long.csv')} bitwise (the rows of panels 1-3)")
+
+    rng = np.random.default_rng(0)
+    picks = [([0, 1, 2], C.PICK), ([3, 15, 20], "3e-5"), (list(range(10)), "1e-4"), (list(range(40)), C.PICK),
+             ([11, 23, 33], "1e-5"), ([5, 6], "3e-4")]
+    picks += [(sorted(int(s) for s in rng.choice(40, 3, replace=False)), m)
+              for m in [C.PICK] + data.lrs for _ in range(8)]
+    n_bad, worst = 0, 0.0
+    for seeds, mode in picks:
+        y = C.your_seeds("plr1e-3", seeds, mode)
+        html, _ = app.panel_zero("plr1e-3", seeds, y)
+        v = C.zero_view(seeds, y["lr"])
+        for key, variant, lr, est in (("backprop", "backprop", "none", "backprop"),
+                                      ("sgprop", "sg_same", y["lr"], "sgprop")):
+            plain, above = _plain_zero(d, seeds, variant, lr, est)
+            n_bad += above != v[key + "_above_zero_every_step"]
+            for p, got in zip(plain, v[key]):
+                for f in ("mse", "mse_sem", "zero", "zero_sem"):
+                    worst = max(worst, abs(p[f] - got[f]))
+                cells = [_fpm(p["mse"], p["mse_sem"]), _fpm(p["zero"], p["zero_sem"]),
+                         f'{p["mse"] / p["zero"]:.0f}×']
+                n_bad += sum(f">{c}<" not in html for c in cells)
+            n_bad += (f"<b>{above} of {len(seeds)}</b>" not in html)
+    same = n_bad == 0 and worst <= 1e-9
+    ok &= same
+    print(f"  {'OK  ' if same else 'DIFF'} {len(picks)} seed selections (3, 2, 10 and 40 seeds; fixed SG lrs and "
+          f"the pick): panel values against a plain recomputation from the per-run file, largest difference "
+          f"{worst:.2g} (x10^-3); every shown cell (mean ± SEM, ratio) and both counts found in the panel HTML; "
+          f"{n_bad} mismatches")
+    html, plot = app.panel_zero("plr3e-3", [0, 1, 2], C.your_seeds("plr3e-3", [0, 1, 2], C.PICK))
+    same = "first option" in html and plot.get("visible") is False
+    ok &= same
+    print(f"  {'OK  ' if same else 'DIFF'} open lead: the panel shows a note and hides the chart (no zero-estimator "
+          f"file for those runs)")
+    assert ok
 
 
 def main():

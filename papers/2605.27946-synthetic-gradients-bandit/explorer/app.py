@@ -24,6 +24,9 @@ DEFAULT = {"key": "plr1e-3", "seeds": [0, 1, 2], "mode": C.PICK, "step": 600}
 # subset distribution; the same roles as the README figure (scripts/plot_gap.py).
 OURS, PAPER, SUBSET = "#257de0", "#f47230", "#d6d6d6"
 INK, INK2, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
+# Panel 4 (always-zero estimator): colour = run set (backprop runs violet, sg_same runs green; slots 7 and 6 of the
+# same palette, checked as a pair with the dataviz validator: CVD dE 29.9, contrast >= 3:1), line style = estimator.
+BP_RUNS, SG_RUNS = "#6a4ce2", "#008a17"
 
 CSS = """
 .gradio-container{max-width:1100px !important}
@@ -271,6 +274,76 @@ def panel_held_out(key):
 
 
 # ---------------------------------------------------------------------------------------------------------------
+# panel 4: the always-zero estimator
+
+ZERO_MEANING = ("An estimator that always outputs zero has MSE ‖t‖², the squared size of the target t (the exact "
+                "clean gradient), and it is lower than both methods: the MSE mainly measures how large the per-image "
+                "estimates are, so sgprop's lower MSE does not show more accurate gradients.")
+
+
+def panel_zero(key, seeds, y):
+    """Backprop's and sgprop's gradient MSE for the chosen seeds next to the always-zero estimator (run B only)."""
+    if key != "plr1e-3":
+        return ('<div class="xp"><p class="note">This view covers the runs at the Table 4 settings (run B): the '
+                'per-run file of the zero-estimator analysis has those runs only. Switch <b>Runs</b> to the first '
+                'option to see it.</p></div>', gr.update(visible=False))
+    if y is None:
+        return ('<div class="xp"><p class="note">Pick at least 2 seeds.</p></div>', gr.update(visible=False))
+    v = C.zero_view(seeds, y["lr"])
+    n, steps = len(v["seeds"]), v["steps"]
+    bp, sg = v["backprop"], v["sgprop"]
+    fpm = C.M.fpm
+    rows = [["backprop's MSE (backprop runs)"] + [fpm(s["mse"], s["mse_sem"]) for s in bp],
+            ["always zero, ‖t‖² (backprop runs)"] + [fpm(s["zero"], s["zero_sem"]) for s in bp],
+            [f"sgprop's MSE (sg_same runs, SG lr {v['lr']})"] + [fpm(s["mse"], s["mse_sem"]) for s in sg],
+            ["always zero, ‖t‖² (sg_same runs)"] + [fpm(s["zero"], s["zero_sem"]) for s in sg],
+            ["backprop's MSE / always zero"] + [f'{s["mse_over_zero"]:.0f}×' for s in bp],
+            ["sgprop's MSE / always zero"] + [f'{s["mse_over_zero"]:.0f}×' for s in sg]]
+    t = table(["×10⁻³, mean ± SEM over your seeds"] + [f"Step {s}" for s in steps], rows)
+    seeds_txt = ", ".join(map(str, v["seeds"]))
+    counts = (f"For seeds {seeds_txt} (sgprop at SG lr {v['lr']}), the always-zero estimator is below backprop's MSE "
+              f"in <b>{v['backprop_above_zero_every_step']} of {n}</b> runs and below sgprop's in "
+              f"<b>{v['sgprop_above_zero_every_step']} of {n}</b> runs, at every step 200-1000. At step 1000, "
+              f"backprop's MSE is {bp[-1]['mse'] / sg[-1]['mse']:.1f} times sgprop's (paper: about 18), and sgprop's "
+              f"is {sg[-1]['mse_over_zero']:.0f} times the always-zero estimator's.")
+    html = (f'<div class="xp"><div class="verdict fails"><b>What this means.</b> {ZERO_MEANING}</div>'
+            f'<p>{counts}</p>{t}'
+            f'<p class="note">The paper\'s MSE (the authors\' <code>evaluate_estimators</code>): each estimator gives '
+            f'one gradient per validation image (256 images, one sampled action and one noisy reward each), and the '
+            f'MSE is the mean of ‖g<sub>i</sub> − t‖² over the images, so an estimator that always outputs zero has '
+            f'MSE ‖t‖² exactly; every run logs ‖t‖. Values from the committed per-run file '
+            f'<a href="{REPO}/results/mse_baseline/seeds_cpu2_overall.csv" target="_blank">'
+            f'results/mse_baseline/seeds_cpu2_overall.csv</a>, summarized with <code>describe()</code> of '
+            f'<a href="{REPO}/scripts/mse_baseline.py" target="_blank">mse_baseline.py</a>; checked against the '
+            f'committed summary by <code>test_explorer.py</code>. Direction (cosine, sign agreement) and the other '
+            f'tables: <a href="{REPO}/README.md#what-the-mse-number-measures" target="_blank">README, What the MSE '
+            f'number measures</a>.</p></div>')
+
+    fig = fig_base(height=360)
+    fig.update_layout(margin=dict(l=56, r=70, t=36, b=8))
+    for runs, color, label in ((bp, BP_RUNS, "backprop"), (sg, SG_RUNS, "sgprop")):
+        run_set = "backprop runs" if label == "backprop" else f"sg_same runs, SG lr {v['lr']}"
+        for field, dash, sym, name in (("mse", "solid", "circle", f"{label}'s MSE ({run_set})"),
+                                       ("zero", "dot", "diamond", f"always zero ({run_set})")):
+            fig.add_trace(go.Scatter(
+                x=steps, y=[s[field] for s in runs], mode="lines+markers", name=name,
+                line=dict(color=color, width=2, dash=dash),
+                marker=dict(symbol=sym, size=9, color=color, line=dict(color="#ffffff", width=2)),
+                customdata=[[s[field + "_sem"]] for s in runs],
+                hovertemplate=f"{name}<br>step %{{x}}: %{{y:.4g}} ± %{{customdata[0]:.2g}} ×10⁻³<extra></extra>"))
+    for runs, color, label in ((bp, BP_RUNS, "backprop"), (sg, SG_RUNS, "sgprop")):
+        fig.add_annotation(x=steps[-1], y=np.log10(runs[-1]["mse"]), text=label, showarrow=False, xanchor="left",
+                           xshift=8, font=dict(size=11, color=INK))
+    zmid = np.sqrt(bp[-1]["zero"] * sg[-1]["zero"])
+    fig.add_annotation(x=steps[-1], y=np.log10(zmid), text="always<br>zero", showarrow=False, xanchor="left",
+                       xshift=8, font=dict(size=11, color=INK), align="left")
+    fig.update_xaxes(tickvals=steps, title_text="Training step")
+    fig.update_yaxes(type="log", title_text="Gradient MSE (×10⁻³), log scale", zeroline=False)
+    fig.update_layout(legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0, font=dict(size=11)))
+    return html, gr.update(value=fig, visible=True)
+
+
+# ---------------------------------------------------------------------------------------------------------------
 # events
 
 def note_for(key, mode, seeds):
@@ -297,12 +370,13 @@ def refresh(key, seeds, mode, step):
         msg = '<div class="xp"><p><b>Pick at least 2 seeds</b> (3, as in the paper, to place them among all ' \
               'subsets).</p></div>'
         h2, f2 = panel_subsets(key, mode, step, seeds, None)
-        return msg, fig_base(), h2, f2, panel_held_out(key), ""
+        return (msg, fig_base(), h2, f2, panel_held_out(key), "") + panel_zero(key, seeds, None)
     y = C.your_seeds(key, seeds, mode)
     h1, f1 = panel_yours(y, mode)
     h2, f2 = panel_subsets(key, mode, step, seeds, y)
     note = note_for(key, mode, seeds)
-    return h1, f1, h2, f2, panel_held_out(key), (f"<div class='xp'><p class='note'>{note}</p></div>" if note else "")
+    return (h1, f1, h2, f2, panel_held_out(key),
+            (f"<div class='xp'><p class='note'>{note}</p></div>" if note else "")) + panel_zero(key, seeds, y)
 
 
 def closest_seeds(key, mode, by):
@@ -335,8 +409,9 @@ def build():
             "<p>The paper reports that sgprop beats backprop in clean reward on the MNIST bandit by 0.08-0.11 at "
             "steps 400-1000, from 3 seeds. We ran the authors' code at the same settings with 40 seeds. Pick 3 seeds "
             "(or more) and an SG learning rate to see what a paper with those seeds would have reported, whether the "
-            "claim's own check passes, and where that subset sits among all 9,880 subsets of 3 seeds. The app reads "
-            "the committed per-run results and runs no training.</p>"
+            "claim's own check passes, and where that subset sits among all 9,880 subsets of 3 seeds. A fourth view "
+            "puts the paper's gradient-MSE number for those seeds next to an estimator that always outputs zero. The "
+            "app reads the committed per-run results and runs no training.</p>"
             f'<p class="links note"><a href="{SPACE_PAGE}" target="_blank">Reproduction page</a> · '
             f'<a href="{REPO}/README.md" target="_blank">README</a> · '
             f'<a href="{REPO}/results/modal/seeds_cpu2/analysis/runs_long.csv" target="_blank">per-run rows</a> · '
@@ -371,6 +446,9 @@ def build():
         s_plot = gr.Plot(init[3], show_label=False)
         gr.Markdown("## 3. The held-out test (pre-registered)")
         h_html = gr.HTML(init[4])
+        gr.Markdown("## 4. What the MSE number measures: an estimator that always outputs zero")
+        z_html = gr.HTML(init[6])
+        z_plot = gr.Plot(init[7].get("value"), visible=init[7].get("visible", True), show_label=False)
         gr.HTML(
             '<div class="xp"><p class="note">Where the numbers come from: the per-run rows committed in '
             f'<a href="{REPO}/results/modal/seeds_cpu2/analysis/runs_long.csv" target="_blank">'
@@ -385,7 +463,7 @@ def build():
             gr.Textbox(installed(), lines=12, max_lines=12, show_label=False, interactive=False)
 
         inputs = [key, seeds, mode, step]
-        outputs = [y_html, y_plot, s_html, s_plot, h_html, note]
+        outputs = [y_html, y_plot, s_html, s_plot, h_html, note, z_html, z_plot]
         for comp in inputs:
             comp.change(refresh, inputs, outputs, show_progress="hidden")
         b012.click(lambda: [0, 1, 2], None, seeds)
