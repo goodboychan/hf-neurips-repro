@@ -148,14 +148,22 @@ session, and that session's trace is published with the paper.
     the classical SARSA / actor-critic update to float32 rounding (at most 6.0e-8 and 4.8e-7 on 1.55M prompts).
     Closed-loop runs go one at a time on the server (a lock), so an actor-critic selection takes 35-46 s on the
     free CPU Space. Trace `8a6d4d73.jsonl`.
-- Next: the submission form (opens 5 Dec) and the five-paper lineup; a second 2605.05755 environment for the
-  *Best RL environment* category, which also asks for a post-trained model: short tasks where the agent builds the
-  paper's P\*, V\* for a stated prompt layout and the verifier checks one update against the classical one, plus a
-  GRPO-trained open model with base vs trained reward on held-out variants (`tasks/rl_env_construct_task.md`). The
-  environment is built and validated on linux/arm64, and training (Qwen3-4B-Instruct-2507, LoRA, 200 GRPO steps
-  on the local GPU) started on 5 Dec under a plan committed before it
-  ([`rl_env/README.md`](papers/2605.05755-icrl-transformer-theory/rl_env/README.md)); then a demo Space with
-  the base and trained models' held-out programs and a re-score on the verifier (`tasks/rl_env_demo_task.md`).
+- Best RL environment, second 2605.05755 entry (Claude Code, local GPU; `tasks/rl_env_construct_task.md`) done:
+  short tasks where the agent builds the paper's P\*, V\* for a stated prompt layout and the verifier checks one
+  update against the classical one on hidden prompts. Environment validated on linux/arm64 and x86; Hub dataset
+  [Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-2605.05755](https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-2605.05755)
+  (258 held-out Harbor tasks). Qwen3-4B-Instruct-2507 with LoRA, 200 GRPO steps on the local GPU (26.3 h) under a
+  plan committed before training: on the held-out variants at level L1, mean reward 0.034 → 0.470 (paired CI
+  [0.387, 0.488], an improvement by the pre-registered rule); at L0 no gain (0 for both). The trained model solves
+  all 99 held-out variants with mean normalization and discounted next features and none in the other three
+  settings: it reads γ and the normalization from the spec but does not use them. Reward-hacking audit: none found
+  (all 5,128 programs at 1.0 score 1.0 again on fresh hidden prompts). Model
+  [Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-qwen3-4b-instruct-2507](https://huggingface.co/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-qwen3-4b-instruct-2507);
+  demo Space
+  [Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-demo](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-demo)
+  with both models' held-out programs and a re-score on the verifier (`tasks/rl_env_demo_task.md`). Details in
+  [`rl_env/README.md`](papers/2605.05755-icrl-transformer-theory/rl_env/README.md).
+- Next: the submission form (not open yet on 6 Dec) and the five-paper lineup.
 
 ## Layout
 
