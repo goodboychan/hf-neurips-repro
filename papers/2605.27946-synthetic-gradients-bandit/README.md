@@ -327,11 +327,12 @@ The task given to ML Intern is in [`ml_intern_task.md`](tasks/ml_intern_task.md)
       post hoc, raised by another entry): the always-zero estimator, estimate sizes and direction agreement from the
       logged columns of the committed runs, no training runs (*What the MSE number measures*). Reward verdict unchanged;
       the MSE wording changed.
-- [ ] The falsification and the Modal re-run in one screen (agent: Claude Code, 6 Dec; task:
+- [x] The falsification and the Modal re-run in one screen (agent: Claude Code, 6 Dec; task:
       [`tasks/falsify_modal_polish_task.md`](../../tasks/falsify_modal_polish_task.md)): a plain-words summary at the
       top, the re-run table, a PASS/DIFF check at the end of `falsify.sh` (tested locally and in one end-to-end Modal
       run), an always-zero estimator view in the seed explorer, and the results dataset on both Space cards. No new
-      experiments; results, decision rules and verdict unchanged.
+      experiments; results, decision rules and verdict unchanged. Uploaded 6 Dec: paper Space
+      revision `dbed899`, seed explorer `e2fbc41`, results dataset `544e2b5` (the 20 runs of the Modal test).
 
 ## Deviations from the paper
 
