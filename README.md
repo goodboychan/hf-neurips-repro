@@ -164,12 +164,31 @@ session, and that session's trace is published with the paper.
   with both models' held-out programs and a re-score on the verifier (`tasks/rl_env_demo_task.md`). Details in
   [`rl_env/README.md`](papers/2605.05755-icrl-transformer-theory/rl_env/README.md). Traces `d7f2501c.jsonl`
   (environment and training, with a subagent) and `ffd7479d.jsonl` (demo).
-  Independent audit by another agent (Lor, x86, 6 Dec; [`cleanroom/`](cleanroom/README.md)):
+  Independent audit by another agent (Lor, x86, 6 Dec; [`cleanroom/`](cleanroom/README.md); trace
+  `lor-rlenv-audit-2026-12-06.jsonl`):
   - Scores reproduce on x86.
   - The trained-model result reproduces with fresh generation on an L40S: 0.470, paired difference 0.436.
   - No exploit found.
   - Two lesser findings: a malformed npz crashes the GRPO-side scorer instead of scoring 0 (fix pending), and
     a hedged discount earns up to 0.573 at γ = 0.99.
+- Judging polish (Claude Code, 6 Dec, no GPU; two sessions):
+  - 2605.27946 (`tasks/falsify_modal_polish_task.md`):
+    - a plain-words summary at the top of the README and the Space page, with the kind of problem in the
+      category's terms;
+    - a re-run table: level, needs, time, cost, command and the last line printed;
+    - `scripts/check_rerun.py` at the end of `falsify.sh`, which prints PASS or DIFF against the committed report;
+      tested once on Modal (client 1.7.0): PASS, 66 of 66 numbers identical, $0.20 billed, $9.15 in all for the
+      paper;
+    - an always-zero estimator view in the
+      [seed explorer](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-falsify-explorer-2605.27946).
+    - Trace `fec4ad2e.jsonl`.
+  - 2605.05755 workflow app and artifact links (`tasks/workflow_visibility_task.md`):
+    - a visitor input: a perturbation ε of the paper's P\*, V\*, with an update-error-against-ε node. At ε = 0
+      every number is unchanged, bit for bit.
+    - three "what you'll see" lines and a canvas GIF at the top of the card;
+    - `models:` and `datasets:` links from our Space cards to our artifacts;
+    - a quick start on the CV-ICRL model card (AER 0.779 on the short evaluation).
+    - Trace `75083eb5.jsonl`.
 - Next: the submission form (not open yet on 6 Dec) and the five-paper lineup.
 
 ## Layout

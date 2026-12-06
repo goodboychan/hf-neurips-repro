@@ -87,6 +87,9 @@ same summary as its Volume copy).
   - generate the trained model's held-out answers again on an x86 GPU;
   - try to break the verifier.
 - Report: [`rlenv_audit_report.md`](rlenv_audit_report.md), as delivered (task at repo commit `e29fabe`).
+- Agent trace: [chans/neurips26-repro-traces · lor-rlenv-audit-2026-12-06.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/lor-rlenv-audit-2026-12-06.jsonl)
+  (converted to the Hub's trace format; the Lor system prompt and app context, the credit balance fields and the
+  Lor sandbox host's machine details were removed).
 - Scripts, environment records and outputs, as delivered (paths are the VM's): [`rlenv_audit/`](rlenv_audit/).
   - Left out of git: the three base-model files of about 1.3 MB each: `part1/rescored-base-heldout-L1.jsonl.gz`,
     `part2/base-heldout-L1-x86.jsonl.gz` and `part2/p2-base-heldout-L1-x86-scored.jsonl.gz`.
