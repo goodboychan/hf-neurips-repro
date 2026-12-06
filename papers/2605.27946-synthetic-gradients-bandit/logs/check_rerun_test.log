@@ -1,0 +1,27 @@
+# python3 scripts/test_check_rerun.py (2026-12-06T09:47:08Z; aarch64 CPU, Python 3.12.3, standard library only)
+ok   committed report: exit 0 (expected 0)
+     PASS: matches the committed results/modal/quick_cpu2_report.md (14 lines, the same words; 66 of 66 numbers identical, tolerance 0.001). Claim's rule (higher at every step 400-1000): does not hold (higher at 1 of 4 steps).
+ok   client 1.7.0 rerun report (results/modal/quick_cpu2_modal170_report.md): exit 0 (expected 0)
+     PASS: matches the committed results/modal/quick_cpu2_report.md (14 lines, the same words; 66 of 66 numbers identical, tolerance 0.001). Claim's rule (higher at every step 400-1000): does not hold (higher at 1 of 4 steps).
+ok   client 1.7.0 rerun, full Modal console output (logs/modal/console/quick_m170_console.log): exit 0 (expected 0)
+     PASS: matches the committed results/modal/quick_cpu2_report.md (14 lines, the same words; 66 of 66 numbers identical, tolerance 0.001). Claim's rule (higher at every step 400-1000): does not hold (higher at 1 of 4 steps).
+ok   one value changed: step 400 gap +0.036 -> +0.046: exit 1 (expected 1)
+     DIFF: 1 difference from the committed results/modal/quick_cpu2_report.md: step 400: +0.046 against the committed +0.036
+ok   one value changed: step 1000 backprop mean 0.546 -> 0.556: exit 1 (expected 1)
+     DIFF: 1 difference from the committed results/modal/quick_cpu2_report.md: step 1000: 0.556 against the committed 0.546
+ok   one value moved by 0.001, the last printed digit (step 800 bootstrap bound -0.057 -> -0.058): exit 0 (expected 0)
+     PASS: matches the committed results/modal/quick_cpu2_report.md (14 lines, the same words; 65 of 66 numbers identical, 1 within the tolerance 0.001). Claim's rule (higher at every step 400-1000): does not hold (higher at 1 of 4 steps).
+ok   decision word changed at step 600 (NOT higher -> higher): exit 1 (expected 1)
+     DIFF: 1 difference from the committed results/modal/quick_cpu2_report.md: line '- step 600: gap +0.026, combined SEM 0.029 -> higher (paper: +0.111, combined SEM 0.016)' differs from the committed '- step 600: gap +0.026, combined SEM 0.029 -> NOT higher (paper: +0.111, combined SEM 0.016)'
+ok   other settings (SG lr 1e-5 in the title): exit 1 (expected 1)
+     DIFF: 1 difference from the committed results/modal/quick_cpu2_report.md: line '# Quick check: backprop vs sg_same (SG lr 1e-5), seeds 0, 1, 2, 3, 4, 5, 6, 7, 8, 9' differs from the committed '# Quick check: backprop vs sg_same (SG lr 3e-5), seeds 0, 1, 2, 3, 4, 5, 6, 7, 8, 9'
+ok   report cut off before the claim's rule (a failed run): exit 2 (expected 2)
+     ERROR: no complete report (from '# Quick check:' to "**Claim's rule") in /tmp/tmpg2zvjl9e/truncated.md
+ok   reference that is not the committed report: exit 2 (expected 2)
+     ERROR: the reference /tmp/tmpg2zvjl9e/bad_ref.md is not the committed results/modal/quick_cpu2_report.md (SHA-256 d8e51be7b23d, committed 8b714b962490); restore it with `git checkout results/modal/quick_cpu2_report.md` or from the Space
+ok   falsify.sh, recorded client 1.7.0 rerun: exit 0 (expected 0); last line:
+     PASS: matches the committed results/modal/quick_cpu2_report.md (14 lines, the same words; 66 of 66 numbers identical, tolerance 0.001). Claim's rule (higher at every step 400-1000): does not hold (higher at 1 of 4 steps).
+ok   falsify.sh, recorded rerun with step 400 gap changed: exit 1 (expected 1); last line:
+     DIFF: 1 difference from the committed results/modal/quick_cpu2_report.md: step 400: +0.046 against the committed +0.036
+12 of 12 cases as expected
+# wall 0.32 s, exit 0
