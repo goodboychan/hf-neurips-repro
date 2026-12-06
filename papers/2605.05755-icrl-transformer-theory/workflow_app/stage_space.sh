@@ -5,7 +5,7 @@
 # (the card, this folder's README.md), app.py (the bound nodes and gr.Workflow), workflow.json (the graph),
 # build_workflow.py (writes workflow.json), core.py, requirements.txt, test_app.py, check_construction.py (the check of
 # the constructed transformer; test_app.py imports it), logs/ (the outputs of both), assets/
-# (the card's picture of the graph) and author_code/ (unchanged author files with their LICENSE). These are all the
+# (the card's GIF of a run on the canvas and its picture of the graph) and author_code/ (unchanged author files with their LICENSE). These are all the
 # files the Space holds. Every file of the earlier gr.Blocks app has a new version here, so a plain upload replaces
 # them all.
 # Upload (after review):

@@ -139,6 +139,52 @@
    "x": 0,
    "y": 600,
    "width": 260
+  },
+  {
+   "id": "eps",
+   "role": "reference",
+   "label": "Perturbation \u03b5 of P*, V* (0: none)",
+   "asset_type": "text",
+   "inputs": [
+    {
+     "id": "in",
+     "label": "Perturbation \u03b5 of P*, V* (0: none)",
+     "type": "text",
+     "choices": [
+      "0",
+      "0.0001",
+      "0.001",
+      "0.01",
+      "0.1",
+      "0.3",
+      "1",
+      "3"
+     ]
+    }
+   ],
+   "outputs": [
+    {
+     "id": "out",
+     "label": "Perturbation \u03b5 of P*, V* (0: none)",
+     "type": "text",
+     "choices": [
+      "0",
+      "0.0001",
+      "0.001",
+      "0.01",
+      "0.1",
+      "0.3",
+      "1",
+      "3"
+     ]
+    }
+   ],
+   "data": {
+    "out": "0"
+   },
+   "x": 0,
+   "y": 760,
+   "width": 260
   }
  ],
  "operators": [
@@ -254,15 +300,48 @@
    "width": 280
   },
   {
-   "id": "constructed",
+   "id": "perturb",
    "role": "operator",
    "kind": "fn",
-   "fn": "run_constructed",
-   "label": "Constructed transformer (P*, V*)",
+   "fn": "perturb_construction",
+   "label": "Perturb P*, V* by \u03b5",
    "inputs": [
     {
      "id": "in_construction",
      "label": "construction",
+     "type": "json",
+     "required": true
+    },
+    {
+     "id": "in_eps",
+     "label": "\u03b5",
+     "type": "text",
+     "required": true
+    }
+   ],
+   "outputs": [
+    {
+     "id": "out_0",
+     "label": "Perturbed P*, V*",
+     "type": "json",
+     "output_index": 0
+    }
+   ],
+   "data": {},
+   "x": 1000,
+   "y": 860,
+   "width": 280
+  },
+  {
+   "id": "constructed",
+   "role": "operator",
+   "kind": "fn",
+   "fn": "run_constructed",
+   "label": "Constructed transformer (P*, V* + \u03b5)",
+   "inputs": [
+    {
+     "id": "in_blocks",
+     "label": "P*, V* (+ \u03b5)",
      "type": "json",
      "required": true
     },
@@ -460,7 +539,7 @@
    ],
    "data": {},
    "x": 660,
-   "y": 960,
+   "y": 1160,
    "width": 280
   },
   {
@@ -487,7 +566,7 @@
    ],
    "data": {},
    "x": 660,
-   "y": 1180,
+   "y": 900,
    "width": 280
   },
   {
@@ -526,7 +605,7 @@
    ],
    "data": {},
    "x": 1000,
-   "y": 1060,
+   "y": 1180,
    "width": 280
   },
   {
@@ -554,6 +633,57 @@
    "data": {},
    "x": 660,
    "y": 1420,
+   "width": 280
+  },
+  {
+   "id": "sweep",
+   "role": "operator",
+   "kind": "fn",
+   "fn": "error_vs_eps",
+   "label": "Update error against \u03b5",
+   "inputs": [
+    {
+     "id": "in_checkpoint",
+     "label": "checkpoint",
+     "type": "json",
+     "required": true
+    },
+    {
+     "id": "in_construction",
+     "label": "construction",
+     "type": "json",
+     "required": true
+    },
+    {
+     "id": "in_perturbed",
+     "label": "perturbed P*, V*",
+     "type": "json",
+     "required": true
+    },
+    {
+     "id": "in_mdp",
+     "label": "test MDP",
+     "type": "json",
+     "required": true
+    }
+   ],
+   "outputs": [
+    {
+     "id": "out_0",
+     "label": "Error-vs-\u03b5 figure",
+     "type": "image",
+     "output_index": 0
+    },
+    {
+     "id": "out_1",
+     "label": "Error-vs-\u03b5 numbers",
+     "type": "markdown",
+     "output_index": 1
+    }
+   ],
+   "data": {},
+   "x": 1340,
+   "y": 800,
    "width": 280
   }
  ],
@@ -607,6 +737,54 @@
    "width": 420
   },
   {
+   "id": "eps_figure",
+   "role": "subject",
+   "label": "One update against \u03b5: noisy construction vs. trained",
+   "asset_type": "image",
+   "inputs": [
+    {
+     "id": "in",
+     "label": "One update against \u03b5: noisy construction vs. trained",
+     "type": "image"
+    }
+   ],
+   "outputs": [
+    {
+     "id": "out",
+     "label": "One update against \u03b5: noisy construction vs. trained",
+     "type": "image"
+    }
+   ],
+   "data": {},
+   "x": 1680,
+   "y": 760,
+   "width": 300
+  },
+  {
+   "id": "eps_numbers",
+   "role": "subject",
+   "label": "Update error against \u03b5: numbers",
+   "asset_type": "markdown",
+   "inputs": [
+    {
+     "id": "in",
+     "label": "Update error against \u03b5: numbers",
+     "type": "markdown"
+    }
+   ],
+   "outputs": [
+    {
+     "id": "out",
+     "label": "Update error against \u03b5: numbers",
+     "type": "markdown"
+    }
+   ],
+   "data": {},
+   "x": 2020,
+   "y": 1100,
+   "width": 420
+  },
+  {
    "id": "blocks_figure",
    "role": "subject",
    "label": "Blocks: learned vs. construction",
@@ -627,8 +805,8 @@
    ],
    "data": {},
    "x": 1340,
-   "y": 900,
-   "width": 420
+   "y": 1100,
+   "width": 300
   },
   {
    "id": "blocks_numbers",
@@ -650,9 +828,9 @@
     }
    ],
    "data": {},
-   "x": 1340,
-   "y": 1300,
-   "width": 420
+   "x": 1680,
+   "y": 1180,
+   "width": 300
   },
   {
    "id": "trend_figure",
@@ -699,7 +877,7 @@
    ],
    "data": {},
    "x": 0,
-   "y": 820,
+   "y": 1060,
    "width": 360
   }
  ],
@@ -764,12 +942,28 @@
    "id": "e8",
    "from_node_id": "construction",
    "from_port_id": "out_0",
-   "to_node_id": "constructed",
+   "to_node_id": "perturb",
    "to_port_id": "in_construction",
    "type": "json"
   },
   {
    "id": "e9",
+   "from_node_id": "eps",
+   "from_port_id": "out",
+   "to_node_id": "perturb",
+   "to_port_id": "in_eps",
+   "type": "text"
+  },
+  {
+   "id": "e10",
+   "from_node_id": "perturb",
+   "from_port_id": "out_0",
+   "to_node_id": "constructed",
+   "to_port_id": "in_blocks",
+   "type": "json"
+  },
+  {
+   "id": "e11",
    "from_node_id": "mdp",
    "from_port_id": "out_0",
    "to_node_id": "constructed",
@@ -777,7 +971,7 @@
    "type": "json"
   },
   {
-   "id": "e10",
+   "id": "e12",
    "from_node_id": "mdp",
    "from_port_id": "out_0",
    "to_node_id": "teacher",
@@ -785,7 +979,7 @@
    "type": "json"
   },
   {
-   "id": "e11",
+   "id": "e13",
    "from_node_id": "transformer",
    "from_port_id": "out_0",
    "to_node_id": "teacher",
@@ -793,7 +987,7 @@
    "type": "json"
   },
   {
-   "id": "e12",
+   "id": "e14",
    "from_node_id": "mdp",
    "from_port_id": "out_0",
    "to_node_id": "references",
@@ -801,7 +995,7 @@
    "type": "json"
   },
   {
-   "id": "e13",
+   "id": "e15",
    "from_node_id": "load",
    "from_port_id": "out_0",
    "to_node_id": "committed",
@@ -809,7 +1003,7 @@
    "type": "json"
   },
   {
-   "id": "e14",
+   "id": "e16",
    "from_node_id": "mdp",
    "from_port_id": "out_0",
    "to_node_id": "committed",
@@ -817,7 +1011,7 @@
    "type": "json"
   },
   {
-   "id": "e15",
+   "id": "e17",
    "from_node_id": "transformer",
    "from_port_id": "out_0",
    "to_node_id": "plot",
@@ -825,7 +1019,7 @@
    "type": "json"
   },
   {
-   "id": "e16",
+   "id": "e18",
    "from_node_id": "constructed",
    "from_port_id": "out_0",
    "to_node_id": "plot",
@@ -833,7 +1027,7 @@
    "type": "json"
   },
   {
-   "id": "e17",
+   "id": "e19",
    "from_node_id": "teacher",
    "from_port_id": "out_0",
    "to_node_id": "plot",
@@ -841,7 +1035,7 @@
    "type": "json"
   },
   {
-   "id": "e18",
+   "id": "e20",
    "from_node_id": "references",
    "from_port_id": "out_0",
    "to_node_id": "plot",
@@ -849,7 +1043,7 @@
    "type": "json"
   },
   {
-   "id": "e19",
+   "id": "e21",
    "from_node_id": "committed",
    "from_port_id": "out_0",
    "to_node_id": "plot",
@@ -857,7 +1051,7 @@
    "type": "json"
   },
   {
-   "id": "e20",
+   "id": "e22",
    "from_node_id": "load",
    "from_port_id": "out_0",
    "to_node_id": "learned",
@@ -865,7 +1059,7 @@
    "type": "json"
   },
   {
-   "id": "e21",
+   "id": "e23",
    "from_node_id": "load",
    "from_port_id": "out_0",
    "to_node_id": "construction",
@@ -873,7 +1067,7 @@
    "type": "json"
   },
   {
-   "id": "e22",
+   "id": "e24",
    "from_node_id": "learned",
    "from_port_id": "out_0",
    "to_node_id": "compare",
@@ -881,7 +1075,7 @@
    "type": "json"
   },
   {
-   "id": "e23",
+   "id": "e25",
    "from_node_id": "construction",
    "from_port_id": "out_0",
    "to_node_id": "compare",
@@ -889,7 +1083,7 @@
    "type": "json"
   },
   {
-   "id": "e24",
+   "id": "e26",
    "from_node_id": "load",
    "from_port_id": "out_0",
    "to_node_id": "trend",
@@ -897,7 +1091,39 @@
    "type": "json"
   },
   {
-   "id": "e25",
+   "id": "e27",
+   "from_node_id": "load",
+   "from_port_id": "out_0",
+   "to_node_id": "sweep",
+   "to_port_id": "in_checkpoint",
+   "type": "json"
+  },
+  {
+   "id": "e28",
+   "from_node_id": "construction",
+   "from_port_id": "out_0",
+   "to_node_id": "sweep",
+   "to_port_id": "in_construction",
+   "type": "json"
+  },
+  {
+   "id": "e29",
+   "from_node_id": "perturb",
+   "from_port_id": "out_0",
+   "to_node_id": "sweep",
+   "to_port_id": "in_perturbed",
+   "type": "json"
+  },
+  {
+   "id": "e30",
+   "from_node_id": "mdp",
+   "from_port_id": "out_0",
+   "to_node_id": "sweep",
+   "to_port_id": "in_mdp",
+   "type": "json"
+  },
+  {
+   "id": "e31",
    "from_node_id": "plot",
    "from_port_id": "out_0",
    "to_node_id": "returns_figure",
@@ -905,7 +1131,7 @@
    "type": "image"
   },
   {
-   "id": "e26",
+   "id": "e32",
    "from_node_id": "plot",
    "from_port_id": "out_1",
    "to_node_id": "returns_numbers",
@@ -913,7 +1139,7 @@
    "type": "markdown"
   },
   {
-   "id": "e27",
+   "id": "e33",
    "from_node_id": "compare",
    "from_port_id": "out_0",
    "to_node_id": "blocks_figure",
@@ -921,7 +1147,7 @@
    "type": "image"
   },
   {
-   "id": "e28",
+   "id": "e34",
    "from_node_id": "compare",
    "from_port_id": "out_1",
    "to_node_id": "blocks_numbers",
@@ -929,7 +1155,7 @@
    "type": "markdown"
   },
   {
-   "id": "e29",
+   "id": "e35",
    "from_node_id": "trend",
    "from_port_id": "out_0",
    "to_node_id": "trend_figure",
@@ -937,10 +1163,26 @@
    "type": "image"
   },
   {
-   "id": "e30",
+   "id": "e36",
    "from_node_id": "load",
    "from_port_id": "out_1",
    "to_node_id": "sources",
+   "to_port_id": "in",
+   "type": "markdown"
+  },
+  {
+   "id": "e37",
+   "from_node_id": "sweep",
+   "from_port_id": "out_0",
+   "to_node_id": "eps_figure",
+   "to_port_id": "in",
+   "type": "image"
+  },
+  {
+   "id": "e38",
+   "from_node_id": "sweep",
+   "from_port_id": "out_1",
+   "to_node_id": "eps_numbers",
    "to_port_id": "in",
    "type": "markdown"
   }

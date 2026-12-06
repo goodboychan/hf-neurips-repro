@@ -20,7 +20,8 @@
    `here` shows too is a machine difference, which this test reports and does not hide. With all 100 test MDPs the
    100-MDP means are compared with *_control.json and ours.json "heldout" the same way.
 3b. The constructed transformer, on the same committed test MDPs (--quick: 0 and 1): the construction ->
-   run_constructed nodes (canvas form) against a reference run of check_construction.constructed_model (P*, V* taken
+   perturb_construction (eps = 0) -> run_constructed nodes (canvas form), the graph's path, against a reference run of
+   check_construction.constructed_model (P*, V* taken
    from model.theoretical_matrices directly) through core.transformer_run, equal exactly (every point, per-update
    error, initial and final parameters). On every prompt of that run, the constructed transformer's update is
    compared with model.teacher_update on the same prompt: PASS at max |difference| <= 1e-6 and <= 8 float32 ulp of
@@ -28,6 +29,20 @@
    for all 40 checkpoints, the constructed transformer's P[0], V[0] equal theoretical_matrices value for value and the
    trained checkpoint's P22 and V22 are exactly zero (so P12 and V21 alone set its update, as the blocks text says),
    and the node refuses learned blocks.
+3c. The perturbation eps (the visitor's input), on the same test MDPs:
+   eps = 0 gives the current numbers bit for bit: the Perturb node passes the construction on value for value (40
+     configs), and the run through it equals the reference run (3b) on every row and the run of the earlier wiring
+     (Construction straight into run_constructed) on test MDP 0 of each checkpoint;
+   the error grows with eps: on the error-against-eps node's prompts (the first 100 classical updates), the median
+     one-update error of P*, V* + noise rises strictly from eps = 0 through every eps of the sweep from 1e-6 to 3.16,
+     on every row, and is proportional to eps from 1e-5 to 1e-2 (median / eps varies by at most 25%); in closed loop
+     (run_constructed through the nodes, test MDP 0 of each checkpoint) the median error rises strictly over
+     eps = 0, 1e-4, 1e-3, 1e-2, 0.1;
+   the same output on every run for a given seed: the Perturb node (cache bypassed) gives the same JSON twice for all
+     40 configs and every eps choice, and the same in a worker process as in this one; error_vs_eps gives the same
+     figure bytes and text (run time aside) twice; another seed gives another direction;
+   the perturbed blocks' cosine with the construction is 1/sqrt(1 + eps^2) and their scale 1 (to float32 rounding),
+   and the node refuses an eps that is not a number from 0 to 10.
 4. Blocks, all 40 checkpoints: the learned_blocks and construction nodes (canvas form) and the comparison that the
    compare_blocks node computes, against core.block_stats (the previous app's function; bit for bit) and against the
    cosines and scale factors in results/ours.json (bit-for-bit count and largest difference; PASS at
@@ -41,8 +56,9 @@
    the canvas runs one level of the graph, give the committed rows or the same run alone (both transformer nodes
    touch torch's global stream), with at most one run inside core at a time (app._RUN_LOCK); the server-side
    executor of gr.Workflow runs the whole graph (what the app view's Run does) for a SARSA and an actor-critic
-   selection; the plot node's texts, the constructed transformer's included;
-   the cache; and a local server answers the app view's API endpoint through gradio_client.
+   selection, and for an eps > 0; the plot node's texts, the constructed transformer's included;
+   the cache, and that a new eps for a selection that already ran runs only the constructed transformer again (and
+   the cheap nodes after it); and a local server answers the app view's API endpoint through gradio_client.
 Exit code 0 only if every check passes.
 """
 
@@ -143,11 +159,36 @@ class _Recorder:
         return out
 
 
-def _constructed_row(ck, mdp):
+def _constructed_row(ck, mdp, eps="0"):
+    """The graph's path to the constructed transformer's run: Construction -> Perturb (eps) -> run_constructed."""
     app = _STATE["app"]
     cn, = canvas(app.construction, ck)
-    cr, = canvas(app.run_constructed, cn, mdp)
-    return cn, cr
+    pb, = canvas(app.perturb_construction, cn, eps)
+    cr, = canvas(app.run_constructed, pb, mdp)
+    return cn, pb, cr
+
+
+LOOP_EPS = ("0.0001", "0.001", "0.01", "0.1")  # closed-loop eps values of section 3c (test MDP 0), after eps = 0
+PROPORTIONAL = (1e-5, 3.16e-5, 1e-4, 3.16e-4, 1e-3, 3.16e-3, 1e-2)  # median / eps should stay flat here
+
+
+def _digest(obj):
+    import hashlib
+
+    return hashlib.sha256(json.dumps(obj, sort_keys=True).encode()).hexdigest()
+
+
+def _sweep(model, config, i):
+    """The error-against-eps node's numbers through core: median one-update error on its prompts for eps = 0 and
+    every eps of core.SWEEP_EPS, and the trained transformer's."""
+    core = _STATE["core"]
+    task, task_seed = core.sample_task(config, i)
+    prompts = core.teacher_prompts(config, task, i, task_seed)
+    target = core.construction_pair(config)
+    medians = {e: float(np.nanmedian(core.update_errors(
+        core.constructed_transformer(config, core.perturbed_pair(target, e)), prompts, config)))
+        for e in (0.0,) + core.SWEEP_EPS}
+    return medians, float(np.nanmedian(core.update_errors(model, prompts, config)))
 
 
 def _control_job(job):
@@ -161,8 +202,24 @@ def _control_job(job):
     ck, mdp, tf, te, refs, com = _node_row(algo, seed, i)
     seconds_nodes = time.time() - start
     start = time.time()
-    _, cr = _constructed_row(ck, mdp)
+    cn, pb, cr = _constructed_row(ck, mdp)
     seconds_cr_nodes = time.time() - start
+    # 3c: the error-against-eps numbers on every row; on test MDP 0, the earlier wiring, the closed loop over eps and
+    # the Perturb node's output in this worker process.
+    sweep, trained_sweep = _sweep(model, config, i)
+    extra = {}
+    if i == 0:
+        app = _STATE["app"]
+        direct, = canvas(app.run_constructed.__wrapped__, cn, mdp)  # Construction straight into the run (before 3c)
+        extra["direct_eq"] = all(direct[k] == cr[k] for k in ("steps", "returns", "step_error", "theta0", "theta",
+                                                               "diverged"))
+        loop = {0.0: float(np.nanmedian(arr(cr["step_error"])))}
+        for e in LOOP_EPS:
+            _, _, run = _constructed_row(ck, mdp, e)
+            loop[float(e)] = float(np.nanmedian(arr(run["step_error"])))
+        extra["loop"] = loop
+        extra["perturb_digest"] = {e: _digest(canvas(app.perturb_construction.__wrapped__, cn, e)[0])
+                                   for e in ("0", "0.001", "0.3")}
     from check_construction import constructed_model
 
     recorder = _Recorder(constructed_model(config), config)
@@ -197,7 +254,8 @@ def _control_job(job):
                 cons_eq=cons_eq, cons_prompts=len(recorder.abs), cons_abs=max(recorder.abs),
                 cons_ulp=max(recorder.ulp), cons_step_error_median=float(np.nanmedian(ref["step_error"])),
                 cons_step_error_max=float(np.nanmax(ref["step_error"])), seconds_cr=cr["seconds"],
-                seconds_cr_nodes=seconds_cr_nodes)
+                seconds_cr_nodes=seconds_cr_nodes, eps0_blocks=all(pb[n] == cn[n] for n in core.BLOCKS),
+                sweep=sweep, trained_sweep=trained_sweep, **extra)
 
 
 def _evaluate_job(job):
@@ -343,7 +401,8 @@ def main():
               f"{np.median([r['seconds_te'] for r in rows]):.2f} s (medians)")
 
     print("\n== 3b. The constructed transformer (P*, V*; no training) on the same test MDPs: nodes = construction -> "
-          "run_constructed (canvas form), ref = check_construction.constructed_model through core.transformer_run")
+          "perturb_construction (eps = 0) -> run_constructed (canvas form), ref = check_construction.constructed_model "
+          "through core.transformer_run")
     import contextlib
     import io
     import warnings
@@ -397,6 +456,91 @@ def main():
         check(False, "the constructed-transformer node refuses learned blocks")
     except Exception as e:  # gr.Error
         check("Construction" in str(e), f"the constructed-transformer node refuses learned blocks: {e}")
+
+    print("\n== 3c. The perturbation eps (the visitor's input): Construction -> Perturb P*, V* by eps -> "
+          "Constructed transformer, and the error-against-eps node")
+    eps0 = sum(r["eps0_blocks"] for r in app_rows)
+    check(eps0 == len(app_rows), f"eps = 0: the Perturb node passes the construction on value for value on "
+                                 f"{eps0}/{len(app_rows)} rows, and the run through it equals the reference run on "
+                                 f"{sum(r['cons_eq'] for r in app_rows)}/{len(app_rows)} (3b above)")
+    firsts = [r for r in app_rows if r["i"] == 0]
+    direct = sum(r["direct_eq"] for r in firsts)
+    check(direct == len(firsts), f"eps = 0: the run through the Perturb node equals the run of the earlier wiring "
+                                 f"(Construction straight into the run) on {direct}/{len(firsts)} checkpoints "
+                                 "(test MDP 0; every point, per-update error, initial and final parameters)")
+    for algo in core.ALGORITHMS:
+        rows = [r for r in app_rows if r["algo"] == algo]
+        rising = sum(all(r["sweep"][a] < r["sweep"][b] for a, b in zip(
+            (0.0,) + tuple(e for e in core.SWEEP_EPS if e >= 1e-6), tuple(e for e in core.SWEEP_EPS if e >= 1e-6)))
+            for r in rows)
+        whole = sum(all(a < b for a, b in zip([r["sweep"][e] for e in (0.0,) + core.SWEEP_EPS],
+                                              [r["sweep"][e] for e in core.SWEEP_EPS])) for r in rows)
+        ratio = [max(r["sweep"][e] / e for e in PROPORTIONAL) / min(r["sweep"][e] / e for e in PROPORTIONAL)
+                 for r in rows]
+        slope = [r["sweep"][1e-3] / 1e-3 for r in rows]
+        check(rising == len(rows), f"{algo}: on the error-against-eps prompts, the median one-update error rises "
+                                   f"strictly from eps = 0 through eps = 1e-6 ... 3.16 on {rising}/{len(rows)} rows "
+                                   f"(over the whole sweep from 1e-7: {whole}/{len(rows)}); eps = 0: median "
+                                   f"{np.median([r['sweep'][0.0] for r in rows]):.1e} (largest "
+                                   f"{max(r['sweep'][0.0] for r in rows):.1e})")
+        check(max(ratio) <= 1.25, f"{algo}: proportional to eps from 1e-5 to 1e-2: median error / eps varies by at "
+                                  f"most a factor {max(ratio):.3f} within a row (pass at <= 1.25); median error / eps "
+                                  f"at eps = 1e-3 from {min(slope):.2f} to {max(slope):.2f} over the {len(rows)} rows")
+        loops = [r for r in firsts if r["algo"] == algo]
+        loop_ok = sum(all(a < b for a, b in zip(
+            [r["loop"][e] for e in (0.0,) + tuple(map(float, LOOP_EPS))], [r["loop"][float(e)] for e in LOOP_EPS]))
+            for r in loops)
+        check(loop_ok == len(loops), f"{algo}: closed loop through the nodes (test MDP 0, {len(loops)} checkpoints): "
+                                     f"the median error of the constructed run rises strictly over eps = 0, "
+                                     f"{', '.join(LOOP_EPS)} on {loop_ok}/{len(loops)}; medians (seed 0): "
+                                     + ", ".join(f"{loops[0]['loop'][e]:.1e}" for e in sorted(loops[0]['loop'])))
+        trained = [r["trained_sweep"] for r in rows if r["i"] == 0]
+        print(f"REPORT {algo}: on the same prompts, the trained K = 5000 transformer's median error (test MDP 0 of "
+              f"each seed): {', '.join(f'{t:.1e}' for t in trained)}")
+    same, ok_cos = 0, 0
+    worst_cos, worst_scale = 0.0, 0.0
+    for (algo, seed, K), (model, config) in models.items():
+        ck, _ = canvas(app.load_checkpoint, NAMES[algo], str(K), str(seed))
+        cn, = canvas(app.construction, ck)
+        outs = [[canvas(app.perturb_construction.__wrapped__, cn, e)[0] for e in app.EPS_CHOICES] for _ in range(2)]
+        same += outs[0] == outs[1]
+        for e, pb in zip(app.EPS_CHOICES, outs[0]):
+            for n in core.BLOCKS:
+                c = core.block_compare(pb[n], cn[n])
+                worst_cos = max(worst_cos, abs(c["cosine"] - 1 / np.sqrt(1 + float(e) ** 2)))
+                worst_scale = max(worst_scale, abs(c["scale"] - 1))
+    check(same == 40, f"the Perturb node (cache bypassed) gives the same output twice for {same}/40 checkpoint "
+                      f"configs at each of the {len(app.EPS_CHOICES)} eps choices")
+    check(worst_cos <= 1e-6 and worst_scale <= 1e-6,
+          f"the perturbed blocks' cosine with the construction is 1/sqrt(1 + eps^2) and their scale 1: largest "
+          f"differences {worst_cos:.1e} and {worst_scale:.1e} over 40 configs x {len(app.EPS_CHOICES)} eps x 2 blocks "
+          "(float32 rounding of the blocks; pass at <= 1e-6)")
+    worker = sum(all(r["perturb_digest"][e] == _digest(canvas(
+        app.perturb_construction.__wrapped__, canvas(app.construction, canvas(app.load_checkpoint, NAMES[r["algo"]],
+                                                                               "5000", str(r["seed"]))[0])[0], e)[0])
+        for e in r["perturb_digest"]) for r in firsts)
+    check(worker == len(firsts), f"the Perturb node's output in a worker process equals this process's on "
+                                 f"{worker}/{len(firsts)} checkpoints (eps = 0, 0.001, 0.3)")
+    target = core.construction_pair(models["ac", 2, 5000][1])
+    check(core.perturbed_pair(target, 0.01, seed=1) != core.perturbed_pair(target, 0.01),
+          "another noise seed gives another direction")
+    ck, _ = canvas(app.load_checkpoint, "actor-critic", "5000", "2")
+    cn, = canvas(app.construction, ck)
+    pb, = canvas(app.perturb_construction, cn, "0.01")
+    mdp, = canvas(app.sample_task, ck, 3)
+    figures = [canvas(app.error_vs_eps.__wrapped__, ck, cn, pb, mdp) for _ in range(2)]
+    strip = lambda text: [line for line in text.splitlines() if not line.startswith("Computed in")]  # noqa: E731
+    same_png = Path(figures[0][0]["path"]).read_bytes() == Path(figures[1][0]["path"]).read_bytes()
+    check(same_png and strip(figures[0][1]) == strip(figures[1][1]) and "**Your ε = 0.01**" in figures[0][1],
+          "error_vs_eps (cache bypassed; actor-critic seed 2, test MDP 3, eps = 0.01) gives the same figure, byte for "
+          "byte, and the same text (run time aside) twice; the text has the visitor's row")
+    refused = []
+    for bad in ("abc", "-1", "nan", "inf", "11"):
+        try:
+            canvas(app.perturb_construction, cn, bad)
+        except Exception as e:  # gr.Error
+            refused.append("must be a number from 0 to 10" in str(e))
+    check(len(refused) == 5 and all(refused), "the Perturb node refuses eps = 'abc', -1, nan, inf and 11")
 
     print("\n== 4. Blocks (40 checkpoints): learned_blocks, construction and compare_blocks nodes against "
           "core.block_stats and results/ours.json")
@@ -499,8 +643,9 @@ def main():
 
     ck, _ = canvas(app.load_checkpoint, "actor-critic", "5000", "2")
     cn, = canvas(app.construction, ck)
+    pb, = canvas(app.perturb_construction, cn, "0")  # the graph's path: Construction -> Perturb (eps = 0) -> run
     mdps = {i: canvas(app.sample_task, ck, i)[0] for i in (0, 7)}
-    alone = {i: canvas(app.run_constructed.__wrapped__, cn, mdps[i])[0] for i in (0, 7)}
+    alone = {i: canvas(app.run_constructed.__wrapped__, pb, mdps[i])[0] for i in (0, 7)}
     trained = {i: canvas(app.run_transformer.__wrapped__, ck, mdps[i])[0] for i in (0, 7)}
     jobs = [(name, i) for i in (0, 7) for name in ("run_transformer", "run_constructed", "run_teacher")]
     inside = dict(now=0, most=0)
@@ -528,7 +673,7 @@ def main():
             def together(job):
                 name, i = job
                 fn = getattr(app, name).__wrapped__
-                args = dict(run_transformer=(ck, mdps[i]), run_constructed=(cn, mdps[i]),
+                args = dict(run_transformer=(ck, mdps[i]), run_constructed=(pb, mdps[i]),
                             run_teacher=(mdps[i], trained[i]))[name]
                 barrier.wait()
                 return canvas(fn, *args)[0]
@@ -557,26 +702,61 @@ def main():
     # The app view's Run: gr.Workflow's own server-side executor over the whole graph, with the bound functions.
     callers = app.demo._api_endpoints.callers
     subjects = [s["id"] for s in graph.subjects]
-    for inputs, expect in ((dict(algorithm="SARSA", budget="5000", seed="2", test_mdp=0), "identical, largest "
-                            "difference 0."),
-                           (dict(algorithm="actor-critic", budget="5000", seed="2", test_mdp=7), "identical, largest "
-                            "difference 0."),
-                           (dict(algorithm="SARSA", budget="100", seed="0", test_mdp=3), "no committed numbers")):
-        start = time.time()
-        out = dict(zip(subjects, WorkflowExecutor(graph, callers).run_many(subjects, inputs)))
-        images = all(os.path.exists(out[k]) for k in ("returns_figure", "blocks_figure", "trend_figure"))
-        check(images and expect in out["returns_numbers"] and "Signed cosine" in out["blocks_numbers"]
-              and core.HUB_REVISION in out["sources"],
-              f"the gr.Workflow executor runs the whole graph for {inputs}: three figures, the returns text says "
-              f"'{expect}', blocks and sources texts ({time.time() - start:.1f} s, cached nodes included)")
-        cons_text = ("| Constructed (P\\*, V\\*) |" in out["returns_numbers"]
-                     and "constructed transformer **" in out["returns_numbers"]
-                     and ("identical curves, largest difference 0." in out["returns_numbers"]
-                          if inputs["algorithm"] == "SARSA" else "Actor-critic start policies" in out["returns_numbers"])
-                     and "Constructed transformer" in out["blocks_numbers"])
-        check(cons_text, f"  and for {inputs['algorithm']}: the constructed transformer's row and one-update error in "
-                         "the returns text" + (", constructed and teacher curves identical" if inputs["algorithm"] ==
-                                               "SARSA" else ", the start policies") + ", and the blocks text")
+    # Calls of the two run functions (the constructed transformer's run is a core.transformer_run too), to see which
+    # runs a selection starts.
+    calls = dict(transformer_run=0, teacher_run=0)
+
+    def calling(name, run):
+        def wrapper(*args, **kwargs):
+            calls[name] += 1
+            return run(*args, **kwargs)
+        return wrapper
+
+    core.transformer_run, core.teacher_run = calling("transformer_run", plain[0]), calling("teacher_run", plain[1])
+    try:
+        for inputs, expect in ((dict(algorithm="SARSA", budget="5000", seed="2", test_mdp=0, eps="0"),
+                                "identical, largest difference 0."),
+                               (dict(algorithm="actor-critic", budget="5000", seed="2", test_mdp=7, eps="0"),
+                                "identical, largest difference 0."),
+                               (dict(algorithm="SARSA", budget="100", seed="0", test_mdp=3, eps="0"),
+                                "no committed numbers"),
+                               (dict(algorithm="actor-critic", budget="5000", seed="2", test_mdp=7, eps="0.01"),
+                                "identical, largest difference 0.")):
+            before = dict(calls)
+            start = time.time()
+            out = dict(zip(subjects, WorkflowExecutor(graph, callers).run_many(subjects, inputs)))
+            seconds = time.time() - start
+            runs = {k: calls[k] - before[k] for k in calls}
+            images = all(os.path.exists(out[k]) for k in ("returns_figure", "eps_figure", "blocks_figure",
+                                                          "trend_figure"))
+            check(images and expect in out["returns_numbers"] and "Signed cosine" in out["blocks_numbers"]
+                  and "| P\\*, V\\* (ε = 0) |" in out["eps_numbers"] and core.HUB_REVISION in out["sources"],
+                  f"the gr.Workflow executor runs the whole graph for {inputs}: four figures, the returns text says "
+                  f"'{expect}', error-against-eps, blocks and sources texts ({seconds:.1f} s, cached nodes included; "
+                  f"{runs['transformer_run']} transformer runs and {runs['teacher_run']} teacher runs computed)")
+            eps = float(inputs["eps"])
+            if eps == 0:
+                cons_text = ("| Constructed (P\\*, V\\*) |" in out["returns_numbers"]
+                             and "constructed transformer **" in out["returns_numbers"]
+                             and ("identical curves, largest difference 0." in out["returns_numbers"]
+                                  if inputs["algorithm"] == "SARSA"
+                                  else "Actor-critic start policies" in out["returns_numbers"])
+                             and "Constructed transformer" in out["blocks_numbers"]
+                             and "Your ε" not in out["eps_numbers"])
+                check(cons_text, f"  and for {inputs['algorithm']}: the constructed transformer's row and one-update "
+                                 "error in the returns text" + (", constructed and teacher curves identical" if
+                                                                inputs["algorithm"] == "SARSA" else
+                                                                ", the start policies") + ", and the blocks text")
+            else:
+                check(f"| Constructed, ε = {eps:g} |" in out["returns_numbers"]
+                      and f"with noise ε = {eps:g} on P\\* and V\\*" in out["returns_numbers"]
+                      and f"**Your ε = {eps:g}**" in out["eps_numbers"]
+                      and runs == dict(transformer_run=1, teacher_run=0),
+                      f"  and with eps = {eps:g} after the same selection at eps = 0: the returns text and the "
+                      "error-against-eps text name eps, and only the constructed transformer ran again "
+                      f"({runs['transformer_run']} transformer run, {runs['teacher_run']} teacher runs)")
+    finally:
+        core.transformer_run, core.teacher_run = plain
     start = time.time()
     again = app.run_graph("actor-critic", "5000", "2", 7)
     check(time.time() - start < 1.0 and "identical, largest difference 0." in again["returns_text"],
@@ -595,9 +775,10 @@ def main():
         client = Client("http://127.0.0.1:7899/", verbose=False)
         api = client.view_api(print_info=False, return_format="dict")["named_endpoints"]
         name = next(n for n in api if n.startswith("/returns"))
-        result = client.predict("SARSA", "500", "4", 21, api_name=name)
-        check(len(result) == 6 and "no committed numbers" in result[1] and os.path.exists(result[0]),
-              f"a local server answers {name} (the app view's endpoint) through gradio_client: 6 outputs")
+        result = client.predict("SARSA", "500", "4", 21, "0.001", api_name=name)
+        check(len(result) == 8 and "no committed numbers" in result[1] and os.path.exists(result[0])
+              and "**Your ε = 0.001**" in result[3] and os.path.exists(result[2]),
+              f"a local server answers {name} (the app view's endpoint) through gradio_client: 5 inputs, 8 outputs")
     finally:
         app.demo.close()
 

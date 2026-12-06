@@ -11,6 +11,8 @@ hf_oauth: true
 pinned: false
 license: mit
 short_description: "Trained transformer next to the RL update it implements"
+datasets:
+- chans/transformer-icrl-table1-repro
 tags:
 - neurips2026-repro
 - paper-2605.05755
@@ -19,6 +21,12 @@ tags:
 ---
 
 # The transformer next to the algorithm it implements (arXiv 2605.05755)
+
+**What you'll see.** A trained transformer, a transformer built from the paper's formulas P\*, V\* with no training,
+and the classical SARSA / actor-critic update learn side by side on the same MDP.
+You pick a noise size ε for P\*, V\* and see one update move away from the classical one in proportion to ε, and the
+returns follow it at large ε.
+One figure puts your ε, the trained transformer and Table 1's printed cosine of 1.000 on the same axis.
 
 [Paper](https://arxiv.org/abs/2605.05755) ·
 [Reproduction page](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.05755) ·
@@ -37,9 +45,12 @@ transformer next to the SARSA or actor-critic update it was trained to imitate, 
 transformer whose weights are the paper's construction P\*, V\* (no training). The paper's theorem is about that
 constructed transformer. Here it runs through the same code as the trained one. Its update equals the classical one to
 float32 rounding (about 1e-7 of the step, per update), and the trained transformer's update differs from both by about
-2e-3 of the step (median). The app also shows the learned weights next to the construction.
+2e-3 of the step (median). The app also shows the learned weights next to the construction. The one input a visitor
+sets beyond the selection, **Perturbation ε**, adds noise of relative size ε to P\* and V\*: the constructed
+transformer then runs with those weights, and a sweep shows how far one update moves from the classical update for
+every ε, next to the trained transformer and the distance of its own blocks from the construction.
 
-![The canvas after an actor-critic run (seed 2, K = 5000, test MDP 8) on the test machine: the canvas started the trained and the constructed transformer nodes together and the app ran their runs one at a time (2.7 s; the constructed node's 5.0 s is 2.7 s of waiting and a 2.3 s run), then the teacher (2.1 s)](assets/canvas.jpg)
+![A run on the canvas, recorded in headless Chromium on the test machine (aarch64): actor-critic, seed 2, K = 5000, test MDP 8, ε = 0.1 is selected and Run pressed; the nodes finish level by level in 8.4 s, and the view zooms in on the ε nodes (Perturb P*, V* by ε, Update error against ε) and the error-against-ε figure](assets/canvas_run.gif)
 
 ## Why I built this workflow
 
@@ -49,18 +60,22 @@ As I read this paper, I had a question that the transformer can made with SARSA/
 
 ## The pipeline
 
-The Space opens in the app view: the four inputs, one **Run** button and the six outputs. The **Workflow** button at
+The Space opens in the app view: the five inputs, one **Run** button and the eight outputs. The **Workflow** button at
 the bottom left switches to the canvas, which shows the graph, runs it level by level and shows each node's result;
 [this link](https://neurips-2026-mlintern-repro-neurips26-workflow-a-dff982a.hf.space/?ui=canvas) opens the canvas
 directly. Edits on the canvas stay in the visitor's browser; the graph of the Space does not change.
 
+![The canvas at the end of the run in the GIF above (actor-critic, seed 2, K = 5000, test MDP 8, ε = 0.1; test machine): the returns lane on top, the ε lane in the middle (the ε input, Perturb P*, V* by ε, the constructed transformer and Update error against ε) and the blocks lane below](assets/canvas.jpg)
+
 | Node | Inputs → output | What it runs |
 |---|---|---|
 | Algorithm, Training budget K, Training seed, Test MDP | | SARSA or actor-critic; K = 100, 500, 1000 or 5000 training tasks; seed 0-4 (the paper's is 2); test MDP 0-999 |
+| Perturbation ε of P\*, V\* | | the visitor's input: 0 (no noise, the default), 0.0001, 0.001, 0.01, 0.1, 0.3, 1 or 3 on the canvas; any number from 0 to 10 in the app view |
 | Load checkpoint | algorithm, K, seed → checkpoint record, sources text | the pinned checkpoint file, its SHA-256, the dataset revision and the run's config |
 | Sample test MDP | checkpoint, test MDP → the MDP | test MDP *i* of the authors' `evaluate()` (seed from `default_rng(0)`, features from the training seed + *i*), passed on as its transition, reward and feature arrays |
 | Transformer in context | checkpoint, MDP → run | the trained model computes each new parameter from the last window of 20 transitions: 100 updates (SARSA) or 3000 (actor-critic), with the return estimated every 10 updates. On each of its prompts it also computes the teacher's update, for the per-update error |
-| Constructed transformer (P\*, V\*) | construction, MDP → run | the authors' transformer with the Construction node's blocks as its weights (P\* and V\*, every other entry zero; no training), run in context exactly like the trained model: the same code (`core.transformer_run`), the same test MDP, the same initial parameter and random streams, and the same per-update error against the teacher's update |
+| Perturb P\*, V\* by ε | construction, ε → blocks | P12 and V21 of the construction plus noise of relative size ε: one fixed random direction (numpy seed 0), with its part along the construction removed and scaled to ε times the block's Frobenius norm, so each block's cosine with the construction is 1/√(1+ε²). At ε = 0 the blocks pass on value for value |
+| Constructed transformer (P\*, V\* + ε) | perturbed blocks, MDP → run | the authors' transformer with those blocks as its weights (every other entry zero; no training), run in context exactly like the trained model: the same code (`core.transformer_run`), the same test MDP, the same initial parameter and random streams, and the same per-update error against the teacher's update. At ε = 0 this is P\*, V\* and its run is the one of the app's earlier version, bit for bit |
 | Teacher: SARSA / AC update | MDP, transformer run → run | `model.teacher_update` on the same MDP with the same random streams. Actor-critic, as in the authors' evaluation: its first window is collected with the policy the transformer's run ended with, which is what the edge from the transformer carries |
 | Value iteration + random | MDP → references | the oracle (value iteration on the true MDP) and a uniformly random policy, scored the same way |
 | Committed evaluation row | checkpoint, MDP → row | row *i* of the committed `*_checkpoint_5000_control.npz` (K = 5000, test MDPs 0-99), or a note that there is none |
@@ -69,6 +84,7 @@ directly. Edits on the canvas stay in the visitor's browser; the graph of the Sp
 | Construction (Eq. 5 / 15) | checkpoint → blocks | `model.theoretical_matrices`: the paper's closed form for the same d, m, α, β (unconstrained entries zero). These blocks are also the weights of the constructed transformer |
 | Compare blocks | learned, construction → figure, text | signed cosine and least-squares scale c of each block, heatmaps of learned, construction (the constructed transformer's blocks) and residual, the committed cosines from `ours.json`, and why a cosine of −1 is the same operator |
 | Table 1 trend over K | checkpoint → figure | 1 − \|cos\| against K for the five training seeds (the selected one in blue) |
+| Update error against ε | checkpoint, construction, perturbed blocks, MDP → figure, text | one update against `model.teacher_update` on the same 100 prompts (the first 100 classical updates on this MDP from the transformers' start; all of a SARSA run) for the construction with noise of 16 sizes from 1e-7 to 3.16 along the same direction, the visitor's ε, ε = 0 and the trained transformer; and the trained blocks' distance from the construction after the best scale c, in the same units as ε (√(1 − cos²)/\|cos\|). Lines mark where Table 1 would still print 1.000 (ε up to 0.032) and the claim's falsification threshold \|cos\| = 0.99 (ε = 0.14) |
 
 Choices in the design:
 
@@ -93,11 +109,27 @@ Choices in the design:
   says whether it equals the reproduction's committed evaluation.
 - **The teacher never sees the weights.** It gets the MDP and the transformer's final policy only; the comparison
   of weights is a separate path from the same checkpoint.
+- **The visitor's input changes the weights, not the data.** We chose a perturbation of P\*, V\* over the other
+  option we considered, a small MDP the visitor defines (states, actions, rewards). The theorem says that one set of
+  weights carries out the classical update on any MDP of the family, so a new MDP would show the same 1e-7 agreement
+  again and teach nothing new; the test MDP input already gives 1000 MDPs. Moving the weights asks the question the
+  verdict rests on: Table 1 prints cosines of 1.000, and the trained transformer is not exactly P\*, V\*. How close
+  is close enough? The noise is orthogonal to the construction, so ε is exactly the quantity a cosine measures
+  (\|cos\| = 1/√(1+ε²)), and the trained blocks' distance from the construction is in the same units. It is cheap:
+  a new ε reruns one run (the constructed transformer's) and a 100-prompt sweep, and every other node comes from the
+  cache.
+- **The two lanes meet.** The error-against-ε node takes the checkpoint and the construction from the blocks lane and
+  the test MDP from the returns lane, so the cosines of Table 1 and the per-update error of the in-context runs are
+  read on one axis. The perturbed blocks feed both the closed-loop run (the returns figure: does in-context learning
+  still work?) and the sweep (one update, the weights alone).
 
 ## What `gr.Workflow` could not express, and how the app handles it
 
 - **Fixed choices.** The canvas shows the choices of an input as radio buttons; the app view shows plain text and
   number boxes. The Load checkpoint node checks every input and says which values are allowed.
+- **No slider.** An input node can be a text, number or checkbox field or a set of choices, not a slider. The ε input
+  is a set of eight choices on a log scale on the canvas (0 to 3) and a text box in the app view, where any number
+  from 0 to 10 is accepted; the Perturb node checks it.
 - **Partial results.** The app view runs the whole graph on the server and shows the outputs at the end; there is no
   way to show the transformer's curve before the teacher's run is done. The canvas runs the graph level by level and
   shows each node's result as it arrives.
@@ -150,9 +182,9 @@ Choices in the design:
 ## Correctness test
 
 [`test_app.py`](test_app.py) checks the nodes against the functions of the earlier app and against the committed
-results; [`logs/test_app.log`](logs/test_app.log) is its output (aarch64 CPU, 8 workers, 1068 s, 0 failed checks). The
-checks that existed before the constructed transformer was added give the same lines as before, number for number
-(run times aside).
+results; [`logs/test_app.log`](logs/test_app.log) is its output (aarch64 CPU, 8 workers, 1039 s, 0 failed checks). The
+checks that existed before the ε input was added give the same numbers as before, number for number (run times
+aside); the constructed transformer's checks now run through the Perturb node at ε = 0.
 
 - **Closed loop, all 1000 committed rows** (K = 5000, 2 algorithms × 5 seeds × test MDPs 0-99). The test calls the
   nodes the way the canvas does (arguments as JSON, objects as their JSON text) and compares every point of both
@@ -173,19 +205,33 @@ checks that existed before the constructed transformer was added give the same l
   (actor-critic), at most 6 and 3 float32 rounding steps of the update (pass at ≤ 1e-6 and ≤ 8). Its weights equal
   `theoretical_matrices` for all 40 checkpoint configs, and the trained checkpoints' P22 and V22 are exactly zero in
   all 40. The node refuses learned blocks.
+- **The perturbation ε, the same 1000 test MDPs:** at ε = 0 the Perturb node passes the construction on value for
+  value, and the run through it equals the reference run on 1000 of 1000 and the run of the earlier wiring
+  (Construction straight into the run) on 10 of 10 checkpoints. On the error-against-ε node's 100 prompts of every
+  row, the median one-update error rises strictly from ε = 0 through ε = 1e-6 ... 3.16 on 1000 of 1000 rows, and from
+  ε = 1e-5 to 1e-2 it is proportional to ε within 2% in every row (pass at 25%; median error / ε at ε = 1e-3 from
+  1.32 to 4.74 for SARSA and from 0.91 to 5.42 for actor-critic, depending on the row). At ε = 0 the median error is
+  2.5e-7 (SARSA) and 1.9e-7 (actor-critic), at most 6.8e-7. In closed loop (test MDP 0, five checkpoints per
+  algorithm) the constructed run's median error rises strictly over ε = 0, 1e-4, 1e-3, 1e-2 and 0.1. The Perturb node
+  gives the same blocks twice for all 40 checkpoint configs at each of the 8 choices of ε, and the same in another
+  process; their cosine with the construction is 1/√(1+ε²) and their scale 1, to float32 rounding (2.3e-9 and
+  1.3e-8). Another noise seed gives another direction. The error-against-ε node gives the same figure, byte for byte,
+  and the same text twice. The Perturb node refuses ε = 'abc', -1, NaN, infinity and 11.
 - **Blocks, all 40 checkpoints:** the learned-blocks, construction and compare nodes give the cosines and scale
   factors of the earlier app's `block_stats` bit for bit, and the compare node prints them. Against `ours.json`: the
   80 scale factors are equal bit for bit, the 80 cosines within 1.1e-15 (20 equal bit for bit; the cosine divides by
   torch's `norm()`, whose last bits differ between CPUs).
 - **The graph:** `workflow.json` is what `build_workflow.py` writes, and each node's input ports are its function's
-  parameters in order. Gradio's own server-side executor runs the whole graph (the app view's Run) for a SARSA and an
+  parameters in order (14 operators). Gradio's own server-side executor runs the whole graph (the app view's Run) for a SARSA and an
   actor-critic row with a committed check, and for a K = 100 selection without one. Two actor-critic runs in parallel
   threads give their committed rows. The canvas runs the nodes of one level at the same time, so the trained and the
   constructed transformer's nodes and the teacher's are started together in threads (5 rounds of 6 runs): 30 of 30
   equal the committed row or the same run alone, and at most one of them was inside the run code at a time (the
   app's run lock). The first canvas check of this version found why the random-stream lock matters: building the
   constructed transformer saved and restored torch's global random stream without it, and 3 of 16 such runs of the
-  trained transformer came out wrong. A local server answers the app view's API endpoint.
+  trained transformer came out wrong. The executor runs the actor-critic selection again with ε = 0.01: the returns
+  and error-against-ε texts name ε, and only the constructed transformer runs again (one transformer run, no
+  teacher run). A local server answers the app view's API endpoint (5 inputs, 8 outputs).
 - The cliff walk, which is not in the graph: `core.run_cliff` equals the authors' `evaluate_cliff` for the five SARSA
   seeds.
 
@@ -196,33 +242,37 @@ above). Actor-critic is three runs of 3000 in-context updates: the trained trans
 and the teacher, whose run needs the trained transformer's final policy. Most of the time goes to the authors' Python
 loop that collects each window of transitions. SARSA is 100 updates.
 
-Measured on this Space (free CPU) in a headless browser after the upload of 2026-12-05 (Space commit `19ef3ea`), from
-the click on Run to the last output, for selections that had not run on the server since it started. The three run
-columns are the times the returns text reports for each run (the run itself, not the wait for another run):
+Measured on this Space (free CPU) in a headless browser after the upload of the ε input on 2026-12-06 (Space commit
+`99397fc`), from the click on Run to the last output, in the order below. The three run columns are the times the
+returns text reports for each run (the run itself, not the wait for another run); a dash means the run came from the
+cache:
 
 | Selection | View | Whole graph | Trained transformer | Constructed transformer | Teacher |
 |---|---|---|---|---|---|
-| SARSA, K = 5000, seed 2, test MDP 4 (blocks of this checkpoint cached at start-up) | app | 2.2 s | 0.4 s | 0.4 s | 0.3 s |
-| SARSA, K = 1000, seed 4, test MDP 12 (new checkpoint) | canvas | 6.1 s | 0.4 s | 1.6 s | 0.3 s |
-| Actor-critic, K = 5000, seed 2, test MDP 9 | app | 39.4 s | 13.7 s | 13.3 s | 10.9 s |
-| Actor-critic, K = 5000, seed 1, test MDP 31 (new checkpoint) | app | 35.1 s | 10.8 s | 10.7 s | 9.7 s |
-| Actor-critic, K = 5000, seed 3, test MDP 20 (new checkpoint) | canvas | 44.5 s | 16.4 s | 13.0 s | 10.0 s |
-| Actor-critic, K = 5000, seed 2, test MDP 9, second time (cache) | app | 0.7 s | | | |
+| Actor-critic, K = 5000, seed 2, test MDP 8, ε = 0.1 | app | 37.0 s | 11.7 s | 10.9 s | 9.7 s |
+| The same with a new ε = 0.01 | app | 14.3 s | – | 11.1 s | – |
+| SARSA, K = 1000, seed 4, test MDP 12, ε = 0.001 (new checkpoint) | app | 5.8 s | 0.3 s | 0.3 s | 0.2 s |
+| Actor-critic, K = 5000, seed 3, test MDP 20, ε = 0.3 (new checkpoint) | canvas | 41.5 s | | | |
+| The same selection in the app view | app | 36.6 s | 11.3 s | 11.1 s | 9.8 s |
+| The same selection on the canvas again | canvas | 3.9 s | – | – | – |
+| The same with a new ε = 0.1 | canvas | 18.3 s | – | | – |
+| SARSA, K = 5000, seed 0, test MDP 5, ε = 1 | canvas | 8.4 s | | | |
+| Actor-critic, K = 5000, seed 2, test MDP 8, ε = 0.1 (the first row, now on the canvas) | canvas | 41.0 s | | | |
+| Any of the app-view selections above, second time | app | 0.5-0.9 s | – | – | – |
 
-SARSA finishes well within 10 s. Actor-critic does not: an uncached selection takes about 35-46 s, against 23-27 s
-for the earlier version of this app, which had two runs instead of three. The third run adds about 11-15 s, and the app
-keeps the authors' computation unchanged. The app view runs the nodes one after another, so the run lock does not
-change its times: before the lock (Space commit `08c1d45`), two other actor-critic selections took 40.4 s (seed 2,
-test MDP 8) and 45.9 s (seed 0, test MDP 31) there. The canvas took 56.1 s for an actor-critic selection before the
-lock (seed 2, test MDP 20; the trained and the constructed run took 37.2 s and 37.5 s side by side) and 44.5 s with
-it. On the canvas a run shares the CPU with the nodes of its level that are not runs, such as the figures, which
-probably explains why the same runs can take longer there than in the app view. On the aarch64 test machine an
-actor-critic selection takes about 8.4 s on the canvas (seed 2, test MDP 8: 2.7 s, 2.3 s and 2.1 s for the three
-runs).
+The error-against-ε node took 0.9-1.0 s each time (17 or 18 noise sizes, 100 prompts each, and the trained transformer).
+SARSA finishes within 10 s. An uncached actor-critic selection takes about 35-46 s, as before the ε input (earlier
+measurements on this Space: 35.1-39.4 s in the app view, 44.5 s on the canvas): three runs of 3000 updates, one at a
+time, and the app keeps the authors' computation unchanged. A new ε for a selection that already ran takes 14-18 s,
+because only the constructed transformer runs again. On the canvas a run shares the CPU with the nodes of its level
+that are not runs, such as the figures, which probably explains why the same runs take longer there than in the app
+view. The canvas and the app view do not share results: a selection that ran on the canvas runs again in the app view
+(36.6 s above), and a selection that ran in the app view runs again on the canvas (41.0 s). On the aarch64 test
+machine an actor-critic selection takes about 8.4 s on the canvas (seed 2, test MDP 8, ε = 0.1, the GIF above).
 
 The app keeps the last 48 results of each node. The default selection (SARSA, K = 5000, seed 2, test MDP 0) is
-computed at start-up, and a selection that already ran on the server comes back from this cache in well under a
-second; the returns text says so next to the run times.
+computed at start-up, and a selection that already ran on the server in the same view comes back from this cache in
+about a second or less; the returns text says so next to the run times.
 
 ## What the app does not show
 
@@ -245,6 +295,12 @@ second; the returns text says so next to the run times.
 - The constructed transformer runs in float32, like the trained one, so it equals the classical update to float32
   rounding, not bit for bit. Over 3000 actor-critic updates a rounding difference can change a sampled transition
   (4 of the 500 committed actor-critic test MDPs in `check_construction.py`).
+- The noise of the ε input has one direction (numpy seed 0), the same for every ε, so the slope of the
+  error-against-ε line belongs to that direction; other directions give other slopes, and the app offers no other.
+  The trained blocks' residual is one particular direction, not a random one: on actor-critic seed 2, test MDP 8,
+  the trained transformer's updates err like this noise at ε ≈ 5.3e-4, while its blocks are at distance 2.0e-3 (P12)
+  and 1.7e-3 (V21) from the construction. The noise goes into P12 and V21 only; every other entry of P and V stays
+  zero, as in every trained checkpoint.
 - No ablation node. Zeroing the trained transformer's P12 was considered and left out. In every trained checkpoint
   P22 and V22 are exactly zero (`test_app.py` checks all 40), so with P12 = 0 every attention score is zero. The
   layer then returns θ unchanged on every prompt, and its curve would stay at the start policy's return: this follows
@@ -264,14 +320,14 @@ python check_construction.py --workers 6   # constructed transformer vs. teacher
 
 | File | What it is |
 |---|---|
-| `workflow.json` | The graph: 4 inputs, 12 Python nodes, 6 outputs, 30 edges (schema version 2) |
+| `workflow.json` | The graph: 5 inputs, 14 Python nodes, 8 outputs, 38 edges (schema version 2) |
 | `build_workflow.py` | Writes `workflow.json`: the nodes, their ports, the edges and the initial layout |
-| `app.py` | The 12 bound node functions, the figures and texts, the cache, and `gr.Workflow(graph="workflow.json", bind=...)` |
-| `core.py` | Pinned inputs (dataset revision, SHA-256 lists) and the computations: `sample_task`, `transformer_run`, `teacher_run`, `reference_returns`, the block functions, `constructed_transformer`, `run_control` (the reference for the node split) and `run_cliff` |
+| `app.py` | The 14 bound node functions, the figures and texts, the cache, and `gr.Workflow(graph="workflow.json", bind=...)` |
+| `core.py` | Pinned inputs (dataset revision, SHA-256 lists) and the computations: `sample_task`, `transformer_run`, `teacher_run`, `reference_returns`, the block functions, `constructed_transformer`, `perturbed_pair` (the ε noise), `teacher_prompts`, `update_errors` and `residual_size` (the error-against-ε sweep), `run_control` (the reference for the node split) and `run_cliff` |
 | `check_construction.py`, `logs/check_construction.log`, `logs/check_construction.json` | The check that a transformer with weights P\*, V\* equals `model.teacher_update` to rounding (float32 and float64), run before the node was added, and its output |
 | `author_code/` | Unchanged copies of the authors' files and their license |
 | `test_app.py`, `logs/test_app.log` | The correctness test and its output |
-| `assets/canvas.jpg` | The picture of the canvas above (2400 × 1500) |
+| `assets/canvas_run.gif`, `assets/canvas.jpg` | The run on the canvas at the top (1280 × 720, 31 frames) and the canvas at its end (1920 × 1080), recorded with headless Chromium on the test machine |
 | `requirements.txt` | Every package pinned (gradio 6.33.0, torch 2.8.0+cpu, numpy 2.0.2, matplotlib 3.9.4) |
 
 The app is MIT licensed, like the reproduction repository. The files in `author_code/` keep the authors' MIT

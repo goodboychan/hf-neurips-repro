@@ -19,10 +19,14 @@ github.com/harris-liang/Transformer-in-context-RL at commit e9ad857, MIT License
   the same computation split into the learned blocks, the construction and the comparison.
 - constructed_transformer builds the authors' Transformer with the paper's P* and V* as weights (no training); the
   app runs it through transformer_run, the trained transformer's code path.
+- perturbed_pair adds noise of relative size eps to P* and V* (the visitor's input; fixed seed, orthogonal to the
+  construction); teacher_prompts and update_errors measure one update against the teacher's on fixed prompts, for the
+  error-against-eps sweep; residual_size is the trained blocks' distance from the construction in the same units.
 """
 
 import hashlib
 import json
+import math
 import sys
 import threading
 from pathlib import Path
@@ -512,3 +516,86 @@ def constructed_transformer(config, blocks):
         P[:r, r:] = torch.tensor(blocks["P12"], dtype=torch.float32)
         V[r + 1:, :r] = torch.tensor(blocks["V21"], dtype=torch.float32)
     return model.eval()
+
+
+# ---------------------------------------------------------------------------- the construction with noise of size eps
+#
+# The visitor's input: how far can the weights move from P*, V* before the update stops being the classical one?
+# perturbed_pair adds noise of relative size eps to the two effective blocks, in a fixed direction (one seed), and
+# orthogonal to the construction, so that eps is exactly the quantity that Table 1's cosine measures: a block at
+# relative distance eps from the construction, after the best scale, has |cos| = 1 / sqrt(1 + eps^2). The trained
+# blocks' own distance, residual_size, is the same quantity for the learned weights.
+
+NOISE_SEED = 0
+SWEEP_PROMPTS = 100  # prompts of the error-against-eps sweep: the first 100 updates (all of a SARSA run)
+SWEEP_EPS = tuple(float(f"{10 ** (k / 2):.3g}") for k in range(-14, 2))  # 1e-07, 3.16e-07, ..., 1, 3.16
+
+
+def perturbed_pair(blocks, eps, seed=NOISE_SEED):
+    """P12 and V21 with noise of relative size eps. Each block B becomes B + eps * |B| * N / |N| (Frobenius norms),
+    where N is a standard normal matrix of B's shape, drawn from numpy's default_rng(seed) (P12 first, then V21),
+    with its component along B removed. So the noise is orthogonal to B, its least-squares scale on B is 1 and its
+    cosine with B is 1 / sqrt(1 + eps^2), in exact arithmetic. The direction depends only on the seed and the block
+    shapes, so every eps moves the blocks along the same line. Computed in float64, rounded to float32 (the model's
+    dtype); eps = 0 gives B value for value. Entries outside P12 and V21 stay zero, as in every trained checkpoint.
+    The sums are math.fsum (exactly rounded) and the rest is elementwise, so the result does not depend on how a CPU
+    orders a sum: this machine and the x86 Space build the same blocks."""
+    eps = float(eps)
+    if not np.isfinite(eps) or eps < 0:
+        raise ValueError("eps must be a finite number >= 0")
+    rng = np.random.default_rng(seed)
+    out = {}
+    for name in BLOCKS:
+        B = np.asarray(blocks[name], dtype=np.float32).astype(np.float64)
+        N = rng.standard_normal(B.shape)
+        N = N - math.fsum((N * B).ravel()) / math.fsum((B * B).ravel()) * B
+        N = N * (math.sqrt(math.fsum((B * B).ravel())) / math.sqrt(math.fsum((N * N).ravel())))
+        out[name] = (B + eps * N).astype(np.float32).tolist()
+    return out
+
+
+def residual_size(learned, target):
+    """|L - c T| / |c T| (Frobenius) with c the least-squares scale of L on T: the relative distance of the learned
+    block from the closest multiple of the construction, in double precision. Equals tan(angle) = sqrt(1 - cos^2) /
+    |cos|, the eps that perturbed_pair would need for the same cosine."""
+    L = np.asarray(learned, dtype=np.float32).astype(np.float64)
+    T = np.asarray(target, dtype=np.float32).astype(np.float64)
+    c = (L * T).sum() / (T * T).sum()
+    return float(np.linalg.norm(L - c * T) / np.linalg.norm(c * T))
+
+
+@torch.no_grad()
+def teacher_prompts(config, task, task_index, task_seed, count=SWEEP_PROMPTS):
+    """The first `count` prompts of the classical update's run from the start that the trained and the constructed
+    transformer share in _in_context (actor-critic: initial-parameter draw tasks + 2i + 1; SARSA: zero), with the same
+    trajectory stream. Stepping with the teacher's own update, these are the prompts the
+    constructed transformer at eps = 0 sees, to rounding. A list of (H, teacher_H, theta): the transformer's input,
+    the teacher's prompt and the parameter, as _in_context uses them. No return estimates, so this is cheap."""
+    algo = config["algorithm"]
+    _check_control(config, task_index)
+    c = dict(config, horizon=(UPDATES[algo] + 2) * config["window"])
+    with TORCH_RNG_LOCK, torch.random.fork_rng(devices=[]):
+        torch.manual_seed(config["seed"])
+        make_model(config)
+        if algo == "ac":
+            for _ in range(config["tasks"] + 2 * task_index):
+                torch.rand((config["m"] + config["d"], 1))
+        prompt = TrajectoryPrompt(task, c, np.random.RandomState(task_seed + 100), random_init=algo == "ac")
+    out = []
+    for _ in range(count):
+        out.append((prompt.H.clone(), prompt.teacher_H.clone(), prompt.theta.clone()))
+        prompt.step(teacher_update(prompt.teacher_H, algo, task.d, task.m, c["alpha"], c["beta"]))
+    return out
+
+
+@torch.no_grad()
+def update_errors(predictor, prompts, config):
+    """|predictor(H) - teacher(teacher_H)| / |teacher(teacher_H) - theta| on each prompt: _in_context's step_error."""
+    errors = np.full(len(prompts), np.nan)
+    for j, (H, teacher_H, theta) in enumerate(prompts):
+        target = teacher_update(teacher_H, config["algorithm"], config["d"], config["m"], config["alpha"],
+                                config["beta"])
+        step = float((target - theta).norm())
+        if step > 0:
+            errors[j] = float((predictor.predict(H) - target).norm()) / step
+    return errors
