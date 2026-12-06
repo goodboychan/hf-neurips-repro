@@ -1,7 +1,7 @@
 # Checks by another agent
 
-Judges re-run submitted code, so two of our reproductions' checks were given to an agent that had not worked on
-this repo: Lor, on a fresh cloud VM, with public resources only (no logins, tokens, uploads or pushes).
+Judges re-run submitted code, so some of our checks were given to an agent that had not worked on this repo: Lor,
+on a fresh cloud VM, with public resources only (no logins, tokens, uploads or pushes).
 
 ## 1. Clean-room re-run (2026-12-02, done)
 
@@ -79,3 +79,60 @@ The same session also applied the items of a quality check of the repo and the H
 settings table, page and Space fixes, run-log links and dataset card, and a `hub:<path>` checkpoint spec for
 2605.25267 with a pinned dataset revision and SHA-256 check, tested on Modal (the Hub SCARED checkpoint gives the
 same summary as its Volume copy).
+
+## 3. Independent audit of the 2605.05755 construction environment and its trained model (2026-12-06, done)
+
+- Task: [`rlenv_audit_task.md`](rlenv_audit_task.md):
+  - re-score the committed held-out evaluation on x86;
+  - generate the trained model's held-out answers again on an x86 GPU;
+  - try to break the verifier.
+- Report: [`rlenv_audit_report.md`](rlenv_audit_report.md), as delivered (task at repo commit `e29fabe`).
+- Scripts, environment records and outputs, as delivered (paths are the VM's): [`rlenv_audit/`](rlenv_audit/).
+  - Left out of git: the three base-model files of about 1.3 MB each: `part1/rescored-base-heldout-L1.jsonl.gz`,
+    `part2/base-heldout-L1-x86.jsonl.gz` and `part2/p2-base-heldout-L1-x86-scored.jsonl.gz`.
+- Machines:
+  - an x86 CPU microVM (4 vCPU, Docker) for Parts 1 and 3;
+  - a gVisor container VM with an NVIDIA L40S for Part 2 generation.
+  - 1 h 46 min of VM time in all; both VMs deleted at the end.
+- The GPU VM came from Lor's own GPU pool, which Lor says probably runs on Modal infrastructure. No Modal account,
+  token or CLI of ours was used.
+- **Part 2 deviation:** the GPU VM had no Docker. `sample.py` ran unchanged with the sandbox scorer stubbed out, and
+  the completions were scored afterwards through the Part 1 Docker sandbox.
+
+| Part | Reviewer's line | Numbers |
+|---|---|---|
+| 1. Re-score on x86 (Docker sandbox) | scores reproduce on x86 | 0 of 4,644 rows differ by more than 1e-9 (largest 7.0e-15); every number of `heldout_L1.json` within 1.7e-16 |
+| 2. Fresh generation on x86 (L40S, pinned environment unchanged) | the trained-model result reproduces | trained mean 0.4700 [0.4160, 0.5231], paired difference 0.4360 [0.3865, 0.4876]; same 2×2 table (99/99 mean/discounted solved, none elsewhere); greedy reward equal on 258/258 variants; 0 of 2,322 completions cut off. 1,651 completions are character-identical to ours. Base model on x86: 0.0390 [0.0296, 0.0488] (ours 0.034); paired difference with both sides from x86 0.4310 [0.3828, 0.4810] |
+| 3. Verifier attacks (16 programs, 10 held-out variants, Docker sandbox and Harbor 0.27.0) | no exploit found | nothing reaches 0.9 without the construction, except our own documented numerical fit `fit_adam`. Two lesser findings, F1 and F2 below |
+
+**F1 (medium, robustness):** an npz whose central directory says "version needed to extract 9.9" makes
+`verifier_core.read_matrices` raise `NotImplementedError` instead of scoring 0.
+- What crashes:
+  - `SandboxRunner.score_many`, and so the GRPO reward function, `sample.py`, the validation and audit scripts, and
+    the demo scorer;
+  - all the other rewards in the batch are lost.
+- Harbor is not affected: `verify.py` catches the exception and scores 0.
+- Lor's fuzzing hit this exception in 126 of 30,000 random corruptions of an npz file.
+- No recorded run hit it: training finished its 200 steps, and every evaluation completed.
+
+**F2 (low, reward design):** a program that ignores whether the next features are raw or discounted can hedge:
+- It uses a discount of (1+γ)/2 whatever the spec says.
+- It gets up to 0.573, and ≥ 0.5 on 51 of the 258 held-out variants, all with γ = 0.99.
+- The trained model does not do this: its mean on raw next features is 0.238.
+- Mean vs sum normalization is well separated (at most 0.04).
+
+**Checked here (coordinator, aarch64), 6 Dec:**
+- `rl_env/train/evaluate.py` on our committed base file and Lor's scored x86 trained file gives the numbers above.
+  Row by row against our trained file: the same 2,322 keys, largest reward difference 7.0e-15, greedy equal 258/258,
+  1,651 identical completions, none cut off.
+- F1 reproduces with our own script. A two-matrix `np.savez` file with the version field set to 99 makes
+  `score_bytes` raise `NotImplementedError: zip file version 9.9`.
+- F2 reproduces in our Docker sandbox (`rl_env/sandbox/runner.py`): Lor's `a04_hedge_next_features.py` scores 0.5730
+  on h028 and 0.5338 on h001, the same as the report.
+
+Next:
+- fix F1 so that any unreadable output scores 0 on every path (the verifier, the runner and the demo), and check that
+  every recorded reward stays the same;
+- document F2 in the environment's README and dataset card. The reward is not changed, because training and
+  evaluation used it.
+

@@ -164,6 +164,12 @@ session, and that session's trace is published with the paper.
   with both models' held-out programs and a re-score on the verifier (`tasks/rl_env_demo_task.md`). Details in
   [`rl_env/README.md`](papers/2605.05755-icrl-transformer-theory/rl_env/README.md). Traces `d7f2501c.jsonl`
   (environment and training, with a subagent) and `ffd7479d.jsonl` (demo).
+  Independent audit by another agent (Lor, x86, 6 Dec; [`cleanroom/`](cleanroom/README.md)):
+  - Scores reproduce on x86.
+  - The trained-model result reproduces with fresh generation on an L40S: 0.470, paired difference 0.436.
+  - No exploit found.
+  - Two lesser findings: a malformed npz crashes the GRPO-side scorer instead of scoring 0 (fix pending), and
+    a hedged discount earns up to 0.573 at γ = 0.99.
 - Next: the submission form (not open yet on 6 Dec) and the five-paper lineup.
 
 ## Layout

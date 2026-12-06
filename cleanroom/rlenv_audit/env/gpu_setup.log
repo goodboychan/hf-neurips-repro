@@ -1,0 +1,57 @@
++ date -u
+Sun Dec  6 10:00:25 UTC 2026
++ cd /root
++ git clone -q https://github.com/goodboychan/hf-neurips-repro
++ cd hf-neurips-repro
++ git rev-parse HEAD
+e29fabeaa74e88cd45a32603b053e20a541e094d
++ cd papers/2605.05755-icrl-transformer-theory
++ uv venv -q local/rlenv-train-venv --python 3.12
+++ uname -m
++ uv pip install -q -p local/rlenv-train-venv -r rl_env/env/requirements-train-x86_64.txt --torch-backend cu130
+
+real	0m24.872s
+user	0m18.180s
+sys	0m30.410s
++ date -u
+Sun Dec  6 10:00:52 UTC 2026
++ export HF_HUB_OFFLINE=0 HF_HUB_DISABLE_TELEMETRY=1
++ HF_HUB_OFFLINE=0
++ HF_HUB_DISABLE_TELEMETRY=1
++ local/rlenv-train-venv/bin/python -
+Fetching 13 files:   0%|          | 0/13 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 13 files:  54%|█████▍    | 7/13 [00:00<00:00, 68.96it/s]Fetching 13 files:  85%|████████▍ | 11/13 [00:20<00:00, 68.96it/s]Fetching 13 files:  92%|█████████▏| 12/13 [00:25<00:02,  2.55s/it]Fetching 13 files: 100%|██████████| 13/13 [00:26<00:00,  2.38s/it]Fetching 13 files: 100%|██████████| 13/13 [00:26<00:00,  2.04s/it]
+/root/hf-neurips-repro/papers/2605.05755-icrl-transformer-theory/local/hfcache/models--Qwen--Qwen3-4B-Instruct-2507/snapshots/cdbee75f17c01a7cc42f958dc650907174af0554
+Fetching 32 files:   0%|          | 0/32 [00:00<?, ?it/s]Fetching 32 files:  25%|██▌       | 8/32 [00:00<00:00, 70.02it/s]Fetching 32 files:  50%|█████     | 16/32 [00:00<00:00, 71.71it/s]Fetching 32 files:  75%|███████▌  | 24/32 [00:06<00:03,  2.64it/s]Fetching 32 files:  88%|████████▊ | 28/32 [00:07<00:01,  2.96it/s]Fetching 32 files:  97%|█████████▋| 31/32 [00:08<00:00,  3.02it/s]Fetching 32 files: 100%|██████████| 32/32 [00:08<00:00,  3.65it/s]
+/root/adapter-10517071
+
+real	0m36.160s
+user	0m30.200s
+sys	0m45.330s
++ ls -la /root/adapter-10517071
+total 258436
+drwxr-xr-x 1 root root       380 Dec  6 10:01 .
+drwx------ 1 root root       160 Dec  6 10:01 ..
+drwxr-xr-x 1 root root        60 Dec  6 10:01 .cache
+-rw-r--r-- 1 root root      1574 Dec  6 10:01 .gitattributes
+-rw-r--r-- 1 root root       528 Dec  6 10:01 LICENSE
+-rw-r--r-- 1 root root      9279 Dec  6 10:01 README.md
+-rw-r--r-- 1 root root      1245 Dec  6 10:01 adapter_config.json
+-rw-r--r-- 1 root root 264308896 Dec  6 10:01 adapter_model.safetensors
+drwxr-xr-x 1 root root       100 Dec  6 10:01 checkpoint-100
+drwxr-xr-x 1 root root       100 Dec  6 10:01 checkpoint-125
+drwxr-xr-x 1 root root       100 Dec  6 10:01 checkpoint-150
+drwxr-xr-x 1 root root       100 Dec  6 10:01 checkpoint-175
+drwxr-xr-x 1 root root       100 Dec  6 10:01 checkpoint-200
+drwxr-xr-x 1 root root       100 Dec  6 10:01 checkpoint-25
+drwxr-xr-x 1 root root       100 Dec  6 10:01 checkpoint-50
+drwxr-xr-x 1 root root       100 Dec  6 10:01 checkpoint-75
+-rw-r--r-- 1 root root      4457 Dec  6 10:01 run_config.json
+-rw-r--r-- 1 root root     77440 Dec  6 10:01 training_curve.json
+-rw-r--r-- 1 root root    231812 Dec  6 10:01 training_curve.png
++ local/rlenv-train-venv/bin/python -c 'import torch,vllm,peft,transformers;print(torch.__version__,torch.version.cuda,torch.cuda.is_available(),torch.cuda.get_device_name(0),vllm.__version__,peft.__version__,transformers.__version__)'
+2.14.0+cu130 13.0 True NVIDIA L40S 0.34.0 0.22.0 5.22.2
++ date -u
+Sun Dec  6 10:01:42 UTC 2026
++ echo SETUP-DONE
+SETUP-DONE

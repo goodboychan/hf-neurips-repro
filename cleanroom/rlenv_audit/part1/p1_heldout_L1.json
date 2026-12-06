@@ -1,0 +1,104 @@
+{
+ "base": {
+  "variants": 258,
+  "mean_reward": [
+   0.03393079420332245,
+   0.024871543219433363,
+   0.04382210373856896
+  ],
+  "share_at_1": [
+   0.029069767441860465,
+   0.01986434108527132,
+   0.03875968992248062
+  ],
+  "share_cut_off": 0.8478682170542635,
+  "mean_reward_finished": 0.2230355389670622,
+  "finished_completions": 314,
+  "greedy_mean_reward": 0.16693142126498992
+ },
+ "trained": {
+  "variants": 258,
+  "mean_reward": [
+   0.469958216639004,
+   0.41601977237726434,
+   0.5231079366240581
+  ],
+  "share_at_1": [
+   0.38372093023255816,
+   0.32558139534883723,
+   0.44573643410852715
+  ],
+  "share_cut_off": 0.0,
+  "mean_reward_finished": 0.469958216639004,
+  "finished_completions": 2064,
+  "greedy_mean_reward": 0.469958216639004
+ },
+ "difference": [
+  0.43602742243568166,
+  0.38654020891693996,
+  0.487582504599476
+ ],
+ "improvement": true,
+ "breakdown": {
+  "algorithm": {
+   "actor-critic": {
+    "variants": 155,
+    "base": 0.030964361728480726,
+    "trained": 0.4699207339750606
+   },
+   "sarsa": {
+    "variants": 103,
+    "base": 0.038394843073229885,
+    "trained": 0.4700146225895984
+   }
+  },
+  "normalization": {
+   "mean": {
+    "variants": 189,
+    "base": 0.046092706805454506,
+    "trained": 0.6373553978905268
+   },
+   "sum": {
+    "variants": 69,
+    "base": 0.0006177292496563862,
+    "trained": 0.011435502776137254
+   }
+  },
+  "next_features": {
+   "discounted": {
+    "variants": 140,
+    "base": 0.052485862438939275,
+    "trained": 0.7109891397088912
+   },
+   "raw": {
+    "variants": 118,
+    "base": 0.011916306466149941,
+    "trained": 0.18398932486117195
+   }
+  },
+  "aux": {
+   "False": {
+    "variants": 107,
+    "base": 0.03780922462669835,
+    "trained": 0.4095061224603056
+   },
+   "True": {
+    "variants": 151,
+    "base": 0.03118250244636072,
+    "trained": 0.5127951310570221
+   }
+  },
+  "paper variant": {
+   "paper-ac": {
+    "variants": 1,
+    "base": 0.125,
+    "trained": 1.0
+   },
+   "paper-sarsa": {
+    "variants": 1,
+    "base": 0.3756961373347235,
+    "trained": 1.0
+   }
+  }
+ }
+}
