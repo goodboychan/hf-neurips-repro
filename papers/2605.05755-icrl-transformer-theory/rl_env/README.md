@@ -609,7 +609,8 @@ that differ from the live repo, checked file by file against it before and after
   **`400c107f`**: the demo's scorer fix (`demo_core.py`, `test_app.py`, its log, README). Checked there: the browser
   check at 390 and 1366 px finds no problem, and all 2,791 recorded programs re-scored on the Space (x86_64) give
   the recorded result (665 bit-identical, 2,126 equal to 1e-9), as before the fix; details in
-  [`../rl_demo/README.md`](../rl_demo/README.md).
+  [`../rl_demo/README.md`](../rl_demo/README.md). These checks went to the Space as **`b7d54684`** (README and the
+  check's log only).
 
 ## Licences
 
