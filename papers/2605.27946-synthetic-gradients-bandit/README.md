@@ -1,5 +1,23 @@
 # Is Backpropagation Optimal? When Synthetic Gradients Improve Sample Efficiency
 
+> **Plain-words summary**
+>
+> - **The claim.** On the MNIST contextual bandit with noisy rewards, a network trained with synthetic gradients
+>   (sgprop) earns more reward than one trained with backprop (+0.08 to +0.11 at steps 400-1000, 3 seeds), and its
+>   gradient-estimation MSE is about 18 times lower.
+> - **What we ran.** The authors' released code at the paper's settings, 40 seeds on Modal, judged by a test fixed
+>   before the runs.
+> - **What we found.** sgprop is ahead by about 0.03 at steps 200-400 and level with backprop at steps 600-1000. The
+>   paper's gaps are above every 95% upper bound, and none of the 9,880 three-seed subsets of our 40 seeds reaches
+>   them at all four steps 400-1000.
+> - **Not tuned on the seeds we report.** Seeds 0-9 chose the SG learning rate; seeds 10-39 tested it.
+> - **Kind of problem, reward (falsified): the paper's table does not match its released code.** The paper's Table 4
+>   reward gap does not come out of the released code at the stated settings. We ran 40 seeds and found no bug in
+>   the code; the runs do not show where the paper's numbers came from.
+> - **Kind of problem, MSE: a measurement problem.** The number reproduces (19.6 times here), but an estimator that
+>   always outputs zero gets a lower MSE than both methods, so it measures how large the estimates are, not how
+>   accurate they are ([*What the MSE number measures*](#what-the-mse-number-measures)).
+
 Reproduction of the Table 4 reward claim of [arXiv 2605.27946](https://arxiv.org/abs/2605.27946v2) with the authors'
 code ([jackyzyb/sgprop](https://github.com/jackyzyb/sgprop) at `fb5c6e6`), rerun on Modal.
 **Verdict: falsified (reward part). The gradient-MSE number reproduces, but it does not show more accurate gradients:
@@ -40,14 +58,13 @@ lower (paper: 380 ± 15 and 21.0 ± 0.73, about 18 times). On the same runs an e
 estimates are, and sgprop's estimates point no closer to the target than backprop's
 ([*What the MSE number measures*](#what-the-mse-number-measures); point raised by another entry in this hackathon).
 
-**Re-run** (details in [*Re-run on Modal*](#re-run-on-modal)):
+**Re-run** (from this folder; details in [*Re-run on Modal*](#re-run-on-modal)):
 
-- a. `python scripts/recompute_from_csv.py`: no Modal, about 2 s; recomputes the tables and the two figures' values
-  from the committed CSV files.
-- b. `bash falsify.sh`: Modal, 20 CPU containers, about 9 min, $0.13 at list price ($0.22 billed for the client 1.7.0
-  rerun); prints the gap table of seeds 0-9 and the claim's own check.
-- c. `modal run modal_app.py::table4`, `::seeds`, `::aggregate`: the full reproduction, about 17 min wall time (the
-  whole Modal follow-up cost $5.34).
+| Level | What it does | Needs | Time | Cost | Command | Last line it prints |
+|---|---|---|---|---|---|---|
+| a | Recomputes the tables and both figures' values from the committed CSV files and compares them with the committed outputs | no Modal; Python 3.12, CPU | about 2 s | none | `pip install -r env/requirements.txt -r env/requirements-analysis.txt && python scripts/recompute_from_csv.py` | `Subsets whose gap reaches the paper's at all four steps 400-1000: 0 of 9,880 at SG lr 3e-5 (...)`, after `13 of 13 outputs match the committed files.` |
+| b | Runs backprop and sgprop (SG lr 3e-5), seeds 0-9, prints the gap table and the claim's own check, and compares the table with the committed one | Modal, 20 CPU containers | about 9 min | $0.13 at list price; billed $0.22 (2 Dec) and $0.20 (6 Dec) | `pip install modal==1.7.0 && modal setup && bash falsify.sh` | `PASS: matches the committed results/modal/quick_cpu2_report.md (14 lines, the same words; 66 of 66 numbers identical, tolerance 0.001). Claim's rule (higher at every step 400-1000): does not hold (higher at 1 of 4 steps).` |
+| c | The full reproduction: the authors' Table 4 sweep (48 runs, T4), the 40 seeds (240 runs, CPU), then the aggregation | Modal, after the install of level b | about 17 min for the two sweeps at the same time, then about 2 min | $1.36 + $2.12 at list price for the run time; the whole follow-up was billed $5.34 | `modal run modal_app.py::table4`, `modal run modal_app.py::seeds`, then `modal run modal_app.py::aggregate` | `wrote 31 files under results/modal/` |
 
 ![Per training step, the paper's reward gap (sgprop minus backprop) with ± 1 SE next to ours with its 95% interval, over the distribution of the gap in all 3-seed subsets](results/figures/gap_vs_paper.svg)
 
@@ -62,7 +79,7 @@ from [`results/modal/seeds_cpu2/analysis/`](results/modal/seeds_cpu2/analysis/);
 
 ## Re-run on Modal
 
-Tested with the Modal client 1.7.0, the current release (`pip install modal && modal setup`), on 2026-12-02 (level b, 16:29 UTC);
+Tested with the Modal client 1.7.0 (`pip install modal==1.7.0 && modal setup`), on 2026-12-02 (level b, 16:29 UTC);
 the original runs used client 1.6.4. The image is Python 3.12 (Modal 1.7.0 refuses Python 3.10 images), torch 2.5.1,
 the author code at `fb5c6e6` and MNIST, built from [`modal_app.py`](modal_app.py).
 
@@ -106,6 +123,25 @@ and ends with `Claim's rule (higher at every step 400-1000): does not hold (high
 is above the upper 95% bound at 4 of 4 steps.` A second run on the same Modal account reuses the finished runs on the
 Volume `sgprop-2605-27946-runs`; add `--sweep <new name>` to run them again.
 
+**Pass/fail check.** At the end, `falsify.sh` runs [`scripts/check_rerun.py`](scripts/check_rerun.py) on the
+printed output: it compares the report, line by line, with the committed
+[`results/modal/quick_cpu2_report.md`](results/modal/quick_cpu2_report.md) (copied before the run, because `quick`
+rewrites `results/modal/<sweep>_report.md`, and checked by its SHA-256) and prints one line, `PASS: ...` or
+`DIFF: ...` (exit status 1). The words of every line (settings, steps, "higher" or "NOT higher", "does not hold")
+must be identical, and each of the 66 numbers must lie within 0.001 of the committed one. The tolerance is one
+unit in the last printed digit: x86 CPUs differ by about 1e-7 per run in reward (*Independent re-runs*: within 1e-7,
+6.1e-8 and 3.05e-8, and 1.2e-7 in the end-to-end test below), every number in the table is a mean, a difference, an SEM or an interval bound over the 10 runs
+(the bootstrap uses a fixed generator seed), and at 3 decimals a move of that size changes a printed number only
+next to a rounding boundary, by 0.001. Other settings (`--sg-lr`, `--seeds`) give DIFF, because the check compares
+with the committed run. Local tests ([`scripts/test_check_rerun.py`](scripts/test_check_rerun.py), output in
+[`logs/check_rerun_test.log`](logs/check_rerun_test.log)): the committed report, the client 1.7.0 rerun's report
+and its full Modal console output give PASS; a copy with one value changed gives DIFF; a value moved by 0.001 gives
+PASS; a changed "NOT higher", other settings, a cut-off report and a reference that is not the committed file are
+caught; and `falsify.sh` itself, run with a stand-in for `modal` that prints the recorded rerun, ends with PASS
+(exit 0), or with DIFF (exit 1) when one value is changed. End to end on Modal (6 Dec, client 1.7.0,
+`bash falsify.sh --sweep quick_cpu2_check1206`, so that the 20 runs ran again): 8 min 51 s, a report byte-identical
+to the committed one, and the PASS line above, exit 0 (*Independent re-runs*).
+
 **c. Full reproduction:** the authors' Table 4 sweep on T4, the 40 seeds on CPU, and the aggregation (author
 summarizer, Table 4 tables, parity with the HF runs, 40-seed analysis; outputs to `results/modal/`):
 
@@ -125,7 +161,7 @@ The two sweeps can run at the same time (about 17 min wall time in all). Billed 
 2026-12-02 (probe, both sweeps, `quick`, two aggregations): $5.34 by `modal billing report` (T4 $1.36, CPU $2.94,
 memory $1.04); CPU was billed at about twice the requested core-seconds (*Cost* below). With the client 1.7.0 rerun
 of `falsify.sh` ($0.22), the Modal work up to 2 Dec cost $5.56; the open lead of 3 Dec (*Open lead*) added
-$3.39, **$8.95 in all** (budget $20).
+$3.39, and the end-to-end test of the PASS/DIFF check on 6 Dec $0.20: **$9.15 in all** (budget $20).
 
 ## Independent re-runs
 
@@ -140,6 +176,15 @@ $3.39, **$8.95 in all** (budget $20).
   one ([`quick_cpu2_modal170_report.md`](results/modal/quick_cpu2_modal170_report.md)); per run, rewards agree with
   the earlier runs to within 6.1e-8 and MSEs to a relative 6.8e-7
   ([`quick_cpu2_modal170_vs_earlier.md`](results/modal/quick_cpu2_modal170_vs_earlier.md)).
+- End-to-end test of the PASS/DIFF check (2026-12-06, 09:39 UTC, client 1.7.0): `bash falsify.sh --sweep
+  quick_cpu2_check1206` ran the 20 `quick` runs again on new containers (18 AMD and 2 Intel CPUs, 3 with AVX-512),
+  took 8 min 51 s (507 s for the runs) and ended with `PASS: matches the committed
+  results/modal/quick_cpu2_report.md (14 lines, the same words; 66 of 66 numbers identical, tolerance 0.001)`, exit
+  0. The printed report is byte-identical to the committed one
+  ([`quick_cpu2_check1206_report.md`](results/modal/quick_cpu2_check1206_report.md)); per run, rewards agree with
+  the three earlier runs of the same 20 settings to within 1.2e-7 and MSEs to a relative 6.8e-7
+  ([`quick_cpu2_check1206_vs_earlier.md`](results/modal/quick_cpu2_check1206_vs_earlier.md); console output in
+  [`logs/modal/console/quick_check1206_console.log`](logs/modal/console/quick_check1206_console.log)).
 - Clean-room x86 VM (2026-12-02, another agent, Lor): on a fresh `ubuntu:24.04` VM (8 vCPU AMD, nothing
   preinstalled), backprop and sg_same at SG lr 3e-5, seed 0, ran on the CPU from the pinned author code with the
   `modal_app.py` arguments. At steps 200-1000, rewards agree with `runs_long.csv` to within 3.05e-8 and MSEs to
@@ -154,10 +199,10 @@ $3.39, **$8.95 in all** (budget $20).
 | Path | What it is |
 |---|---|
 | [`modal_app.py`](modal_app.py) | Modal app; entry points `probe`, `table4`, `seeds`, `aggregate`, `quick` |
-| [`falsify.sh`](falsify.sh) | the short Modal check (`quick`) |
+| [`falsify.sh`](falsify.sh) | the short Modal check (`quick`), then the PASS/DIFF check against the committed report |
 | [`setup.sh`](setup.sh), [`run_all.sh`](run_all.sh) | the first run: the authors' 48-run sweep on one GPU (HF T4 sandbox, ML Intern) |
 | [`env/`](env/) | pinned requirements |
-| [`scripts/`](scripts/) | analysis and helpers: `analysis_seeds.py` (40-seed analysis, committed before the runs), `aggregate.py`, `compare_hf.py`, `recompute_from_csv.py` (level a), `plot_gap.py` (gap figure), `plot_mse.py` (MSE figure with the always-zero estimator), `mse_baseline.py` (what the MSE number measures, post hoc), `compare_reruns.py` (rerun parity), `paper_sem_check.py` (our gap against the paper's with its SEMs), `lead_policy_lr.py` (open lead: policy lr 3e-3, decision fixed before the runs), `lead_entropy.py` (policy entropy in the lead runs, descriptive), `cpu_parity.sh` (two CPU runs against the committed rows, no Modal), `stage_space.sh` (Space folder), `modal_attempts.py` (list of Modal app runs); HF follow-up `diag_run.sh`, `diag_aggregate.py`, `pusher.py`; `index_modal_logs.py`, `local_timing.sh` |
+| [`scripts/`](scripts/) | analysis and helpers: `analysis_seeds.py` (40-seed analysis, committed before the runs), `aggregate.py`, `compare_hf.py`, `recompute_from_csv.py` (level a), `plot_gap.py` (gap figure), `plot_mse.py` (MSE figure with the always-zero estimator), `mse_baseline.py` (what the MSE number measures, post hoc), `compare_reruns.py` (rerun parity), `check_rerun.py` (PASS/DIFF check at the end of `falsify.sh`) and `test_check_rerun.py` (its local tests), `paper_sem_check.py` (our gap against the paper's with its SEMs), `lead_policy_lr.py` (open lead: policy lr 3e-3, decision fixed before the runs), `lead_entropy.py` (policy entropy in the lead runs, descriptive), `cpu_parity.sh` (two CPU runs against the committed rows, no Modal), `stage_space.sh` (Space folder), `modal_attempts.py` (list of Modal app runs); HF follow-up `diag_run.sh`, `diag_aggregate.py`, `pusher.py`; `index_modal_logs.py`, `local_timing.sh` |
 | [`results/`](results/) | tables and run summaries; Modal outputs in [`results/modal/`](results/modal/), every Modal app run in [`results/modal/attempts.md`](results/modal/attempts.md), the figures in [`results/figures/`](results/figures/), the zero-estimator analysis in [`results/mse_baseline/`](results/mse_baseline/) |
 | [`explorer/`](https://github.com/goodboychan/hf-neurips-repro/blob/main/papers/2605.27946-synthetic-gradients-bandit/explorer) | Gradio seed explorer ([Space](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-falsify-explorer-2605.27946)): app, `core.py` (numbers from `analysis_seeds.py`), test and log, pinned requirements, Space card, `stage_space.sh` |
 | [`logs/`](logs/) | driver logs of every Modal launch ([`logs/modal/`](logs/modal/); Modal client output in [`logs/modal/console/`](logs/modal/console/), billing rows in [`logs/modal/billing_report_2026-12-02.json`](logs/modal/billing_report_2026-12-02.json)), indexes of the per-run logs with SHA-256, local timing |
@@ -170,7 +215,7 @@ $3.39, **$8.95 in all** (budget $20).
 - Claim card: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/papers#2605.27946
 - Authors: Yibo Jacky Zhang, Zeyu Tang, Sanmi Koyejo
 - Status: **done — falsified** (reward part; the gradient-MSE number reproduces, and an always-zero estimator scores lower than both methods, so it does not show more accurate gradients) (agents: ML Intern, then Claude Code for the Modal rerun and 40 seeds)
-- Compute: one Hugging Face t4-small GPU sandbox; the full 48-run sweep took 1 h 51 min with 8 runs in parallel, the 21 follow-up runs about 25 min with 6 in parallel (authors give no runtime). Modal follow-up: 318 runs (probe, Table 4 on T4, 40 seeds on CPU, quick check), $5.34 of Modal by `modal billing report` (budget $20); award task: one rerun of `falsify.sh` with Modal client 1.7.0, $0.22 (total $5.56)
+- Compute: one Hugging Face t4-small GPU sandbox; the full 48-run sweep took 1 h 51 min with 8 runs in parallel, the 21 follow-up runs about 25 min with 6 in parallel (authors give no runtime). Modal follow-up: 318 runs (probe, Table 4 on T4, 40 seeds on CPU, quick check), $5.34 of Modal by `modal billing report` (budget $20); award task: one rerun of `falsify.sh` with Modal client 1.7.0, $0.22 (total $5.56); open lead $3.39; end-to-end test of the PASS/DIFF check (6 Dec) $0.20; $9.15 in all
 - Modal entry: `modal run modal_app.py::table4`, `::seeds`, `::aggregate`; short check `bash falsify.sh` (see *Modal rerun and 40 seeds*)
 - Submission Space: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946
 - Results dataset (per-run evaluations and logs, author summarizer outputs): https://huggingface.co/datasets/chans/sgprop-mnist-bandit-repro (Modal runs under `modal/`)
@@ -252,6 +297,7 @@ analysis script):
 | [`b229b6b`](https://github.com/goodboychan/hf-neurips-repro/commit/b229b6b53d68b84c8bbc681b971f8b10f69a941a) | 2026-12-03 05:04:36 | `scripts/lead_entropy.py` (new) | policy entropy at step 1000 in the open-lead runs and in run B, per SG lr | descriptive, written after the lead's result to show why sg_same at policy lr 3e-3 falls behind (policy collapse); not part of any decision rule |
 | [`5d749ac`](https://github.com/goodboychan/hf-neurips-repro/commit/5d749acb1d259bd8920e93498133e991100ec725) | 2026-12-03 07:52:30 | `scripts/plot_gap.py`, `scripts/plot_mse.py` (new) | the gap figure shows the paper's gap ± 1 SE (SE of the difference from Table 4's SEMs, as in `paper_sem_check.py`; CSV column `paper_se`); a figure of the step-1000 gradient MSE, paper vs 40 seeds | presentation only (UI pass); no test, number or verdict changes, and `recompute_from_csv.py` still matches 10 of 10 |
 | [`fa07342`](https://github.com/goodboychan/hf-neurips-repro/commit/fa0734282504274eb1e1e01377ed31dd8125d62e) | 2026-12-03 08:49:57 | `scripts/mse_baseline.py` (new), `scripts/plot_mse.py`, `scripts/recompute_from_csv.py`; `results/mse_baseline/` (new) | the always-zero estimator (`target_gradient_norm`²) next to backprop's and sgprop's MSE, estimator and target norms, cosine and sign agreement, from the logged columns of the committed runs; the MSE figure on a log scale with the zero estimator; `recompute_from_csv.py` checks the new outputs (13 of 13) | added after the results; raised by another hackathon entry ([ayodejiades/neurips2026-repro-2605.27946](https://huggingface.co/datasets/ayodejiades/neurips2026-repro-2605.27946)); descriptive, changes how the MSE part is described, not the reward test or the verdict (*What the MSE number measures*) |
+| [`dba7391`](https://github.com/goodboychan/hf-neurips-repro/commit/dba73910f19448e57608b23e415f5ce1bef09e73) | 2026-12-06 09:49:53 | `scripts/check_rerun.py`, `scripts/test_check_rerun.py` (new), `falsify.sh` | `falsify.sh` ends with a PASS/DIFF line: its printed report against the committed `results/modal/quick_cpu2_report.md` (same words, numbers within 0.001) | checks re-runs only; the claim's rule, the report and the verdict are unchanged |
 
 ## Plan
 
@@ -281,6 +327,11 @@ The task given to ML Intern is in [`ml_intern_task.md`](tasks/ml_intern_task.md)
       post hoc, raised by another entry): the always-zero estimator, estimate sizes and direction agreement from the
       logged columns of the committed runs, no training runs (*What the MSE number measures*). Reward verdict unchanged;
       the MSE wording changed.
+- [ ] The falsification and the Modal re-run in one screen (agent: Claude Code, 6 Dec; task:
+      [`tasks/falsify_modal_polish_task.md`](../../tasks/falsify_modal_polish_task.md)): a plain-words summary at the
+      top, the re-run table, a PASS/DIFF check at the end of `falsify.sh` (tested locally and in one end-to-end Modal
+      run), an always-zero estimator view in the seed explorer, and the results dataset on both Space cards. No new
+      experiments; results, decision rules and verdict unchanged.
 
 ## Deviations from the paper
 
@@ -742,6 +793,8 @@ Measured: 8 min 29 s wall time and about $0.13. Output ([`results/modal/quick_cp
 
 The claim's rule (higher than backprop by more than the combined SEMs at every step 400-1000) does not hold:
 sgprop is higher at 1 of 4 steps (400), and the paper's gap is above the 95% upper bound at all 4 steps.
+Since 6 Dec, `falsify.sh` ends with a PASS/DIFF line that compares the printed report with this committed one
+([`scripts/check_rerun.py`](scripts/check_rerun.py); tolerance and tests in *Re-run on Modal*, level b).
 
 Rerun with the Modal client 1.7.0 (2026-12-02, 16:29 UTC; award task): `bash falsify.sh --sweep quick_cpu2_modal170`
 (a new sweep name, because `quick` skips runs already complete on the Volume) took 8 min 54 s, 507 s of it for the runs
@@ -757,7 +810,7 @@ Full reproduction: `modal run modal_app.py::table4`, `modal run modal_app.py::se
 
 ### Cost
 
-Every Modal app run of this paper (eight, none failed or stopped; in the eighth, the open lead, Modal restarted
+Every Modal app run of this paper (nine, none failed or stopped; in the eighth, the open lead, Modal restarted
 two preempted containers), with app id, hardware, runs, outcome and billed cost:
 [`results/modal/attempts.md`](results/modal/attempts.md) ([`attempts.json`](results/modal/attempts.json)),
 written by [`scripts/modal_attempts.py`](scripts/modal_attempts.py) from the Modal client output
@@ -765,7 +818,9 @@ written by [`scripts/modal_attempts.py`](scripts/modal_attempts.py) from the Mod
 of 2026-12-02 ([`logs/modal/billing_report_2026-12-02.json`](logs/modal/billing_report_2026-12-02.json),
 `modal billing report --start 2026-12-02 -r h --show-resources --json`, run at about 17:04 UTC that day) and
 2026-12-03 ([`logs/modal/billing_report_2026-12-03.json`](logs/modal/billing_report_2026-12-03.json), run at
-06:03 UTC, after the last hourly bucket of the open lead had closed). Total: $8.95.
+06:03 UTC, after the last hourly bucket of the open lead had closed) and 2026-12-06
+([`logs/modal/billing_report_2026-12-06.json`](logs/modal/billing_report_2026-12-06.json), the end-to-end test of the
+PASS/DIFF check). Total: $9.15.
 
 Measured with `modal billing report` for the app `sgprop-2605-27946` (the Modal follow-up, probe to final
 aggregate, 2026-12-02): **$5.34** of the $20 budget. By resource: T4 $1.36, CPU $2.94, memory $1.04,
@@ -789,6 +844,12 @@ step (sum over runs):
   against $0.13 at list price for the run time. All Modal work for this paper: $5.56 of the $20 budget.
 - T4 containers were billed about 11 s each beyond their run time after the idle window was cut to 5 s (about
   80 s in the probe).
+- Pass/fail check (2026-12-06, 09:39 UTC): one end-to-end `falsify.sh` run with client 1.7.0 and a new sweep name
+  (`quick_cpu2_check1206`), so that the 20 runs ran again, to test `scripts/check_rerun.py` on a real run. Estimate
+  before the run: about 9 min and $0.22 (the same 20 runs on 2 Dec). Measured: 8 min 51 s, 5,487 s of run time
+  ($0.12 at list price), billed **$0.20** by `modal billing report` (CPU $0.15, memory $0.05;
+  [`logs/modal/billing_report_2026-12-06.json`](logs/modal/billing_report_2026-12-06.json), run after the hourly
+  bucket had closed). All Modal work for this paper: $9.15.
 
 ## Open lead: sg_same at policy lr 3e-3
 
@@ -1088,13 +1149,20 @@ kept as written.
   [`results/figures/`](results/figures/) (the gap and MSE figures, SVG, PNG and the plotted values), [`scripts/stage_space.sh`](scripts/stage_space.sh) (assembles the Space folder),
   [`hub/index.html`](https://github.com/goodboychan/hf-neurips-repro/blob/main/papers/2605.27946-synthetic-gradients-bandit/hub/index.html) (the Space page) and [`hub/space_card_ml_intern.md`](https://github.com/goodboychan/hf-neurips-repro/blob/main/papers/2605.27946-synthetic-gradients-bandit/hub/space_card_ml_intern.md)
   (the Space card before this task), [`logs/recompute_from_csv.log`](logs/recompute_from_csv.log).
+- The falsification and the re-run in one screen (Claude Code, 6 Dec; task
+  [`tasks/falsify_modal_polish_task.md`](../../tasks/falsify_modal_polish_task.md)): the plain-words summary and the
+  re-run table at the top, [`scripts/check_rerun.py`](scripts/check_rerun.py) (the PASS/DIFF line at the end of
+  `falsify.sh`), its local tests [`scripts/test_check_rerun.py`](scripts/test_check_rerun.py) with
+  [`logs/check_rerun_test.log`](logs/check_rerun_test.log), the end-to-end Modal test of 6 Dec (*Independent
+  re-runs*), and the seed explorer's always-zero estimator view.
 - What the MSE number measures (Claude Code, 3 Dec, post hoc): [`scripts/mse_baseline.py`](scripts/mse_baseline.py),
   [`results/mse_baseline/`](results/mse_baseline/) (per-run files at scope `overall`, report, summary, input SHA-256),
   [`logs/mse_baseline.log`](logs/mse_baseline.log); the MSE figure redrawn with the always-zero estimator.
 - Seed explorer ([Space](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-falsify-explorer-2605.27946)): pick 3 of the 40 seeds and an SG lr to see what a paper with those seeds
-  would print, whether the claim's own check passes, and where that subset sits among all 9,880; it reads the
+  would print, whether the claim's own check passes, and where that subset sits among all 9,880, and (since 6 Dec) the
+  gradient MSE of backprop and sgprop for those seeds next to an always-zero estimator; it reads the
   committed rows and runs no training, and [`explorer/test_explorer.py`](https://github.com/goodboychan/hf-neurips-repro/blob/main/papers/2605.27946-synthetic-gradients-bandit/explorer/test_explorer.py) checks it against
-  `subsets.json` and `primary_test.csv` ([`explorer/logs/test_explorer.log`](https://github.com/goodboychan/hf-neurips-repro/blob/main/papers/2605.27946-synthetic-gradients-bandit/explorer/logs/test_explorer.log)).
+  `subsets.json`, `primary_test.csv` and `results/mse_baseline/summary.csv` ([`explorer/logs/test_explorer.log`](https://github.com/goodboychan/hf-neurips-repro/blob/main/papers/2605.27946-synthetic-gradients-bandit/explorer/logs/test_explorer.log)).
 - Run dashboard (Trackio): [project `2605_27946-sgprop`](https://neurips-2026-mlintern-repro-neurips26-repro-trackio.hf.space/?project=2605_27946-sgprop&smoothing=0&run_filter=%5Eseeds_cpu2%2F%28backprop%7Csg_same%2F3e-5%29%2F): all 488 runs (40-seed sweep, Table 4 rerun on T4, open lead), reward and gradient MSE at steps 200-1000; opens on backprop and sg_same at SG lr 3e-5, 40 seeds. Values imported
   from the committed files and checked one by one ([`dashboard/`](https://github.com/goodboychan/hf-neurips-repro/blob/main/dashboard/README.md)). Agent trace of the dashboard
   (Claude Code, the same session built it for all five papers): [chans/neurips26-repro-traces · 2c06199c.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/2c06199c.jsonl)

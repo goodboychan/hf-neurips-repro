@@ -43,7 +43,7 @@ Full write-up, tables and re-run commands on the Space.
 
 ## Contents
 
-101 MB in all: `modal/` 83 MB (2,168 files), `ablations/` 15 MB, `results/` 3.6 MB. Download everything, or one
+104 MB in all: `modal/` 86 MB (2,250 files), `ablations/` 15 MB, `results/` 3.6 MB. Download everything, or one
 folder with `allow_patterns`:
 
 ```python
@@ -72,6 +72,7 @@ run directory to a Modal Volume in the authors' layout. The folders were copied 
 | `seeds_cpu2_plr3e-3` | 200 | CPU, 1 core, 2 threads | `sg_same` at policy lr 3e-3 (the `train.py` default for sgprop) and five SG lrs, seeds 0-39: the open lead of the independent review, compared with run B's backprop rows; excluded (3 Dec) |
 | `quick_cpu2` | 20 | CPU | `falsify.sh`: backprop and `sg_same` at SG lr 3e-5, seeds 0-9, on other containers |
 | `quick_cpu2_modal170` | 20 | CPU | the same with Modal client 1.7.0; report byte-identical |
+| `quick_cpu2_check1206` | 20 | CPU | the same with client 1.7.0 on 6 Dec, the end-to-end test of `falsify.sh`'s PASS/DIFF check: report byte-identical, PASS |
 | `probe_t4`, `probe_cpu`, `probe_cpu2` | 4, 4, 2 | T4, CPU | timing probes before runs A and B |
 
 The 40-seed analysis is `scripts/analysis_seeds.py` on the Space, committed with its plan before run B

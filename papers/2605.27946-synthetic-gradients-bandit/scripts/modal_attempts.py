@@ -10,12 +10,13 @@ Reads only committed files of this folder:
 - logs/modal/<sweep>_<UTC stamp>.log: the progress log each sweep writes (`_launch` in modal_app.py): requested
   hardware, one line per finished run, and the "finished in" line.
 - results/modal/<sweep>_runs.jsonl: one line per run (status, exit code, GPU or CPU model).
-- logs/modal/billing_report_2026-12-02.json and billing_report_2026-12-03.json: this app's rows of
+- logs/modal/billing_report_2026-12-02.json, billing_report_2026-12-03.json and billing_report_2026-12-06.json: this app's rows of
   `modal billing report --start <date> -r h --show-resources --json`, written after the apps of that day had
   finished and their last hourly bucket had closed (2026-12-02 at about 17:04 UTC; 2026-12-03 after 06:00 UTC).
 The launch times of apps 1-7 are the times of the `modal run` commands in the published agent traces
 (chans/neurips26-repro-traces, 881662ec.jsonl and 9b21aab5.jsonl); the console logs themselves carry no time stamps.
-App 8 (the open lead, 3 Dec) takes its launch time from the stamp `_launch` writes into its progress log's name.
+Apps 8 (the open lead, 3 Dec) and 9 (the end-to-end test of the PASS/DIFF check, 6 Dec) take their launch time from
+the stamp `_launch` writes into the progress log's name.
 """
 import json
 import re
@@ -24,7 +25,8 @@ from pathlib import Path
 PAPER = Path(__file__).resolve().parent.parent
 LOGS = PAPER / "logs" / "modal"
 RES = PAPER / "results" / "modal"
-BILLINGS = [LOGS / "billing_report_2026-12-02.json", LOGS / "billing_report_2026-12-03.json"]
+BILLINGS = [LOGS / "billing_report_2026-12-02.json", LOGS / "billing_report_2026-12-03.json",
+            LOGS / "billing_report_2026-12-06.json"]
 TRACES = "https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/"
 
 # One entry per `modal run`, in the order they were started. Sweeps: progress log and runs file of each sweep the
@@ -59,9 +61,13 @@ APPS = [
          extra=["init_sweep (0.25 CPU, 512 MiB)"],
          note="Modal preempted two containers (seed 37, SG lr 3e-4 and 3e-5) and restarted them with the same input; "
               "both runs finished ok"),
+    dict(console="quick_check1206_console.log", entry="quick, client 1.7.0, PASS/DIFF check",
+         command='uv run --no-project --with "modal==1.7.0" bash falsify.sh --sweep quick_cpu2_check1206',
+         launched="2026-12-06T09:39:15Z", trace=None, sweeps=["quick_cpu2_check1206_2026-12-06T093915Z"],
+         extra=["init_sweep (0.25 CPU, 512 MiB)", "quick_report (1 CPU, 2 GiB)"]),
 ]
 # README, Cost: "$5.34" for the follow-up (probe to final aggregate) and "$0.22" for the client 1.7.0 rerun.
-README_COST = {"followup": 5.34, "rerun_m170": 0.22}
+README_COST = {"followup": 5.34, "rerun_m170": 0.22, "check_1206": 0.20}
 
 
 def app_id(text):
@@ -138,15 +144,18 @@ def main():
     followup = round(sum(r["billed_usd"] for r in out[:6]), 2)
     rerun = round(out[6]["billed_usd"], 2)
     lead = round(out[7]["billed_usd"], 2)
-    assert (followup, rerun) == (README_COST["followup"], README_COST["rerun_m170"]), (followup, rerun)
+    check = round(out[8]["billed_usd"], 2)
+    assert (followup, rerun, check) == (README_COST["followup"], README_COST["rerun_m170"], README_COST["check_1206"]), \
+        (followup, rerun, check)
 
     RES.mkdir(parents=True, exist_ok=True)
     doc = {"paper": "2605.27946", "modal_app": "sgprop-2605-27946", "written_by": "scripts/modal_attempts.py",
            "runs": out, "billed_usd": {"followup_probe_to_final_aggregate": followup, "client_1_7_0_rerun": rerun,
-                                       "open_lead_policy_lr_3e-3": lead, "total": round(total, 2)},
+                                       "open_lead_policy_lr_3e-3": lead, "pass_fail_check_test": check,
+                                       "total": round(total, 2)},
            "notes": ["Every app finished. No run inside an app failed (status ok for all runs, missing=0, raised=0); "
                      "in app 8 Modal restarted two preempted containers with the same input. The billing exports list "
-                     "exactly these eight apps for the app name, and the agent traces contain no other `modal run` for "
+                     "exactly these nine apps for the app name, and the agent traces contain no other `modal run` for "
                      "this paper."]}
     (RES / "attempts.json").write_text(json.dumps(doc, indent=2) + "\n")
 
@@ -157,7 +166,7 @@ def main():
 
     lines = ["# Modal app runs for 2605.27946", "",
              "Written by [`scripts/modal_attempts.py`](../../scripts/modal_attempts.py) from the committed logs; "
-             "machine-readable copy in [`attempts.json`](attempts.json). Apps 1–7 on 2026-12-02, app 8 on 2026-12-03 (UTC).", "",
+             "machine-readable copy in [`attempts.json`](attempts.json). Apps 1–7 on 2026-12-02, app 8 on 2026-12-03, app 9 on 2026-12-06 (UTC).", "",
              "| # | Launched (UTC) | App id | Entry point | Command | Hardware requested per run | "
              "Runs (one container each) | Outcome | Billed |",
              "|---|---|---|---|---|---|---|---|---|"]
@@ -168,19 +177,22 @@ def main():
         note = f"; {r['note']}" if r["note"] else ""
         lines.append(f"| {r['n']} | {r['launched_utc'][11:19]}{span} | `{r['app_id']}` | {r['entry_point']} | "
                      f"`{r['command']}` | {hw(r)} | {r['runs'] or '–'} | {r['outcome']}{note} | ${r['billed_usd']:.4f} |")
-    bills = " and ".join(f"[`logs/modal/{f.name}`](../../logs/modal/{f.name})" for f in BILLINGS)
+    links = [f"[`logs/modal/{f.name}`](../../logs/modal/{f.name})" for f in BILLINGS]
+    bills = ", ".join(links[:-1]) + " and " + links[-1]
     lines += ["", f"**Total billed: ${total:.2f}** (sum of {bills}): "
               f"${followup:.2f} for the follow-up (apps 1–6), ${rerun:.2f} for the client 1.7.0 rerun (app 7) and "
-              f"${lead:.2f} for the open lead (app 8), as in the README. Budget: $20.", "",
+              f"${lead:.2f} for the open lead (app 8) and ${check:.2f} for the end-to-end test of the PASS/DIFF check "
+              f"(app 9), as in the README. Budget: $20.", "",
               "Notes:", "",
               "- Every app finished, and every run inside it has status ok, exit code 0, and none missing or raised. "
               "In app 8 Modal preempted two containers and restarted them with the same input; both runs finished ok "
-              "(the preempted containers had not written to the Volume). The billing exports list exactly these eight "
+              "(the preempted containers had not written to the Volume). The billing exports list exactly these nine "
               "apps for the app name `sgprop-2605-27946`, and the agent traces contain no other `modal run` for this "
               "paper: there is no failed or stopped app run to list.",
               "- Launch times: the `modal run` commands in the published agent traces "
               f"([881662ec.jsonl]({TRACES}881662ec.jsonl) for apps 1–6, [9b21aab5.jsonl]({TRACES}9b21aab5.jsonl) for "
-              "app 7); app 8: the stamp in its progress log's name. The bracketed times come from the sweeps' own "
+              "app 7); apps 8 and 9: the stamp in the progress log's name (the trace of the session that ran app 9 "
+              "is not published). The bracketed times come from the sweeps' own "
               "progress logs.",
               "- Besides one `train_run` container per run, each sweep calls `init_sweep` once (0.25 CPU, 512 MiB), "
               "`quick` calls `quick_report` once (1 CPU, 2 GiB) and `aggregate` calls `aggregate_remote` once "
