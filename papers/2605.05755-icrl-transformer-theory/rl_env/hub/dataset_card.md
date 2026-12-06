@@ -130,7 +130,51 @@ instruction and the files raised nine points, all resolved before any model was 
 
 ## Post-training on this environment (GRPO)
 
-<!-- TO FILL after evaluation: model link, held-out base vs trained table with CIs, training curve, audit. -->
+We post-trained `Qwen/Qwen3-4B-Instruct-2507` (revision `cdbee75f`, LoRA r = 32) with TRL GRPO on the 1,024 training
+variants at instruction level L1:
+- 200 steps × 64 rollouts, at most 1,024 tokens per reply, β = 0;
+- the reward is this environment's verifier, in a network-free sandbox;
+- 26.3 h on one local GPU.
+
+The plan, metric and decision rule were committed before training. Adapters and card:
+[Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-qwen3-4b-instruct-2507](https://huggingface.co/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-qwen3-4b-instruct-2507).
+
+**Held-out variants, L1** (258; 8 samples at T = 1 + 1 greedy; 95% bootstrap CIs over variants):
+
+| | base | trained (step 200) |
+|---|---|---|
+| mean reward | 0.034 [0.025, 0.044] | **0.470 [0.416, 0.523]** |
+| share of samples at 1.0 | 0.029 | 0.384 |
+| greedy mean reward | 0.167 | 0.470 |
+| cut off at 1,024 tokens | 85% | 0% |
+| paper-sarsa / paper-ac | 0.38 / 0.13 | 1.0 / 1.0 |
+
+The paired difference is 0.436 [0.387, 0.488], an improvement under the pre-registered rule. At L0 (no hint) neither
+model scores anything. The trained model's programs get the same reward through Harbor as in the training sandbox
+(22 of 22).
+
+**What it learned, and what it did not.** The trained model solves every held-out variant with mean normalization
+and discounted next features (99 of 99, every sample). These include unseen block orders, unseen dimensions, `aux`
+rows and both algorithms. It solves none of the 159 others, because it always writes the same template:
+- it reads γ and the normalization from the spec and ignores them;
+- with sum normalization the error is then 1 − 1/n of the step (reward about 0.01);
+- with raw next features the factor γ is missing (reward about 0.24).
+
+Training collapsed onto this template. By step 30 the mean training reward was about 0.42, and it stayed there.
+Policy entropy fell from 0.32 to 0.014, and from step 101 on, 8 or 9 of every 10 steps had no group with reward
+spread, so the gradient was 0. In evaluation the 8 samples and the greedy reply get the same reward on every variant.
+
+So the environment can tell a construction that handles the stated options from one that only fits the most common
+setting. Getting all four settings right is still open for this model.
+
+**Reward-hacking audit: none found.** The pre-registered audit had three parts:
+- a pattern scan of every evaluation program and 1,000 training rollouts;
+- reading 40 trained programs in full;
+- re-scoring all 5,128 distinct programs that reached 1.0 (training and evaluation) on fresh hidden prompts from a
+  new seed. All 5,128 score 1.0 again.
+
+The training curve (`rl_env/results/training_curve.png`), every rollout and the full record are in `rl_env/`. The
+record is in `rl_env/README.md`, steps 5 and 6.
 
 ## Files
 

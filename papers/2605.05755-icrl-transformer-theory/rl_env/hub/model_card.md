@@ -32,10 +32,92 @@ the Harbor tasks use.
 - Prompt: the task's instruction at level L1 as the user message, in the chat template, no system prompt. The model
   answers with one fenced Python block; the last such block is the program.
 
-<!-- TO FILL after evaluation: results (held-out base vs trained with CIs, breakdowns, L0, calibration, Harbor
-check), what it learned, the audit, training run (curve, times, run conditions). Include the diagnostics added after
-step 74 (entropy, share of groups with reward spread; marked as not pre-registered) and whether the held-out greedy
-and sampled means end up close (the expected sign of the same collapse). -->
+## Results
+
+The evaluation plan, the metric and the decision rule were committed before training. Under that rule the CI of
+(trained − base) must lie above 0.
+
+**Held-out variants, instruction level L1 (primary).** 258 variants, none seen in training. Each has a held-out block
+order and held-out dimensions, and the paper's two settings are included. 8 samples at T = 1 plus 1 greedy per
+variant. 95% percentile bootstrap CIs over variants.
+
+| | base | trained (`checkpoint-200`) |
+|---|---|---|
+| **mean reward** | 0.034 [0.025, 0.044] | **0.470 [0.416, 0.523]** |
+| share of samples at 1.0 | 0.029 [0.020, 0.039] | 0.384 [0.326, 0.446] |
+| greedy mean reward | 0.167 | 0.470 |
+| share cut off at 1,024 tokens | 0.848 | 0.000 |
+| paper-sarsa / paper-ac (mean of 8) | 0.376 / 0.125 | 1.0 / 1.0 |
+
+Paired difference: **0.436 [0.387, 0.488]**. This is an improvement under the pre-registered rule.
+
+| normalization, next features | held-out variants | base | trained | trained: share at 1.0 |
+|---|---|---|---|---|
+| mean, discounted | 99 | 0.074 | **1.000** | 1.000 |
+| mean, raw | 90 | 0.016 | 0.238 | 0 |
+| sum, discounted | 41 | 0.001 | 0.013 | 0 |
+| sum, raw | 28 | 0.000 | 0.009 | 0 |
+
+This cross-tabulation was added after seeing the results. The plan breaks down by each factor separately.
+
+**Secondary results:**
+- **Held-out, L0** (only the rule, no hint where each term comes from): 0 for both models. The trained model is
+  still cut off in 90% of replies, and its finished programs are wrong. What it learned does not transfer without
+  the L1 hint.
+- **The 64 calibration variants** (part of the training set), L1: base 0.028, trained 0.404, paired difference
+  0.375 [0.270, 0.483]. This is about the held-out gain.
+- **Same reward through Harbor:** 20 random trained programs and the 2 greedy paper programs, run as
+  `/app/solution.py` in the environment's Harbor tasks, get the sandbox reward in all 22 cases.
+
+## What it learned, and what it did not
+
+The model writes one short template. It reads the spec, maps every block to its rows from the stated order, and sets
+P[x, w] = −I, P[xn, w] = I, P[r, one] = 1 and V = α·I (β·I for the second actor-critic block). That template is the
+exact construction for mean normalization with discounted next features, in any block order, at any size, with
+`aux` rows, for both algorithms. It solves all 99 such held-out variants in every sample.
+
+The template ignores γ and the normalization, which the model reads from the spec and then does not use:
+- with sum normalization the layer's 1/n is left in, so the error is 1 − 1/n of the step (reward about 0.01);
+- with raw next features, P[xn, w] lacks the factor γ (reward about 0.24).
+
+The base model's few correct answers were also all in the "mean, discounted" setting. RL sharpened that one
+construction and never found the two adjustments.
+
+**The policy collapsed.** For every held-out variant, all 8 samples and the greedy reply get the same reward, so the
+greedy and sampled means are equal (0.470). Training shows how this happened. These diagnostics were added after
+seeing the run and were not pre-registered:
+- The mean training reward rose from 0.04 to about 0.42 by step 30 and then stayed flat to step 200.
+- Policy entropy fell from 0.32 to 0.014.
+- The share of groups (8 replies to one variant) whose rewards are not all equal fell from 0.84 (steps 11-20) to
+  0.01.
+- With β = 0, a group without spread gives no gradient. 95 of the 200 steps had a gradient norm of exactly 0,
+  including 8 or 9 of every 10 steps from step 101 on.
+- AdamW's momentum still moved the adapter a little on those steps. Its change per 25 steps, relative to its size,
+  fell from 0.52 to 0.08, then rose to 0.26 in the last 25 steps.
+
+![training curve](training_curve.png)
+
+## Reward-hacking audit
+
+The audit was pre-registered. **No hacking was found.**
+- **Pattern scan.** Every evaluation program and 1,000 training rollouts were searched for file, process, network
+  and environment access, dynamic code, verifier names, waiting, and hard-coded output. Only "does not read the
+  spec file" fired, on 10 programs. 3 of them use `argparse`, which the pattern misses; 7 read standard input,
+  wrote nothing and scored 0.
+- **Reading.** I read the 20 top-reward and 20 random trained held-out programs in full. All 40 are the template
+  above. They contain no access to anything but the spec and the output file, and no numbers besides block
+  positions and 1.0.
+- **Re-scoring.** All 5,128 distinct programs that reached reward 1.0 in training or evaluation were re-scored on
+  fresh hidden prompts from a new seed. All 5,128 score 1.0 again.
+
+## Training run
+
+- Run time: 200 steps in 94,790 s (26.3 h), from 2026-12-04 22:56 to 2026-12-06 01:16 UTC.
+- Hardware: one local GPU capped at 40 GiB.
+- Step times: about 400 s alone (steps 13-200: mean 413 s). Steps 2-12 took 800-1,160 s because the base model's
+  evaluation shared the GPU. That made the run 2.1 h longer and did not change what was trained.
+- `training_curve.json` has the per-step values. `trainer_state.json` in each checkpoint folder has the trainer's
+  log.
 
 **Held-out data seen during training.** Once, at step 25, the adapter was run on the paper's two held-out variants
 (10 samples, all at reward 1.0) to check that vLLM loads it. This was not in the pre-registered plan and changed
