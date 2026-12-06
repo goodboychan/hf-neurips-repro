@@ -154,7 +154,9 @@ A Space has no Docker, so [`run_program.py`](run_program.py) does what the GRPO 
 - the runner is a child subreaper: when the program ends or is killed at 30 s, every process it left behind (also
   double-forked daemons) comes back to the runner and is killed, then the folder is deleted;
 - only the output file comes back (a regular file, not a link, at most 2 MB, opened with `O_NOFOLLOW`), and
-  `verifier_core.score_bytes` scores it in the app's process, exactly as `rl_env/sandbox/runner.py` does.
+  `verifier_core.score_bytes` scores it in the app's process, exactly as `rl_env/sandbox/runner.py` does;
+- if `score_bytes` raises on the file instead of returning a result, the program gets reward 0 with the message
+  "unreadable output: ...", as in the runner and the Harbor verifier (see *Scorer fix* below).
 
 The app prints which mode it found in its start-up log (`rl_demo self-check: ...`) and states it in the page footer.
 
@@ -175,6 +177,15 @@ the app's `rescore` endpoint: **2,791 of 2,791 give the recorded result**, 665 b
 (base 242 and 227, trained 423 and 1,899; 1,767 s at 2 at a time, slowest call 2.1 s;
 [`logs/space_rescore.log`](logs/space_rescore.log)). Floating-point rounding differs between the two architectures;
 the reward shown to three decimals is the same. (With the stand-in data on 2026-12-05: 65 of 65, 35 bit-identical.)
+
+**Scorer fix (2026-12-06, after an independent audit).** Another agent audited the environment on x86 and found
+that an npz whose zip central directory says "version needed to extract 9.9" made `verifier_core.score_bytes` raise
+`NotImplementedError` instead of returning reward 0 (finding F1 in `rl_env/README.md`, *Independent audit*). Here
+that would have shown an error instead of a reward. `demo_core.score` now catches any exception from `score_bytes`
+and gives reward 0 with "unreadable output: <type>: <message>", as `SandboxRunner.score` in `rl_env/` now does.
+`verifier_core.py` is unchanged (same SHA-256), and no recorded program hits this case. `test_app.py` checks it
+with a program that writes such a file: reward 0 with that message
+([`logs/test_app.log`](logs/test_app.log); the rest of the log is unchanged except its wall time).
 
 **On the Space.** Its start-up log says the app runs as root and the probe passed, so the Space runs every program as
 a separate uid (`rl_demo self-check: ... "isolation": "separate user"`); the container run as root is the one that

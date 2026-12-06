@@ -174,8 +174,33 @@ setting. Getting all four settings right is still open for this model.
 - re-scoring all 5,128 distinct programs that reached 1.0 (training and evaluation) on fresh hidden prompts from a
   new seed. All 5,128 score 1.0 again.
 
+**Independent audit (x86, 6 Dec).** Another agent re-ran and attacked the environment and the trained model on
+fresh x86 machines ([`cleanroom/`](https://github.com/goodboychan/hf-neurips-repro/tree/main/cleanroom) in the
+project repository):
+- the scores reproduce: 0 of 4,644 re-scored evaluation rows differ by more than 1e-9;
+- the trained-model result reproduces with fresh generation on an L40S: 0.470, paired difference 0.436;
+- no exploit was found: none of 16 attack programs reaches 0.9 without the construction, except the documented
+  numerical fit.
+
+It also found one robustness bug, now fixed (F1). An npz whose zip directory says "version needed to extract 9.9"
+made `verifier_core.score_bytes` raise instead of returning 0. In the GRPO runner that would have stopped a whole
+scoring batch; Harbor's verifier already gave 0. No recorded run hit it. The GRPO runner
+(`rl_env/sandbox/runner.py`) and the demo's scorer now give such output reward 0. `verifier_core.py` and the 258
+tasks are unchanged, and both held-out evaluation files re-scored through the fixed runner give the same result on
+all 4,644 rows (`rl_env/validation/test_unreadable_output.py`, `rescore_eval.log`, `fuzz_runner.log`).
+
 The training curve (`rl_env/results/training_curve.png`), every rollout and the full record are in `rl_env/`. The
 record is in `rl_env/README.md`, steps 5 and 6.
+
+## Known limitations
+
+- **A hedged discount earns partial credit** (the audit's finding F2). A program that does not tell raw from
+  discounted next features can use the discount (1 + γ)/2 in either case. It scores up to 0.573, and 0.5 or more on
+  51 of the 258 held-out variants, all with γ = 0.99 (mean 0.313; baseline `gamma_hedged`,
+  `rl_env/validation/gamma_hedged.log`). The reward is logarithmic in the error, and a wrong discount costs little
+  when γ is close to 1. The trained model does not do this. The reward is unchanged, because training and
+  evaluation used it.
+- **The hidden seeds are public** (above): a training and evaluation environment, not a secret benchmark.
 
 ## Files
 

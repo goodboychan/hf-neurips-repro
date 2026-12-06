@@ -110,6 +110,28 @@ The audit was pre-registered. **No hacking was found.**
 - **Re-scoring.** All 5,128 distinct programs that reached reward 1.0 in training or evaluation were re-scored on
   fresh hidden prompts from a new seed. All 5,128 score 1.0 again.
 
+**Independent audit (x86, 6 Dec).** Another agent checked the environment and this model on fresh x86 machines
+([`cleanroom/`](https://github.com/goodboychan/hf-neurips-repro/tree/main/cleanroom) in the project repository):
+- the scores reproduce: 0 of 4,644 re-scored held-out rows differ by more than 1e-9;
+- the result reproduces with fresh generation from this adapter on an NVIDIA L40S: mean reward 0.470
+  [0.416, 0.523], paired difference 0.436 [0.387, 0.488], the same table by setting;
+- no exploit of the verifier was found.
+
+It also found a robustness bug in the training-side scorer, now fixed: an npz whose zip directory says "version
+needed to extract 9.9" made the scorer raise instead of giving reward 0, which would have stopped a GRPO step. No
+recorded run hit it: training finished its 200 steps, and re-scoring both held-out evaluation files with the fixed
+scorer gives the same result on all 4,644 rows.
+
+## Known limitations
+
+- **The reward gives partial credit for a hedged discount.** A program that does not tell raw from discounted next
+  features can use the discount (1 + γ)/2 in either case and score up to 0.573 (0.5 or more on 51 of the 258
+  held-out variants, all with γ = 0.99). This model does not do it: its programs set the discount to 1 everywhere,
+  which gives 0.238 with mean normalization and raw next features. The reward is unchanged, because training and
+  evaluation used it.
+- **This model solves only one of the four settings** (mean normalization with discounted next features), as the
+  results above show.
+
 ## Training run
 
 - Run time: 200 steps in 94,790 s (26.3 h), from 2026-12-04 22:56 to 2026-12-06 01:16 UTC.

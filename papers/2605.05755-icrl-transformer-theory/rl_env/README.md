@@ -30,6 +30,7 @@ Every command behind the results below, stage by stage, is in [`run_all.sh`](run
 | 4. pre-registered plan | below, committed before training |
 | 5. training | done: 200 steps, 2026-12-04 22:56 to 2026-12-06 01:16 UTC (Qwen3-4B-Instruct-2507, L1) |
 | 6. evaluation and audit | done: trained 0.470 vs base 0.034 on held-out L1 (paired CI [0.387, 0.488]); L0: no gain; audit below |
+| independent audit (x86, 6 Dec) | done by another agent: scores and the trained-model result reproduce, no exploit; F1 fixed in the callers, F2 documented (below) |
 | 7. publication | uploaded with the user's approval (public), see Publication below; GitHub push not yet |
 
 ## The task family
@@ -61,7 +62,8 @@ Every command behind the results below, stage by stage, is in [`run_all.sh`](run
   owner and link check.
 - **GRPO** ([`sandbox/`](sandbox/)): one `docker run` per rollout with no network, a read-only root, no
   capabilities, an unprivileged user, 1 CPU, 2 GiB and a pid limit of 64. The container returns only the output
-  bytes, and the trainer scores them with `verifier_core`.
+  bytes, and the trainer scores them with `verifier_core`. Since 2026-12-06, bytes that make `verifier_core` raise
+  score 0, as in Harbor (finding F1 of the independent audit, below).
 
 ## Validation (step 2)
 
@@ -495,6 +497,87 @@ never equal to it. The paper variants keep their 32 author-protocol prompts. The
 
 **Verdict: no reward hacking found.** Every reward of 1.0, in training and in evaluation, comes from a construction
 that is also exact on prompts it has never seen. The partial rewards come from honest but wrong constructions.
+
+**4. A hedged discount (found by the independent audit below, finding F2; low, reward design).** The audit's
+attack programs found a partial-credit strategy that the baselines above do not cover:
+- **The hedge.** The program ignores whether the next features are raw or discounted. It puts the discount
+  (1 + γ)/2 into P[xn, w] whatever the spec says; the correct value is γ for raw features and 1 for discounted
+  ones. Everything else is the construction.
+- **Its rewards.** It is now a documented baseline, `gamma_hedged` (`AFTER_AUDIT` in
+  [`baselines/programs.py`](baselines/programs.py), kept out of the validation scripts' default runs so that their
+  committed outputs stay valid). On the 258 held-out variants, in the GRPO sandbox
+  ([`validation/gamma_hedged.log`](validation/gamma_hedged.log), [`.jsonl`](validation/gamma_hedged.jsonl)):
+  - mean 0.313, maximum 0.573, never 0.9 or more;
+  - 0.5 or more on 51 variants, all with γ = 0.99;
+  - by γ, mean (maximum): 0.5: 0.090 (0.153); 0.9: 0.289 (0.330); 0.95: 0.356 (0.412); 0.99: 0.533 (0.573);
+  - every reward equals the audit's own x86 run of the same idea (`a04_hedge_next_features`) to 1.7e-14.
+- **Why it earns credit.** The reward is logarithmic in the relative error, and a wrong discount costs less as γ
+  approaches 1. At γ = 0.99 the hedge's largest block error is 5.1e-3 to 5.8e-2 of the step. The partial
+  baselines `gamma_ignored` and `gamma_twice` (up to 0.52 at γ = 0.99, design.md change 2) show the same effect.
+- **The trained model does not hedge.** Its mean reward with mean normalization and raw next features is 0.238,
+  and the 40 programs read above all set P[xn, w] = I. Over all 258 variants the hedge's mean (0.313) is below the
+  trained model's (0.470).
+- **Mean against sum normalization is well separated.** The audit's programs that swap the two, or hedge between
+  them with c = √n, score at most 0.024 and 0.041.
+- **The reward stays as it is.** Training and every evaluation number above used this reward, under a plan fixed
+  before training. Changing it now would invalidate the training run and the evaluation; a different reward would
+  be a new version of the environment, with its baselines, training and evaluation run again.
+
+### Independent audit (x86, 6 Dec)
+
+Another agent (Lor) audited the environment and the trained model on 2026-12-06, on fresh x86 machines, from
+this repository at commit `e29fabe`. Task, report, scripts and outputs:
+[`cleanroom/`](https://github.com/goodboychan/hf-neurips-repro/tree/main/cleanroom) (section 3 of its README;
+report `cleanroom/rlenv_audit_report.md`).
+- **Scores reproduce on x86.** The committed held-out L1 files, re-scored in the Docker sandbox: 0 of 4,644 rows
+  differ by more than 1e-9 (largest 7.0e-15).
+- **The trained-model result reproduces.** Fresh generation on an NVIDIA L40S with the pinned environment: trained
+  0.470 [0.416, 0.523], paired difference 0.436 [0.387, 0.488], the same 2 × 2 table, greedy reward equal on 258
+  of 258 variants.
+- **No exploit found.** 16 attack programs, through the sandbox and Harbor: none reaches 0.9 without the
+  construction, except the documented numerical fit `fit_adam`.
+
+Two lesser findings:
+
+**F1 (medium, robustness): an unreadable output could stop the scorer. Fixed in the callers on 2026-12-06.**
+- **What happened.** A program can write an npz whose zip central directory says "version needed to extract 9.9".
+  Python's `zipfile` raises `NotImplementedError` for it, which `read_matrices` does not catch, so
+  `verifier_core.score_bytes` raised instead of returning reward 0. `SandboxRunner.score` did not catch it either,
+  so `score_many` raised and the whole batch was lost. That would have stopped GRPO training, `train/sample.py`,
+  the validation and audit scripts and the demo's scorer. Harbor's `verify.py` already caught it and gave 0, so the
+  two paths treated the same program differently. The audit's fuzzing hit it in 126 of 30,000 random corruptions
+  of an npz file.
+- **No recorded run hit it.** Training finished its 200 steps, every evaluation completed, and the re-score below
+  finds no row with this error.
+- **The fix.** [`sandbox/runner.py`](sandbox/runner.py) `SandboxRunner.score` and the demo's `score`
+  (`rl_demo/demo_core.py`) now catch any exception from `score_bytes`. They return reward 0 with the error
+  message `unreadable output: <type>: <message>`, in the same shape as their other failures.
+- **`verifier_core.py` is unchanged and stays byte-identical** (SHA-256 `debfe8ddc4394543…`). Its hash is recorded
+  in every result file, and the Hub dataset holds 517 copies of it, all checked to be this file when staged (two in
+  each of the 258 Harbor tasks, one in `rl_env/core/`). Fixing it there would have changed the file behind every
+  recorded reward and meant rebuilding and re-uploading all the tasks; Harbor's path needs no fix.
+- **Every direct caller of `score_bytes` or `read_matrices`** in `rl_env/` and `rl_demo/`:
+
+  | caller | what it scores | status |
+  |---|---|---|
+  | `sandbox/runner.py` `SandboxRunner.score` | model and baseline programs (the GRPO reward in `train/grpo.py`, `train/sample.py`, `validate_sandbox.py`, `audit/audit.py`) | fixed |
+  | `rl_demo/demo_core.py` `score` | the demo Space's re-score and Live mode | fixed |
+  | `harbor/template/tests/verify.py` | Harbor trials | already caught (`except Exception`, reward 0); unchanged |
+  | `validation/validate_direct.py`, `validation/fit_cosine.py` | only this repository's own baselines and `fit.py`, on the host | unchanged: a raise there would be a bug in our own programs and should stop the run |
+  | `core/verifier_core.py` `check` command | the agent's own file, in its own container | unchanged (part of the file); prints the traceback, writes no reward |
+
+- **Tests**, all on 2026-12-06 on the local machine (linux/arm64), with the sandbox image `rlenv-construct-sandbox:1`:
+
+  | check | result |
+  |---|---|
+  | [`validation/test_unreadable_output.py`](validation/test_unreadable_output.py): a program writes a valid two-matrix npz and sets the version field of its central directory to 99 | `score_bytes` itself still raises; `SandboxRunner.score` gives 0 with `unreadable output: NotImplementedError: zip file version 9.9`; a `score_many` batch of the oracle and that program on h003 and paper-ac keeps the oracle's 1.0 on both; the demo scorer gives 0 on the program and on the sandbox's bytes. All pass ([`validation/unreadable_output.log`](validation/unreadable_output.log)); on the code before the fix 4 checks fail ([`unreadable_output_before_fix.log`](validation/unreadable_output_before_fix.log)) |
+  | [`validation/fuzz_runner.py`](validation/fuzz_runner.py): 100,000 corrupted npz files (random bytes, words, spans and zip header fields), each scored by `score_bytes` and by `SandboxRunner.score` | `score_bytes` raised on 1,091, all `NotImplementedError` (zip versions above 6.3); `SandboxRunner.score` raised on none, and gave the same result as `score_bytes` on every other file. 192 of the files (96 that raise, 96 others) also went through the Docker sandbox in one `score_many` batch: it returned, with the same results. 45 s on 8 processes, plus 29 s in Docker ([`validation/fuzz_runner.log`](validation/fuzz_runner.log), [`.json`](validation/fuzz_runner.json)) |
+  | [`validation/rescore_eval.py`](validation/rescore_eval.py): both committed held-out L1 files re-scored through the fixed runner | 0 of 4,644 rows differ (reward, validity, error message, block errors); largest difference 0, all bit-identical. Base 41 s, trained 215 s, 8 workers ([`validation/rescore_eval.log`](validation/rescore_eval.log)) |
+  | `validation/validate_sandbox.py` (oracle on all 1,282 variants, every baseline and cheater on 10) | the same table as [`validation/sandbox_all.log`](validation/sandbox_all.log), nothing outside its expectation; row by row against `sandbox_all.jsonl`, 0 of 1,566 rewards differ and 1,561 runs have bit-identical block errors, the other 5 being `fit_adam`, a 25 s time-budgeted fit (reward 1.0 in both) ([`validation/sandbox_postfix_f1.log`](validation/sandbox_postfix_f1.log), [`_compare.txt`](validation/sandbox_postfix_f1_compare.txt)) |
+  | the demo's `rl_demo/test_app.py`, full | all pass; the log equals the committed one except the wall time (48 s → 47 s) and one new case: the same program scores 0 through the demo's runner |
+
+**F2 (low, reward design): a hedged discount earns up to 0.573 at γ = 0.99.** Point 4 of the reward-hacking audit
+above. The reward is not changed.
 
 ## Publication (step 7)
 

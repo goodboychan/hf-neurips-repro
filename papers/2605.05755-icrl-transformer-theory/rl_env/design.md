@@ -310,3 +310,16 @@ training and evaluation done by 10 Dec; published by 11 Dec.
    - **What did not change.** The prompts, `verifier_core.py`, the reward and the GRPO sandbox (which reads
      `variants/paper_prompts/*.npy` directly) are all unchanged. Every program was re-run through Harbor on both
      paper tasks after the change (`validation/harbor_baselines_paper_b64.json`).
+
+5. **Unreadable output scores 0 in the GRPO runner and the demo (2026-12-06, after training and evaluation, after
+   the independent audit; README, *Independent audit*).**
+   - **What went wrong.** An npz whose zip central directory says "version needed to extract 9.9" makes
+     `verifier_core.score_bytes` raise `NotImplementedError` instead of returning reward 0 (audit finding F1). The
+     GRPO runner did not catch it, so one such output would have stopped a whole scoring batch. The Harbor verifier
+     already caught it. No recorded run hit it.
+   - **The fix.** `sandbox/runner.py` `SandboxRunner.score` and the demo's `score` catch any exception from
+     `score_bytes` and return reward 0 ("unreadable output: ..."), as the Harbor verifier does.
+   - **What did not change.** `verifier_core.py` (byte-identical, `debfe8ddc4394543…`), the reward, the Harbor
+     tasks, and every recorded reward (both held-out L1 files re-scored: 0 of 4,644 rows differ).
+   - **Not changed either: the reward's partial credit for a hedged discount** (audit finding F2; README,
+     Reward-hacking audit, point 4). Training and evaluation used this reward.
