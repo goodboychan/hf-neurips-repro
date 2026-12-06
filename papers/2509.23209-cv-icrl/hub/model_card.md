@@ -36,6 +36,13 @@ give returns close to the paper's Table 11 under all three value-token arms (bel
 - Code, run script and logs: [GitHub, papers/2509.23209-cv-icrl](__GITHUB__)
 - Agent trace of the Claude Code session that built this model repo and the explainer: [chans/neurips26-repro-traces · dd6129c0.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/dd6129c0.jsonl)
 
+## Quick start
+
+1. Get the authors' code at commit `8b3b44e` and its Python 3.9 environment: the model class is theirs ([commands](#load-the-checkpoint)).
+2. Download and check the files: `hf download __MODEL__ --local-dir cvicrl-ckpt`, then `sha256sum -c SHA256SUMS` in that folder.
+3. Load one: `ckpt = torch.load("cvicrl-ckpt/MiniGrid-SimpleCrossingS9N3-v0/epoch_15.pt", map_location="cpu", weights_only=True)`, then `MinigridMultiheadTransformer(ckpt["model_config"]).load_state_dict(ckpt["model_state_dict"])`.
+4. Score it with the authors' `eval_cv_minigrid.py`, @@card_test_streams@@ streams × @@card_test_steps@@ steps, normal arm, on CPU (about @@card_test_eval_seconds@@ s): AER **@@card_test_aer@@** (SD @@card_test_aer_sd@@ over the streams, success rate @@card_test_success@@) in both of our runs of the [card's commands](#evaluate-with-the-authors-evaluator), on an @@card_test_arch@@ CPU. Other hardware can sample other actions, so expect a value close to it.
+
 ## What the model does
 
 CV-ICRL is a causal transformer that plays a task it has never seen and gets better *while it plays*, by reading its own

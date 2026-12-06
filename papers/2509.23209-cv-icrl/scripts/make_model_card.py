@@ -68,6 +68,20 @@ def x86_facts():
             "x86_v0_max_diff": f"{max(v['max_abs_diff'] for v in c['close'].values()):.1e}"}
 
 
+def quick_facts():
+    """The short evaluation's score for the card's quick start: the evaluator's aggregate in
+    results/model_card_test.json (local copy of the files) and results/model_card_test_hub.json (download from the
+    Hub). Card-only, like x86_facts."""
+    runs = [json.loads((HERE.parent / f"results/{name}.json").read_text())
+            for name in ("model_card_test", "model_card_test_hub")]
+    agg = [r["short_eval_aggregate"] for r in runs]
+    # the quick start says both runs gave this score
+    assert agg[0] == agg[1], "the two card-test runs differ: rewrite the quick start of hub/model_card.md"
+    a = agg[0]
+    return {"card_test_aer": f"{a['aer_mean']:.3f}", "card_test_aer_sd": f"{a['aer_std']:.3f}",
+            "card_test_success": f"{a['success_rate_mean']:.0%}"}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("out")
@@ -85,6 +99,9 @@ def main():
         f.update({k: "DRAFT" for k in ("card_test_eval_seconds", "card_test_load_seconds", "card_test_threads",
                                        "card_test_arch", "card_test_torch")})
         f.update({"card_test_streams": "2", "card_test_steps": "200"})
+        f.update({k: "DRAFT" for k in ("card_test_aer", "card_test_aer_sd", "card_test_success")})
+    else:
+        f.update(quick_facts())
     f.update(x86_facts())
     text = (HERE.parent / "hub/model_card.md").read_text()
     text = hub_facts.render(text, f, allow=ALLOW)
