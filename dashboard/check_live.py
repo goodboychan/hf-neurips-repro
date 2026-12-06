@@ -24,7 +24,7 @@ from playwright.sync_api import sync_playwright
 
 DASHBOARD = pathlib.Path(__file__).resolve().parent
 PROJECTS = ["2605_27946-sgprop", "2605_05755-icrl", "2605_25267-qbarrier", "2509_23209-cvicrl",
-            "2508_18741-softbrm"]
+            "2508_18741-softbrm", "2603_20103-fb"]
 
 
 def local_counts(trackio_dir):

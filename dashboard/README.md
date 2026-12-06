@@ -16,7 +16,9 @@ files committed in this repository: no training, evaluation or GPU, and no value
   clean ([`logs/check_dashboard_2603.20103.log`](logs/check_dashboard_2603.20103.log), on the local build). In all: six
   projects, 786 runs, 65,084 values.
 - Live check of the Space in headless Chromium, 1366 px and 390 px: [`logs/browser_live.log`](logs/browser_live.log)
-  (5 of 5 projects pass; run on 3 Dec, before 2603.20103 was added).
+  (5 of 5 projects pass; run on 3 Dec, before 2603.20103 was added). Again on 6 Dec (UTC) with all six projects,
+  Space commit `93b77947`: [`logs/browser_live_six_projects.log`](logs/browser_live_six_projects.log), 6 of 6 pass,
+  2603.20103 showing its 35 runs.
 
 ## Projects
 
@@ -128,8 +130,8 @@ files.
 2603.20103 was added on 2026-12-04 (UTC) as the sixth project, as described below: its database went to the bucket
 ([`logs/deploy_2603.20103.log`](logs/deploy_2603.20103.log)), and the card row and link followed
 ([`logs/deploy_2603.20103_card.log`](logs/deploy_2603.20103_card.log); Space commit `a5df01d3`). Its values were
-checked on the local build (above); the bucket read-back and the live browser check were run on 3 Dec and cover the
-first five projects.
+checked on the local build (above). The bucket read-back was run on 3 Dec and covers the first five projects; the
+live browser check was repeated with all six on 6 Dec (UTC), 6 of 6 pass.
 
 ## Adding a paper (how 2603.20103 was added)
 
