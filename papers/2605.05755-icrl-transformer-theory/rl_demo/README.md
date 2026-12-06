@@ -60,7 +60,7 @@ This Space shows the environment and the result in a minute:
 | app, data build, test, browser checks | done on stand-in data (2026-12-05), then on the **held-out evaluation** (2026-12-06) |
 | held-out data (base and trained) and the walkthrough's result slides | done (2026-12-06), from `rl_env` commits `179b3a7` to `4c6a7f0` |
 | Live mode | off: the model repository is published (2026-12-06) and `live.py` pins it; ZeroGPU hardware is not set up |
-| Space | created **private** on CPU Basic (2026-12-05); held-out version uploaded 2026-12-06 (Space commit `740626c9`, from project commit `79fbc89`) and checked there; **public** since 2026-12-06, with the user's approval |
+| Space | created **private** on CPU Basic (2026-12-05); held-out version uploaded 2026-12-06 (Space commit `740626c9`, from project commit `79fbc89`) and checked there; **public** since 2026-12-06, with the user's approval; scorer fix uploaded 2026-12-06 (Space commit `400c107f`, from project commit `461fb34`) and checked there |
 
 ## The result, as `rl_env/README.md` reports it
 
@@ -177,6 +177,8 @@ the app's `rescore` endpoint: **2,791 of 2,791 give the recorded result**, 665 b
 (base 242 and 227, trained 423 and 1,899; 1,767 s at 2 at a time, slowest call 2.1 s;
 [`logs/space_rescore.log`](logs/space_rescore.log)). Floating-point rounding differs between the two architectures;
 the reward shown to three decimals is the same. (With the stand-in data on 2026-12-05: 65 of 65, 35 bit-identical.)
+After the scorer fix (Space commit `400c107f`, 2026-12-06) the same check gives the same counts: **2,791 of 2,791**,
+665 bit-identical and 2,126 equal to 1e-9 (1,779 s; [`logs/space_rescore_after_f1.log`](logs/space_rescore_after_f1.log)).
 
 **Scorer fix (2026-12-06, after an independent audit).** Another agent audited the environment on x86 and found
 that an npz whose zip central directory says "version needed to extract 9.9" made `verifier_core.score_bytes` raise
@@ -288,6 +290,9 @@ paused and does not move; no console errors. Run against the app with server-sid
   (one while the full test was using the CPU); the other five passed, the last four in a row, and a separate probe
   of nine page loads could not reproduce it. The check
   now saves a screenshot and the page's state when it happens.
+- *After the scorer fix, public Space (2026-12-06, Space commit `400c107f`), without a login:* no problem at
+  either width, and the re-score there gives the recorded result. The only console error is the same 404 for the
+  owner's avatar as below.
 - *Held-out data, public Space (2026-12-06, Space commit `4af03a8f`), without a login:* no problem at either
   width, and the re-score there gives the recorded result. The header errors of the private Space are gone; one
   console error is left, a 404 for the owner's avatar at `huggingface.co/api/users/<organization>/avatar`, requested

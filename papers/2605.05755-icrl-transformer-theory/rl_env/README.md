@@ -586,8 +586,8 @@ Uploaded on 2026-12-06 with the user's approval, both public. Each folder was st
 
 | repo | Hub commits | content |
 |---|---|---|
-| dataset [Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-2605.05755](https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-2605.05755) | `7e34708e` (first upload, from project commit 4c6a7f0); **`5bb6a319`** (current, from ff915a2) | 258 Harbor tasks, `registry.json`, `rl_env/` as committed, card, MIT licence with the author notice: 4,941 files |
-| model [Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-qwen3-4b-instruct-2507](https://huggingface.co/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-qwen3-4b-instruct-2507) | `4ddcbb57` (first upload, from 4c6a7f0); **`10517071`** (current, from ff915a2: card wording only) | LoRA adapters (root = `checkpoint-200`), checkpoints 25-200 (adapters and trainer state), card, `run_config.json`, training curve, Apache-2.0 notice: 31 files, 2.38 GB |
+| dataset [Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-2605.05755](https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-2605.05755) | `7e34708e` (first upload, from project commit 4c6a7f0); `5bb6a319` (from ff915a2); **`26ffe62f`** (current, 2026-12-06, from 461fb34: the independent audit's F1 fix and F2 record, 89 files of `rl_env/` and the card; tasks, `registry.json` and `verifier_core.py` unchanged) | 258 Harbor tasks, `registry.json`, `rl_env/` as committed, card, MIT licence with the author notice: 4,941 files (5,022 from `26ffe62f`) |
+| model [Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-qwen3-4b-instruct-2507](https://huggingface.co/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-qwen3-4b-instruct-2507) | `4ddcbb57` (first upload, from 4c6a7f0); `10517071` (from ff915a2: card wording only); **`f7fadf06`** (current, 2026-12-06, from 461fb34: card only, the independent audit and known limitations) | LoRA adapters (root = `checkpoint-200`), checkpoints 25-200 (adapters and trainer state), card, `run_config.json`, training curve, Apache-2.0 notice: 31 files, 2.38 GB |
 
 **Checked from the Hub.** The oracle was run with `harbor run --repo <dataset>@<commit> -d
 icrl-construct-2605.05755@1.0` on the two paper tasks and h001:
@@ -596,6 +596,20 @@ icrl-construct-2605.05755@1.0` on the two paper tasks and h001:
 - **Current (`5bb6a319`):** all three score 1.0 (`validation/jobs/hub-oracle-check-2/`).
 
 The staged adapter was also loaded with PEFT on the pinned base model before upload.
+
+**Update after the independent audit (2026-12-06, with the user's approval).** Each upload changed only the files
+that differ from the live repo, checked file by file against it before and after:
+- **Dataset `26ffe62f`.** The card and 89 files of `rl_env/`: the 23 of the F1 fix and F2 record (runner, tests,
+  logs, README, design.md, cards, `programs.py`), and the two Hub oracle-check jobs of project commit 3deb548, which
+  had not been uploaded. Every task file is byte-identical to `5bb6a319`, so the oracle check from the Hub above
+  still applies.
+- **Model `f7fadf06`.** `README.md` only.
+- **Demo Space**
+  [Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-demo](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-demo)
+  **`400c107f`**: the demo's scorer fix (`demo_core.py`, `test_app.py`, its log, README). Checked there: the browser
+  check at 390 and 1366 px finds no problem, and all 2,791 recorded programs re-scored on the Space (x86_64) give
+  the recorded result (665 bit-identical, 2,126 equal to 1e-9), as before the fix; details in
+  [`../rl_demo/README.md`](../rl_demo/README.md).
 
 ## Licences
 
