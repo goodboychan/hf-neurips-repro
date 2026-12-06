@@ -1,0 +1,25 @@
+{
+ "model": "qwen3-4b-instruct-2507",
+ "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+ "adapter": "local/rlenv-train/grpo-4b-L1/checkpoint-200",
+ "set": "heldout",
+ "samples": 8,
+ "temperature": 1.0,
+ "max_tokens": 1024,
+ "load_s": 26.65658736228943,
+ "generate_s": 1164.095079421997,
+ "new_tokens": 1172883,
+ "score_s": 373.30401062965393,
+ "verifier_core_sha256": "debfe8ddc43945433528c5ba1b87ecb1cd14434c0332523a64b3dde35fd71fba",
+ "levels": {
+  "L1": {
+   "variants": 258,
+   "mean_reward": 0.46995821663900406,
+   "share_full": 0.38372093023255816,
+   "share_nonzero": 0.9418604651162791,
+   "share_program": 1.0,
+   "learnable_share": 0.0,
+   "greedy_mean_reward": 0.469958216639004
+  }
+ }
+}
