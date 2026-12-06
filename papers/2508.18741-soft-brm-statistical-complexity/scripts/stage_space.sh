@@ -38,7 +38,7 @@ cp -r "$PAPER/results/figures" "$OUT/results/"
 cp -r "$PAPER/scripts" "$OUT/"
 find "$OUT" -name __pycache__ -prune -exec rm -rf {} +
 
-{ printf -- '---\ntitle: NeurIPS26 repro 2508.18741 — soft BRM stability\nsdk: static\nemoji: "✅"\ncolorFrom: green\ncolorTo: blue\nshort_description: "Verified: MSBE slope −1.00, seed 0 matches authors to 1e-12"\nlicense: mit\ntags:\n- ml-intern\n- reproduction\n- rl-theory\n- neurips2026-repro\n- paper-2508.18741\n---\n\n'
+{ printf -- '---\ntitle: NeurIPS26 repro 2508.18741 — soft BRM stability\nsdk: static\nemoji: "✅"\ncolorFrom: green\ncolorTo: blue\nshort_description: "Verified: MSBE slope −1.00, seed 0 matches authors to 1e-12"\nlicense: mit\ndatasets:\n- chans/neurips26-repro-2508-18741\ntags:\n- ml-intern\n- reproduction\n- rl-theory\n- neurips2026-repro\n- paper-2508.18741\n---\n\n'
   printf '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 2em"><a href="https://hf.co/chat?mode=ml-intern"><img src="https://hf.co/datasets/huggingface/badges/resolve/main/built-with-ml-intern-lg.svg" alt="Built with ML Intern" style="margin:0"></a><a href="https://hf.co/chat?mode=ml-intern&prompt=Verify%%20the%%20numerical%%20claim%%20of%%20another%%20paper%%20from%%20its%%20author%%20code" style="display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border:1.5px solid #eee;border-radius:16px;background:#f9fbfc;color:#c2410c;font-weight:600;font-size:14px;text-decoration:none">Verify another paper'"'"'s claim ›</a></div>\n\n'
   cat "$PAPER/README.md"
 } > "$OUT/README.md"

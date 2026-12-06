@@ -22,7 +22,7 @@ cp "$PAPER/env/requirements.txt" "$OUT/requirements.txt"
 cp -r "$PAPER/scripts" "$PAPER/results" "$PAPER/logs" "$OUT/"
 find "$OUT" -name __pycache__ -prune -exec rm -rf {} +
 
-{ printf -- '---\ntitle: "Repro: Transformer in-context RL Table 1 (arXiv 2605.05755)"\nsdk: static\nemoji: "✅"\ncolorFrom: green\ncolorTo: blue\nshort_description: "Verified: Table 1 cosines ≥ 0.99999 at K=5000, 5 seeds"\nlicense: mit\ntags:\n- neurips2026-repro\n- paper-2605.05755\n---\n\n'
+{ printf -- '---\ntitle: "Repro: Transformer in-context RL Table 1 (arXiv 2605.05755)"\nsdk: static\nemoji: "✅"\ncolorFrom: green\ncolorTo: blue\nshort_description: "Verified: Table 1 cosines ≥ 0.99999 at K=5000, 5 seeds"\nlicense: mit\ndatasets:\n- chans/transformer-icrl-table1-repro\ntags:\n- neurips2026-repro\n- paper-2605.05755\n---\n\n'
   cat "$PAPER/README.md"
   printf '\n<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 2em"><a href="https://hf.co/chat?mode=ml-intern"><img src="https://hf.co/datasets/huggingface/badges/resolve/main/built-with-ml-intern-lg.svg" alt="Built with ML Intern" style="margin:0"></a><a href="https://hf.co/chat?mode=ml-intern&prompt=Re-run%%20the%%20Table-1%%20reproduction%%20with%%20ten%%20more%%20seeds" style="display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border:1.5px solid #eee;border-radius:16px;background:#f9fbfc;color:#c2410c;font-weight:600;font-size:14px;text-decoration:none">Re-run with more seeds ›</a></div>\n'
 } > "$OUT/README.md"

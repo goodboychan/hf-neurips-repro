@@ -4,6 +4,10 @@ emoji: 🧭
 colorFrom: blue
 colorTo: gray
 sdk: static
+models:
+- chans/cvicrl-minigrid-seed0
+datasets:
+- chans/cvicrl-minigrid-table11-repro
 tags:
 - neurips2026-repro
 - paper-2509.23209

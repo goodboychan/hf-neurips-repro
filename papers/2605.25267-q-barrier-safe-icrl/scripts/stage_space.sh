@@ -12,7 +12,7 @@ PAPER="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OUT="${1:-$PAPER/local/space}"
 rm -rf "$OUT"; mkdir -p "$OUT"
 
-{ printf -- '---\ntitle: "Repro: Q-Barrier SafeDarkRoom (arXiv 2605.25267)"\nsdk: static\nemoji: "⚖️"\ncolorFrom: yellow\ncolorTo: gray\nshort_description: "Inconclusive: lower cost, no higher return at 130 epochs"\nlicense: mit\ntags:\n- neurips2026-repro\n- paper-2605.25267\n---\n\n'
+{ printf -- '---\ntitle: "Repro: Q-Barrier SafeDarkRoom (arXiv 2605.25267)"\nsdk: static\nemoji: "⚖️"\ncolorFrom: yellow\ncolorTo: gray\nshort_description: "Inconclusive: lower cost, no higher return at 130 epochs"\nlicense: mit\ndatasets:\n- chans/qbarrier-safedarkroom-repro\ntags:\n- neurips2026-repro\n- paper-2605.25267\n---\n\n'
   cat "$PAPER/README.md"
 } > "$OUT/README.md"
 cp "$PAPER/hub/index.html" "$OUT/index.html"
