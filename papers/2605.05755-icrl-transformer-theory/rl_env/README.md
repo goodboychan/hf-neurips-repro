@@ -367,8 +367,8 @@ reason, token count, completion), plus a summary. All are scored with `verifier_
 | base | L1 | 258 held-out × (8 at T = 1 + 1 greedy) | [`results/eval/base-heldout-L1.jsonl.gz`](results/eval/base-heldout-L1.jsonl.gz) | done 2026-12-05 |
 | base | L0 | 258 held-out × 8 at T = 1 | [`results/eval/base-heldout-L0.jsonl.gz`](results/eval/base-heldout-L0.jsonl.gz) | done 2026-12-05: every one of the 2,064 replies was cut off at 1,024 tokens, so no program and reward 0 (as in calibration) |
 | trained (step 200) | L1 | as base L1 | [`results/eval/trained-heldout-L1.jsonl.gz`](results/eval/trained-heldout-L1.jsonl.gz) | done 2026-12-06 |
-| trained (step 200) | L0 | as base L0 | `results/eval/trained-heldout-L0.jsonl.gz` | after training |
-| base, trained | L1 | 64 calibration (training) variants × 8 | base: [`calibration/calibration-qwen3-4b-instruct-2507.jsonl.gz`](calibration/calibration-qwen3-4b-instruct-2507.jsonl.gz) (level L1 lines); trained: `results/eval/trained-calibration-L1.jsonl.gz` | base done |
+| trained (step 200) | L0 | as base L0 | [`results/eval/trained-heldout-L0.jsonl.gz`](results/eval/trained-heldout-L0.jsonl.gz) | done 2026-12-06 |
+| base, trained | L1 | 64 calibration (training) variants × 8 | base: [`calibration/calibration-qwen3-4b-instruct-2507.jsonl.gz`](calibration/calibration-qwen3-4b-instruct-2507.jsonl.gz) (level L1 lines); trained: [`results/eval/trained-calibration-L1.jsonl.gz`](results/eval/trained-calibration-L1.jsonl.gz) | done 2026-12-06 |
 
 ## Licences
 

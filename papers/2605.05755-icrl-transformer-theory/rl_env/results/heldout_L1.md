@@ -1,4 +1,4 @@
-Held-out variants: 258; 8 samples per variant at temperature 1.0 plus one greedy sample; 95% percentile bootstrap CIs over variants (10,000 resamples).
+Held-out variants: 258, level L1; 8 samples per variant at temperature 1.0 plus one greedy sample; 95% percentile bootstrap CIs over variants (10,000 resamples).
 
 | | base | trained |
 |---|---|---|

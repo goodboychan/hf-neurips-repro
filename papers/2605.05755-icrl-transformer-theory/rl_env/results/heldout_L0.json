@@ -1,0 +1,104 @@
+{
+ "base": {
+  "variants": 258,
+  "mean_reward": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "share_at_1": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "share_cut_off": 1.0,
+  "mean_reward_finished": null,
+  "finished_completions": 0,
+  "greedy_mean_reward": null
+ },
+ "trained": {
+  "variants": 258,
+  "mean_reward": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "share_at_1": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "share_cut_off": 0.8963178294573644,
+  "mean_reward_finished": 0.0,
+  "finished_completions": 214,
+  "greedy_mean_reward": null
+ },
+ "difference": [
+  0.0,
+  0.0,
+  0.0
+ ],
+ "improvement": false,
+ "breakdown": {
+  "algorithm": {
+   "actor-critic": {
+    "variants": 155,
+    "base": 0.0,
+    "trained": 0.0
+   },
+   "sarsa": {
+    "variants": 103,
+    "base": 0.0,
+    "trained": 0.0
+   }
+  },
+  "normalization": {
+   "mean": {
+    "variants": 189,
+    "base": 0.0,
+    "trained": 0.0
+   },
+   "sum": {
+    "variants": 69,
+    "base": 0.0,
+    "trained": 0.0
+   }
+  },
+  "next_features": {
+   "discounted": {
+    "variants": 140,
+    "base": 0.0,
+    "trained": 0.0
+   },
+   "raw": {
+    "variants": 118,
+    "base": 0.0,
+    "trained": 0.0
+   }
+  },
+  "aux": {
+   "False": {
+    "variants": 107,
+    "base": 0.0,
+    "trained": 0.0
+   },
+   "True": {
+    "variants": 151,
+    "base": 0.0,
+    "trained": 0.0
+   }
+  },
+  "paper variant": {
+   "paper-ac": {
+    "variants": 1,
+    "base": 0.0,
+    "trained": 0.0
+   },
+   "paper-sarsa": {
+    "variants": 1,
+    "base": 0.0,
+    "trained": 0.0
+   }
+  }
+ }
+}

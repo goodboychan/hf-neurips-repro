@@ -110,7 +110,12 @@ def main():
     out.parent.mkdir(parents=True, exist_ok=True)
     out.with_suffix(".json").write_text(json.dumps(result, indent=1) + "\n")
     f = lambda c: f"{c[0]:.4f} [{c[1]:.4f}, {c[2]:.4f}]"  # noqa: E731
-    md = [f"Held-out variants: {len(ids)}; 8 samples per variant at temperature 1.0 plus one greedy sample; "
+    # wording of the header from the data (fixed 2026-12-06: it said "held-out ... plus one greedy sample" for every
+    # file; the numbers are unchanged)
+    split = {x.get("split") for x in base + trained}
+    kind = "Held-out" if split == {"heldout"} else "Training (calibration)" if split == {"train"} else "Mixed"
+    greedy = " plus one greedy sample" if any(x["greedy"] for x in base + trained) else ""
+    md = [f"{kind} variants: {len(ids)}, level {base[0]['level']}; 8 samples per variant at temperature 1.0{greedy}; "
           f"95% percentile bootstrap CIs over variants ({B:,} resamples).", "",
           "| | base | trained |", "|---|---|---|",
           f"| mean reward | {f(result['base']['mean_reward'])} | {f(result['trained']['mean_reward'])} |",
