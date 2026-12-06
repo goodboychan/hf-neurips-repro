@@ -11,7 +11,9 @@ Each program runs in its own short-lived container:
 with the program and the spec mounted read-only and nothing writable from the host. sandbox_main.py runs the
 program and prints one line with its output file (base64). This process reads at most 8 MB of the container's
 output, then scores the bytes with verifier_core.score_bytes and the variant's seed: the container never sees a
-seed or a prompt.
+seed or a prompt. If score_bytes raises on the bytes (some malformed npz files make it raise instead of returning
+reward 0; the independent audit's finding F1), the result is reward 0 with error_message "unreadable output: ...",
+so one program's output cannot stop a batch.
 
 extract_program(completion) is how a GRPO completion becomes a program: the last ```python fenced block (or the last
 ``` block if none is marked python); no block gives reward 0.
@@ -117,7 +119,14 @@ class SandboxRunner:
         if run.get("exit") != 0:   # as the Harbor verifier: a non-zero exit scores 0, whatever was written
             return dict(valid=False, reward=0.0, blocks=None,
                         error_message=f"the program exited with status {run.get('exit')}", run=run)
-        result = verifier_core.score_bytes(spec, data, seed, extra_prompts)
+        try:
+            result = verifier_core.score_bytes(spec, data, seed, extra_prompts)
+        except Exception as exc:  # noqa: BLE001  any unreadable output scores 0, as in Harbor's verify.py
+            # score_bytes raises for some malformed files instead of returning reward 0: an npz whose zip central
+            # directory says "version needed to extract 9.9" gives NotImplementedError (independent audit, finding
+            # F1). verifier_core.py stays byte-identical (its SHA-256 is in every result file), so the catch is here.
+            return dict(valid=False, reward=0.0, blocks=None,
+                        error_message=f"unreadable output: {type(exc).__name__}: {exc}", run=run)
         result["run"] = run
         return result
 

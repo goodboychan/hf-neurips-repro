@@ -17,8 +17,9 @@ PASS base: per-variant mean reward equals evaluate.per_variant() on all 258 vari
 PASS trained: source rl_env/results/eval/trained-heldout-L1.jsonl.gz has the recorded SHA-256
 PASS trained: per-variant mean reward equals evaluate.per_variant() on all 258 variants (overall 0.469958)
 PASS every recorded program is run (same user)
-PASS re-score with the hidden seed gives the recorded result for 2791 of 2791 recorded programs (2791 bit-identical; recorded rewards {'0': 411, '1.0': 988, '>0': 1392}; 48 s, 0 leftover processes killed)
+PASS re-score with the hidden seed gives the recorded result for 2791 of 2791 recorded programs (2791 bit-identical; recorded rewards {'0': 411, '1.0': 988, '>0': 1392}; 47 s, 0 leftover processes killed)
 PASS a detached daemon of the program is killed by the runner (daemon pids 1, alive after 0, leftovers killed 2, reward 0.0)
+PASS an npz with zip version 9.9 scores 0 on paper-sarsa ({'reward': 0.0, 'error_message': 'unreadable output: NotImplementedError: zip file version 9.9'})
 PASS gate refuses: os import
 PASS gate refuses: subprocess
 PASS gate refuses: open for writing

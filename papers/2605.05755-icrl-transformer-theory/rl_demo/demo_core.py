@@ -311,7 +311,8 @@ def run_program(program, spec, *, test_bypass_gate=False):
 
 
 def score(program, spec, seed, extra=None, *, test_bypass_gate=False):
-    """Reward of one program on one variant, by the steps of rl_env/sandbox/runner.py SandboxRunner.score.
+    """Reward of one program on one variant, by the steps of rl_env/sandbox/runner.py SandboxRunner.score
+    (including its catch: output that makes verifier_core.score_bytes raise scores 0, "unreadable output: ...").
     A program this server does not run gets not_run=True and no reward of its own (reward 0.0 is a placeholder)."""
     if program is None:
         return dict(valid=False, reward=0.0, blocks=None, error_message="no program", run=None)
@@ -324,7 +325,11 @@ def score(program, spec, seed, extra=None, *, test_bypass_gate=False):
     if run.get("exit") != 0:   # as the Harbor verifier: a non-zero exit scores 0, whatever was written
         return dict(valid=False, reward=0.0, blocks=None,
                     error_message=f"the program exited with status {run.get('exit')}", run=run)
-    result = verifier_core.score_bytes(spec, data, seed, extra)
+    try:
+        result = verifier_core.score_bytes(spec, data, seed, extra)
+    except Exception as exc:  # noqa: BLE001  any unreadable output scores 0, as in SandboxRunner.score (audit F1)
+        return dict(valid=False, reward=0.0, blocks=None,
+                    error_message=f"unreadable output: {type(exc).__name__}: {exc}", run=run)
     result["run"] = run
     return result
 

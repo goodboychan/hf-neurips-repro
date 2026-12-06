@@ -1,0 +1,17 @@
+verifier_core debfe8ddc4394543; numpy 2.0.2; Python 3.12.13
+PASS verifier_core.py has the SHA-256 of every recorded result
+PASS VERSION99 runs in the sandbox and returns its file (exit 0, 8954 bytes)
+PASS its two central-directory headers say version [99, 99]
+PASS with the field set back to np.savez's 45 it is a valid npz ['P.npy', 'V.npy'] (P = V = 0: {'valid': True, 'reward': 0.0, 'error_message': None})
+PASS verifier_core.score_bytes itself still raises on these bytes (NotImplementedError: zip file version 9.9)
+PASS SandboxRunner.score on h003 scores 0: {'valid': False, 'reward': 0.0, 'error_message': 'unreadable output: NotImplementedError: zip file version 9.9'}
+PASS score_many returns all 4 results
+PASS batch: the oracle on h003 keeps reward 1.0 ({'valid': True, 'reward': 1.0, 'error_message': None})
+PASS batch: VERSION99 on h003 scores 0 ({'valid': False, 'reward': 0.0, 'error_message': 'unreadable output: NotImplementedError: zip file version 9.9'})
+PASS batch: the oracle on paper-ac keeps reward 1.0 ({'valid': True, 'reward': 1.0, 'error_message': None})
+PASS batch: VERSION99 on paper-ac scores 0 ({'valid': False, 'reward': 0.0, 'error_message': 'unreadable output: NotImplementedError: zip file version 9.9'})
+demo: isolation same user; program interpreter /usr/bin/python3.12
+PASS demo_core loads the same verifier_core.py (rl_env/core/verifier_core.py)
+PASS demo_core.score runs VERSION99 on h003 and scores 0: {'valid': False, 'reward': 0.0, 'error_message': 'unreadable output: NotImplementedError: zip file version 9.9'}
+PASS demo_core.score on the sandbox's bytes scores 0: {'valid': False, 'reward': 0.0, 'error_message': 'unreadable output: NotImplementedError: zip file version 9.9'}
+1.8 s; ALL PASS

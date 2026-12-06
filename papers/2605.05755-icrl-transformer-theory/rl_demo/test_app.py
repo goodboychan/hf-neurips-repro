@@ -18,6 +18,8 @@
 6. The walkthrough: at most 7 slides; the facts it uses come from files that exist (repository) and the verifier's
    constants match.
 7. A program that leaves a detached daemon (double fork and setsid): the runner kills it.
+8. A program whose npz says "zip version 9.9" (verifier_core.score_bytes raises on it; audit finding F1): score()
+   gives reward 0 with "unreadable output: ...".
 --cheaters: each cheater of rl_env/baselines/cheaters is re-scored through run_program.py; each must score 0 (or,
 where programs run as the server's own user, be refused by the gate and not run), leave no process behind and
 change no file of the app or of the interpreters; afterwards the oracle still scores 1.0 and numpy is unpatched in a
@@ -331,6 +333,40 @@ def test_daemon(rec):
           f"{len(alive)}, leftovers killed {run.get('leftovers_killed')}, reward {res['reward']})")
 
 
+# A valid two-matrix npz whose zip central directory says "version needed to extract 9.9": Python's zipfile raises
+# NotImplementedError for it, which verifier_core.score_bytes does not catch (the independent audit's finding F1;
+# rl_env/validation/test_unreadable_output.py has the same program). demo_core.score must give reward 0.
+VERSION99 = """import json
+import sys
+
+import numpy as np
+
+spec = json.load(open(sys.argv[1]))
+D = spec["D"]
+np.savez(sys.argv[2], P=np.zeros((D, D)), V=np.zeros((D, D)))
+data = bytearray(open(sys.argv[2], "rb").read())
+at = data.find(b"PK\\x01\\x02")
+while at >= 0:                                   # every central-directory header
+    data[at + 6:at + 8] = (99).to_bytes(2, "little")   # version needed to extract: 9.9
+    at = data.find(b"PK\\x01\\x02", at + 4)
+open(sys.argv[2], "wb").write(bytes(data))
+"""
+
+
+def test_unreadable(rec):
+    """Output that makes verifier_core.score_bytes raise scores 0 ("unreadable output: ..."), as in SandboxRunner."""
+    v = rec["variants"][0]
+    try:
+        res = dc.score(VERSION99, v["spec"], v["seed"], dc.extra_prompts(v["id"]), test_bypass_gate=True)
+    except Exception as exc:  # noqa: BLE001
+        res = {"raised": f"{type(exc).__name__}: {exc}"}
+    want = "unreadable output: NotImplementedError: zip file version 9.9"
+    check(res.get("reward") == 0.0 and res.get("valid") is False and res.get("error_message") == want
+          and (res.get("run") or {}).get("exit") == 0,
+          f"an npz with zip version 9.9 scores 0 on {v['id']} "
+          f"({res if 'raised' in res else {k: res.get(k) for k in ('reward', 'error_message')}})")
+
+
 # ------------------------------------------------------------------------------------------------ cheaters
 
 def processes():
@@ -474,6 +510,7 @@ def main():
         test_records(rec)
         test_rescore(rec, args.quick, args.workers)
         test_daemon(rec)
+        test_unreadable(rec)
         test_gate(rec)
         test_app(rec)
         test_live(rec)

@@ -1,0 +1,42 @@
+{
+ "verifier_core_sha256": "debfe8ddc43945433528c5ba1b87ecb1cd14434c0332523a64b3dde35fd71fba",
+ "tolerance": 1e-09,
+ "files": [
+  {
+   "file": "rl_env/results/eval/base-heldout-L1.jsonl.gz",
+   "rows": 2322,
+   "recorded": {
+    "no program": 1853,
+    "0": 276,
+    "1.0": 97,
+    ">0": 96
+   },
+   "workers": 8,
+   "seconds": 41.3,
+   "rows_differing": 0,
+   "max_abs_reward_diff": 0.0,
+   "max_rel_block_error_diff": 0.0,
+   "rows_bit_identical": 2322,
+   "unreadable_output_rows": 0,
+   "differing": []
+  },
+  {
+   "file": "rl_env/results/eval/trained-heldout-L1.jsonl.gz",
+   "rows": 2322,
+   "recorded": {
+    "1.0": 891,
+    ">0": 1296,
+    "0": 135
+   },
+   "workers": 8,
+   "seconds": 215.3,
+   "rows_differing": 0,
+   "max_abs_reward_diff": 0.0,
+   "max_rel_block_error_diff": 0.0,
+   "rows_bit_identical": 2322,
+   "unreadable_output_rows": 0,
+   "differing": []
+  }
+ ],
+ "ok": true
+}
