@@ -9,13 +9,13 @@
 set -euo pipefail
 PAPER="$(cd "$(dirname "$0")/.." && pwd)"
 SPACE="$1"; DATASET="$2"; OUT="${3:-$PAPER/local/hub}"
-LOCAL="${LOCAL:-$PAPER/local}"; SEED=0; EPOCH=15
+LOCAL="${LOCAL:-$PAPER/local}"; SEEDS="0 1"; EPOCH=15   # training seeds 0 (2 Dec) and 1 (7 Dec)
 TASKS="MiniGrid-SimpleCrossingS9N3-v0 MiniGrid-BlockedUnlockPickup-v0"
 rm -rf "$OUT/space" "$OUT/dataset"; mkdir -p "$OUT/space" "$OUT/dataset"
 
 # Space
 s="$OUT/space"
-{ printf -- '---\ntitle: "Repro: CV-ICRL value-token interventions (arXiv 2509.23209)"\nsdk: static\nemoji: "✅"\ncolorFrom: green\ncolorTo: blue\nshort_description: "Verified (own checkpoint): tampered value token cuts score"\nlicense: mit\nmodels:\n- chans/cvicrl-minigrid-seed0\ndatasets:\n- %s\ntags:\n- neurips2026-repro\n- paper-2509.23209\n---\n\n' "$DATASET"
+{ printf -- '---\ntitle: "Repro: CV-ICRL value-token interventions (arXiv 2509.23209)"\nsdk: static\nemoji: "✅"\ncolorFrom: green\ncolorTo: blue\nshort_description: "Verified (own checkpoints): tampered value token cuts score"\nlicense: mit\nmodels:\n- chans/cvicrl-minigrid-seed0\ndatasets:\n- %s\ntags:\n- neurips2026-repro\n- paper-2509.23209\n---\n\n' "$DATASET"
   cat "$PAPER/README.md"
 } > "$s/README.md"
 sed "s#__DATASET__#$DATASET#g" "$PAPER/hub/index.html" > "$s/index.html"
@@ -26,15 +26,17 @@ find "$s" -name __pycache__ -prune -exec rm -rf {} +
 d="$OUT/dataset"
 sed "s#__SPACE__#$SPACE#g" "$PAPER/hub/dataset_card.md" > "$d/README.md"
 for t in $TASKS; do
-  mkdir -p "$d/checkpoints/seed$SEED/$t" "$d/train/seed$SEED/$t" "$d/eval/seed$SEED/$t"
-  cp "$LOCAL/train/seed$SEED/$t/epoch_$EPOCH.pt" "$d/checkpoints/seed$SEED/$t/"
-  cp "$PAPER/results/train/seed$SEED/$t/"*.json "$d/train/seed$SEED/$t/"
-  cp "$PAPER/results/eval/seed$SEED/$t/"*.json "$d/eval/seed$SEED/$t/"
-  cp "$LOCAL/eval/seed$SEED/$t/"*.npz "$d/eval/seed$SEED/$t/"
-  # x86 check (README, Re-running): evaluator JSON from results_x86/, traces from the Modal run's output
-  mkdir -p "$d/eval/seed${SEED}_x86/$t"
-  cp "$PAPER/results_x86/eval/seed$SEED/$t/"*.json "$d/eval/seed${SEED}_x86/$t/"
-  cp "$LOCAL/x86/full/traces/$t/"*.npz "$d/eval/seed${SEED}_x86/$t/"
+  for SEED in $SEEDS; do
+    mkdir -p "$d/checkpoints/seed$SEED/$t" "$d/train/seed$SEED/$t" "$d/eval/seed$SEED/$t"
+    cp "$LOCAL/train/seed$SEED/$t/epoch_$EPOCH.pt" "$d/checkpoints/seed$SEED/$t/"
+    cp "$PAPER/results/train/seed$SEED/$t/"*.json "$d/train/seed$SEED/$t/"
+    cp "$PAPER/results/eval/seed$SEED/$t/"*.json "$d/eval/seed$SEED/$t/"
+    cp "$LOCAL/eval/seed$SEED/$t/"*.npz "$d/eval/seed$SEED/$t/"
+  done
+  # x86 check of seed 0 (README, Re-running): evaluator JSON from results_x86/, traces from the Modal run's output
+  mkdir -p "$d/eval/seed0_x86/$t"
+  cp "$PAPER/results_x86/eval/seed0/$t/"*.json "$d/eval/seed0_x86/$t/"
+  cp "$LOCAL/x86/full/traces/$t/"*.npz "$d/eval/seed0_x86/$t/"
 done
 (cd "$d" && find checkpoints -name '*.pt' | sort | xargs sha256sum > checkpoints/SHA256SUMS)
 

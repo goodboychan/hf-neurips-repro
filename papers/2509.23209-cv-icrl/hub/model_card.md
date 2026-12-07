@@ -218,7 +218,12 @@ cd hf-neurips-repro/papers/2509.23209-cv-icrl
 
 - **Not the authors' weights.** Our training run with their trainer and data; the trainer is itself a new-run
   implementation in the release, not the archived one. The paper's own checkpoints may behave differently.
-- **One training seed** (seed @@train_seed@@) per task. Evaluation noise is small (above), but training-seed variation is not measured.
+- **One training seed here, two in the reproduction.** These are the seed @@train_seed@@ checkpoints, and every number above is theirs. A
+  second training seed (seed 1), trained and evaluated the same way, passes the same pre-registered rule: normal AER @@s1_sc_normal@@
+  (SimpleCrossingS9N3) and @@s1_bup_normal@@ (BlockedUnlockPickup), zeroing lowers AER by @@s1_sc_drop_zero@@ and @@s1_bup_drop_zero@@,
+  freezing by @@s1_sc_drop_frozen@@ and @@s1_bup_drop_frozen@@. Its checkpoints (SHA-256 `@@s1_sc_ckpt_sha8@@…` and `@@s1_bup_ckpt_sha8@@…`) and traces are in
+  [datasets/__DATASET__](https://huggingface.co/datasets/__DATASET__) under `checkpoints/seed1/` and `eval/seed1/`. Two seeds do
+  not estimate the variation between training seeds.
 - **The written token goes above the training range.** Under normal write-back the token rises to @@sc_normal_final_token@@ / @@bup_normal_final_token@@
   (SimpleCrossingS9N3 / BlockedUnlockPickup, mean over streams at the last step), above the highest value token in the training data
   (@@sc_train_max@@ / @@bup_train_max@@) in all @@n_streams@@ streams; @@sc_frac_above@@ / @@bup_frac_above@@ of all evaluation steps feed a token above that range. The

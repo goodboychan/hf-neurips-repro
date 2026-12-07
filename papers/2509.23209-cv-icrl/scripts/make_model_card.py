@@ -68,6 +68,25 @@ def x86_facts():
             "x86_v0_max_diff": f"{max(v['max_abs_diff'] for v in c['close'].values()):.1e}"}
 
 
+def seed1_facts(f):
+    """The second training seed (README, Results, Second training seed): results/seed1/summary.json. Its checkpoints
+    are not in the model repo; the card reports its outcome under Limits. Card-only, like x86_facts."""
+    s = json.loads((HERE.parent / "results/seed1/summary.json").read_text())
+    fmt = hub_facts.fmt
+    out = {}
+    for k, env in hub_facts.TASKS.items():
+        t = s["tasks"][env]
+        out[f"s1_{k}_normal"] = f"{fmt(t['arms']['normal']['aer_mean'])} ± {fmt(t['arms']['normal']['aer_pop_sd'])}"
+        for arm in ("zero", "frozen"):
+            p = t["paired"][arm]
+            out[f"s1_{k}_drop_{arm}"] = f"{fmt(p['mean_drop'])} [{fmt(p['ci95'][0])}, {fmt(p['ci95'][1])}]"
+        out[f"s1_{k}_ckpt_sha8"] = t["arms"]["normal"]["checkpoint_sha256"][:8]
+    # the card says that the second seed passes the gate and that all four of its cells hold, as this seed's do
+    assert all(g["passes"] for g in s["gate"].values()) and set(s["cells"].values()) == {"holds"} \
+        and s["verdict_by_rule"] == f["verdict"], "rewrite the training-seed line of hub/model_card.md for this outcome"
+    return out
+
+
 def quick_facts():
     """The short evaluation's score for the card's quick start: the evaluator's aggregate in
     results/model_card_test.json (local copy of the files) and results/model_card_test_hub.json (download from the
@@ -103,6 +122,7 @@ def main():
     else:
         f.update(quick_facts())
     f.update(x86_facts())
+    f.update(seed1_facts(f))
     text = (HERE.parent / "hub/model_card.md").read_text()
     text = hub_facts.render(text, f, allow=ALLOW)
     if not a.explainer:

@@ -43,7 +43,7 @@ p.artifacts a{white-space:nowrap}
 <p><a href="https://arxiv.org/abs/2509.23209v2">arXiv:2509.23209</a> · Table 11 (Appendix D.9) · author code pinned at
 <code>8b3b44e85ef652678691dba3c4c0a5912b8f1207</code> on <a href="https://github.com/Bluixe/CV-ICRL">github.com/Bluixe/CV-ICRL</a>,
 training data at <code>fefa021a1692670c991f3d63b80412ef2057babc</code> of <a href="https://huggingface.co/datasets/bluixe/CV-ICRL">datasets/bluixe/CV-ICRL</a>
-· agent: Claude Code · compute: one local GPU (9.6 h), no cloud spending</p>
+· agent: Claude Code · compute: one local GPU (9.6 h for each of two training seeds), no cloud spending</p>
 
 <h2>Claim under test</h2>
 <div class="quote">“Zeroing or freezing the deployed value-token feedback sharply reduces returns of the same pretrained CV-ICRL policy,
@@ -54,15 +54,19 @@ running maximum of the raw prediction (m<sub>t</sub> = max(m<sub>t−1</sub>, v�
 return per stream, then mean ± population SD over the 20 streams.</p>
 
 <div class="verdict verified">
-<b>Verdict: verified for our checkpoint</b>, under a decision rule committed before any intervention run.
-<b>This is not the authors' checkpoint</b>: none is released, so we trained the policy ourselves (seed 0, 15 epochs, epoch 15 evaluated)
-with the authors' release trainer on their released training histories. Our normal, zero and frozen AER are close to Table 11 on both tasks, and all four
-zero/frozen cells pass the pre-registered threshold. An extra control (not in the paper) shows that a constant high token, held from step 0
-without any write-back, does as well as normal write-back. On our checkpoint, the drops come from the token's level, not from the
+<b>Verdict: verified for two training seeds of our own (0 and 1)</b>, under a decision rule committed before any intervention run.
+<b>These are not the authors' checkpoints</b>: none is released, so we trained the policy ourselves (15 epochs, epoch 15 evaluated)
+with the authors' release trainer on their released training histories. Seed 0 gave the pre-registered verdict: its normal, zero and frozen AER
+are close to Table 11 on both tasks, and all four zero/frozen cells pass the pre-registered threshold. Seed 1 was added on 7 Dec under the same
+rule, with its reporting fixed before its training: its gate passes and its four cells hold too
+(<a href="#seed1" target="_self">second training seed</a>). An extra control (not in the paper) shows that a constant high token, held from step 0
+without any write-back, does as well as normal write-back. On our checkpoints, the drops come from the token's level, not from the
 missing write-back.
 </div>
 
 <h2>Results</h2>
+<p class="note">The tables, figures and token checks below are for training seed 0, except in the section
+<a href="#seed1" target="_self">Second training seed</a>.</p>
 <div class="scroll"><table>
 <tr><th>Task</th><th>Arm</th><th class="num">Paper AER</th><th class="num">Ours AER</th><th class="num">Success rate</th><th class="num">Episodes / stream (min)</th><th>Paired drop vs normal [95% CI]</th><th>Rule</th></tr>
 <tr><td>SimpleCrossingS9N3</td><td>normal</td><td class="num">0.942 ± 0.020</td><td class="num"><b>0.942 ± 0.019</b></td><td class="num">0.997</td><td class="num">410.9 (193)</td><td>–</td><td>gate passes</td></tr>
@@ -85,7 +89,10 @@ Before 6ec48a6 the only evaluation was a 400-step timing run of the normal arm o
 <code>scripts/aggregate.py</code>: three reporting-only token-state fields (written after the SimpleCrossingS9N3 results) and the handling of
 arms without a completed episode (<code>summary.json</code> byte-identical); the gate, thresholds and verdict logic are unchanged. Full list
 with commits: <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2509.23209/blob/main/README.md">README</a>,
-section <i>Pre-registration</i>.</p>
+section <i>Pre-registration</i>. Seed 1: its reporting was fixed in commit
+<a href="https://github.com/goodboychan/hf-neurips-repro/commit/100010bcb2b7354edfb5e1827def91216921cf13">100010b</a>
+(2026-12-07 13:00:13 UTC), ten seconds before its training started (13:00:23); that commit was pushed only with the results, so this order
+rests on the commit dates and the log timestamps.</p>
 <figure style="margin:16px 0">
 <a href="results/seed0/aer_by_arm.svg"><img src="results/seed0/aer_by_arm.svg" alt="Bar chart of AER per arm on both tasks, paper (orange) next to ours (blue), each bar labelled with its value, and our 20 streams as dots; normal near 0.94, zero below 0.1, frozen near 0.25-0.3 with streams spread from 0 to 0.86, frozen_final near 0.94 (not in the paper)" style="max-width:100%;height:auto;display:block"></a>
 <figcaption class="note">Bars: mean AER over the 20 streams. Dots: each of our 20 streams. Whiskers: the paper's population SD
@@ -96,7 +103,8 @@ Drawn by <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neur
 
 <h3>Evaluation noise</h3>
 <p>Normal arm, same checkpoint, <code>--torch-seed</code> 0 / 1 / 2: SimpleCrossingS9N3 0.9415 / 0.9416 / 0.9415; BlockedUnlockPickup
-0.9450 / 0.9441 / 0.9456. The spread (≤ 0.0015) is tiny next to the drops (≥ 0.65). Training-seed variation is not measured (one seed, as the paper).</p>
+0.9450 / 0.9441 / 0.9456. The spread (≤ 0.0015) is tiny next to the drops (≥ 0.65). This covers action sampling only. For a second training
+seed, see <a href="#seed1" target="_self">below</a>.</p>
 
 <h3>Exploratory control: frozen_final (not in the paper, not part of the verdict)</h3>
 <p>Each stream's token is held from step 0 at the value that the normal arm had written at its last step, with no write-back.</p>
@@ -108,6 +116,31 @@ Drawn by <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neur
 <p>The policy's return follows the level of the token it is given. Zero (0) and frozen (the first prediction, ≈ 0.5) are low levels. A high
 constant works as well as continued write-back. Two limits: the held level is taken from the normal run's own end state, and it lies
 above every value token in the training data.</p>
+
+<h3 id="seed1">Second training seed (seed 1, added 7 Dec)</h3>
+<p>The paper trains one seed. We trained a second one (training seed 1) with the same command and settings, evaluated epoch 15 in the same arms
+and judged it with the same rule and the same <code>scripts/aggregate.py</code>. How it would be reported was committed before its training
+started; the seed-0 verdict stays as it was. <b>Seed 1 passes the gate and all four cells hold.</b> In every cell all 20 streams drop.</p>
+<div class="scroll"><table>
+<tr><th>Task</th><th>Arm</th><th class="num">Paper AER</th><th class="num">Seed 0 AER</th><th class="num">Seed 1 AER</th><th>Seed 0 drop vs normal [95% CI]</th><th>Seed 1 drop vs normal [95% CI]</th><th>Rule, seed 1</th></tr>
+<tr><td>SimpleCrossingS9N3</td><td>normal</td><td class="num">0.942 ± 0.020</td><td class="num">0.942 ± 0.019</td><td class="num"><b>0.945 ± 0.017</b></td><td>–</td><td>–</td><td>gate passes</td></tr>
+<tr><td>SimpleCrossingS9N3</td><td>zero</td><td class="num">0.090 ± 0.152</td><td class="num">0.079 ± 0.138</td><td class="num"><b>0.082 ± 0.144</b></td><td>0.863 [0.800, 0.926]</td><td>0.863 [0.797, 0.929]</td><td><b>holds</b></td></tr>
+<tr><td>SimpleCrossingS9N3</td><td>frozen</td><td class="num">0.286 ± 0.296</td><td class="num">0.293 ± 0.289</td><td class="num"><b>0.278 ± 0.321</b></td><td>0.649 [0.515, 0.783]</td><td>0.667 [0.517, 0.817]</td><td><b>holds</b></td></tr>
+<tr><td>BlockedUnlockPickup</td><td>normal</td><td class="num">0.936 ± 0.027</td><td class="num">0.945 ± 0.015</td><td class="num"><b>0.929 ± 0.040</b></td><td>–</td><td>–</td><td>gate passes</td></tr>
+<tr><td>BlockedUnlockPickup</td><td>zero</td><td class="num">0.097 ± 0.124</td><td class="num">0.054 ± 0.094</td><td class="num"><b>0.140 ± 0.230</b></td><td>0.891 [0.844, 0.937]</td><td>0.790 [0.681, 0.898]</td><td><b>holds</b></td></tr>
+<tr><td>BlockedUnlockPickup</td><td>frozen</td><td class="num">0.241 ± 0.219</td><td class="num">0.264 ± 0.239</td><td class="num"><b>0.234 ± 0.258</b></td><td>0.681 [0.565, 0.798]</td><td>0.695 [0.571, 0.820]</td><td><b>holds</b></td></tr>
+</table></div>
+<p>The comparison of the two seeds is descriptive, with no test. On SimpleCrossingS9N3 they are nearly the same. On BlockedUnlockPickup,
+seed 1 has a weaker normal arm (0.929 against 0.945; one stream reaches only 0.79) and a smaller zero drop (0.790 against 0.891): under zero,
+four of its 20 streams keep an AER of 0.50–0.65, while for seed 0 the highest is 0.39. Its normal arm also varies more over
+<code>--torch-seed</code> 0 / 1 / 2 (0.9291 / 0.9274 / 0.9334). The frozen_final control gives the same picture as for seed 0: AER 0.949 ± 0.016 and
+0.934 ± 0.034, no lower than normal. The write-back rule is exact in all 12 seed-1 traces. Two seeds show that the result is not particular
+to seed 0; they do not estimate the variation between training seeds.</p>
+<p class="note">Seed-1 files: <code>results/seed1/summary.md</code> and <code>summary.json</code>, figures
+<a href="results/seed1/aer_by_arm.svg">AER per arm</a> and <a href="results/seed1/token_traces.svg">token traces</a>, evaluator output in
+<code>results/eval/seed1/</code>, logs <code>logs/driver_seed1.log</code>, <code>logs/train/seed1_*</code>, <code>logs/eval/seed1_*</code>;
+checkpoints and traces in the <a href="https://huggingface.co/datasets/__DATASET__">dataset</a> under <code>checkpoints/seed1/</code> and
+<code>eval/seed1/</code>.</p>
 
 <h2>Token-state checks (raw critic output vs written token)</h2>
 <figure style="margin:16px 0">
@@ -134,7 +167,7 @@ and frozen. The running max is unaffected.</li>
 <ul>
 <li>Data: the two released stage-2 training files (11.15 GB each), SHA-256 checked against the authors' manifest.</li>
 <li>Training: release trainer <code>train_cv_minigrid.py --method cv</code> with the author settings (H 400, 4 layers / 4 heads / 256 dims, 15 epochs,
-batch 32, lr 1e-3, seed 0) on SimpleCrossingS9N3 and BlockedUnlockPickup. Observations are kept as uint8 in RAM and converted per sample.
+batch 32, lr 1e-3) on SimpleCrossingS9N3 and BlockedUnlockPickup, once with seed 0 and once with seed 1. Observations are kept as uint8 in RAM and converted per sample.
 This gives bit-identical batches, checked on 60 batches and the saved checkpoint; RAM drops from 58 GB to 12 GB.</li>
 <li>Evaluation: release evaluator <code>eval_cv_minigrid.py</code> with the flags of <code>scripts/run_minigrid_feedback.sh</code>, one arm per process,
 traces of raw prediction and written token kept for every step and stream.</li>
@@ -143,7 +176,7 @@ traces of raw prediction and written token kept for every step and stream.</li>
 
 <h2>Deviations from the paper</h2>
 <ul>
-<li><b>Our own checkpoint</b> (none released); the claim card's “authentic checkpoint” condition is not met.</li>
+<li><b>Our own checkpoints</b> (none released); the claim card's “authentic checkpoint” condition is not met.</li>
 <li><b>Historical evaluator</b>: the release evaluator names an archived evaluator commit (<code>e5dbb9f…</code>) that is not reachable from any branch of the public repository, so parity with it cannot be checked.</li>
 <li>Checkpoint epoch not stated for Table 11; we fixed epoch 15 (the release README's example) before running.</li>
 <li>Validation stand-in: the last 1,000 rows of each training file (the release has no validation histories); validation losses are in-sample and play no role in the result.</li>
@@ -153,16 +186,18 @@ traces of raw prediction and written token kept for every step and stream.</li>
 <h2>How to run</h2>
 <pre>./run.sh                                    # x86 CUDA: setup, download (~22 GB), train both tasks, all arms, aggregate (~10 h, one GPU)
 STAGES="setup fetch eval aggregate" ./run.sh   # x86 CUDA: our checkpoints from the model repo, all arms and the verdict, no training (~1.4 GPU h)
-python scripts/aggregate.py results/eval/seed0 /tmp/check    # decision rule from the published JSON only (seconds)</pre>
+python scripts/aggregate.py results/eval/seed0 /tmp/check    # decision rule from the published JSON only (seconds)
+python scripts/aggregate.py results/eval/seed1 /tmp/check1   # the same for the second training seed
+SEEDS=1 ./run.sh                            # x86 CUDA: train and evaluate the second training seed (~10 h)</pre>
 
 <h2>Files and links</h2>
 <ul>
 <li>Full write-up with plan, timing, memory notes and every deviation: <code>README.md</code></li>
 <li>Run script: <code>run.sh</code>; environment: <code>env/</code>; helper scripts: <code>scripts/</code></li>
-<li>Results: <code>results/seed0/summary.json</code> and <code>summary.md</code>, evaluator output per arm with per-stream episode returns in <code>results/eval/seed0/</code></li>
+<li>Results: <code>results/seed0/summary.json</code> and <code>summary.md</code>, evaluator output per arm with per-stream episode returns in <code>results/eval/seed0/</code>; the same under <code>seed1</code> for the second training seed</li>
 <li>Logs of every run, failed runs included: <code>logs/</code></li>
 <li>Checkpoints and trace files: <a href="https://huggingface.co/datasets/__DATASET__">datasets/__DATASET__</a></li>
-<li>The same checkpoints as a model repo, with a model card (loading, evaluation, results): <a href="https://huggingface.co/chans/cvicrl-minigrid-seed0">chans/cvicrl-minigrid-seed0</a></li>
+<li>The seed-0 checkpoints as a model repo, with a model card (loading, evaluation, results): <a href="https://huggingface.co/chans/cvicrl-minigrid-seed0">chans/cvicrl-minigrid-seed0</a></li>
 <li>Explainer for a general audience (interactive): <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/cvicrl-explainer">spaces/Neurips-2026-MLIntern-Repro/cvicrl-explainer</a></li>
 <li>Agent trace (the full Claude Code session, tool calls included): <a href="https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/6fd7de92.jsonl">chans/neurips26-repro-traces · 6fd7de92.jsonl</a></li>
 <li>Agent trace of the award entries (model repo and explainer): <a href="https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/dd6129c0.jsonl">chans/neurips26-repro-traces · dd6129c0.jsonl</a></li>
