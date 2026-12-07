@@ -9,6 +9,10 @@ scrolling. Screenshots go to --out.
 Needs playwright (`uv run --no-project --with playwright==1.55.0 python ...`) and a Chromium build;
 set CHROMIUM to its executable if playwright's own browser is not installed.
 Expected run counts come from the local storage (dashboard/local/trackio) when it exists.
+
+It then opens the run-filter links of FILTERS (2509.23209: the seed-0 link that the paper README, the
+paper's Space page and the dashboard card carry, and the seed-1 link added on 8 Dec) and checks that each
+lists the expected number of runs, all of them selected, and only runs whose names start as given.
 """
 
 import argparse
@@ -25,6 +29,12 @@ from playwright.sync_api import sync_playwright
 DASHBOARD = pathlib.Path(__file__).resolve().parent
 PROJECTS = ["2605_27946-sgprop", "2605_05755-icrl", "2605_25267-qbarrier", "2509_23209-cvicrl",
             "2508_18741-softbrm", "2603_20103-fb"]
+# (project, run_filter, runs expected, every listed run name starts with)
+FILTERS = [
+    ("2509_23209-cvicrl", "^eval/SimpleCrossingS9N3/(normal|zero|frozen)/ts0/", 60, "eval/SimpleCrossingS9N3/"),
+    ("2509_23209-cvicrl", "^seed1/eval/SimpleCrossingS9N3/(normal|zero|frozen)/ts0/", 60,
+     "seed1/eval/SimpleCrossingS9N3/"),
+]
 
 
 def local_counts(trackio_dir):
@@ -55,7 +65,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     expected = local_counts(args.trackio_dir)
     exe = os.environ.get("CHROMIUM") or os.path.expanduser("~/.cache/ms-playwright/chromium-1217/chrome-linux/chrome")
-    results, ok = [], True
+    results, filter_results, ok = [], [], True
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=exe if os.path.exists(exe) else None)
         for project in args.projects:
@@ -110,8 +120,37 @@ def main():
             ok &= good
             results.append(r)
             print(json.dumps(r))
+        n_filters = 0
+        for project, run_filter, n_runs, start in FILTERS:
+            if project not in args.projects:
+                continue
+            n_filters += 1
+            pg = browser.new_page(viewport={"width": 1366, "height": 900})
+            pg.goto(f"{args.url}/?project={urllib.parse.quote(project)}&smoothing=0"
+                    f"&run_filter={urllib.parse.quote(run_filter, safe='')}",
+                    wait_until="domcontentloaded", timeout=args.timeout * 1000)
+            pg.locator(".select-all-label .section-label").wait_for(timeout=args.timeout * 1000)
+            pg.wait_for_function("document.querySelectorAll('.checkbox-item').length > 0",
+                                 timeout=args.timeout * 1000)
+            pg.wait_for_timeout(5000)
+            names = pg.locator(".checkbox-item .run-name").all_inner_texts()
+            r = {"project": project, "run_filter": run_filter,
+                 "label": pg.locator(".select-all-label .section-label").inner_text().strip(),
+                 "runs_listed": len(names), "runs_expected": n_runs,
+                 "runs_selected": pg.locator(".checkbox-item input:checked").count(),
+                 "groups_listed": sorted({n.rsplit("/", 1)[0] for n in names}),
+                 "plots": pg.locator(".metrics-page .plot-container").count()}
+            pg.screenshot(path=str(out / f"{project}_filter{n_filters}_1366.png"))
+            pg.close()
+            r["ok"] = (len(names) == r["runs_selected"] == n_runs and all(n.startswith(start) for n in names)
+                       and r["plots"] > 0)
+            ok &= r["ok"]
+            filter_results.append(r)
+            print(json.dumps(r))
         browser.close()
-    print(f"RESULT: {'all projects pass' if ok else 'FAIL'} ({sum(r['ok'] for r in results)}/{len(results)})")
+    print(f"RESULT: {'all projects pass' if ok else 'FAIL'} ({sum(r['ok'] for r in results)}/{len(results)}"
+          + (f"; run-filter links {sum(r['ok'] for r in filter_results)}/{len(filter_results)}" if filter_results
+             else "") + ")")
     return 0 if ok else 1
 
 

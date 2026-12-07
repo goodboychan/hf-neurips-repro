@@ -1,0 +1,11 @@
+$ python dashboard/compare_runs.py <the local build of 3 Dec, seed 0 only> dashboard/local/trackio/2509_23209-cvicrl.db --new-field training_seed=0   (2026-12-07T23:01Z)
+OLD: 242 runs, 55573 logged steps, 55603 values; NEW: 484 runs, 111081 logged steps
+runs of OLD found in NEW with identical values and identical config (apart from _Created, and training_seed=0 added): 242 of 242
+runs only in NEW: 242 (seed1/...: 242)
+RESULT: old runs unchanged
+
+$ python dashboard/compare_runs.py <trackio/2509_23209-cvicrl.db downloaded from the Space's bucket before the upload, sha256 eb74a3c0eb34...> dashboard/local/trackio/2509_23209-cvicrl.db --new-field training_seed=0   (2026-12-07T23:02Z)
+OLD: 242 runs, 55573 logged steps, 55603 values; NEW: 484 runs, 111081 logged steps
+runs of OLD found in NEW with identical values and identical config (apart from _Created, and training_seed=0 added): 242 of 242
+runs only in NEW: 242 (seed1/...: 242)
+RESULT: old runs unchanged

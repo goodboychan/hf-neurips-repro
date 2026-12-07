@@ -3,6 +3,7 @@
   python dashboard/check_dashboard.py                      # local storage, the five projects
   python dashboard/check_dashboard.py --trackio-dir DIR    # e.g. the databases downloaded from the Space's bucket
   python dashboard/check_dashboard.py 2603.20103 --validation-root DIR
+  python dashboard/check_dashboard.py 2509.23209 --sha256sums FILE   # also against the Hub dataset's SHA256SUMS
 
 It does not import the importers or Trackio. It opens each project's SQLite file read-only (tables
 `configs` and `metrics`, the schema in Trackio's storage_schema docs), re-reads the source files with its
@@ -118,35 +119,74 @@ def exp_qbarrier():
     return out
 
 
-def exp_cvicrl():
+def exp_cvicrl(sha256sums=None):
     p = "papers/2509.23209-cv-icrl"
+    readme = rd(f"{p}/README.md")
     out = {}
-    for env_dir in sorted((REPO / p / "results/train/seed0").iterdir()):
-        task = env_dir.name.split("-")[1]
-        metrics = json.loads((env_dir / "metrics.json").read_text())
-        # cross-check: the JSON lines of the training log hold the same numbers
-        log_rows = [json.loads(line) for line in rd(f"{p}/logs/train/seed0_{env_dir.name}.log").splitlines()
-                    if line.startswith("{")]
-        assert log_rows == metrics, f"{env_dir.name}: metrics.json differs from the training log"
-        vals = {}
-        for m in metrics:
-            vals[(m["epoch"], "train/loss_per_token")] = m["train_loss_per_token"]
-            vals[(m["epoch"], "train/val_loss_per_token")] = m["val_loss_per_token"]
-        out[f"train/{task}"] = {"config": {"kind": "train", "task": task, "seed": 0, "epochs": 15}, "values": vals}
-    for env_dir in sorted((REPO / p / "results/eval/seed0").iterdir()):
-        task = env_dir.name.split("-")[1]
-        for f in sorted(env_dir.glob("*.json")):
-            if f.name.endswith(".preset.json"):
-                continue
-            d = json.loads(f.read_text())
-            arm = "frozen_final" if f.stem == "frozen_final" else f.stem.split("_ts")[0]
-            ts = d["args"]["torch_seed"]
-            for s in d["per_stream"]:
-                name = f"eval/{task}/{arm}/ts{ts}/stream{s['stream_index']:02d}"
-                out[name] = {"config": {"kind": "eval", "task": task, "arm": arm, "torch_seed": ts,
-                                        "stream": s["stream_index"], "env_seed": s["seed"],
-                                        "in_table11": f.stem in ("normal", "zero", "frozen")},
-                             "values": {(j, "eval/episode_return"): r for j, r in enumerate(s["episode_returns"])}}
+    shas = {}  # (training seed, task) -> checkpoint sha256 named by that seed's evaluation files
+    for tseed, prefix in ((0, ""), (1, "seed1/")):  # seed 0 keeps its names of 3 Dec; seed 1 is prefixed
+        for env_dir in sorted((REPO / p / f"results/train/seed{tseed}").iterdir()):
+            task = env_dir.name.split("-")[1]
+            metrics = json.loads((env_dir / "metrics.json").read_text())
+            # cross-check: the JSON lines of the training log hold the same numbers
+            log_rows = [json.loads(line)
+                        for line in rd(f"{p}/logs/train/seed{tseed}_{env_dir.name}.log").splitlines()
+                        if line.startswith("{")]
+            assert log_rows == metrics, f"{env_dir.name}: metrics.json differs from the training log"
+            manifest = json.loads((env_dir / "run_manifest.json").read_text())["args"]
+            assert manifest["seed"] == tseed, f"{env_dir}: run_manifest.json names seed {manifest['seed']}"
+            vals = {}
+            for m in metrics:
+                vals[(m["epoch"], "train/loss_per_token")] = m["train_loss_per_token"]
+                vals[(m["epoch"], "train/val_loss_per_token")] = m["val_loss_per_token"]
+            out[f"{prefix}train/{task}"] = {"config": {"kind": "train", "task": task, "seed": tseed, "epochs": 15,
+                                                       "batch_size": manifest["batch_size"], "lr": manifest["lr"],
+                                                       "training_seed": tseed, "_Group": f"{prefix}train"},
+                                            "values": vals}
+        for env_dir in sorted((REPO / p / f"results/eval/seed{tseed}").iterdir()):
+            task = env_dir.name.split("-")[1]
+            for f in sorted(env_dir.glob("*.json")):
+                if f.name.endswith(".preset.json"):
+                    continue
+                d = json.loads(f.read_text())
+                sha = d["checkpoint_sha256"]
+                assert shas.setdefault((tseed, task), sha) == sha, f"{f}: another checkpoint than its folder's"
+                arm = "frozen_final" if f.stem == "frozen_final" else f.stem.split("_ts")[0]
+                ts = d["args"]["torch_seed"]
+                group = f"{prefix}eval/{task}/{arm}/ts{ts}"
+                for s in d["per_stream"]:
+                    name = f"{group}/stream{s['stream_index']:02d}"
+                    out[name] = {"config": {"kind": "eval", "task": task, "arm": arm, "torch_seed": ts,
+                                            "stream": s["stream_index"], "env_seed": s["seed"],
+                                            "in_table11": f.stem in ("normal", "zero", "frozen"),
+                                            "checkpoint": f"epoch 15, sha256 {sha[:12]}",
+                                            "training_seed": tseed, "_Group": group},
+                                 "values": {(j, "eval/episode_return"): r
+                                            for j, r in enumerate(s["episode_returns"])}}
+    # each seed's evaluation files name that seed's checkpoint: four distinct hashes, each one where the
+    # paper README lists it (first 8 hex digits, in the Results text of that seed) ...
+    assert len(shas) == len(set(shas.values())) == 4, shas
+    results = readme[readme.index("\n## Results\n"):readme.index("\n## Verdict\n")]
+    second = results.index("### Second training seed (seed 1)")
+    pat = r"SimpleCrossingS9N3 `([0-9a-f]{8})…`,\s+BlockedUnlockPickup `([0-9a-f]{8})…`; the same checkpoint in every arm"
+    listed = re.findall(pat, results[:second]) + re.findall(pat, results[second:])
+    assert len(re.findall(pat, results[:second])) == 1 and len(listed) == 2, \
+        f"expected one checkpoint line for seed 0 and one for seed 1 in the README's Results, found {listed}"
+    for tseed, (sc, bup) in enumerate(listed):
+        for task, short in (("SimpleCrossingS9N3", sc), ("BlockedUnlockPickup", bup)):
+            assert shas[(tseed, task)].startswith(short), f"seed {tseed} {task}: README lists {short}"
+    note = "checkpoints of the evaluation files: 4 distinct, each as listed for its seed in the paper README"
+    # ... and, when the file is given, the full hashes of checkpoints/SHA256SUMS of the Hub dataset
+    if sha256sums:
+        sums = {}
+        for line in pathlib.Path(sha256sums).read_text().splitlines():
+            digest, path = line.split()
+            _, seed_dir, env, fname = path.split("/")
+            assert fname == "epoch_15.pt", path
+            sums[(int(seed_dir.removeprefix("seed")), env.split("-")[1])] = digest
+        assert sums == shas, f"SHA256SUMS {sums} != evaluation files {shas}"
+        note += "; equal to the 4 full hashes of the Hub dataset's checkpoints/SHA256SUMS"
+    print(f"2509.23209: {note}")
     return out
 
 
@@ -278,13 +318,18 @@ def privacy_problems(configs):
     return bad
 
 
-def check_project(paper, trackio_dir, validation_root=None):
+def check_project(paper, trackio_dir, validation_root=None, sha256sums=None):
     project = PROJECTS[paper]
     db_path = pathlib.Path(trackio_dir) / f"{project}.db"
     if not db_path.exists():
         print(f"{paper}: {project}.db not found")
         return False
-    expected = EXPECTED[paper](validation_root) if paper == "2603.20103" else EXPECTED[paper]()
+    if paper == "2603.20103":
+        expected = EXPECTED[paper](validation_root)
+    elif paper == "2509.23209":
+        expected = EXPECTED[paper](sha256sums)
+    else:
+        expected = EXPECTED[paper]()
     configs, stored, problems = read_store(db_path)
     n_exp = sum(len(r["values"]) for r in expected.values())
     n_sto = sum(len(v) for v in stored.values())
@@ -342,13 +387,15 @@ def main():
     ap.add_argument("papers", nargs="*")
     ap.add_argument("--trackio-dir", default=os.environ.get("TRACKIO_DIR") or str(DASHBOARD / "local" / "trackio"))
     ap.add_argument("--validation-root")
+    ap.add_argument("--sha256sums", help="2509.23209 only: checkpoints/SHA256SUMS downloaded from the Hub dataset; "
+                                         "the evaluation files' checkpoint hashes must equal it")
     args = ap.parse_args()
     papers = args.papers or DEFAULT
     commit = subprocess.run(["git", "rev-parse", "--short=12", "HEAD"], cwd=REPO, capture_output=True,
                             text=True).stdout.strip()
     print(f"check_dashboard.py at repo commit {commit}; storage: "
           f"{os.path.relpath(args.trackio_dir, REPO) if str(args.trackio_dir).startswith(str(REPO)) else '<outside the repo>'}")
-    results = [check_project(p, args.trackio_dir, args.validation_root) for p in papers]
+    results = [check_project(p, args.trackio_dir, args.validation_root, args.sha256sums) for p in papers]
     print(f"RESULT: {'all values match' if all(results) else 'MISMATCH'} ({sum(results)}/{len(results)} projects)")
     return 0 if all(results) else 1
 
