@@ -99,8 +99,9 @@ session, and that session's trace is published with the paper.
 - Apps and dashboard (Claude Code, 3 Dec, no GPU and no new runs; each checked against the committed results):
   - [Trackio dashboard](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-trackio) of five
     papers ([`dashboard/`](dashboard/README.md), `tasks/trackio_task.md`): 751 runs, 61,479 values imported from
-    committed files, all identical on read-back; 2603.20103 is added with one command after its groups B and C.
-    Trace `2c06199c.jsonl`.
+    committed files, all identical on read-back. Trace `2c06199c.jsonl`. 2603.20103 was added on 4 Dec (35 runs) and
+    the second training seed of 2509.23209 on 8 Dec (242 runs, `tasks/trackio_seed1_task.md`; seed-0 run names and
+    links unchanged): now six projects, 1,028 runs, 120,622 values, all identical to the committed files.
   - [Workflow app](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-workflow-app-icrl-2605.05755)
     for 2605.05755 (`tasks/workflow_app_task.md`): the trained transformer next to the SARSA / actor-critic update on
     the same MDP, and its blocks against the construction; its test replays all 1000 committed test MDPs (identical
