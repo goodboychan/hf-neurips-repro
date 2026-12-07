@@ -1,0 +1,12 @@
+$ python dashboard/check_dashboard.py 2509.23209 --trackio-dir <trackio/2509_23209-cvicrl.db downloaded back from the Space's bucket> --sha256sums <checkpoints/SHA256SUMS of datasets/chans/cvicrl-minigrid-table11-repro at commit 41f393cc6357699ce28c783fafbf4a61302669cf>   (2026-12-07T23:13:58Z)
+downloaded file: 59506688 bytes, sha256 215f7b4fb5b3e0f4fbae714d1a4c91b574b4413dd08137f34deec621a3171282
+check_dashboard.py at repo commit fbc67d1dc8de; storage: <outside the repo>
+2509.23209: checkpoints of the evaluation files: 4 distinct, each as listed for its seed in the paper README; equal to the 4 full hashes of the Hub dataset's checkpoints/SHA256SUMS
+2509.23209: project 2509_23209-cvicrl: 484 runs stored, 484 in the sources; values: 111141 stored, 111141 in the sources, 111141 identical, 0 different (max |diff| 0), 0 missing, 0 extra; configs 484/484 match; 32 source files unchanged since their source_commit: yes; privacy scan: 0 problems -> OK
+RESULT: all values match (1/1 projects)
+
+$ python dashboard/compare_runs.py <the bucket's file before the upload, sha256 eb74a3c0eb34...> <the bucket's file after the upload> --new-field training_seed=0
+OLD: 242 runs, 55573 logged steps, 55603 values; NEW: 484 runs, 111081 logged steps
+runs of OLD found in NEW with identical values and identical config (apart from _Created, and training_seed=0 added): 242 of 242
+runs only in NEW: 242 (seed1/...: 242)
+RESULT: old runs unchanged

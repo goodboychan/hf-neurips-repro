@@ -2,6 +2,12 @@
 
   python dashboard/deploy.py                 # the five projects of dashboard/build.py
   python dashboard/deploy.py 2603.20103      # add one project later (dashboard/add_paper.sh)
+  python dashboard/deploy.py --card-only     # only write the Space card; no project is uploaded
+
+Replacing a project that is already on the Space (2509.23209 on 8 Dec, when training seed 1 was added):
+the file in the bucket is replaced, but the running Space kept serving the old one, so Trackio's wait for
+the new runs timed out after 180 s and this script stopped before the card. The Space showed the new file
+after a restart (`HfApi().restart_space`); the card was then written with --card-only.
 
 Per project it calls `trackio.sync(project, space_id=SPACE, sdk="gradio")` with Trackio 0.46's default
 storage: the SQLite file goes to the HF Bucket `<space id>-bucket` (Trackio's default name; Hub datasets
@@ -60,9 +66,10 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("papers", nargs="*")
     ap.add_argument("--space", default=SPACE)
+    ap.add_argument("--card-only", action="store_true", help="write the Space card only; upload no project")
     ap.add_argument("--keep-token", action="store_true", help="let Trackio store HF_TOKEN as a Space secret")
     args = ap.parse_args()
-    papers = args.papers or DEFAULT
+    papers = [] if args.card_only else (args.papers or DEFAULT)
     os.environ["TRACKIO_DIR"] = str(DEFAULT_TRACKIO_DIR)
     os.environ["TRACKIO_RECORD_PROVENANCE"] = "0"
     import huggingface_hub
