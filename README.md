@@ -199,7 +199,7 @@ session, and that session's trace is published with the paper.
   frozen: 0.863 / 0.667 on SimpleCrossingS9N3 and 0.790 / 0.695 on BlockedUnlockPickup (seed 0: 0.863 / 0.649 and
   0.891 / 0.681). On BlockedUnlockPickup seed 1 is weaker: normal AER 0.929, four streams keep 0.50-0.65 under
   zero, and the torch-seed range is 0.006. 9 h 38 min, no failed or restarted job. Seed-1 checkpoints in the Hub
-  dataset (`41f393c`); model card `50d795f`; Space `b533f88`.
+  dataset (`41f393c`); model card `50d795f`; Space `b533f88`. Trace `84cca3ad.jsonl`.
 - Next: the submission form (not open yet on 6 Dec) and the five-paper lineup.
 
 ## Layout

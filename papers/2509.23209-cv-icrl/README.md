@@ -662,6 +662,7 @@ in earlier runs.
 - Agent trace of the one-screen explainer (Claude Code): [chans/neurips26-repro-traces · 5798c7a1.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/5798c7a1.jsonl)
 - Agent trace of the explainer's three-click guide (Claude Code): [chans/neurips26-repro-traces · 953186d6.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/953186d6.jsonl)
 - Agent trace of the x86 check (Claude Code): [chans/neurips26-repro-traces · d12703ff.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/d12703ff.jsonl)
+- Agent trace of the second training seed (seed 1; Claude Code): [chans/neurips26-repro-traces · 84cca3ad.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/84cca3ad.jsonl)
 - Agent trace of the pre-registration section: [chans/neurips26-repro-traces · e6a0339a.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/e6a0339a.jsonl) (the same Claude
   Code session did this for 2605.27946 and 2605.25267)
 - Agent trace of the page polish (explainer footer and tags, `license: mit` on the Space card; the same Claude Code
