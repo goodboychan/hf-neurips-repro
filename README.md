@@ -12,7 +12,7 @@ verdict of **verified**, **falsified** or **inconclusive**, with numbers next to
 |---|---|---|---|
 | [2605.05755](papers/2605.05755-icrl-transformer-theory/) | Transformers Provably Implement In-Context Reinforcement Learning with Policy Improvement | ML Intern | **verified** ([Space](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.05755)) |
 | [2605.25267](papers/2605.25267-q-barrier-safe-icrl/) | Latent Q-Barrier Shielding for Safe In-Context Reinforcement Learning | Claude Code | **inconclusive**, reduced scale, Modal entry ([Space](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.25267)) |
-| [2509.23209](papers/2509.23209-cv-icrl/) | Context Value Informed In-Context Reinforcement Learning | Claude Code | **verified** for our own checkpoint ([Space](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2509.23209)); open checkpoints ([model](https://huggingface.co/chans/cvicrl-minigrid-seed0)) and an [explainer](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/cvicrl-explainer) |
+| [2509.23209](papers/2509.23209-cv-icrl/) | Context Value Informed In-Context Reinforcement Learning | Claude Code | **verified** for two training seeds of our own, 0 and 1 ([Space](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2509.23209)); open checkpoints (seed 0 [model](https://huggingface.co/chans/cvicrl-minigrid-seed0), both seeds in the [dataset](https://huggingface.co/datasets/chans/cvicrl-minigrid-table11-repro)) and an [explainer](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/cvicrl-explainer) |
 | [2603.20103](papers/2603.20103-fb-spectral-alignment/) | Spectral Alignment in Forward–Backward Representations via Temporal Abstraction | Claude Code | **verified** ([Space](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2603.20103)); results dataset with every checkpoint ([chans/fb-fourrooms-spectral-repro](https://huggingface.co/datasets/chans/fb-fourrooms-spectral-repro)) |
 | [2605.27946](papers/2605.27946-synthetic-gradients-bandit/) | Is Backpropagation Optimal? When Synthetic Gradients Improve Sample Efficiency | ML Intern, then Claude Code | **falsified** (reward part; the gradient-MSE number reproduces, but an always-zero estimator scores lower, so it does not show more accurate gradients), 40 seeds on Modal, Modal entry ([Space](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946)) |
 | [2508.18741](papers/2508.18741-soft-brm-statistical-complexity/) | Statistical Complexity of Soft Bellman Residual Minimization | ML Intern | **verified**, reserve ([Space](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2508.18741)) |
@@ -193,6 +193,13 @@ session, and that session's trace is published with the paper.
     - `models:` and `datasets:` links from our Space cards to our artifacts;
     - a quick start on the CV-ICRL model card (AER 0.779 on the short evaluation).
     - Trace `75083eb5.jsonl`.
+- 2509.23209 second training seed (Claude Code, local GPU, 7 Dec; `tasks/cvicrl_seed1_task.md`): seed 1 trained and
+  evaluated with the settings of seed 0, its reporting fixed before its training (`100010b`). Gate passes and all
+  four cells hold, so the status is now "verified for two training seeds of our own (0 and 1)". Drops for zero and
+  frozen: 0.863 / 0.667 on SimpleCrossingS9N3 and 0.790 / 0.695 on BlockedUnlockPickup (seed 0: 0.863 / 0.649 and
+  0.891 / 0.681). On BlockedUnlockPickup seed 1 is weaker: normal AER 0.929, four streams keep 0.50-0.65 under
+  zero, and the torch-seed range is 0.006. 9 h 38 min, no failed or restarted job. Seed-1 checkpoints in the Hub
+  dataset (`41f393c`); model card `50d795f`; Space `b533f88`.
 - Next: the submission form (not open yet on 6 Dec) and the five-paper lineup.
 
 ## Layout
