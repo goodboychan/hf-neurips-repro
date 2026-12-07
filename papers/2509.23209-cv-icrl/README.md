@@ -169,6 +169,25 @@ and from when the written token is above the training token maximum; commit "rep
 token exceeds the training token max"). The gate, the cell rule and the verdict logic are unchanged since
 the commit that fixed this section.
 
+### Second training seed (fixed on 7 Dec, before seed 1 was trained)
+
+The verdict above rests on one training seed. A second one (training seed 1, both tasks) is trained with the
+settings of seed 0: `SEEDS=1 EPOCHS=15 EVAL_EPOCH=15 NUM_STEPS=8000`, the uint8 loader, the same data, author
+commit and evaluation arms (`LOCAL_GUARD=1 SEEDS=1 STAGES="train eval aggregate" ./run.sh`). How it is reported
+is fixed here, before its training starts:
+
+1. **Same rule.** Seed 1 is judged by the gate and the four cells above, with `scripts/aggregate.py` unchanged,
+   at **epoch 15** only. If epoch 15 fails the gate, no other epoch is picked.
+2. **The seed-0 verdict stays** as it was pre-registered and reported. The status line and the verdict then report
+   both seeds as they come out:
+   - the gate passes and all four cells hold: "verified for two training seeds of our own (0 and 1)";
+   - the gate passes but a cell does not hold: the status names seed 1 and the cells that fail or are unclear;
+   - the gate fails: the status says that seed 1 did not pass the gate.
+
+   A failing seed is reported as plainly as a passing one.
+3. **The comparison between the two seeds is descriptive**, with no test and no threshold: each cell's paired
+   drop for both seeds side by side, and the normal arm's AER.
+
 ## Pre-registration
 
 The decision rule was committed before any run it judges. Commit times are the git commit dates; "on GitHub" is
