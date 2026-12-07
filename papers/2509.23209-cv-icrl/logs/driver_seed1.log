@@ -1,0 +1,41 @@
+[run.sh 2026-12-07T13:00:23Z] train MiniGrid-SimpleCrossingS9N3-v0 seed 1 (uint8 loader)
+started cvicrl-train-s1-SimpleCrossingS9N3-v0 (GPU cap 16 GiB, host cap 24 GiB) -> <repo>/papers/2509.23209-cv-icrl/local/raw_logs/train/seed1_MiniGrid-SimpleCrossingS9N3-v0.log
+[run.sh 2026-12-07T17:09:32Z] train MiniGrid-BlockedUnlockPickup-v0 seed 1 (uint8 loader)
+started cvicrl-train-s1-BlockedUnlockPickup-v0 (GPU cap 16 GiB, host cap 24 GiB) -> <repo>/papers/2509.23209-cv-icrl/local/raw_logs/train/seed1_MiniGrid-BlockedUnlockPickup-v0.log
+[run.sh 2026-12-07T21:58:54Z] eval MiniGrid-SimpleCrossingS9N3-v0 seed 1 normal: done already
+[run.sh 2026-12-07T21:58:54Z] eval MiniGrid-SimpleCrossingS9N3-v0 seed 1 zero: done already
+[run.sh 2026-12-07T21:58:54Z] eval MiniGrid-SimpleCrossingS9N3-v0 seed 1 frozen: done already
+[run.sh 2026-12-07T21:58:54Z] eval MiniGrid-SimpleCrossingS9N3-v0 seed 1 normal_ts1: done already
+[run.sh 2026-12-07T21:58:54Z] eval MiniGrid-SimpleCrossingS9N3-v0 seed 1 normal_ts2: done already
+[run.sh 2026-12-07T21:58:54Z] eval MiniGrid-SimpleCrossingS9N3-v0 seed 1 frozen_final: done already
+[run.sh 2026-12-07T21:58:54Z] eval MiniGrid-BlockedUnlockPickup-v0 seed 1 normal (condition normal, torch seed 0)
+started cvicrl-eval-s1-BlockedUnlockPickup-v0-normal (GPU cap 8 GiB, host cap 16 GiB) -> <repo>/papers/2509.23209-cv-icrl/local/raw_logs/eval/seed1_MiniGrid-BlockedUnlockPickup-v0_normal.log
+[run.sh 2026-12-07T22:05:35Z] eval MiniGrid-BlockedUnlockPickup-v0 seed 1 zero (condition zero, torch seed 0)
+started cvicrl-eval-s1-BlockedUnlockPickup-v0-zero (GPU cap 8 GiB, host cap 16 GiB) -> <repo>/papers/2509.23209-cv-icrl/local/raw_logs/eval/seed1_MiniGrid-BlockedUnlockPickup-v0_zero.log
+[run.sh 2026-12-07T22:12:15Z] eval MiniGrid-BlockedUnlockPickup-v0 seed 1 frozen (condition frozen, torch seed 0)
+started cvicrl-eval-s1-BlockedUnlockPickup-v0-frozen (GPU cap 8 GiB, host cap 16 GiB) -> <repo>/papers/2509.23209-cv-icrl/local/raw_logs/eval/seed1_MiniGrid-BlockedUnlockPickup-v0_frozen.log
+[run.sh 2026-12-07T22:18:46Z] eval MiniGrid-BlockedUnlockPickup-v0 seed 1 normal_ts1 (condition normal, torch seed 1)
+started cvicrl-eval-s1-BlockedUnlockPickup-v0-normal_ts1 (GPU cap 8 GiB, host cap 16 GiB) -> <repo>/papers/2509.23209-cv-icrl/local/raw_logs/eval/seed1_MiniGrid-BlockedUnlockPickup-v0_normal_ts1.log
+[run.sh 2026-12-07T22:25:26Z] eval MiniGrid-BlockedUnlockPickup-v0 seed 1 normal_ts2 (condition normal, torch seed 2)
+started cvicrl-eval-s1-BlockedUnlockPickup-v0-normal_ts2 (GPU cap 8 GiB, host cap 16 GiB) -> <repo>/papers/2509.23209-cv-icrl/local/raw_logs/eval/seed1_MiniGrid-BlockedUnlockPickup-v0_normal_ts2.log
+[run.sh 2026-12-07T22:32:07Z] eval MiniGrid-BlockedUnlockPickup-v0 seed 1 frozen_final (condition frozen, torch seed 0)
+started cvicrl-eval-s1-BlockedUnlockPickup-v0-frozen_final (GPU cap 8 GiB, host cap 16 GiB) -> <repo>/papers/2509.23209-cv-icrl/local/raw_logs/eval/seed1_MiniGrid-BlockedUnlockPickup-v0_frozen_final.log
+| Task | Arm | Paper AER | Ours AER (mean ± pop. SD) | Episodes/stream | Paired drop vs normal [95% CI] | Rule |
+|---|---|---|---|---|---|---|
+| SimpleCrossingS9N3 | normal | 0.942 ± 0.020 | 0.945 ± 0.017 | 438.1 | – | – |
+| SimpleCrossingS9N3 | zero | 0.090 ± 0.152 | 0.082 ± 0.144 | 26.8 | 0.863 [0.797, 0.929] | holds |
+| SimpleCrossingS9N3 | frozen | 0.286 ± 0.296 | 0.278 ± 0.321 | 50.8 | 0.667 [0.517, 0.817] | holds |
+| SimpleCrossingS9N3 | normal_ts1 | – | 0.945 ± 0.017 | 436.9 | – | – |
+| SimpleCrossingS9N3 | normal_ts2 | – | 0.945 ± 0.018 | 436.8 | – | – |
+| SimpleCrossingS9N3 | frozen_final | – | 0.949 ± 0.016 | 466.1 | -0.004 [-0.005, -0.003] | exploratory |
+| BlockedUnlockPickup | normal | 0.936 ± 0.027 | 0.929 ± 0.040 | 214.9 | – | – |
+| BlockedUnlockPickup | zero | 0.097 ± 0.124 | 0.140 ± 0.230 | 17.2 | 0.790 [0.681, 0.898] | holds |
+| BlockedUnlockPickup | frozen | 0.241 ± 0.219 | 0.234 ± 0.258 | 21.8 | 0.695 [0.571, 0.820] | holds |
+| BlockedUnlockPickup | normal_ts1 | – | 0.927 ± 0.048 | 217.4 | – | – |
+| BlockedUnlockPickup | normal_ts2 | – | 0.933 ± 0.030 | 220.5 | – | – |
+| BlockedUnlockPickup | frozen_final | – | 0.934 ± 0.034 | 226.7 | -0.005 [-0.015, 0.004] | exploratory |
+
+Gate: {"MiniGrid-SimpleCrossingS9N3-v0": {"normal_aer": 0.9454028964168316, "all_streams_completed": true, "same_checkpoint": true, "passes": true}, "MiniGrid-BlockedUnlockPickup-v0": {"normal_aer": 0.9290593299304163, "all_streams_completed": true, "same_checkpoint": true, "passes": true}}
+
+Verdict by the fixed rule: **verified (for our checkpoint)**
+[run.sh 2026-12-07T22:38:49Z] done: train eval aggregate
