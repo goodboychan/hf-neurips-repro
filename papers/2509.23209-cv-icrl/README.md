@@ -200,6 +200,8 @@ when the commit first reached GitHub (push times from the local reflog of `origi
 | First run the rule judges: SimpleCrossingS9N3, normal arm, epoch 15 | | 2026-12-02 10:02:11 (`logs/driver_eval_sc_seed0.log`) |
 | First commit with results the rule judges: SimpleCrossingS9N3, all arms | [`b301e37`](https://github.com/goodboychan/hf-neurips-repro/commit/b301e37b738108b5573a03c707af4e179283d739) | 2026-12-02 11:25:36; on GitHub 15:38:17 |
 | BlockedUnlockPickup results and the verdict | [`3b58295`](https://github.com/goodboychan/hf-neurips-repro/commit/3b582958b6d220ec4f6c0a66e1f745af95d0b25f) | 2026-12-02 15:34:52; on GitHub 15:38:17 |
+| Reporting of the second training seed fixed (*Second training seed* above) | [`100010b`](https://github.com/goodboychan/hf-neurips-repro/commit/100010bcb2b7354edfb5e1827def91216921cf13) | 2026-12-07 13:00:13; not on GitHub when the training started (pushed later, with the results) |
+| Training of seed 1 started | | 2026-12-07 13:00:23 (`logs/driver_seed1.log`) |
 
 Before `6ec48a6`, the only evaluation was the timing run: 400 steps of the normal arm on a checkpoint trained for
 300 batches (2026-12-02 05:37 UTC, AER 0.80; `logs/timing/eval_MiniGrid-SimpleCrossingS9N3-v0.log`). No zero or
