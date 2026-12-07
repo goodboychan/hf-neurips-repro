@@ -446,6 +446,17 @@ The explainer Space shows seed 0 only and was not rebuilt. Its card check (`scri
 counts every change under `results/` as a changed build input, so it now reports the seed-1 folders as changes since
 the explainer's build commit, although the explainer reads only `results/seed0/` and `results/eval/seed0/`.
 
+**Uploads for seed 1** (8 Dec, each approved by the user; uploaded with `parent_commit` and read back, every file
+hash equal to the staged one):
+
+- Hub dataset commit `41f393c`: `checkpoints/seed1/` (the two epoch-15 checkpoints; `checkpoints/SHA256SUMS` now
+  lists four), `train/seed1/`, `eval/seed1/` (evaluator JSON and trace `.npz` of all 12 arms), and the card.
+- Model repo commit `50d795f`: the card's training-seed line under *Limits* only. The repo still holds the seed-0
+  checkpoints only; the user chose the dataset for seed 1.
+- Space commit `b533f88`: a full sync of the paper folder (page, README, seed-1 logs and results). It also
+  carried files that other sessions had committed but not yet uploaded (`logs/smoke_fetch/gpu/`, one line of
+  `scripts/build_explainer.py`). This list reached the Space README in the commit after it.
+
 ## Verdict
 
 **Verified for our checkpoint, by the pre-registered rule; not a test of the authors' checkpoint.** The
@@ -641,7 +652,7 @@ in earlier runs.
   JSON, summary, figures, comparison), `logs/x86/` (both probes and the full run)
 - Logs: `logs/` (scrubbed of machine paths; every job's log and memory trace)
 - Checkpoints (`epoch_*.pt`) and evaluation traces (`.npz`, raw critic prediction and written token per
-  step and stream): epoch-15 checkpoints and all traces in
+  step and stream): epoch-15 checkpoints and all traces of both training seeds in
   [datasets/chans/cvicrl-minigrid-table11-repro](https://huggingface.co/datasets/chans/cvicrl-minigrid-table11-repro); epochs 1–14 kept locally only
 - Space and Hub dataset staging: `scripts/stage_hub.sh SPACE DATASET` assembles both folders in `local/hub/`
   (Space page `hub/index.html`, dataset card `hub/dataset_card.md`) and fails if a private string remains
