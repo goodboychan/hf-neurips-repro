@@ -1,0 +1,24 @@
+base e4100d9 (e4100d9 Task (UI pass): amendments after a review with the frontend-design skill (design p)
+== 2605.27946: papers/2605.27946-synthetic-gradients-bandit/hub/index.html (converted)
+PASS 2605.27946: text outside the marked regions identical (7461 words before, 7461 after)
+PASS 2605.27946: page is exactly what ui_sync_pages.py writes (shared-ui block, answer block, data.json values)
+PASS 2605.27946: answer block = badge 'Falsified (reward part) Reward…' and the overview's first headline line (data.json), 60 words
+PASS 2605.27946: title: the same 15 words in a new order ('Is Backpropagation Optimal? When Synthetic Gradients Improve Sample Efficiency Reproductio')
+PASS 2605.27946: provenance values are the old paragraph's 16 words in order (1 hash(es) shortened to 7 characters)
+PASS 2605.27946: provenance labels ['Paper', 'Author code', 'Agent', 'Compute']
+PASS 2605.27946: provenance 'agent' = data.json: 'ML Intern, then Claude Code'
+PASS 2605.27946: provenance 'compute' = data.json: 'Hugging Face T4, then Modal'
+PASS 2605.27946: each shortened hash links to its full commit (1)
+PASS 2605.27946: every number of the old text appears as often (1681 numbers, 463 distinct)
+PASS 2605.27946: no link target lost (105 before, 106 after; added: ['https://github.com/jackyzyb/sgprop/commit/fb5c6e6dd6909bb61529f6e5f830e03a9f16f91c'])
+PASS 2605.27946: <title>, <base target="_blank"> and the repro-nav footer unchanged
+== overview: overview/index.html (converted)
+PASS overview: text outside the marked regions identical (879 words before, 879 after)
+PASS overview: each of the 5 rows keeps its 9, 4, 7, 4, 6 link targets
+PASS overview: numbers in the link labels unchanged: {'1': 2, '40': 1}
+     link labels before: 96 words; after: 29 words (Paper Space → Logbook, Results dataset → Data, Agent trace → Trace; no middle dots)
+PASS overview: every number of the old text appears as often (116 numbers, 66 distinct)
+PASS overview: no link target lost (44 before, 44 after)
+PASS overview: <title>, <base target="_blank"> and the repro-nav footer unchanged
+PASS shared-ui block identical in the 2 pages that have the new one (2605.27946, overview; sha256 b0a1ceff6b33)
+PASS: 19 of 19 checks pass

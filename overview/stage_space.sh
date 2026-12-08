@@ -2,7 +2,8 @@
 # Assemble the Hugging Face Space folder of the overview page (no upload).
 # Usage: bash overview/stage_space.sh [OUT_DIR]        (default: local/overview-space, gitignored)
 # The Space (Neurips-2026-MLIntern-Repro/neurips26-repro-overview, static) gets the git-tracked files of overview/:
-# README.md (the card, written by build_overview.py), index.html, data.json, the three scripts and logs/.
+# README.md (the card, written by build_overview.py), index.html, data.json, the three scripts, logs/ and fonts/
+# (the page's text face, from the repo's fonts/).
 # Before copying it rebuilds the page and stops if the build changes a tracked file (the page must be the one
 # committed). Fails if a private string (user name, host name, home path), a token or an email address is in a
 # staged file: the scan of papers/2603.20103-fb-spectral-alignment/scripts/scan_private.sh.
@@ -23,6 +24,7 @@ git ls-files overview/ | grep -v '^overview/stage_space.sh$' | while read -r f; 
   rel="${f#overview/}"; mkdir -p "$OUT/$(dirname "$rel")"; cp -p "$f" "$OUT/$rel"
 done
 cp -p overview/stage_space.sh "$OUT/stage_space.sh"
+mkdir -p "$OUT/fonts"; cp -p fonts/ReproSerif-Roman.woff2 fonts/ReproSerif-Italic.woff2 fonts/OFL.txt "$OUT/fonts/"
 
 # private-string scan (as scripts/scan_private.sh of 2603.20103)
 private="$(id -un)|$(hostname)|$(dirname "$HOME")/"

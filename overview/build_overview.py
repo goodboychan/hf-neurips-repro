@@ -228,9 +228,9 @@ PAPERS = {
         ],
         agent="ML Intern", compute="CPU (Hugging Face Jobs)",
         links=[
-            ("logbook", "Paper Space", f"{HF}/spaces/{ORG}/neurips26-repro-2605.05755"),
-            ("results", "Results dataset", f"{HF}/datasets/chans/transformer-icrl-table1-repro"),
-            ("trace", "Agent trace", trace("f5a3b010")),
+            ("logbook", "Logbook", f"{HF}/spaces/{ORG}/neurips26-repro-2605.05755"),
+            ("results", "Data", f"{HF}/datasets/chans/transformer-icrl-table1-repro"),
+            ("trace", "Trace", trace("f5a3b010")),
             ("app", "Workflow app", f"{HF}/spaces/{ORG}/neurips26-workflow-app-icrl-2605.05755"),
             ("env", "RL environment: re-run Table 1", f"{HF}/datasets/{ORG}/neurips26-rl-env-icrl-2605.05755"),
             ("env", "RL environment: build the weights",
@@ -255,9 +255,9 @@ PAPERS = {
         ],
         agent="Claude Code", compute="Modal (training), local GPU (evaluation)",
         links=[
-            ("logbook", "Paper Space", f"{HF}/spaces/{ORG}/neurips26-repro-2605.25267"),
-            ("results", "Results dataset", f"{HF}/datasets/chans/qbarrier-safedarkroom-repro"),
-            ("trace", "Agent trace", trace("e20849ef")),
+            ("logbook", "Logbook", f"{HF}/spaces/{ORG}/neurips26-repro-2605.25267"),
+            ("results", "Data", f"{HF}/datasets/chans/qbarrier-safedarkroom-repro"),
+            ("trace", "Trace", trace("e20849ef")),
         ],
     ),
     "2509.23209": dict(
@@ -276,12 +276,12 @@ PAPERS = {
         ],
         agent="Claude Code", compute="local GPU",
         links=[
-            ("logbook", "Paper Space", f"{HF}/spaces/{ORG}/neurips26-repro-2509.23209"),
-            ("results", "Results dataset", f"{HF}/datasets/chans/cvicrl-minigrid-table11-repro"),
-            ("trace", "Agent trace", trace("6fd7de92")),
-            ("trace", "trace of seed 1", trace("84cca3ad")),
-            ("model", "Checkpoints (model)", f"{HF}/chans/cvicrl-minigrid-seed0"),
+            ("logbook", "Logbook", f"{HF}/spaces/{ORG}/neurips26-repro-2509.23209"),
+            ("results", "Data", f"{HF}/datasets/chans/cvicrl-minigrid-table11-repro"),
+            ("trace", "Trace", trace("6fd7de92")),
             ("app", "Explainer", f"{HF}/spaces/{ORG}/cvicrl-explainer"),
+            ("model", "Checkpoints (model)", f"{HF}/chans/cvicrl-minigrid-seed0"),
+            ("trace", "trace of seed 1", trace("84cca3ad")),
         ],
     ),
     "2603.20103": dict(
@@ -298,9 +298,9 @@ PAPERS = {
         ],
         agent="Claude Code", compute="local GPU",
         links=[
-            ("logbook", "Paper Space", f"{HF}/spaces/{ORG}/neurips26-repro-2603.20103"),
-            ("results", "Results dataset", f"{HF}/datasets/chans/fb-fourrooms-spectral-repro"),
-            ("trace", "Agent trace", trace("0b8ca7be")),
+            ("logbook", "Logbook", f"{HF}/spaces/{ORG}/neurips26-repro-2603.20103"),
+            ("results", "Data", f"{HF}/datasets/chans/fb-fourrooms-spectral-repro"),
+            ("trace", "Trace", trace("0b8ca7be")),
         ],
     ),
     "2605.27946": dict(
@@ -322,11 +322,11 @@ PAPERS = {
         ],
         agent="ML Intern, then Claude Code", compute="Hugging Face T4, then Modal",
         links=[
-            ("logbook", "Paper Space", f"{HF}/spaces/{ORG}/neurips26-repro-2605.27946"),
-            ("results", "Results dataset", f"{HF}/datasets/chans/sgprop-mnist-bandit-repro"),
-            ("trace", "Agent trace (ML Intern)", trace("d031a62d")),
-            ("trace", "trace of the 40 seeds on Modal", trace("881662ec")),
+            ("logbook", "Logbook", f"{HF}/spaces/{ORG}/neurips26-repro-2605.27946"),
+            ("results", "Data", f"{HF}/datasets/chans/sgprop-mnist-bandit-repro"),
+            ("trace", "Trace", trace("d031a62d")),
             ("app", "Seed explorer", f"{HF}/spaces/{ORG}/neurips26-falsify-explorer-2605.27946"),
+            ("trace", "trace of the 40 seeds on Modal", trace("881662ec")),
         ],
     ),
 }
@@ -454,61 +454,244 @@ def collect():
 # their shared-ui block, verbatim; the second holds this page's own layout and the dark scheme.
 # --------------------------------------------------------------------------------------------
 
-SHARED_UI = """/* shared-ui: one block, copied verbatim into the five paper pages */
-body{background:#fff}
-.verdict{border-radius:8px;padding:14px 18px;margin:16px 0}
-.verdict.verified{background:#f0fff4;border:1px solid #9ae6b4} .verdict.verified b{color:#22543d}
-.verdict.falsified{background:#fff5f5;border:1px solid #feb2b2} .verdict.falsified b{color:#822727}
-.verdict.inconclusive{background:#fffaf0;border:1px solid #f6ad55} .verdict.inconclusive b{color:#7b341e}
-table{font-variant-numeric:tabular-nums}
+SHARED_UI = """/* shared-ui: one block, copied verbatim into the six paper pages and the overview (scripts/ui_sync_pages.py) */
+@font-face{font-family:"Repro Serif";src:url("fonts/ReproSerif-Roman.woff2") format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
+@font-face{font-family:"Repro Serif";src:url("fonts/ReproSerif-Italic.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap}
+:root{color-scheme:light dark;--ink:#1a202c;--muted:#4a5568;--bg:#fff;--wash:#f4f6f9;--zebra:#fafbfc;--rule:#dde3ea;--link:#2b6cb0;
+  --ok:#276749;--no:#c53030;--mid:#975a16;--paper:#f47230;--ours:#257de0;--measure:40rem;
+  --serif:"Repro Serif",Georgia,Cambria,"Times New Roman",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+@media (prefers-color-scheme:dark){:root{--ink:#e2e8f0;--muted:#a3b1c2;--bg:#12171e;--wash:#1a212b;--zebra:#151b23;--rule:#2d3748;
+  --link:#7ab8f5;--ok:#68d391;--no:#fc8181;--mid:#f6ad55}}
+body{font-family:var(--serif);font-size:17px;line-height:1.6;color:var(--ink);background:var(--bg);
+  font-variant-numeric:lining-nums tabular-nums;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.25;color:var(--ink)}
+h1{font-size:1.75em;margin:.4em 0 .15em;max-width:32em}
+h2{font-size:1.3em;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:1px solid var(--rule)}
+h3{font-size:1.08em;margin:1.7em 0 .4em}
+p,li,dl.prov,.quote,.verdict,.plain{max-width:var(--measure)}
+.summary p,.summary li,td p,td li,.answer p,.plain li{max-width:none}
+p{margin:.75em 0} li{margin:.35em 0}
+a{color:var(--link);text-decoration-thickness:1px;text-underline-offset:.15em}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--link);outline-offset:2px;border-radius:2px}
+.note,figcaption{color:var(--muted)}
+code,pre{font-family:var(--mono);font-variant-numeric:normal}
+code{background:var(--wash);color:var(--ink);border-radius:3px;padding:.05em .35em;font-size:max(12px,.84em)}
+pre{background:var(--wash);color:var(--ink);border:1px solid var(--rule);border-radius:6px;font-size:max(12px,.78em);line-height:1.45}
+pre code{background:none;padding:0;font-size:1em}
+table{font-family:var(--sans);font-size:.8em;line-height:1.45;font-variant-numeric:lining-nums tabular-nums}
+th,td{border:1px solid var(--rule)}
+th{background:var(--wash);color:var(--ink);font-weight:600}
+tr:nth-child(even){background:var(--zebra)}
 th.num,td.num{text-align:right}
-p,li{max-width:76ch}
-.summary p,.summary li,td p,td li,p.artifacts{max-width:none}
-p.artifacts{font-size:.9em;color:#4a5568;margin:-.3em 0 1em}
+figure img{box-sizing:border-box;max-width:100%;height:auto;background:#fff;border:1px solid var(--rule);border-radius:6px}
+figcaption{font-size:.84em;line-height:1.5}
+details{border-color:var(--rule)!important}
+.quote{background:none;border:0;border-left:2px solid var(--rule);padding:.05em 0 .05em 1.1em;margin:1em 0;color:var(--ink)}
+.verdict,.summary{background:var(--wash);border:0;border-left:4px solid var(--v,var(--rule));border-radius:0 6px 6px 0;padding:.7em 1.1em;margin:1.2em 0}
+.verified{--v:var(--ok)} .falsified{--v:var(--no)} .inconclusive{--v:var(--mid)}
+.verdict b,.summary .headline{color:var(--ink)} .verdict>b:first-child,.summary .headline b{color:var(--v)}
+.plain,.rerun{background:none;border:0;border-radius:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:.3em 0 .5em}
+.plain .plain-h,.rerun>p:first-child{font-family:var(--sans);font-size:.85em}
+table.rr tr{background:transparent;border-color:var(--rule)}
+p.artifacts{font-family:var(--sans);font-size:.82em;color:var(--muted);margin:.4em 0 .5em;max-width:none}
 p.artifacts a{white-space:nowrap}
+p.artifacts a,dl.prov a,nav.toc a,p.foot a{display:inline-block;padding:3px 0;margin:2px 0}
+.scroll{overflow-x:auto}
+p.kind{font-family:var(--sans);font-size:.95em;color:var(--muted);margin:0 0 .9em}
+dl.prov{display:grid;grid-template-columns:7em minmax(0,1fr);align-items:baseline;gap:0 1em;margin:.4em 0 1.6em;font-family:var(--sans);font-size:.8em;line-height:1.5;color:var(--muted)}
+dl.prov dt{color:var(--ink);font-weight:600} dl.prov dd{margin:0;overflow-wrap:anywhere}
+dl.prov code{font-size:.95em}
+.answer{border-left:4px solid var(--v);padding:.1em 0 .2em 1em;margin:.9em 0 .7em}
+.answer .verdict-line{margin:0 0 .25em}
+.answer .headline{margin:.15em 0}
+.answer-row{display:flex;flex-wrap:wrap;align-items:flex-start;gap:.5em 2.2em}
+.answer-row .headline{flex:1 1 20rem;max-width:var(--measure)}
+.badge{font-family:var(--sans);font-size:.92em;color:var(--muted)}
+.badge b{color:var(--v);font-weight:700}
+.badge b::before{content:"";display:inline-block;width:.6em;height:.6em;margin-right:.45em;border-radius:2px;background:var(--v)}
+svg.mark{display:block;flex:0 0 auto;max-width:100%;height:auto;margin:.2em 0;overflow:visible}
+svg.mark text{font-family:var(--sans);font-size:12px;color:var(--muted);fill:currentColor;font-variant-numeric:lining-nums tabular-nums}
+svg.mark .lab{color:var(--ink)}
+svg.mark .ax{stroke:var(--rule);stroke-width:1} svg.mark .zero{stroke:var(--muted);stroke-width:1}
+svg.mark .p{fill:var(--paper);stroke:var(--paper)} svg.mark .o{fill:var(--ours);stroke:var(--ours)}
+svg.mark line.p,svg.mark line.o{fill:none;stroke-width:2;stroke-linecap:round}
+@media (prefers-color-scheme:dark){figure img{padding:6px;border-color:#fff}}
+@media (max-width:760px){body{font-size:16px} h1{font-size:1.5em} dl.prov{grid-template-columns:6.2em minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 /* end shared-ui */"""
 
-CSS = """  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-       max-width:1080px;margin:0 auto;padding:24px 16px 60px;color:#1a202c;background:#fff;line-height:1.55}
-  h1{font-size:1.6em;line-height:1.25} h2{font-size:1.25em;margin-top:2em;border-bottom:1px solid #e2e8f0;padding-bottom:.2em}
-  h3{font-size:1.05em;margin-top:1.5em}
-  .note{color:#4a5568;font-size:.9em}
-  a{color:#2b6cb0}
+CSS = """  body{max-width:1240px;margin:0 auto;padding:24px 16px 60px}
 """ + SHARED_UI + """
 /* overview: this page only */
-body{padding-top:14px;line-height:1.42;font-variant-numeric:tabular-nums}
-h1{margin:.2em 0 .25em} h2{margin:1.1em 0 .5em}
-p.lead{max-width:none;margin:.2em 0 .6em}
-.counts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;padding:0;list-style:none}
+body{padding-top:14px}
+h1{margin:.2em 0 .2em} h2{margin:1.6em 0 .5em}
+p.lead{max-width:var(--measure);margin:.2em 0 .7em}
+.counts{display:flex;flex-wrap:wrap;gap:.2em 1.4em;margin:0 0 1.2em;padding:0;list-style:none;font-family:var(--sans);font-size:.88em}
 .counts li{margin:0;max-width:none}
-.counts .verdict,.badge.verdict{display:inline-block;margin:0;padding:2px 10px;border-radius:999px;font-size:.9em}
-.counts .all{display:inline-block;padding:2px 10px;border-radius:999px;border:1px solid #cbd5e0;font-size:.9em}
-.paper{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:4px 22px;padding:9px 0;border-top:1px solid #e2e8f0}
+.counts .c b::before{content:"";display:inline-block;width:.6em;height:.6em;margin-right:.45em;border-radius:2px;background:var(--v)}
+.counts .c b{color:var(--v)}
+.paper{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,8fr);gap:.4em 2em;padding:1.1em 0 1.2em;border-top:1px solid var(--rule)}
 .paper p{max-width:none;margin:0}
-.paper h3{margin:0 0 4px;font-size:1em;line-height:1.35}
-.paper .meta{font-size:.86em;color:#4a5568}
-.paper .headline{font-size:.9em;margin-top:4px}
-.paper .headline.second{color:#4a5568}
-.paper .links{font-size:.86em;margin-top:4px}
-.paper .links a,.foot a{white-space:nowrap}
-.how{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 22px;padding:0;margin:0;list-style:none}
+.paper h3{margin:0 0 .35em;font-size:1.04em;line-height:1.35}
+.paper .meta{font-family:var(--sans);font-size:.8em;line-height:1.5;color:var(--muted)}
+.paper .answer{margin:0}
+.paper .headline{font-size:.95em;line-height:1.5;margin:.15em 0}
+.paper .headline.second{color:var(--muted);font-size:.88em}
+.paper svg.mark{margin:.55em 0 .5em}
+@media (min-width:1100px){
+  .paper .answer{display:grid;grid-template-columns:minmax(0,1fr) 330px;column-gap:2em;align-content:start}
+  .paper .answer>*{grid-column:1}
+  .paper .answer>svg.mark{grid-column:2;grid-row:1 / span 3;margin:.2em 0 0}
+  .paper .answer>.links{grid-column:1 / span 2}
+}
+.links{display:grid;grid-template-columns:4.4em 2.6em 3em minmax(0,1fr);column-gap:1.1em;margin-top:.5em;
+       font-family:var(--sans);font-size:.82em;line-height:1.5}
+.links a{display:inline-block;padding:3px 0}
+.links .more{display:flex;flex-wrap:wrap;gap:.5em 1.1em}
+.links .more a{color:var(--muted)}
+.how{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5em 2em;padding:0;margin:0;list-style:none}
 .how li{max-width:none;margin:0;font-size:.88em}
-p.foot{max-width:none;font-size:.9em}
+p.foot{max-width:none;font-family:var(--sans);font-size:.85em}
+.foot a{white-space:nowrap}
 @media (max-width:760px){
   .paper,.how{grid-template-columns:minmax(0,1fr)}
-  .paper .links a,.foot a{white-space:normal}
-}
-@media (prefers-color-scheme:dark){
-  body{background:#11161d;color:#e2e8f0}
-  h2,.paper{border-color:#2d3748}
-  a{color:#7ab8f5}
-  .note,.paper .meta,.paper .headline.second{color:#a0aec0}
-  .counts .all{border-color:#4a5568}
-  .verdict.verified{background:#12291c;border-color:#2f6b48} .verdict.verified b{color:#9ae6b4}
-  .verdict.falsified{background:#2f1717;border-color:#8a3a3a} .verdict.falsified b{color:#feb2b2}
-  .verdict.inconclusive{background:#2e2210;border-color:#8a5a1c} .verdict.inconclusive b{color:#fbd38d}
+  .links .more{grid-column:1 / -1;margin-top:.15em}
+  .foot a{white-space:normal}
 }
 """
+
+
+# --------------------------------------------------------------------------------------------
+# The paper-against-ours mark: one small inline SVG per paper, drawn from data.json's numbers alone.
+# Paper orange, ours blue (the colours of papers/2605.27946-synthetic-gradients-bandit/scripts/plot_gap.py).
+# Every axis starts and ends on round values that include zero and every drawn value; a zero line is drawn
+# wherever zero is on the axis. A point is a value without an interval, a bar a range of values.
+# --------------------------------------------------------------------------------------------
+
+def _f(v):
+    return float(str(v).lstrip("~"))
+
+
+def _t(v):
+    """Tick label: 0.5, 0.10, -4 with a real minus sign."""
+    txt = f"{v:g}" if abs(v - round(v, 2)) < 1e-9 else f"{v:.2f}"
+    return txt.replace("-", "−")
+
+
+def _pm(v, d):
+    return f"{v:+.{d}f}".replace("-", "−")
+
+
+def mark_spec(p):
+    """The panels of the mark for one paper, or None where a mark would add nothing (and why)."""
+    n = p["numbers"]
+    if p["id"] == "2605.05755":
+        return None  # paper 1.000 and ours at least 0.9999924: on any axis that starts at 0 the two coincide
+    if p["id"] == "2605.25267":
+        return dict(label_w=46, panels=[
+            dict(title="return, shielded − unshielded", step=0.1, ticks=[0, 0.2], rows=[
+                ("paper", "p", "pt", _f(n["paper_return_gain"]), None, None),
+                ("ours", "o", "pt", n["return_diff"], n["return_diff"] - n["return_sem"], n["return_diff"] + n["return_sem"])]),
+            dict(title="cost, same comparison", step=1, ticks=[-4, -2, 0], rows=[
+                ("paper", "p", "pt", _f(n["paper_cost_change"]), None, None),
+                ("ours", "o", "pt", n["cost_diff"], n["cost_diff"] - n["cost_sem"], n["cost_diff"] + n["cost_sem"])])],
+            aria=f"Return, shielded minus unshielded agent: paper {_pm(_f(n['paper_return_gain']), 2)}; ours "
+                 f"{_pm(n['return_diff'], 3)} ± {n['return_sem']:.3f} (one standard error). Cost, same comparison: paper "
+                 f"{_pm(_f(n['paper_cost_change']), 2)}; ours {_pm(n['cost_diff'], 2)} ± {n['cost_sem']:.2f}. "
+                 f"Both axes include zero, marked by a line.")
+    if p["id"] == "2509.23209":
+        return dict(label_w=54, panels=[
+            dict(title="drop in average episode return, 4 cells each", step=0.5, ticks=[0, 0.5, 1], rows=[
+                ("paper", "p", "bar", None, n["paper_drop_min"], n["paper_drop_max"]),
+                ("seed 0", "o", "bar", None, n["seed0_drop_min"], n["seed0_drop_max"]),
+                ("seed 1", "o", "bar", None, n["seed1_drop_min"], n["seed1_drop_max"])])],
+            aria=f"Drop in average episode return when the note is zeroed or frozen, range over 2 tasks and 2 "
+                 f"interventions: paper {n['paper_drop_min']:.2f} to {n['paper_drop_max']:.2f}; ours, training seed 0, "
+                 f"{n['seed0_drop_min']:.2f} to {n['seed0_drop_max']:.2f}; seed 1, {n['seed1_drop_min']:.2f} to "
+                 f"{n['seed1_drop_max']:.2f}. Axis from 0 (no drop) to 1.")
+    if p["id"] == "2603.20103":
+        return dict(label_w=92, panels=[
+            dict(title="success rate, 5 seeds each, 95% intervals", step=0.5, ticks=[0, 0.5, 1], rows=[
+                ("k = 10, paper", "p", "pt", _f(n["paper_k10"]), None, None),
+                ("k = 10, ours", "o", "pt", n["k10"], n["k10_lo"], n["k10_hi"]),
+                ("k = 1, paper", "p", "pt", _f(n["paper_k1"]), None, None),
+                ("k = 1, ours", "o", "pt", n["k1"], n["k1_lo"], n["k1_hi"])])],
+            aria=f"Success rate with repetition k = 10: paper about {_f(n['paper_k10']):.2f}, ours {n['k10']:.3f} "
+                 f"[{n['k10_lo']:.3f}, {n['k10_hi']:.3f}]; without repetition k = 1: paper about {_f(n['paper_k1']):.2f}, "
+                 f"ours {n['k1']:.3f} [{n['k1_lo']:.3f}, {n['k1_hi']:.3f}]. Axis from 0 to 1.")
+    if p["id"] == "2605.27946":
+        return dict(label_w=46, panels=[
+            dict(title="reward advantage at steps 400–1000", step=0.05, ticks=[0, 0.05, 0.1, 0.15], rows=[
+                ("paper", "p", "bar", None, n["paper_gap_min"], n["paper_gap_max"]),
+                ("ours", "o", "bar+", n["upper_max"], n["gap_min"], n["gap_max"])])],
+            aria=f"Reward advantage of synthetic gradients at training steps 400 to 1000: paper {_pm(n['paper_gap_min'], 3)} "
+                 f"to {_pm(n['paper_gap_max'], 3)} (bar); ours {_pm(n['gap_min'], 3)} to {_pm(n['gap_max'], 3)} (bar), "
+                 f"with 95% upper bounds up to {_pm(n['upper_max'], 3)} (thin line). The highest upper bound is below the "
+                 f"paper's lowest value. Axis from 0, marked by a line, to 0.15.")
+    raise KeyError(p["id"])
+
+
+def mark_svg(p):
+    spec = mark_spec(p)
+    if spec is None:
+        return ""
+    W, LW, ROW, TITLE, AXIS, GAP = 330, spec["label_w"], 18, 17, 19, 10
+    x0, x1 = LW + 8, W - 10
+    parts, y = [], 0
+    for k, pan in enumerate(spec["panels"]):
+        vals = [0.0] + [v for r in pan["rows"] for v in r[3:] if v is not None]
+        st = pan["step"]
+        lo = math.floor(min(vals) / st - 1e-9) * st
+        hi = math.ceil(max(vals) / st + 1e-9) * st
+        X = lambda v: x0 + (v - lo) / (hi - lo) * (x1 - x0)  # noqa: E731
+        parts.append(f'<text x="0" y="{y + 12}">{html.escape(pan["title"])}</text>')
+        top = y + TITLE + 2
+        bottom = top + ROW * len(pan["rows"])
+        parts.append(f'<line class="ax" x1="{x0}" y1="{bottom}" x2="{x1}" y2="{bottom}"/>')
+        for t in pan["ticks"]:
+            anchor = "start" if X(t) <= x0 + 1 else "end" if X(t) >= x1 - 1 else "middle"
+            parts.append(f'<line class="ax" x1="{X(t):.1f}" y1="{bottom}" x2="{X(t):.1f}" y2="{bottom + 3}"/>'
+                         f'<text x="{X(t):.1f}" y="{bottom + 15}" text-anchor="{anchor}">{_t(t)}</text>')
+        if lo <= 0 <= hi:
+            parts.append(f'<line class="zero" x1="{X(0):.1f}" y1="{top - 1}" x2="{X(0):.1f}" y2="{bottom}"/>')
+        for i, (lab, c, kind, v, a, b) in enumerate(pan["rows"]):
+            cy = top + ROW * i + ROW / 2
+            parts.append(f'<text class="lab" x="0" y="{cy + 4:.1f}">{html.escape(lab)}</text>')
+            if kind in ("bar", "bar+"):
+                if kind == "bar+":  # the range of the upper bounds, as a thin line to the highest one
+                    parts.append(f'<line class="{c}" x1="{X(b):.1f}" y1="{cy}" x2="{X(v):.1f}" y2="{cy}" stroke-width="1.5"/>'
+                                 f'<line class="{c}" x1="{X(v):.1f}" y1="{cy - 5}" x2="{X(v):.1f}" y2="{cy + 5}" stroke-width="1.5"/>')
+                parts.append(f'<rect class="{c}" x="{X(a):.1f}" y="{cy - 4.5}" width="{max(X(b) - X(a), 2):.1f}" height="9" rx="2"/>')
+            else:
+                if a is not None:
+                    parts.append(f'<line class="{c}" x1="{X(a):.1f}" y1="{cy}" x2="{X(b):.1f}" y2="{cy}"/>'
+                                 f'<line class="{c}" x1="{X(a):.1f}" y1="{cy - 4}" x2="{X(a):.1f}" y2="{cy + 4}"/>'
+                                 f'<line class="{c}" x1="{X(b):.1f}" y1="{cy - 4}" x2="{X(b):.1f}" y2="{cy + 4}"/>')
+                if c == "p":
+                    px = X(v)
+                    parts.append(f'<path class="p" d="M{px:.1f} {cy - 5.5}L{px + 5.5:.1f} {cy}L{px:.1f} {cy + 5.5}L{px - 5.5:.1f} {cy}Z"/>')
+                else:
+                    parts.append(f'<circle class="o" cx="{X(v):.1f}" cy="{cy}" r="4.2"/>')
+        y = bottom + AXIS + (GAP if k < len(spec["panels"]) - 1 else 0)
+    return (f'<svg class="mark" role="img" aria-label="{html.escape(spec["aria"])}" width="{W}" height="{y}" '
+            f'viewBox="0 0 {W} {y}" xmlns="http://www.w3.org/2000/svg">' + "".join(parts) + '</svg>')
+
+
+def badge(p):
+    qual = f' {html.escape(p["verdict_text"][len(p["verdict"]):].strip())}' if p["qualifier"] else ""
+    return f'<span class="badge {p["verdict"]}"><b>{html.escape(p["verdict"].capitalize())}</b>{qual}</span>'
+
+
+def answer_html(p):
+    """The answer block of a paper page: the badge, the overview's first headline line and the mark."""
+    return "\n".join([
+        f'<div class="answer {p["verdict"]}" data-ui="answer">',
+        f'<p class="verdict-line">{badge(p)}</p>',
+        '<div class="answer-row">',
+        f'<p class="headline">{html.escape(p["headline"][0])}</p>',
+    ] + ([mark_svg(p)] if mark_svg(p) else []) + ['</div>', '</div>'])
 
 
 def render(data):
@@ -523,22 +706,28 @@ def render(data):
            '<ul class="counts">',
            f'<li><span class="all"><b>{c["papers"]}</b> papers</span></li>']
     for v in ("verified", "falsified", "inconclusive"):
-        out.append(f'<li><span class="verdict {v}"><b>{c[v]} {v}</b></span></li>')
+        out.append(f'<li><span class="c {v}"><b>{c[v]} {v}</b></span></li>')
     out += ['</ul>', '']
     for p in data["papers"]:
-        qual = f' {e(p["verdict_text"][len(p["verdict"]):].strip())}' if p["qualifier"] else ""
         out.append(f'<section class="paper" id="p{e(p["id"])}">')
         out.append('<div>')
         out.append(f'<h3>{e(p["question"])}</h3>')
         out.append(f'<p class="meta"><a href="{e(p["arxiv"])}">{e(p["title"])}</a> · arXiv {e(p["id"])}<br>'
                    f'{e(p["agent"])} · {e(p["compute"])}</p>')
         out.append('</div>')
-        out.append('<div>')
-        out.append(f'<p><span class="badge verdict {p["verdict"]}"><b>{e(p["verdict"].capitalize())}</b>{qual}</span></p>')
+        out.append(f'<div class="answer {p["verdict"]}">')
+        out.append(f'<p class="verdict-line">{badge(p)}</p>')
         for i, line in enumerate(p["headline"]):
             out.append(f'<p class="headline{" second" if i else ""}">{e(line)}</p>')
-        links = " · ".join(f'<a href="{e(l["url"])}">{e(l["label"])}</a>' for l in p["links"])
-        out.append(f'<p class="links">{links}</p>')
+            if i == 0 and mark_svg(p):
+                out.append(mark_svg(p))
+        main = [l for l in p["links"] if l["kind"] in ("logbook", "results", "trace")][:3]
+        if [l["kind"] for l in main] != ["logbook", "results", "trace"]:
+            sys.exit(f"build_overview: {p['id']}: the first links must be the logbook, the data and a trace")
+        rest = [l for l in p["links"] if l not in main]
+        out.append('<div class="links" data-ui="links">' + "".join(f'<a href="{e(l["url"])}">{e(l["label"])}</a>' for l in main)
+                   + '<span class="more">' + "".join(f'<a href="{e(l["url"])}">{e(l["label"])}</a>' for l in rest)
+                   + '</span></div>')
         out.append('</div>')
         out.append('</section>')
     out += ['', '<h2>How it was done</h2>', '<ul class="how">']
