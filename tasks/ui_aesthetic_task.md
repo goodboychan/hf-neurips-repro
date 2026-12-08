@@ -110,3 +110,50 @@ Change the look only. Every number, verdict and sentence stays as it is.
 - every upload: Space and commit id;
 - the git commits;
 - anything left out, with the reason. That includes any overview row without a figure.
+
+## Amendments (8 Dec, after a review with the frontend-design skill)
+
+The coordinator reviewed this task against the frontend-design skill. Where the two disagree, these points win over
+the steps above.
+
+- **Brief.**
+  - Subject: logbooks of five RL paper reproductions.
+  - Audience: hackathon judges, ML researchers and community voters.
+  - Primary job: within one screen, show what the paper claimed, what we found and where the evidence is, so that
+    a sceptical reader trusts it.
+- **Design plan first.** Follow the skill's two passes:
+  - write the token plan (4-6 named hex colours, typefaces and their roles, a layout wireframe in ASCII, and
+    principles);
+  - check it against the skill's list of generic defaults;
+  - show it to the user together with the pilot screenshots, before going past the pilot.
+- **One signature element: the paper-against-ours mark.**
+  - The small figure of item 4 (paper value and ours, with intervals, on an honest scale) is the one bold
+    element. Use the same mark in the headline line of each paper page (item 1), so the overview and the pages
+    share it.
+  - Keep everything around it quiet.
+- **No number tiles.** Drop the "larger number tiles" for 5 / 3 / 1 / 1 in item 4: a big number with a small label
+  is the default hero treatment. The verdict counts can stay a quiet line. The five marks are what the page opens
+  with.
+- **Links in aligned columns, not chips.**
+  - Replace item 5's buttons with a grid in which every row puts Logbook, Data and Trace in the same column, and
+    apps or extra traces after them, in a muted style.
+  - The same thing sits in the same place in all five rows. Avoid long middle-dot runs and pill kits.
+- **Provenance as a small definition list** (Paper, Author code, Data, Agent, Compute), not a middle-dot string.
+- **Title.**
+  - Make the paper's title the heading, and "Reproduction of the Table 4 claim" (the same words) a plain line
+    under it, without the spaced em dash.
+  - The text check allows this: the same words in a new order, with the dash removed.
+- **Typography.**
+  - You may self-host one OFL typeface for prose, with its licence file next to it: at most two woff2 files and
+    about 100 KB in all, no CDN. Choose it for this subject and say why.
+  - Use tabular figures for all numbers.
+  - No ALL-CAPS labels, no eyebrows above headings, no single word accented in a heading.
+- **Boxes.** Only the verdict gets a coloured treatment. Other boxes (the plain-words summary, the quoted claim)
+  become typographic blocks, not more tinted cards.
+- **Quality floor:**
+  - visible keyboard focus;
+  - `prefers-reduced-motion` respected, with no entrance animations;
+  - WCAG AA contrast in both modes;
+  - 390 px with no sideways scroll.
+- **Unchanged:** the text-check rule, the pilot step, the do-not-touch list, the repro-nav footer and the
+  upload rules.
