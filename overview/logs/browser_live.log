@@ -1,0 +1,9 @@
+page: https://neurips-2026-mlintern-repro-neurips26-repro-overview.static.hf.space/
+PASS light 1366x768: height 1587 px = 2.07 screens; scrollWidth 1366 / viewport 1366 (widest element right edge 1223, H1.); rows 5; links 52; base target _blank; repro-nav True; background rgb(255, 255, 255); console errors 0
+     badges: Verified | Inconclusive (reduced scale) | Verified (for two training seeds of our own) | Verified | Falsified (reward part)
+PASS light 390x844: height 3388 px = 4.01 screens; scrollWidth 390 / viewport 390 (widest element right edge 374, H1.); rows 5; links 52; base target _blank; repro-nav True; background rgb(255, 255, 255); console errors 0
+PASS dark  1366x768: height 1587 px = 2.07 screens; scrollWidth 1366 / viewport 1366 (widest element right edge 1223, H1.); rows 5; links 52; base target _blank; repro-nav True; background rgb(17, 22, 29); console errors 0
+PASS dark  390x844: height 3388 px = 4.01 screens; scrollWidth 390 / viewport 390 (widest element right edge 374, H1.); rows 5; links 52; base target _blank; repro-nav True; background rgb(17, 22, 29); console errors 0
+PASS: 4 of 4 views
+
+Space commit 6c88d51879b5b2fcef72503ec724260c27aabeab (GitHub commit ff670a6). Served index.html against overview/index.html: only the two lines the static host injects differ (window.huggingface script after <head>, og/twitter meta tags before </head>).
