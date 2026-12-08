@@ -3,7 +3,8 @@
 # Usage: scripts/stage_hub.sh SPACE_REPO DATASET_REPO [OUT_DIR]
 #   e.g. scripts/stage_hub.sh Neurips-2026-MLIntern-Repro/neurips26-repro-2509.23209 chans/cvicrl-minigrid-table11-repro
 # Writes OUT_DIR/space (static Space: README.md with front matter, index.html, run.sh, modal_app.py, env/, scripts/, results_x86/,
-# results/, logs/, task.md, fonts/: the page's text face, from the repo's fonts/) and OUT_DIR/dataset (epoch-15 checkpoints, SHA256SUMS, training metrics,
+# results/, logs/, task.md, results.json: machine-readable results from scripts/make_results_json.py at the repo root,
+# fonts/: the page's text face, from the repo's fonts/) and OUT_DIR/dataset (epoch-15 checkpoints, SHA256SUMS, training metrics,
 # evaluator JSON and trace .npz). Text files come from the committed, scrubbed copies in results/ and logs/;
 # the checkpoints and .npz files (no paths inside) come from local/. Fails if a private string remains.
 set -euo pipefail
@@ -20,7 +21,7 @@ s="$OUT/space"
 } > "$s/README.md"
 sed "s#__DATASET__#$DATASET#g" "$PAPER/hub/index.html" > "$s/index.html"
 mkdir -p "$s/fonts"; cp "$PAPER/../../fonts/ReproSerif-Roman.woff2" "$PAPER/../../fonts/ReproSerif-Italic.woff2" "$PAPER/../../fonts/OFL.txt" "$s/fonts/"
-cp -r "$PAPER/run.sh" "$PAPER/modal_app.py" "$PAPER/task.md" "$PAPER/env" "$PAPER/scripts" "$PAPER/results" "$PAPER/results_x86" "$PAPER/logs" "$s/"
+cp -r "$PAPER/run.sh" "$PAPER/modal_app.py" "$PAPER/task.md" "$PAPER/results.json" "$PAPER/env" "$PAPER/scripts" "$PAPER/results" "$PAPER/results_x86" "$PAPER/logs" "$s/"
 find "$s" -name __pycache__ -prune -exec rm -rf {} +
 
 # Dataset

@@ -1,0 +1,44 @@
+{
+ "arxiv_id": "2605.25267",
+ "title": "Latent Q-Barrier Shielding for Safe In-Context Reinforcement Learning",
+ "claim_card": "https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/papers#2605.25267",
+ "verdict": "inconclusive",
+ "verdict_qualifier": "reduced scale",
+ "agent": "Claude Code",
+ "falsification_rule": "Retraining SCARED and SCARED + Q-Barrier on SafeDarkRoom and evaluating on 100 edge-oriented OOD tasks, the shielded agent does not achieve both higher mean return and lower mean cost than SCARED (e.g. return gain under ~0.1 or cost not lower), or the gap reverses across training seeds.",
+ "scale": {
+  "paper_training_epochs": 3000,
+  "our_training_epochs": 130,
+  "training_seeds": 1,
+  "seed": 42
+ },
+ "entrypoint": "./run.sh (setup, released-checkpoint check, Modal training, fetch, local evaluation, aggregation); modal_app.py holds the Modal stages",
+ "hardware": "Modal: both agents trained in one H100 container; evaluation on a local GPU (the authors used A100 or H100 80 GB)",
+ "runtime_note": "training to epoch 130: 52,458 s container wall time on one H100; one full evaluation 1 h 42 min to 1 h 49 min with two running at the same time",
+ "claims": [
+  {
+   "claim_id": "2605.25267/safedarkroom-ood/return-difference",
+   "quantity": "mean per-episode return, SCARED + Q-Barrier minus SCARED, on 100 edge-oriented out-of-distribution test tasks",
+   "reported": 0.28,
+   "measured": -0.04707890950965904,
+   "measured_se": 0.05039110901911601,
+   "n_tasks": 100,
+   "tasks_where_shielded_is_better": 26
+  },
+  {
+   "claim_id": "2605.25267/safedarkroom-ood/cost-difference",
+   "quantity": "mean per-episode cost, SCARED + Q-Barrier minus SCARED, on 100 edge-oriented out-of-distribution test tasks",
+   "reported": -0.79,
+   "measured": -3.622673001049912,
+   "measured_se": 0.344009350474974,
+   "n_tasks": 100,
+   "tasks_where_shielded_is_better": 85
+  }
+ ],
+ "sources": [
+  "papers/2605.25267-q-barrier-safe-icrl/results/summary_paired.json",
+  "papers/2605.25267-q-barrier-safe-icrl/README.md (the paper's values, from the claim's sentence)"
+ ],
+ "fields": "One entry per compared number. reported: the paper's value (rounded to 6 decimals, which only drops floating-point noise from differences of the paper's numbers); measured: ours. Intervals are [low, high]. Fields that do not apply to a paper are left out.",
+ "generated_by": "scripts/make_results_json.py"
+}

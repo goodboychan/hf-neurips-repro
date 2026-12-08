@@ -2,7 +2,8 @@
 # Assemble the Hugging Face Space folder for this paper (no upload).
 # Usage: bash scripts/stage_space.sh [OUT_DIR]        (default: local/space)
 # The Space (Neurips-2026-MLIntern-Repro/neurips26-repro-2605.05755, static) gets: README.md (front matter + this
-# folder's README.md + the ML Intern badge), index.html (from hub/), run_all.py, requirements.txt (= env/), the task
+# folder's README.md + the ML Intern badge), index.html (from hub/), run_all.py, results.json (machine-readable results,
+# from scripts/make_results_json.py at the repo root), requirements.txt (= env/), the task
 # text ml_intern_task.md, scripts/, results/ (figures included), logs/ and fonts/ (the page's text face, from the
 # repo's fonts/). These are all the files the Space holds,
 # so an upload of this folder loses nothing; style.css (the static-Space template's, used by no page) is deleted.
@@ -19,7 +20,7 @@ rm -rf "$OUT"; mkdir -p "$OUT"
 
 cp "$PAPER/hub/index.html" "$OUT/index.html"
 mkdir -p "$OUT/fonts"; cp "$PAPER/../../fonts/ReproSerif-Roman.woff2" "$PAPER/../../fonts/ReproSerif-Italic.woff2" "$PAPER/../../fonts/OFL.txt" "$OUT/fonts/"
-cp "$PAPER/run_all.py" "$PAPER/ml_intern_task.md" "$OUT/"
+cp "$PAPER/run_all.py" "$PAPER/ml_intern_task.md" "$PAPER/results.json" "$OUT/"
 cp "$PAPER/env/requirements.txt" "$OUT/requirements.txt"
 cp -r "$PAPER/scripts" "$PAPER/results" "$PAPER/logs" "$OUT/"
 find "$OUT" -name __pycache__ -prune -exec rm -rf {} +

@@ -1,0 +1,86 @@
+{
+ "arxiv_id": "2605.27946",
+ "title": "Is Backpropagation Optimal? When Synthetic Gradients Improve Sample Efficiency",
+ "claim_card": "https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/papers#2605.27946",
+ "verdict": "falsified",
+ "verdict_qualifier": "reward part",
+ "agent": "ML Intern, then Claude Code",
+ "falsification_rule": "When rerun under the same settings, sgprop's evaluation reward at steps 400-1000 is not higher than backprop's by more than the combined SEMs, or sgprop's gradient-estimation MSE is not clearly below backprop's.",
+ "subset_check": {
+  "n_three_seed_subsets": 9880,
+  "subsets_reaching_the_paper_at_all_four_steps": 0,
+  "seeds": "0-39"
+ },
+ "entrypoint": "bash falsify.sh (seeds 0-9 on Modal, compared with the committed table); full run: modal run modal_app.py::table4, modal run modal_app.py::seeds, modal run modal_app.py::aggregate",
+ "hardware": "Modal: one T4 container per run for the authors' Table 4 sweep (48 runs), 1-core CPU containers for the 40 seeds (240 runs); the first ML Intern run used a Hugging Face t4-small GPU",
+ "runtime_min": 19,
+ "runtime_note": "full run: about 17 min for the two sweeps at the same time, then about 2 min for the aggregation; falsify.sh alone about 9 min",
+ "claims": [
+  {
+   "claim_id": "2605.27946/table-4/reward-gap/step-400",
+   "quantity": "evaluation reward of sgprop (SG lr 3e-5) minus backprop at training step 400",
+   "reported": 0.109,
+   "measured": 0.032197368876139325,
+   "measured_ci95": [
+    0.005057761557480948,
+    0.059336976194797705
+   ],
+   "n_seeds": 30,
+   "paper_value_above_our_upper_bound": true
+  },
+  {
+   "claim_id": "2605.27946/table-4/reward-gap/step-600",
+   "quantity": "evaluation reward of sgprop (SG lr 3e-5) minus backprop at training step 600",
+   "reported": 0.111,
+   "measured": 0.003364863586425774,
+   "measured_ci95": [
+    -0.029955708069689103,
+    0.03668543524254065
+   ],
+   "n_seeds": 30,
+   "paper_value_above_our_upper_bound": true
+  },
+  {
+   "claim_id": "2605.27946/table-4/reward-gap/step-800",
+   "quantity": "evaluation reward of sgprop (SG lr 3e-5) minus backprop at training step 800",
+   "reported": 0.094,
+   "measured": 0.011596501668294266,
+   "measured_ci95": [
+    -0.023693936862472505,
+    0.046886940199061033
+   ],
+   "n_seeds": 30,
+   "paper_value_above_our_upper_bound": true
+  },
+  {
+   "claim_id": "2605.27946/table-4/reward-gap/step-1000",
+   "quantity": "evaluation reward of sgprop (SG lr 3e-5) minus backprop at training step 1000",
+   "reported": 0.081,
+   "measured": 0.0028336171468099007,
+   "measured_ci95": [
+    -0.029172088769218937,
+    0.03483932306283874
+   ],
+   "n_seeds": 30,
+   "paper_value_above_our_upper_bound": true
+  },
+  {
+   "claim_id": "2605.27946/table-4/gradient-mse-ratio/step-1000",
+   "quantity": "gradient-estimation MSE at step 1000, backprop divided by sgprop",
+   "reported": 18.095238,
+   "measured": 19.593206843330915,
+   "reproduces": true,
+   "note": "an estimator that always outputs zero has a lower MSE than both, so the ratio does not show more accurate gradients",
+   "sgprop_mse_over_zero_estimator_mse": 30.8866,
+   "backprop_mse_over_zero_estimator_mse": 440.108
+  }
+ ],
+ "sources": [
+  "papers/2605.27946-synthetic-gradients-bandit/results/modal/seeds_cpu2/analysis/primary_test.csv",
+  "papers/2605.27946-synthetic-gradients-bandit/results/modal/seeds_cpu2/analysis/subsets.json",
+  "papers/2605.27946-synthetic-gradients-bandit/results/mse_baseline/summary.csv",
+  "papers/2605.27946-synthetic-gradients-bandit/README.md (the paper's MSE values, from the claim's sentence)"
+ ],
+ "fields": "One entry per compared number. reported: the paper's value (rounded to 6 decimals, which only drops floating-point noise from differences of the paper's numbers); measured: ours. Intervals are [low, high]. Fields that do not apply to a paper are left out.",
+ "generated_by": "scripts/make_results_json.py"
+}

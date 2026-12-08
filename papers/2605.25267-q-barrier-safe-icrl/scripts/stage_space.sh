@@ -2,7 +2,8 @@
 # Assemble the Hugging Face Space folder for this paper (no upload).
 # Usage: bash scripts/stage_space.sh [OUT_DIR]        (default: local/space)
 # The Space (Neurips-2026-MLIntern-Repro/neurips26-repro-2605.25267, static) gets: README.md (front matter +
-# this folder's README.md), index.html (from hub/index.html), run.sh, modal_app.py, env/, scripts/, results/
+# this folder's README.md), index.html (from hub/index.html), run.sh, modal_app.py, results.json (machine-readable
+# results, from scripts/make_results_json.py at the repo root), env/, scripts/, results/
 # and logs/, i.e. the files tracked in git for this folder, with hub/ served as index.html only, and fonts/ (the
 # page's text face, from the repo's fonts/).
 # Written on 3 Dec 2026 (the earlier uploads were assembled by hand); the front matter is the one on the Space,
@@ -19,7 +20,7 @@ rm -rf "$OUT"; mkdir -p "$OUT"
 cp "$PAPER/hub/index.html" "$OUT/index.html"
 mkdir -p "$OUT/fonts"; cp "$PAPER/../../fonts/ReproSerif-Roman.woff2" "$PAPER/../../fonts/ReproSerif-Italic.woff2" "$PAPER/../../fonts/OFL.txt" "$OUT/fonts/"
 cd "$PAPER"
-git ls-files run.sh modal_app.py env scripts results logs | while read -r f; do
+git ls-files run.sh modal_app.py results.json env scripts results logs | while read -r f; do
   mkdir -p "$OUT/$(dirname "$f")"; cp "$f" "$OUT/$f"
 done
 

@@ -1,0 +1,110 @@
+{
+ "arxiv_id": "2603.20103",
+ "title": "Spectral Alignment in Forward–Backward Representations via Temporal Abstraction",
+ "claim_card": "https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/papers#2603.20103",
+ "verdict": "verified",
+ "agent": "Claude Code",
+ "falsification_rule": "With 5 seeds in continuous Four-Rooms at γ = 0.95, d = 100, the k = 10 agent's mean return is not clearly above the k = 1 agent's (95% CIs overlap or the gap is below ~0.3), or some k = 1 configuration with d ∈ {25, 100, 400} or γ ∈ {0.9, 0.99, 0.999} reaches a return comparable to k = 10.",
+ "entrypoint": "./run.sh all",
+ "hardware": "local NVIDIA GB10 GPU (aarch64, CUDA 13), runs side by side under MPS (the authors used an RTX 2080 Ti)",
+ "runtime_note": "35 runs of 1M steps; about 12-13 h per run with 10 side by side",
+ "claims": [
+  {
+   "claim_id": "2603.20103/figure-4/k=10/gamma=0.95/d=100",
+   "quantity": "success rate (mean test return over 50 episodes), action repetition k = 10, gamma = 0.95, d = 100, best validation checkpoint",
+   "reported": 0.87,
+   "reported_text": "~0.87 (read off the paper's plot)",
+   "measured": 0.8960000000000001,
+   "measured_ci95": [
+    0.8602440986688912,
+    0.9317559013311091
+   ],
+   "interval_note": "the authors' interval: 1.96 x population standard deviation / sqrt(n)",
+   "n_seeds": 5
+  },
+  {
+   "claim_id": "2603.20103/figure-4/k=1/gamma=0.9/d=100",
+   "quantity": "success rate (mean test return over 50 episodes), action repetition k = 1, gamma = 0.9, d = 100, best validation checkpoint",
+   "reported": 0.21,
+   "reported_text": "<= ~0.21 (an upper bound read off the paper's plot)",
+   "measured": 0.1,
+   "measured_ci95": [
+    0.07520774314427991,
+    0.1247922568557201
+   ],
+   "interval_note": "the authors' interval: 1.96 x population standard deviation / sqrt(n)",
+   "n_seeds": 5
+  },
+  {
+   "claim_id": "2603.20103/figure-4/k=1/gamma=0.95/d=25",
+   "quantity": "success rate (mean test return over 50 episodes), action repetition k = 1, gamma = 0.95, d = 25, best validation checkpoint",
+   "reported": 0.21,
+   "reported_text": "<= ~0.21 (an upper bound read off the paper's plot)",
+   "measured": 0.128,
+   "measured_ci95": [
+    0.08282635812777545,
+    0.17317364187222456
+   ],
+   "interval_note": "the authors' interval: 1.96 x population standard deviation / sqrt(n)",
+   "n_seeds": 5
+  },
+  {
+   "claim_id": "2603.20103/figure-4/k=1/gamma=0.95/d=100",
+   "quantity": "success rate (mean test return over 50 episodes), action repetition k = 1, gamma = 0.95, d = 100, best validation checkpoint",
+   "reported": 0.2,
+   "reported_text": "~0.20 (read off the paper's plot)",
+   "measured": 0.10800000000000001,
+   "measured_ci95": [
+    0.0795158654686508,
+    0.13648413453134922
+   ],
+   "interval_note": "the authors' interval: 1.96 x population standard deviation / sqrt(n)",
+   "n_seeds": 5
+  },
+  {
+   "claim_id": "2603.20103/figure-4/k=1/gamma=0.95/d=400",
+   "quantity": "success rate (mean test return over 50 episodes), action repetition k = 1, gamma = 0.95, d = 400, best validation checkpoint",
+   "reported": 0.21,
+   "reported_text": "<= ~0.21 (an upper bound read off the paper's plot)",
+   "measured": 0.148,
+   "measured_ci95": [
+    0.11548525995798213,
+    0.18051474004201784
+   ],
+   "interval_note": "the authors' interval: 1.96 x population standard deviation / sqrt(n)",
+   "n_seeds": 5
+  },
+  {
+   "claim_id": "2603.20103/figure-4/k=1/gamma=0.99/d=100",
+   "quantity": "success rate (mean test return over 50 episodes), action repetition k = 1, gamma = 0.99, d = 100, best validation checkpoint",
+   "reported": 0.21,
+   "reported_text": "<= ~0.21 (an upper bound read off the paper's plot)",
+   "measured": 0.16,
+   "measured_ci95": [
+    0.13782513134198987,
+    0.18217486865801014
+   ],
+   "interval_note": "the authors' interval: 1.96 x population standard deviation / sqrt(n)",
+   "n_seeds": 5
+  },
+  {
+   "claim_id": "2603.20103/figure-4/k=1/gamma=0.999/d=100",
+   "quantity": "success rate (mean test return over 50 episodes), action repetition k = 1, gamma = 0.999, d = 100, best validation checkpoint",
+   "reported": 0.21,
+   "reported_text": "<= ~0.21 (an upper bound read off the paper's plot)",
+   "measured": 0.144,
+   "measured_ci95": [
+    0.120742801544468,
+    0.167257198455532
+   ],
+   "interval_note": "the authors' interval: 1.96 x population standard deviation / sqrt(n)",
+   "n_seeds": 5
+  }
+ ],
+ "sources": [
+  "papers/2603.20103-fb-spectral-alignment/results/per_seed.csv",
+  "papers/2603.20103-fb-spectral-alignment/results/summary.csv (the paper's values)"
+ ],
+ "fields": "One entry per compared number. reported: the paper's value (rounded to 6 decimals, which only drops floating-point noise from differences of the paper's numbers); measured: ours. Intervals are [low, high]. Fields that do not apply to a paper are left out.",
+ "generated_by": "scripts/make_results_json.py"
+}

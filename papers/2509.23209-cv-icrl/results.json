@@ -1,0 +1,142 @@
+{
+ "arxiv_id": "2509.23209",
+ "title": "Context Value Informed In-Context Reinforcement Learning",
+ "claim_card": "https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/papers#2509.23209",
+ "verdict": "verified",
+ "verdict_qualifier": "for two training seeds of our own",
+ "agent": "Claude Code",
+ "falsification_rule": "Decision rule, fixed before any intervention run (README): per task and arm, the cell holds if the 95% t interval of the paired drop starts above 0 and the mean drop is at least T = half the paper's drop; it fails if the interval ends below T. Verified if all four cells hold, falsified if any cell fails, inconclusive otherwise.",
+ "scope": "The authors release no checkpoint, so the checkpoints are ours (two training seeds).",
+ "entrypoint": "./run.sh",
+ "hardware": "local NVIDIA GB10 GPU (aarch64); x86 check of the evaluation on a Modal T4 (the authors used one RTX 3090)",
+ "runtime_min": 577,
+ "runtime_note": "per training seed, end to end: 9 h 37 min (seed 0) and 9 h 38 min (seed 1)",
+ "claims": [
+  {
+   "claim_id": "2509.23209/table-11/MiniGrid-SimpleCrossingS9N3-v0/zero/training-seed-0",
+   "quantity": "drop in average episode return when the value token is zero (MiniGrid-SimpleCrossingS9N3-v0, our checkpoint of training seed 0, epoch 15)",
+   "reported": 0.852,
+   "measured": 0.8629180319535299,
+   "measured_ci95": [
+    0.7998955752158138,
+    0.925940488691246
+   ],
+   "n_streams": 20,
+   "streams_with_a_drop": 20,
+   "threshold": 0.426,
+   "outcome": "holds",
+   "normal_return": 0.9415000675482906
+  },
+  {
+   "claim_id": "2509.23209/table-11/MiniGrid-SimpleCrossingS9N3-v0/frozen/training-seed-0",
+   "quantity": "drop in average episode return when the value token is frozen (MiniGrid-SimpleCrossingS9N3-v0, our checkpoint of training seed 0, epoch 15)",
+   "reported": 0.656,
+   "measured": 0.6487804953830394,
+   "measured_ci95": [
+    0.5149840366285202,
+    0.7825769541375586
+   ],
+   "n_streams": 20,
+   "streams_with_a_drop": 20,
+   "threshold": 0.32799999999999996,
+   "outcome": "holds",
+   "normal_return": 0.9415000675482906
+  },
+  {
+   "claim_id": "2509.23209/table-11/MiniGrid-BlockedUnlockPickup-v0/zero/training-seed-0",
+   "quantity": "drop in average episode return when the value token is zero (MiniGrid-BlockedUnlockPickup-v0, our checkpoint of training seed 0, epoch 15)",
+   "reported": 0.839,
+   "measured": 0.8905556515931128,
+   "measured_ci95": [
+    0.8443091933239082,
+    0.9368021098623174
+   ],
+   "n_streams": 20,
+   "streams_with_a_drop": 20,
+   "threshold": 0.41950000000000004,
+   "outcome": "holds",
+   "normal_return": 0.9449637152093617
+  },
+  {
+   "claim_id": "2509.23209/table-11/MiniGrid-BlockedUnlockPickup-v0/frozen/training-seed-0",
+   "quantity": "drop in average episode return when the value token is frozen (MiniGrid-BlockedUnlockPickup-v0, our checkpoint of training seed 0, epoch 15)",
+   "reported": 0.695,
+   "measured": 0.6812713261161322,
+   "measured_ci95": [
+    0.5646259287447725,
+    0.7979167234874919
+   ],
+   "n_streams": 20,
+   "streams_with_a_drop": 20,
+   "threshold": 0.34750000000000003,
+   "outcome": "holds",
+   "normal_return": 0.9449637152093617
+  },
+  {
+   "claim_id": "2509.23209/table-11/MiniGrid-SimpleCrossingS9N3-v0/zero/training-seed-1",
+   "quantity": "drop in average episode return when the value token is zero (MiniGrid-SimpleCrossingS9N3-v0, our checkpoint of training seed 1, epoch 15)",
+   "reported": 0.852,
+   "measured": 0.8629075086294502,
+   "measured_ci95": [
+    0.7971926473172828,
+    0.9286223699416176
+   ],
+   "n_streams": 20,
+   "streams_with_a_drop": 20,
+   "threshold": 0.426,
+   "outcome": "holds",
+   "normal_return": 0.9454028964168316
+  },
+  {
+   "claim_id": "2509.23209/table-11/MiniGrid-SimpleCrossingS9N3-v0/frozen/training-seed-1",
+   "quantity": "drop in average episode return when the value token is frozen (MiniGrid-SimpleCrossingS9N3-v0, our checkpoint of training seed 1, epoch 15)",
+   "reported": 0.656,
+   "measured": 0.6670549660267802,
+   "measured_ci95": [
+    0.5170198284742341,
+    0.8170901035793262
+   ],
+   "n_streams": 20,
+   "streams_with_a_drop": 20,
+   "threshold": 0.32799999999999996,
+   "outcome": "holds",
+   "normal_return": 0.9454028964168316
+  },
+  {
+   "claim_id": "2509.23209/table-11/MiniGrid-BlockedUnlockPickup-v0/zero/training-seed-1",
+   "quantity": "drop in average episode return when the value token is zero (MiniGrid-BlockedUnlockPickup-v0, our checkpoint of training seed 1, epoch 15)",
+   "reported": 0.839,
+   "measured": 0.7895021830835285,
+   "measured_ci95": [
+    0.6810276545077865,
+    0.8979767116592705
+   ],
+   "n_streams": 20,
+   "streams_with_a_drop": 20,
+   "threshold": 0.41950000000000004,
+   "outcome": "holds",
+   "normal_return": 0.9290593299304163
+  },
+  {
+   "claim_id": "2509.23209/table-11/MiniGrid-BlockedUnlockPickup-v0/frozen/training-seed-1",
+   "quantity": "drop in average episode return when the value token is frozen (MiniGrid-BlockedUnlockPickup-v0, our checkpoint of training seed 1, epoch 15)",
+   "reported": 0.695,
+   "measured": 0.6954669438300436,
+   "measured_ci95": [
+    0.5705086277763132,
+    0.820425259883774
+   ],
+   "n_streams": 20,
+   "streams_with_a_drop": 20,
+   "threshold": 0.34750000000000003,
+   "outcome": "holds",
+   "normal_return": 0.9290593299304163
+  }
+ ],
+ "sources": [
+  "papers/2509.23209-cv-icrl/results/seed0/summary.json",
+  "papers/2509.23209-cv-icrl/results/seed1/summary.json"
+ ],
+ "fields": "One entry per compared number. reported: the paper's value (rounded to 6 decimals, which only drops floating-point noise from differences of the paper's numbers); measured: ours. Intervals are [low, high]. Fields that do not apply to a paper are left out.",
+ "generated_by": "scripts/make_results_json.py"
+}

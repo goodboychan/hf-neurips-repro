@@ -15,7 +15,7 @@ tags:
 
 # Build the in-context TD construction: a Harbor RL environment
 
-A task family built from **arXiv 2605.05755**, a theory paper on in-context reinforcement learning in transformers,
+A task family built from **[arXiv 2605.05755](https://arxiv.org/abs/2605.05755)**, a theory paper on in-context reinforcement learning in transformers,
 for the [NeurIPS 2026 ML Intern reproduction hackathon](https://huggingface.co/Neurips-2026-MLIntern-Repro). The
 paper shows that one linear-attention layer,
 

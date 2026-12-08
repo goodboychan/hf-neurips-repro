@@ -1,0 +1,81 @@
+{
+ "arxiv_id": "2605.05755",
+ "title": "Transformers Provably Implement In-Context Reinforcement Learning with Policy Improvement",
+ "claim_card": "https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/papers#2605.05755",
+ "verdict": "verified",
+ "agent": "ML Intern",
+ "falsification_rule": "Re-training with the stated setup at K = 5,000 gives a cosine similarity clearly below 1 (for example below 0.99) for any of the four blocks. The claim is also refuted if the result depends on the seed, or if the similarity does not increase with K.",
+ "tolerance_note": "tolerance 0.01 restates the rule's example: a cosine below 0.99 would falsify the claim",
+ "entrypoint": "python run_all.py --workers 8",
+ "hardware": "8-vCPU x86 cloud CPU, CPU-only torch 2.8.0 (the authors used an Apple M5 laptop)",
+ "runtime_min": 43,
+ "runtime_note": "43 min on an 8-vCPU clean-room VM; about 60-75 min on 8 vCPUs with --workers 8, 2.5-3.5 h with --workers 1",
+ "claims": [
+  {
+   "claim_id": "2605.05755/table-1/sarsa/P12/K=5000",
+   "quantity": "cosine similarity between the learned and the hand-built P12 block (sarsa), after K = 5,000 updates",
+   "reported": 1.0,
+   "measured": 0.9999987050920841,
+   "measured_statistic": "smallest |cosine| over 5 training seeds (negated weights give the same model output, so the sign is arbitrary)",
+   "measured_per_seed": [
+    0.9999991363311597,
+    0.9999987050920841,
+    0.9999991822079125,
+    0.9999990048153216,
+    -0.9999990221737117
+   ],
+   "tolerance": 0.01
+  },
+  {
+   "claim_id": "2605.05755/table-1/sarsa/V21/K=5000",
+   "quantity": "cosine similarity between the learned and the hand-built V21 block (sarsa), after K = 5,000 updates",
+   "reported": 1.0,
+   "measured": 0.9999923707776748,
+   "measured_statistic": "smallest |cosine| over 5 training seeds (negated weights give the same model output, so the sign is arbitrary)",
+   "measured_per_seed": [
+    0.9999976027980794,
+    0.9999923707776748,
+    0.9999979620151481,
+    0.9999972201476205,
+    -0.9999974931041661
+   ],
+   "tolerance": 0.01
+  },
+  {
+   "claim_id": "2605.05755/table-1/ac/P12/K=5000",
+   "quantity": "cosine similarity between the learned and the hand-built P12 block (ac), after K = 5,000 updates",
+   "reported": 1.0,
+   "measured": 0.9999978592756816,
+   "measured_statistic": "smallest |cosine| over 5 training seeds (negated weights give the same model output, so the sign is arbitrary)",
+   "measured_per_seed": [
+    -0.9999978592756816,
+    0.9999981704235033,
+    0.9999979284316896,
+    -0.9999979313657122,
+    -0.9999980065003504
+   ],
+   "tolerance": 0.01
+  },
+  {
+   "claim_id": "2605.05755/table-1/ac/V21/K=5000",
+   "quantity": "cosine similarity between the learned and the hand-built V21 block (ac), after K = 5,000 updates",
+   "reported": 1.0,
+   "measured": 0.9999986274759738,
+   "measured_statistic": "smallest |cosine| over 5 training seeds (negated weights give the same model output, so the sign is arbitrary)",
+   "measured_per_seed": [
+    -0.9999987170664114,
+    0.9999988723207088,
+    0.9999986274759738,
+    -0.9999986315126337,
+    -0.9999990525502105
+   ],
+   "tolerance": 0.01
+  }
+ ],
+ "sources": [
+  "papers/2605.05755-icrl-transformer-theory/results/ours.json",
+  "papers/2605.05755-icrl-transformer-theory/results/results.md (the Table 1 (printed) column)"
+ ],
+ "fields": "One entry per compared number. reported: the paper's value (rounded to 6 decimals, which only drops floating-point noise from differences of the paper's numbers); measured: ours. Intervals are [low, high]. Fields that do not apply to a paper are left out.",
+ "generated_by": "scripts/make_results_json.py"
+}
