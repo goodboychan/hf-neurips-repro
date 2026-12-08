@@ -157,3 +157,37 @@ the steps above.
   - 390 px with no sideways scroll.
 - **Unchanged:** the text-check rule, the pilot step, the do-not-touch list, the repro-nav footer and the
   upload rules.
+
+## Amendments 2 (8 Dec, after a check with the ui-ux-pro-max skill)
+
+The coordinator measured the live pages and the pilot files as they stood mid-pilot, at 390 and 1366 px in light
+and dark mode. Same precedence as above.
+
+- **Smallest text: at least 12 px.**
+  - Pilot: the mark's labels and ticks are 10.5 px (33 text runs on the overview), and so is the mark caption on
+    the paper page. Code in tables is 11.4 px. On the live pages, code goes down to 10.1 px.
+  - Give SVG text the text colour token. The contrast scans read `color`, not `fill`, so check the SVG text
+    separately.
+- **Link targets.**
+  - On the pilot overview, 27 of the 30 grid links are 21 px tall at 1366 px.
+  - Links outside sentences (the link grid, the table of contents, the provenance list) need a target of at least
+    24 px (WCAG 2.2, 2.5.8): use padding, with about 8 px between targets.
+- **Figures reserve their space.**
+  - None of the 11 figure `<img>` tags on the five measured pages has `width` and `height`, so the page jumps as
+    they load.
+  - Add the files' intrinsic sizes as attributes, with `height: auto` in CSS, and `loading="lazy"` for figures
+    below the first screen. The figure files stay unchanged.
+- **Deep links.**
+  - 2605.27946 has ids on 17 of its 20 headings; the other measured pages on 0 to 2.
+  - Give every h2 and h3 on the six pages an `id`, so the README and the overview can link to a section. Visible
+    text does not change.
+- **Wide tables at 390 px.**
+  - They scroll inside a wrapper (up to 1013 px wide), except on 2605.05755, which has no wrapper. Use the same
+    wrapper there.
+  - Optional: a sticky first column for results tables wider than the screen.
+- **Colour is never the only signal.** Keep the verdict word next to its colour, and keep the paper and ours
+  marks different in shape. The pilot already does both.
+- **Not taken from the skill's generated design system:**
+  - the Google Fonts import (we self-host);
+  - scroll-reveal motion and hover transitions;
+  - its landing-page section patterns.
