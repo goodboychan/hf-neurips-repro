@@ -215,6 +215,9 @@ session, and that session's trace is published with the paper.
   gets the construction-demo link committed on 6 Dec; 2605.25267 `a60563b0`; 2509.23209 `37c865de`; 2603.20103
   `b0dfcf8b`; 2605.27946 `f8b58113`; 2508.18741 `d4279be9`); the 2509.23209 explainer's two pages likewise
   (Space `733e3062`). Trace `8828c00b.jsonl` (traces dataset `caee8106`).
+- Explainer link colour (8 Dec): link text and the guide's step numbers on the 2509.23209 explainer were
+  3.9:1 against the page in light mode, below WCAG AA; a separate link colour (5.0:1) fixes that, the chart
+  blue is unchanged (Space `ad2c6074`).
 - Next: the submission form (not open yet on 6 Dec) and the five-paper lineup.
 
 ## Layout
