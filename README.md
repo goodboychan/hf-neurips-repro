@@ -213,7 +213,8 @@ session, and that session's trace is published with the paper.
   (`check_overview.py`: 111 of 111); Space `d5e8462f`. The six paper pages' footers now link it, and their
   2509.23209 label reads "verified for two training seeds of our own" (Spaces: 2605.05755 `7061882d`, which also
   gets the construction-demo link committed on 6 Dec; 2605.25267 `a60563b0`; 2509.23209 `37c865de`; 2603.20103
-  `b0dfcf8b`; 2605.27946 `f8b58113`; 2508.18741 `d4279be9`).
+  `b0dfcf8b`; 2605.27946 `f8b58113`; 2508.18741 `d4279be9`); the 2509.23209 explainer's two pages likewise
+  (Space `733e3062`). Trace `8828c00b.jsonl` (traces dataset `caee8106`).
 - Next: the submission form (not open yet on 6 Dec) and the five-paper lineup.
 
 ## Layout
