@@ -18,7 +18,7 @@ and dark), `scripts/make_fonts.py` (the font subset).
 | Ink | `#1a202c` | `#e2e8f0` | text, headings |
 | Paper | `#ffffff` | `#12171e` | page background |
 | Graphite | `#4a5568` | `#a3b1c2` | secondary text: provenance, captions, the "Reproduction of" line, muted links |
-| Wash | `#f4f6f9` | `#1a212b` | verdict card, table heads, code |
+| Wash | `#f4f6f9` | `#1a212b` | table heads, code |
 | Rule | `#dde3ea` | `#2d3748` | hairlines, table borders, the quote's left rule |
 | Link | `#2b6cb0` | `#7ab8f5` | links, focus ring |
 
@@ -39,7 +39,9 @@ All text pairs pass WCAG AA in both modes (measured: lowest 5.0:1 light, 6.6:1 d
 - System UI sans for data and navigation: tables, the provenance list, the badge, the link grid, the mark's
   labels. System mono for code.
 - Scale: body 17 px (16 px under 760 px), line height 1.6; h1 1.75 em, h2 1.3 em, h3 1.08 em, weight 600.
-  Nothing under 12 px. Tabular lining figures everywhere.
+  Nothing under 12 px (code, superscripts and the mark's labels included). Tabular lining figures everywhere.
+  Titles are balanced (`text-wrap: balance`), with hyphenated compounds kept on one line; paragraphs use
+  `text-wrap: pretty`.
 - Measure: running text and boxes 40 rem (about 73 characters a line); tables and figures keep the page width.
 
 ## Layout
@@ -78,14 +80,15 @@ Left-aligned throughout; the Logbook, Data and Trace links sit in the same colum
    the paper page. Every axis includes zero and every drawn value, with round ends; a zero line wherever zero is
    on the axis; a point for a value without an interval, a bar for a range. Paper and ours differ in shape as
    well as colour. The numbers stay in the text and in the SVG's `aria-label`.
-2. **Only the verdict gets colour.** The answer block, the verdict cards and the verdict counts carry the
-   verdict colour, always next to the verdict word. The quote and the plain-words summary are typographic
+2. **Only the verdict gets colour.** The answer block, the verdict boxes and the verdict counts carry the
+   verdict colour, always next to the verdict word, in one style: a 4 px rule on the left, no tint, no radius.
+   Where there is no headline (2508.18741, not on the overview) the badge stands alone as a line, without the rule. The quote and the plain-words summary are typographic
    blocks (a hairline rule, no tint).
-3. **Quiet around it.** No tiles, pills, shadows, gradients or motion. Hairlines, one card style (the verdict
-   card), one text face.
+3. **Quiet around it.** No tiles, pills, cards, shadows, gradients or motion. Hairlines and one text face.
 4. **Quality floor.** Visible keyboard focus, `prefers-reduced-motion` honoured (nothing moves anyway), AA
    contrast in both modes, nothing under 12 px, link targets outside sentences at least 24 px tall, figures with
-   their intrinsic size (no layout shift) and lazy loading, ids on every h2 and h3, no sideways scroll at 390 px.
+   their intrinsic size (no layout shift) and lazy loading, ids on every h2 and h3 (and on the overview's rows),
+   no sideways scroll at 390 px.
 
 ## Checked against the skill's generic defaults
 
@@ -94,12 +97,16 @@ Left-aligned throughout; the Logbook, Data and Trace links sit in the same colum
 | Cream background, high-contrast display serif, terracotta accent | White / near-black; a text serif, not a display serif; no warm accent: colour belongs to the verdict and to the paper/ours pair |
 | Near-black with one acid accent | Dark mode is a cool slate (`#12171e`), and its accents are the three verdict colours and the two data colours |
 | Broadsheet hairlines, zero radius, dense columns | One reading column at 73 characters; the overview has two columns because each row is question then answer |
-| SaaS card kit, identical rounded cards, soft shadows | One card (the verdict), no shadows; the summary and quote lost their tinted boxes |
+| SaaS card kit, identical rounded cards, soft shadows | No cards: the verdict boxes, the summary and the quote lost their tinted, rounded boxes |
 | Eyebrow labels in caps, `A · B · C` meta strings, mono data labels, `→` links | No caps or eyebrows; the provenance middle-dot string became a definition list and the overview link runs a grid. The middle dots that remain are in the existing text (the link strip, the footer), which this pass does not change |
 | Big number with small label as hero | Dropped (amendment): the counts are a quiet line, and the five marks are what the overview opens with |
 
 What changed after this review: the first pilot drew the mark between the two headline lines; it made the
 overview rows tall (3.1 screens) and the mark small. The mark now has its own column, aligned across rows.
+
+After a second review of all seven pages (frontend-design and ui-ux-pro-max, 8 Dec): the verdict boxes lost
+their tint so that the answer block and the verdict box share one style; the reserve page's badge lost its empty
+frame; titles are balanced; the footer links and the ML Intern badge meet the target and image-size rules.
 
 ## The mark, per paper
 

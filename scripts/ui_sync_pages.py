@@ -16,7 +16,8 @@ Standard library only. Run overview/build_overview.py first: everything comes fr
    can be linked to.
 5. Every <img src="results/..."> gets width and height attributes, the intrinsic size of the file (SVG: its
    width and height in pt times 4/3; PNG: its pixel size), and loading="lazy": on every page the figures start
-   below the first screen. The figure files are not touched.
+   below the first screen. The figure files are not touched. The "Built with ML Intern" badge at the foot of two
+   pages gets its size too (BADGES).
 A page without the answer markers is left alone (pages are converted one at a time).
 """
 import json
@@ -37,15 +38,17 @@ PAGES = {
     "2605.27946": "papers/2605.27946-synthetic-gradients-bandit",
     "2508.18741": "papers/2508.18741-soft-brm-statistical-complexity",
 }
+BADGES = {"https://hf.co/datasets/huggingface/badges/resolve/main/built-with-ml-intern-lg.svg": (205, 36)}  # its <svg> size, 8 Dec
 OPEN, CLOSE = "<!-- answer: from overview/data.json, written by scripts/ui_sync_pages.py -->", "<!-- end answer -->"
 
 
 def reserve_answer(folder):
-    """2508.18741: the badge only. Its verdict is the bold word of the README status line."""
+    """2508.18741: the badge only, as a plain line (no frame: there is no headline to frame). Its verdict is the bold
+    word of the README status line."""
     status = re.search(r"^- Status: \*\*(?:done — )?(\w+)\*\*", (ROOT / folder / "README.md").read_text(encoding="utf-8"),
                        re.M).group(1)
     p = dict(verdict=status, qualifier="", verdict_text=status)
-    return "\n".join([f'<div class="answer {status}" data-ui="answer">', f'<p class="verdict-line">{B.badge(p)}</p>',
+    return "\n".join([f'<div class="answer bare {status}" data-ui="answer">', f'<p class="verdict-line">{B.badge(p)}</p>',
                       '</div>'])
 
 
@@ -82,10 +85,11 @@ def figure_sizes(text, folder):
     def fix(m):
         tag = m.group(0)
         src = re.search(r'src="([^"]+)"', tag).group(1)
-        w, h = intrinsic(ROOT / folder / src)
+        w, h = BADGES[src] if src in BADGES else intrinsic(ROOT / folder / src)
         tag = re.sub(r'\s(width|height|loading)="[^"]*"', "", tag)
         return tag.replace(f'src="{src}"', f'src="{src}" width="{w}" height="{h}" loading="lazy"', 1)
-    return re.sub(r'<img\b[^>]*\bsrc="results/[^"]+"[^>]*>', fix, text)
+    badges = "|".join(re.escape(b) for b in BADGES)
+    return re.sub(rf'<img\b[^>]*\bsrc="(?:results/[^"]+|{badges})"[^>]*>', fix, text)
 
 
 def expected(pid, text, papers):

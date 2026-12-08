@@ -262,8 +262,9 @@ def main():
             for src, val in a.dd_values.items():
                 field = src.split("#")[1]
                 check(p and val == p[field], f"{pid}: provenance '{field}' = data.json: '{val}'")
-            hrefs_full = [h for _, h in a.hrefs if any(h.endswith("/commit/" + f) for f in full)]
-            check(len(hrefs_full) == len(full), f"{pid}: each shortened hash links to its full commit ({len(hrefs_full)})")
+            hrefs_full = [h for _, h in a.hrefs if any(h.endswith(("/commit/" + f, "/tree/" + f)) for f in full)]
+            check(len(hrefs_full) == len(full), f"{pid}: each shortened hash links to its full commit or Hub revision "
+                  f"({len(hrefs_full)})")
         else:
             # overview: link runs became link grids
             def per_row(pg):

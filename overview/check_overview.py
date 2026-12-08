@@ -303,8 +303,10 @@ def main():
     tokens = re.findall(r"hf_[A-Za-z0-9]{30,}|sk-[A-Za-z0-9_-]{20,}|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}",
                         page + json.dumps(data))
     check(not private and not tokens, "no user name, host name, home path, token or email address in the page or data.json")
+    # the one CSS declaration "text-wrap:balance" (heading line breaks, shared-ui block, 8 Dec) is not a credit balance
+    prose = page.lower().replace("text-wrap:balance", "")
     for word in ("award", "best reproduction", "best falsification", "credit", "balance", "$"):
-        check(word not in page.lower(), f"page does not contain '{word}'")
+        check(word not in prose, f"page does not contain '{word}'")
 
     n_fail = results.count(False)
     print(f"{'PASS' if not n_fail else 'FAIL'}: {results.count(True)} of {len(results)} checks pass")

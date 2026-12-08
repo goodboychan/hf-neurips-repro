@@ -3,7 +3,8 @@
 # Usage: bash scripts/stage_space.sh [OUT_DIR]        (default: local/space)
 # The Space (Neurips-2026-MLIntern-Repro/neurips26-repro-2605.25267, static) gets: README.md (front matter +
 # this folder's README.md), index.html (from hub/index.html), run.sh, modal_app.py, env/, scripts/, results/
-# and logs/, i.e. the files tracked in git for this folder, with hub/ served as index.html only.
+# and logs/, i.e. the files tracked in git for this folder, with hub/ served as index.html only, and fonts/ (the
+# page's text face, from the repo's fonts/).
 # Written on 3 Dec 2026 (the earlier uploads were assembled by hand); the front matter is the one on the Space,
 # plus `license: mit` (found by a quality check, 3 Dec).
 # Fails if a private string (user name, host name, home path, Modal workspace name) is found in a staged file.
@@ -16,6 +17,7 @@ rm -rf "$OUT"; mkdir -p "$OUT"
   cat "$PAPER/README.md"
 } > "$OUT/README.md"
 cp "$PAPER/hub/index.html" "$OUT/index.html"
+mkdir -p "$OUT/fonts"; cp "$PAPER/../../fonts/ReproSerif-Roman.woff2" "$PAPER/../../fonts/ReproSerif-Italic.woff2" "$PAPER/../../fonts/OFL.txt" "$OUT/fonts/"
 cd "$PAPER"
 git ls-files run.sh modal_app.py env scripts results logs | while read -r f; do
   mkdir -p "$OUT/$(dirname "$f")"; cp "$f" "$OUT/$f"

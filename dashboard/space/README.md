@@ -1,5 +1,7 @@
 ---
 title: NeurIPS 2026 reproductions, Trackio dashboard
+colorFrom: indigo
+colorTo: gray
 short_description: Runs of six NeurIPS 2026 reproductions, from committed logs
 license: mit
 tags:

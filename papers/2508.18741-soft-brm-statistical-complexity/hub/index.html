@@ -20,30 +20,98 @@
  figcaption{color:#57534e;font-size:13.5px;margin-top:6px}
  @media (max-width:760px){table{display:block;overflow-x:auto}}
  code{overflow-wrap:anywhere}
-/* shared-ui: one block, copied verbatim into the five paper pages */
-body{background:#fff}
-.verdict{border-radius:8px;padding:14px 18px;margin:16px 0}
-.verdict.verified{background:#f0fff4;border:1px solid #9ae6b4} .verdict.verified b{color:#22543d}
-.verdict.falsified{background:#fff5f5;border:1px solid #feb2b2} .verdict.falsified b{color:#822727}
-.verdict.inconclusive{background:#fffaf0;border:1px solid #f6ad55} .verdict.inconclusive b{color:#7b341e}
-table{font-variant-numeric:tabular-nums}
+/* shared-ui: one block, copied verbatim into the six paper pages and the overview (scripts/ui_sync_pages.py) */
+@font-face{font-family:"Repro Serif";src:url("fonts/ReproSerif-Roman.woff2") format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
+@font-face{font-family:"Repro Serif";src:url("fonts/ReproSerif-Italic.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap}
+:root{color-scheme:light dark;--ink:#1a202c;--muted:#4a5568;--bg:#fff;--wash:#f4f6f9;--zebra:#fafbfc;--rule:#dde3ea;--link:#2b6cb0;
+  --ok:#276749;--no:#c53030;--mid:#975a16;--paper:#f47230;--ours:#257de0;--measure:40rem;
+  --serif:"Repro Serif",Georgia,Cambria,"Times New Roman",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+@media (prefers-color-scheme:dark){:root{--ink:#e2e8f0;--muted:#a3b1c2;--bg:#12171e;--wash:#1a212b;--zebra:#151b23;--rule:#2d3748;
+  --link:#7ab8f5;--ok:#68d391;--no:#fc8181;--mid:#f6ad55}}
+body{font-family:var(--serif);font-size:17px;line-height:1.6;color:var(--ink);background:var(--bg);
+  font-variant-numeric:lining-nums tabular-nums;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.25;color:var(--ink)}
+h1{font-size:1.75em;margin:.4em 0 .15em;max-width:32em;text-wrap:balance}
+p,li{text-wrap:pretty}
+.nw{white-space:nowrap}
+h2{font-size:1.3em;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:1px solid var(--rule)}
+h3{font-size:1.08em;margin:1.7em 0 .4em}
+p,li,dl.prov,.quote,.verdict,.plain{max-width:var(--measure)}
+.summary p,.summary li,td p,td li,.answer p,.plain li{max-width:none}
+p{margin:.75em 0} li{margin:.35em 0}
+a{color:var(--link);text-decoration-thickness:1px;text-underline-offset:.15em}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--link);outline-offset:2px;border-radius:2px}
+.note,figcaption{color:var(--muted)}
+code,pre{font-family:var(--mono);font-variant-numeric:normal}
+code{background:var(--wash);color:var(--ink);border-radius:3px;padding:.05em .35em;font-size:max(12px,.84em)}
+sup,sub{font-size:max(12px,.75em);line-height:0}
+pre{background:var(--wash);color:var(--ink);border:1px solid var(--rule);border-radius:6px;font-size:max(12px,.78em);line-height:1.45}
+pre code{background:none;padding:0;font-size:1em}
+table{font-family:var(--sans);font-size:.8em;line-height:1.45;font-variant-numeric:lining-nums tabular-nums}
+th,td{border:1px solid var(--rule)}
+th{background:var(--wash);color:var(--ink);font-weight:600}
+tr:nth-child(even){background:var(--zebra)}
 th.num,td.num{text-align:right}
-p,li{max-width:76ch}
-.summary p,.summary li,td p,td li,p.artifacts{max-width:none}
-p.artifacts{font-size:.9em;color:#4a5568;margin:-.3em 0 1em}
+figure img{box-sizing:border-box;max-width:100%;height:auto;background:#fff;border:1px solid var(--rule);border-radius:6px}
+figcaption{font-size:.84em;line-height:1.5}
+details{border-color:var(--rule)!important}
+.quote{background:none;border:0;border-left:2px solid var(--rule);padding:.05em 0 .05em 1.1em;margin:1em 0;color:var(--ink)}
+.verdict,.summary{background:none;border:0;border-left:4px solid var(--v,var(--rule));border-radius:0;padding:.1em 0 .2em 1em;margin:1.2em 0}
+.verified{--v:var(--ok)} .falsified{--v:var(--no)} .inconclusive{--v:var(--mid)}
+.verdict b,.summary .headline{color:var(--ink)} .verdict>b:first-child,.summary .headline b{color:var(--v)}
+.plain,.rerun{background:none;border:0;border-radius:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:.3em 0 .5em}
+.plain .plain-h,.rerun>p:first-child{font-family:var(--sans);font-size:.85em}
+table.rr tr{background:transparent;border-color:var(--rule)}
+p.artifacts{font-family:var(--sans);font-size:.82em;color:var(--muted);margin:.4em 0 .5em;max-width:none}
 p.artifacts a{white-space:nowrap}
+p.artifacts a,dl.prov a,nav.toc a,p.foot a,footer a{display:inline-block;padding:3px 0;margin:2px 0}
+.scroll{overflow-x:auto}
+p.kind{font-family:var(--sans);font-size:.95em;color:var(--muted);margin:0 0 .9em}
+dl.prov{display:grid;grid-template-columns:7em minmax(0,1fr);align-items:baseline;gap:0 1em;margin:.4em 0 1.6em;font-family:var(--sans);font-size:.8em;line-height:1.5;color:var(--muted)}
+dl.prov dt{color:var(--ink);font-weight:600} dl.prov dd{margin:0;overflow-wrap:anywhere}
+dl.prov code{font-size:.95em}
+.answer{border-left:4px solid var(--v);padding:.1em 0 .2em 1em;margin:.9em 0 .7em}
+.answer .verdict-line{margin:0 0 .25em}
+.answer.bare{border-left:0;padding-left:0}
+.answer .headline{margin:.15em 0}
+.answer-row{display:flex;flex-wrap:wrap;align-items:flex-start;gap:.5em 2.2em}
+.answer-row .headline{flex:1 1 20rem;max-width:var(--measure)}
+.badge{font-family:var(--sans);font-size:.92em;color:var(--muted)}
+.badge b{color:var(--v);font-weight:700}
+.badge b::before{content:"";display:inline-block;width:.6em;height:.6em;margin-right:.45em;border-radius:2px;background:var(--v)}
+svg.mark{display:block;flex:0 0 auto;max-width:100%;height:auto;margin:.2em 0;overflow:visible}
+svg.mark text{font-family:var(--sans);font-size:12px;color:var(--muted);fill:currentColor;font-variant-numeric:lining-nums tabular-nums}
+svg.mark .lab{color:var(--ink)}
+svg.mark .ax{stroke:var(--rule);stroke-width:1} svg.mark .zero{stroke:var(--muted);stroke-width:1}
+svg.mark .p{fill:var(--paper);stroke:var(--paper)} svg.mark .o{fill:var(--ours);stroke:var(--ours)}
+svg.mark line.p,svg.mark line.o{fill:none;stroke-width:2;stroke-linecap:round}
+@media (prefers-color-scheme:dark){figure img{padding:6px;border-color:#fff}}
+@media (max-width:760px){body{font-size:16px} h1{font-size:1.5em} dl.prov{grid-template-columns:6.2em minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 /* end shared-ui */
 </style>
 </head>
 <body>
-<h1>Reproduction of Appendix E (Tables 5–6), “Statistical Complexity of Soft Bellman Residual Minimization”</h1>
+<h1>Statistical Complexity of Soft Bellman Residual Minimization</h1>
+<p class="kind" data-ui="title">Reproduction of Appendix E (Tables 5–6)</p>
+<!-- answer: from overview/data.json, written by scripts/ui_sync_pages.py -->
+<div class="answer bare verified" data-ui="answer">
+<p class="verdict-line"><span class="badge verified"><b>Verified</b></span></p>
+</div>
+<!-- end answer -->
 <p class="artifacts">Also for this paper: <a href="https://github.com/goodboychan/hf-neurips-repro/blob/main/cleanroom/cleanroom_report.md">clean-room re-run</a> · <a href="https://neurips-2026-mlintern-repro-neurips26-repro-trackio.hf.space/?project=2508_18741-softbrm&amp;smoothing=0">run dashboard (Trackio)</a></p>
-<p>NeurIPS 2026 · <a href="https://arxiv.org/abs/2508.18741">arXiv 2508.18741</a> · author code <a href="https://github.com/jajajang/soft-brm-stability">jajajang/soft-brm-stability</a> @ commit <code>9694ceb</code>, run unmodified · claim: on the 5-state, 3-action soft MDP, the excess population MSBE of the SGDA output decays as n<sup>−1</sup> (not the n<sup>−1/2</sup> of prior bounds).</p>
+<dl class="prov" data-ui="prov">
+<dt>Paper</dt><dd>NeurIPS 2026 · <a href="https://arxiv.org/abs/2508.18741">arXiv 2508.18741</a></dd>
+<dt>Author code</dt><dd><a href="https://github.com/jajajang/soft-brm-stability">jajajang/soft-brm-stability</a> @ commit <a href="https://github.com/jajajang/soft-brm-stability/commit/9694ceb6a0213187a74880d7ace3773975bb3f95" title="9694ceb6a0213187a74880d7ace3773975bb3f95"><code>9694ceb</code></a>, run unmodified</dd>
+<dt>Claim</dt><dd>on the 5-state, 3-action soft MDP, the excess population MSBE of the SGDA output decays as n<sup>−1</sup> (not the n<sup>−1/2</sup> of prior bounds).</dd>
+</dl>
 
 <div class="verdict verified"><b>VERIFIED.</b> A seed-0 rerun agrees with the authors' raw results to about 1e-12 (largest absolute difference 9.3e-13 over 28 configs × 6 metrics × 50 repetitions here, 1.5e-12 on the clean-room x86 VM), including Table 6's headline: slope <b>−1.00</b>, 95% bootstrap interval <b>[−1.05, −0.95]</b>, and n × excess MSBE within <b>[0.385, 0.443]</b> for n = 200…6400 at H = 16 i.i.d. An independent 50-repetition set (seed 1) on the same MDP gives slopes −0.96…−1.04, every interval excluding −1/2, and no growth of n × excess MSBE. The only deviation — the seed-1 H=16/H=32 intervals excluding −1 — is fully accounted for by the residual optimization error at fixed T (Theorem 5's 1/T term), confined to the n = 6400 endpoint and removed by doubling T (see below).</div>
 
 <figure>
-<a href="results/figures/rate_check.svg"><img src="results/figures/rate_check.svg" alt="Left: n times excess population MSBE against n from 200 to 6400 for H = 16 i.i.d. data. Seed 0 (equal to Table 6) stays between 0.385 and 0.443; seed 1 at T = 40,000 stays between 0.374 and 0.491, rising only at n = 6400; at T = 80,000 the seed-1 values at n = 3200 and 6400 drop to 0.373 and 0.435. A gray curve shows how an n to the minus one half rate would rise, past 0.8 by n = 800. Right: fitted slopes with 95% bootstrap intervals for H = 16 and H = 32: paper and seed 0 about -1.00 and -1.01, seed 1 -0.96 with intervals ending at -0.998 and -1.000, seed 1 with the two largest n at T = 80,000 -0.995 and -0.991 with intervals containing -1; all far from -0.5."></a>
+<a href="results/figures/rate_check.svg"><img src="results/figures/rate_check.svg" width="960" height="442" loading="lazy" alt="Left: n times excess population MSBE against n from 200 to 6400 for H = 16 i.i.d. data. Seed 0 (equal to Table 6) stays between 0.385 and 0.443; seed 1 at T = 40,000 stays between 0.374 and 0.491, rising only at n = 6400; at T = 80,000 the seed-1 values at n = 3200 and 6400 drop to 0.373 and 0.435. A gray curve shows how an n to the minus one half rate would rise, past 0.8 by n = 800. Right: fitted slopes with 95% bootstrap intervals for H = 16 and H = 32: paper and seed 0 about -1.00 and -1.01, seed 1 -0.96 with intervals ending at -0.998 and -1.000, seed 1 with the two largest n at T = 80,000 -0.995 and -0.991 with intervals containing -1; all far from -0.5."></a>
 <figcaption>Left: n × excess population MSBE for H = 16, i.i.d. data, n = 200–6400 (mean ± standard error over 50
 repetitions). A flat curve means slope −1; the gray dashed curve is what an n<sup>−1/2</sup> rate would give from the same
 start. Gray band: the range in the claim. Green: seed 1 rerun at T = 80,000 for n = 3200 and 6400 (same data,
@@ -58,7 +126,7 @@ figure for each seed set (all three stability measures, all widths): <a href="ht
 <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2508.18741/blob/main/seed1/stability_vs_n.png">seed1/stability_vs_n.png</a>.</figcaption>
 </figure>
 
-<h2>Excess population MSBE — fitted slope of log(mean) on log n over n ≥ 200 (95% bootstrap interval over repetitions)</h2>
+<h2 id="excess-population-msbe-fitted-slope-of">Excess population MSBE — fitted slope of log(mean) on log n over n ≥ 200 (95% bootstrap interval over repetitions)</h2>
 <table>
 <tr><th>Curve</th><th class="num">Paper (Table 6)</th><th class="num">Seed 0 — exact rerun</th><th class="num">Seed 1 — independent reps</th></tr>
 <tr><td>i.i.d. H=8</td><td class="num">−0.97 [−1.01, −0.92]</td><td class="num">−0.97 [−1.01, −0.92]</td><td class="num">−1.01 [−1.05, −0.97]</td></tr>
@@ -68,7 +136,7 @@ figure for each seed set (all three stability measures, all widths): <a href="ht
 <tr><td>exact empirical minimizer (i.i.d.)</td><td class="num">−1.06 [−1.11, −1.02]</td><td class="num">−1.06 [−1.11, −1.02]</td><td class="num">−1.02 [−1.05, −0.98]</td></tr>
 </table>
 
-<h2>n × excess population MSBE (mean ± SE over 50 reps)</h2>
+<h2 id="n-excess-population-msbe-mean-se">n × excess population MSBE (mean ± SE over 50 reps)</h2>
 <table>
 <tr><th>n</th><th class="num">H=8 (paper / s0 / s1)</th><th class="num">H=16 (paper / s0 / s1)</th><th class="num">H=32 (paper / s0 / s1)</th><th class="num">traj H=16 (paper / s0 / s1)</th><th class="num">oracle (paper / s0 / s1)</th></tr>
 <tr><td>100</td><td class="num">0.480 / 0.480 / 0.590</td><td class="num">0.834 / 0.834 / 0.502</td><td class="num">0.508 / 0.508 / 0.481</td><td class="num">0.819 / 0.819 / 1.007</td><td class="num">0.672 / 0.672 / 0.507</td></tr>
@@ -81,7 +149,7 @@ figure for each seed set (all three stability measures, all widths): <a href="ht
 </table>
 <p class="note">Seed-0 values equal the paper's to the displayed precision (per-repetition agreement to about 1e-12). Seed-1 SEs are of the same order as the paper's (e.g. H=16, n=200: 0.409 ± 0.027 vs paper 0.440 ± 0.039); full SEs are in <code>seed1/summary.json</code>.</p>
 
-<h2>Primal argument stability ε<sup>w</sup><sub>T</sub> — slopes (Table 5)</h2>
+<h2 id="primal-argument-stability-w-t-slopes">Primal argument stability ε<sup>w</sup><sub>T</sub> — slopes (Table 5)</h2>
 <table>
 <tr><th>Curve</th><th class="num">Paper</th><th class="num">Seed 0</th><th class="num">Seed 1</th></tr>
 <tr><td>i.i.d. H=8</td><td class="num">−1.08 [−1.16, −1.00]</td><td class="num">−1.08 [−1.16, −1.00]</td><td class="num">−1.06 [−1.16, −0.96]</td></tr>
@@ -90,14 +158,14 @@ figure for each seed set (all three stability measures, all widths): <a href="ht
 <tr><td>trajectory H=16</td><td class="num">−1.01 [−1.09, −0.93]</td><td class="num">−1.01 [−1.09, −0.93]</td><td class="num">−1.06 [−1.12, −0.99]</td></tr>
 </table>
 
-<h2>Falsification criteria</h2>
+<h2 id="falsification-criteria">Falsification criteria</h2>
 <ul>
 <li><b>Slope interval excludes −1/2</b> — passed for all 8 curves (4 regimes × 2 seed sets); every MSBE CI upper bound ≤ −0.9184.</li>
 <li><b>n × excess MSBE grows steadily with n</b> — not observed. Seed 0, H=16 i.i.d., n ≥ 200: [0.385, 0.443] (exactly the claimed range, max/min 1.15). Seed 1: [0.374, 0.491] (max/min 1.31, no monotone trend).</li>
 <li><b>Seed-1 caveat, explained by the data:</b> the literal criterion “the H=16 i.i.d. interval excludes −1” is tripped at seed 1 — its full-range interval is [−0.9977, −0.9205] (H=32: [−0.9999, −0.9184]). The data attribute this to the n=6400 point, not to a slower rate: at the fixed budget T = 40,000 the SGDA output's MSBE is <b>24–28% above the exact empirical minimizer at n = 6400</b> (SGDA/oracle 1.24 for seed 1 H=16, 1.27 for seed 0 H=16), against <b>0–7% for n ≤ 1600</b>, and is still falling between T = 20k and 40k (ratio <b>0.875</b>, seed 1 H=16) — the residual optimization error, the 1/T term of Theorem 5, which Appendix E itself reports at n = 6400 (“within 33% at n = 6400, where residual optimization error becomes visible”). Excluding n = 6400, the seed-1 slopes are <b>−1.006 [−1.054, −0.958] (H=16)</b> and <b>−1.000 [−1.054, −0.949] (H=32)</b>, both containing −1; the oracle column behaves the same way (full range −1.017 [−1.055, −0.979]).</li>
 </ul>
 
-<h2>Direct confirmation: seed 1 at T = 80,000</h2>
+<h2 id="direct-confirmation-seed-1-at-t">Direct confirmation: seed 1 at T = 80,000</h2>
 <p>Rerunning seed 1 (i.i.d., H ∈ {16, 32}, n ∈ {3200, 6400}; same per-config seeds, so identical data, initializations and minibatch sequences) with twice the iteration budget halves the n = 6400 effect, exactly as a 1/T term predicts. The T = 40k checkpoints of this run match the seed-1 full study bit-for-bit. Raw results and log: <a href="https://huggingface.co/datasets/chans/neurips26-repro-2508-18741/tree/main/T80k">T80k/ in the dataset</a>.</p>
 <table>
 <tr><th>Config</th><th class="num">n × MSBE at T=40k (SGDA/oracle)</th><th class="num">n × MSBE at T=80k (SGDA/oracle)</th></tr>
@@ -108,7 +176,7 @@ figure for each seed set (all three stability measures, all widths): <a href="ht
 </table>
 <p class="note">At T = 80k the n = 6400 values are back inside the paper's claimed range and the excess over the exact empirical minimizer is down to 8–10% and still shrinking.</p>
 
-<h2>Method and cost</h2>
+<h2 id="method-and-cost">Method and cost</h2>
 <ul>
 <li>Author code unmodified at commit <code>9694ceb</code>; <code>brm_stability.py --widths 8 16 32 --data iid</code> + <code>--widths 16 --data trajectory</code>, 50 reps per (n, H), n ∈ {100,…,6400}, T = 40 000 SGDA steps; <code>analyze.py</code> per set in its own directory.</li>
 <li>Per-config seed = <code>--seed + 1000·H + n</code>; the MDP is always built with seed 0, so <code>--seed 0</code> reproduces the authors' data and trajectories, <code>--seed 1</code> gives fresh repetitions on the same MDP.</li>
@@ -118,15 +186,15 @@ figure for each seed set (all three stability measures, all widths): <a href="ht
 
 <p class="note">Run history: the first attempt at the T = 80,000 check was stopped when its sandbox was canceled after about 1 h 15 min, before any configuration had finished, and its partial output was lost with that sandbox. The check was rerun from scratch on a new sandbox (<code>T80k/</code>). No experiment run failed otherwise; a few analysis and upload commands errored and were rerun (see the agent trace).</p>
 
-<h2>Independent re-run (clean room)</h2>
+<h2 id="independent-re-run-clean-room">Independent re-run (clean room)</h2>
 <p>On 2026-12-02 another agent (Lor) ran <code>run_reproduction.sh</code> unmodified on a fresh x86 VM (<code>ubuntu:24.04</code>, 8 vCPU AMD, Python 3.12.3, the pinned requirements in a venv). Both seed sets' <code>summary.json</code> and <code>tables.tex</code> are <b>identical</b> to the files here (largest difference 0), and the new seed-0 raw files match the authors' files to 1.5e-12. Wall time: 62 min. <a href="https://github.com/goodboychan/hf-neurips-repro/blob/main/cleanroom/cleanroom_report.md">Report</a> · <a href="https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/lor-cleanroom-2026-12-02.jsonl">agent trace</a>. Its two findings about the script are fixed: <code>pip install</code> now uses the pinned <code>env/requirements.txt</code> (it installed unpinned <code>numpy matplotlib</code>), and the script says to run it in a virtual environment.</p>
 
-<h2>Run it yourself</h2>
+<h2 id="run-it-yourself">Run it yourself</h2>
 <pre>python3 -m venv .venv &amp;&amp; . .venv/bin/activate   # the script calls python and pip
 sh run_reproduction.sh   # installs env/requirements.txt, clones the author code at the pinned commit, runs seed 0 and seed 1, analyzes both, then the T = 80,000 check</pre>
 <p class="note">Pure NumPy, CPU only; about 35 min on 8 vCPU for both seed sets plus about 15 min for the T = 80,000 check on the HF sandbox, 62 min in all on the clean-room VM (scale <code>--procs</code> to your core count).</p>
 
-<h2>Files</h2>
+<h2 id="files">Files</h2>
 <ul>
 <li><a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2508.18741/blob/main/run_reproduction.sh">run_reproduction.sh</a> — end-to-end experiment script</li>
 <li><a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2508.18741/blob/main/env/requirements.txt">env/requirements.txt</a> — pinned requirements the script installs</li>

@@ -377,7 +377,7 @@ HOW = [
         html='One local GPU workstation for 2509.23209, 2603.20103 and the 2605.25267 evaluations; Modal for the '
              '2605.25267 training, the 2605.27946 sweeps and x86 checks; CPU only for 2605.05755.',
         evidence=[(f"{FOLDERS['2509.23209']}/README.md", ["Compute: local GPU workstation"]),
-                  (f"{FOLDERS['2603.20103']}/hub/index.html", ["compute: one local GPU"]),
+                  (f"{FOLDERS['2603.20103']}/hub/index.html", ["<dt>Compute</dt><dd>one local GPU"]),
                   (f"{FOLDERS['2605.25267']}/README.md", ["Checkpoints from the Modal training run",
                                                           "evaluated locally with the same preset"]),
                   (f"{FOLDERS['2605.27946']}/README.md", ["Modal follow-up: 318 runs"]),
@@ -467,7 +467,9 @@ SHARED_UI = """/* shared-ui: one block, copied verbatim into the six paper pages
 body{font-family:var(--serif);font-size:17px;line-height:1.6;color:var(--ink);background:var(--bg);
   font-variant-numeric:lining-nums tabular-nums;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.25;color:var(--ink)}
-h1{font-size:1.75em;margin:.4em 0 .15em;max-width:32em}
+h1{font-size:1.75em;margin:.4em 0 .15em;max-width:32em;text-wrap:balance}
+p,li{text-wrap:pretty}
+.nw{white-space:nowrap}
 h2{font-size:1.3em;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:1px solid var(--rule)}
 h3{font-size:1.08em;margin:1.7em 0 .4em}
 p,li,dl.prov,.quote,.verdict,.plain{max-width:var(--measure)}
@@ -478,6 +480,7 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--link);outline-offs
 .note,figcaption{color:var(--muted)}
 code,pre{font-family:var(--mono);font-variant-numeric:normal}
 code{background:var(--wash);color:var(--ink);border-radius:3px;padding:.05em .35em;font-size:max(12px,.84em)}
+sup,sub{font-size:max(12px,.75em);line-height:0}
 pre{background:var(--wash);color:var(--ink);border:1px solid var(--rule);border-radius:6px;font-size:max(12px,.78em);line-height:1.45}
 pre code{background:none;padding:0;font-size:1em}
 table{font-family:var(--sans);font-size:.8em;line-height:1.45;font-variant-numeric:lining-nums tabular-nums}
@@ -489,7 +492,7 @@ figure img{box-sizing:border-box;max-width:100%;height:auto;background:#fff;bord
 figcaption{font-size:.84em;line-height:1.5}
 details{border-color:var(--rule)!important}
 .quote{background:none;border:0;border-left:2px solid var(--rule);padding:.05em 0 .05em 1.1em;margin:1em 0;color:var(--ink)}
-.verdict,.summary{background:var(--wash);border:0;border-left:4px solid var(--v,var(--rule));border-radius:0 6px 6px 0;padding:.7em 1.1em;margin:1.2em 0}
+.verdict,.summary{background:none;border:0;border-left:4px solid var(--v,var(--rule));border-radius:0;padding:.1em 0 .2em 1em;margin:1.2em 0}
 .verified{--v:var(--ok)} .falsified{--v:var(--no)} .inconclusive{--v:var(--mid)}
 .verdict b,.summary .headline{color:var(--ink)} .verdict>b:first-child,.summary .headline b{color:var(--v)}
 .plain,.rerun{background:none;border:0;border-radius:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:.3em 0 .5em}
@@ -497,7 +500,7 @@ details{border-color:var(--rule)!important}
 table.rr tr{background:transparent;border-color:var(--rule)}
 p.artifacts{font-family:var(--sans);font-size:.82em;color:var(--muted);margin:.4em 0 .5em;max-width:none}
 p.artifacts a{white-space:nowrap}
-p.artifacts a,dl.prov a,nav.toc a,p.foot a{display:inline-block;padding:3px 0;margin:2px 0}
+p.artifacts a,dl.prov a,nav.toc a,p.foot a,footer a{display:inline-block;padding:3px 0;margin:2px 0}
 .scroll{overflow-x:auto}
 p.kind{font-family:var(--sans);font-size:.95em;color:var(--muted);margin:0 0 .9em}
 dl.prov{display:grid;grid-template-columns:7em minmax(0,1fr);align-items:baseline;gap:0 1em;margin:.4em 0 1.6em;font-family:var(--sans);font-size:.8em;line-height:1.5;color:var(--muted)}
@@ -505,6 +508,7 @@ dl.prov dt{color:var(--ink);font-weight:600} dl.prov dd{margin:0;overflow-wrap:a
 dl.prov code{font-size:.95em}
 .answer{border-left:4px solid var(--v);padding:.1em 0 .2em 1em;margin:.9em 0 .7em}
 .answer .verdict-line{margin:0 0 .25em}
+.answer.bare{border-left:0;padding-left:0}
 .answer .headline{margin:.15em 0}
 .answer-row{display:flex;flex-wrap:wrap;align-items:flex-start;gap:.5em 2.2em}
 .answer-row .headline{flex:1 1 20rem;max-width:var(--measure)}
@@ -711,7 +715,7 @@ def render(data):
     for p in data["papers"]:
         out.append(f'<section class="paper" id="p{e(p["id"])}">')
         out.append('<div>')
-        out.append(f'<h3>{e(p["question"])}</h3>')
+        out.append(f'<h3 id="paper-{e(p["id"])}">{e(p["question"])}</h3>')
         out.append(f'<p class="meta"><a href="{e(p["arxiv"])}">{e(p["title"])}</a> · arXiv {e(p["id"])}<br>'
                    f'{e(p["agent"])} · {e(p["compute"])}</p>')
         out.append('</div>')
@@ -770,7 +774,7 @@ def card_meta(data):
 def render_card(data):
     short, datasets, models = card_meta(data)
     n_sub = next(p for p in data["papers"] if p["id"] == "2605.27946")["numbers"]["n_subsets"]
-    lines = ["---", f'title: "{data["title"]}"', "sdk: static", 'emoji: "🗂️"', "colorFrom: green", "colorTo: gray",
+    lines = ["---", f'title: "{data["title"]}"', "sdk: static", 'emoji: "🗂️"', "colorFrom: indigo", "colorTo: gray",
              f'short_description: "{short}"', "license: mit", "datasets:"]
     lines += [f"- {d}" for d in datasets] + ["models:"] + [f"- {m}" for m in models]
     lines += ["tags:", "- neurips2026-repro", "---", "", f"# {data['title']}", "", data["lead"], "",

@@ -9,6 +9,7 @@
 #   T80k/run.log         (logs/T80k_run.log)
 #   smoke/               (results/smoke_H32_n100_reps2.jsonl)
 #   results/figures/, scripts/, ml_intern_task.md
+#   fonts/               the page's text face (two woff2 files and OFL.txt, from the repo's fonts/)
 # Files that are only on the Hub are not staged and are kept by the upload: the raw per-repetition files
 # seed0/ and seed1/results_{iid,traj}.jsonl and T80k/results_T80000.jsonl (SHA-256 in results/RAW_RESULTS.md), and
 # the author analysis's figures seed0/ and seed1/stability_vs_n.png. style.css (the static-Space template's, used by
@@ -24,6 +25,7 @@ GITHUB="https://github.com/goodboychan/hf-neurips-repro"
 rm -rf "$OUT"; mkdir -p "$OUT"/{env,seed0,seed1,T80k,smoke,results}
 
 cp "$PAPER/hub/index.html" "$OUT/index.html"
+mkdir -p "$OUT/fonts"; cp "$PAPER/../../fonts/ReproSerif-Roman.woff2" "$PAPER/../../fonts/ReproSerif-Italic.woff2" "$PAPER/../../fonts/OFL.txt" "$OUT/fonts/"
 cp "$PAPER/run_reproduction.sh" "$PAPER/ml_intern_task.md" "$OUT/"
 cp "$PAPER/env/requirements.txt" "$OUT/env/"
 cp "$PAPER/env/pip_freeze.txt" "$OUT/environment.txt"

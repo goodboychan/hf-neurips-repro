@@ -2,7 +2,7 @@
 title: "Five NeurIPS 2026 reinforcement-learning claims, re-run"
 sdk: static
 emoji: "🗂️"
-colorFrom: green
+colorFrom: indigo
 colorTo: gray
 short_description: "5 RL claims re-run: 3 verified, 1 falsified, 1 inconclusive"
 license: mit

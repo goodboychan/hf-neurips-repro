@@ -18,9 +18,8 @@ For each page, in the light and the dark colour scheme, at 1366 x 768 and 390 x 
 - the measure: the median number of characters per line of the running-text paragraphs;
 - the smallest text: every visible text run's font size as drawn (SVG text scaled by its SVG's drawn width),
   with the runs under 12 px;
-- link targets outside sentences (link grid, provenance list, table of contents, link strip, overview footer
-  links): their height, with those under 24 px (WCAG 2.2, 2.5.8);
-- figures: <img> without width and height attributes, and images that fail to load after scrolling through
+- link targets outside sentences (link grid, provenance list, table of contents, link strip, footer links): their height, with those under 24 px (WCAG 2.2, 2.5.8);
+- images (figures and the badge): <img> without width and height attributes, and images that fail to load after scrolling through
   the page (lazy-loaded figures load on the way);
 - base target and the repro-nav footer.
 With --shots it saves the first screen of each view (and with --full the whole page) as PNG.
@@ -84,11 +83,11 @@ MEASURE_JS = r"""() => {
     if (px < minPx) { minPx = px; minPxAt = at; }
     if (px < 11.95) small.push(at + ' ' + px.toFixed(1) + 'px');
   }
-  const targets = [...document.querySelectorAll('.links a, dl.prov a, nav.toc a, p.artifacts a, p.foot a')]
+  const targets = [...document.querySelectorAll('.links a, dl.prov a, nav.toc a, p.artifacts a, p.foot a, footer a')]
     .filter(a => a.getBoundingClientRect().height > 0);
   const shortT = targets.filter(a => a.getBoundingClientRect().height < 23.95)
     .map(a => '"' + a.textContent.trim().slice(0, 24) + '" ' + a.getBoundingClientRect().height.toFixed(1) + 'px');
-  const imgs = [...document.querySelectorAll('img')].filter(i => i.closest('figure'));
+  const imgs = [...document.querySelectorAll('img')];
   const noSize = imgs.filter(i => !i.getAttribute('width') || !i.getAttribute('height')).map(i => i.getAttribute('src'));
   const broken = imgs.filter(i => !(i.complete && i.naturalWidth > 0)).map(i => i.getAttribute('src'));
   const lines = [];
@@ -152,7 +151,12 @@ def main():
                     page.goto(url, wait_until="networkidle")
                     page.evaluate("document.fonts.ready.then(() => true)")
                     page.evaluate("""async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += 600) {
-                        window.scrollTo(0, y); await new Promise(r => setTimeout(r, 60)); } window.scrollTo(0, 0); }""")
+                        window.scrollTo(0, y); await new Promise(r => setTimeout(r, 60)); }
+                        window.scrollTo(0, document.documentElement.scrollHeight);
+                        await Promise.race([Promise.all([...document.images].map(i => i.complete ? 0 :
+                            new Promise(r => { i.addEventListener('load', r); i.addEventListener('error', r); }))),
+                            new Promise(r => setTimeout(r, 10000))]);
+                        window.scrollTo(0, 0); }""")
                     page.wait_for_load_state("networkidle")
                     m = page.evaluate(MEASURE_JS)
                     face_ok = m["faceDeclared"] == 0 or m["faceLoaded"] >= 1

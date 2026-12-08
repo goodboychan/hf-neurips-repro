@@ -3,7 +3,8 @@
 # Usage: bash scripts/stage_space.sh [OUT_DIR]        (default: local/space)
 # The Space (Neurips-2026-MLIntern-Repro/neurips26-repro-2605.05755, static) gets: README.md (front matter + this
 # folder's README.md + the ML Intern badge), index.html (from hub/), run_all.py, requirements.txt (= env/), the task
-# text ml_intern_task.md, scripts/, results/ (figures included) and logs/. These are all the files the Space holds,
+# text ml_intern_task.md, scripts/, results/ (figures included), logs/ and fonts/ (the page's text face, from the
+# repo's fonts/). These are all the files the Space holds,
 # so an upload of this folder loses nothing; style.css (the static-Space template's, used by no page) is deleted.
 # Upload (after review):
 #   HfApi().upload_folder(folder_path=OUT, repo_id="Neurips-2026-MLIntern-Repro/neurips26-repro-2605.05755",
@@ -17,6 +18,7 @@ GITHUB="https://github.com/goodboychan/hf-neurips-repro"
 rm -rf "$OUT"; mkdir -p "$OUT"
 
 cp "$PAPER/hub/index.html" "$OUT/index.html"
+mkdir -p "$OUT/fonts"; cp "$PAPER/../../fonts/ReproSerif-Roman.woff2" "$PAPER/../../fonts/ReproSerif-Italic.woff2" "$PAPER/../../fonts/OFL.txt" "$OUT/fonts/"
 cp "$PAPER/run_all.py" "$PAPER/ml_intern_task.md" "$OUT/"
 cp "$PAPER/env/requirements.txt" "$OUT/requirements.txt"
 cp -r "$PAPER/scripts" "$PAPER/results" "$PAPER/logs" "$OUT/"

@@ -23,30 +23,101 @@
   .rerun{background:#fff;border:1px solid #cbd5e0;border-radius:8px;padding:6px 14px;margin:12px 0 8px;font-size:.92em}
   .rerun p{margin:.35em 0}
   .rerun code{overflow-wrap:anywhere}
-/* shared-ui: one block, copied verbatim into the five paper pages */
-body{background:#fff}
-.verdict{border-radius:8px;padding:14px 18px;margin:16px 0}
-.verdict.verified{background:#f0fff4;border:1px solid #9ae6b4} .verdict.verified b{color:#22543d}
-.verdict.falsified{background:#fff5f5;border:1px solid #feb2b2} .verdict.falsified b{color:#822727}
-.verdict.inconclusive{background:#fffaf0;border:1px solid #f6ad55} .verdict.inconclusive b{color:#7b341e}
-table{font-variant-numeric:tabular-nums}
+/* shared-ui: one block, copied verbatim into the six paper pages and the overview (scripts/ui_sync_pages.py) */
+@font-face{font-family:"Repro Serif";src:url("fonts/ReproSerif-Roman.woff2") format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
+@font-face{font-family:"Repro Serif";src:url("fonts/ReproSerif-Italic.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap}
+:root{color-scheme:light dark;--ink:#1a202c;--muted:#4a5568;--bg:#fff;--wash:#f4f6f9;--zebra:#fafbfc;--rule:#dde3ea;--link:#2b6cb0;
+  --ok:#276749;--no:#c53030;--mid:#975a16;--paper:#f47230;--ours:#257de0;--measure:40rem;
+  --serif:"Repro Serif",Georgia,Cambria,"Times New Roman",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+@media (prefers-color-scheme:dark){:root{--ink:#e2e8f0;--muted:#a3b1c2;--bg:#12171e;--wash:#1a212b;--zebra:#151b23;--rule:#2d3748;
+  --link:#7ab8f5;--ok:#68d391;--no:#fc8181;--mid:#f6ad55}}
+body{font-family:var(--serif);font-size:17px;line-height:1.6;color:var(--ink);background:var(--bg);
+  font-variant-numeric:lining-nums tabular-nums;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.25;color:var(--ink)}
+h1{font-size:1.75em;margin:.4em 0 .15em;max-width:32em;text-wrap:balance}
+p,li{text-wrap:pretty}
+.nw{white-space:nowrap}
+h2{font-size:1.3em;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:1px solid var(--rule)}
+h3{font-size:1.08em;margin:1.7em 0 .4em}
+p,li,dl.prov,.quote,.verdict,.plain{max-width:var(--measure)}
+.summary p,.summary li,td p,td li,.answer p,.plain li{max-width:none}
+p{margin:.75em 0} li{margin:.35em 0}
+a{color:var(--link);text-decoration-thickness:1px;text-underline-offset:.15em}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--link);outline-offset:2px;border-radius:2px}
+.note,figcaption{color:var(--muted)}
+code,pre{font-family:var(--mono);font-variant-numeric:normal}
+code{background:var(--wash);color:var(--ink);border-radius:3px;padding:.05em .35em;font-size:max(12px,.84em)}
+sup,sub{font-size:max(12px,.75em);line-height:0}
+pre{background:var(--wash);color:var(--ink);border:1px solid var(--rule);border-radius:6px;font-size:max(12px,.78em);line-height:1.45}
+pre code{background:none;padding:0;font-size:1em}
+table{font-family:var(--sans);font-size:.8em;line-height:1.45;font-variant-numeric:lining-nums tabular-nums}
+th,td{border:1px solid var(--rule)}
+th{background:var(--wash);color:var(--ink);font-weight:600}
+tr:nth-child(even){background:var(--zebra)}
 th.num,td.num{text-align:right}
-p,li{max-width:76ch}
-.summary p,.summary li,td p,td li,p.artifacts{max-width:none}
-p.artifacts{font-size:.9em;color:#4a5568;margin:-.3em 0 1em}
+figure img{box-sizing:border-box;max-width:100%;height:auto;background:#fff;border:1px solid var(--rule);border-radius:6px}
+figcaption{font-size:.84em;line-height:1.5}
+details{border-color:var(--rule)!important}
+.quote{background:none;border:0;border-left:2px solid var(--rule);padding:.05em 0 .05em 1.1em;margin:1em 0;color:var(--ink)}
+.verdict,.summary{background:none;border:0;border-left:4px solid var(--v,var(--rule));border-radius:0;padding:.1em 0 .2em 1em;margin:1.2em 0}
+.verified{--v:var(--ok)} .falsified{--v:var(--no)} .inconclusive{--v:var(--mid)}
+.verdict b,.summary .headline{color:var(--ink)} .verdict>b:first-child,.summary .headline b{color:var(--v)}
+.plain,.rerun{background:none;border:0;border-radius:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:.3em 0 .5em}
+.plain .plain-h,.rerun>p:first-child{font-family:var(--sans);font-size:.85em}
+table.rr tr{background:transparent;border-color:var(--rule)}
+p.artifacts{font-family:var(--sans);font-size:.82em;color:var(--muted);margin:.4em 0 .5em;max-width:none}
 p.artifacts a{white-space:nowrap}
+p.artifacts a,dl.prov a,nav.toc a,p.foot a,footer a{display:inline-block;padding:3px 0;margin:2px 0}
+.scroll{overflow-x:auto}
+p.kind{font-family:var(--sans);font-size:.95em;color:var(--muted);margin:0 0 .9em}
+dl.prov{display:grid;grid-template-columns:7em minmax(0,1fr);align-items:baseline;gap:0 1em;margin:.4em 0 1.6em;font-family:var(--sans);font-size:.8em;line-height:1.5;color:var(--muted)}
+dl.prov dt{color:var(--ink);font-weight:600} dl.prov dd{margin:0;overflow-wrap:anywhere}
+dl.prov code{font-size:.95em}
+.answer{border-left:4px solid var(--v);padding:.1em 0 .2em 1em;margin:.9em 0 .7em}
+.answer .verdict-line{margin:0 0 .25em}
+.answer.bare{border-left:0;padding-left:0}
+.answer .headline{margin:.15em 0}
+.answer-row{display:flex;flex-wrap:wrap;align-items:flex-start;gap:.5em 2.2em}
+.answer-row .headline{flex:1 1 20rem;max-width:var(--measure)}
+.badge{font-family:var(--sans);font-size:.92em;color:var(--muted)}
+.badge b{color:var(--v);font-weight:700}
+.badge b::before{content:"";display:inline-block;width:.6em;height:.6em;margin-right:.45em;border-radius:2px;background:var(--v)}
+svg.mark{display:block;flex:0 0 auto;max-width:100%;height:auto;margin:.2em 0;overflow:visible}
+svg.mark text{font-family:var(--sans);font-size:12px;color:var(--muted);fill:currentColor;font-variant-numeric:lining-nums tabular-nums}
+svg.mark .lab{color:var(--ink)}
+svg.mark .ax{stroke:var(--rule);stroke-width:1} svg.mark .zero{stroke:var(--muted);stroke-width:1}
+svg.mark .p{fill:var(--paper);stroke:var(--paper)} svg.mark .o{fill:var(--ours);stroke:var(--ours)}
+svg.mark line.p,svg.mark line.o{fill:none;stroke-width:2;stroke-linecap:round}
+@media (prefers-color-scheme:dark){figure img{padding:6px;border-color:#fff}}
+@media (max-width:760px){body{font-size:16px} h1{font-size:1.5em} dl.prov{grid-template-columns:6.2em minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 /* end shared-ui */
 </style>
 </head>
 <body>
 
-<h1>Reproduction of Figure 4: <i>Spectral Alignment in Forward–Backward Representations via Temporal Abstraction</i></h1>
+<h1>Spectral Alignment in <span class="nw">Forward–Backward</span> Representations via Temporal Abstraction</h1>
+<p class="kind" data-ui="title">Reproduction of Figure 4</p>
+<!-- answer: from overview/data.json, written by scripts/ui_sync_pages.py -->
+<div class="answer verified" data-ui="answer">
+<p class="verdict-line"><span class="badge verified"><b>Verified</b></span></p>
+<div class="answer-row">
+<p class="headline">Success rate with repetition (k = 10) against without (k = 1): paper ~0.87 against ~0.20 · ours 0.896 [0.860, 0.932] against 0.108 [0.080, 0.136] (5 seeds each, 95% intervals).</p>
+<svg class="mark" role="img" aria-label="Success rate with repetition k = 10: paper about 0.87, ours 0.896 [0.860, 0.932]; without repetition k = 1: paper about 0.20, ours 0.108 [0.080, 0.136]. Axis from 0 to 1." width="330" height="110" viewBox="0 0 330 110" xmlns="http://www.w3.org/2000/svg"><text x="0" y="12">success rate, 5 seeds each, 95% intervals</text><line class="ax" x1="100" y1="91" x2="320" y2="91"/><line class="ax" x1="173.3" y1="91" x2="173.3" y2="94"/><text x="173.3" y="106" text-anchor="middle">0</text><line class="ax" x1="246.7" y1="91" x2="246.7" y2="94"/><text x="246.7" y="106" text-anchor="middle">0.5</text><line class="ax" x1="320.0" y1="91" x2="320.0" y2="94"/><text x="320.0" y="106" text-anchor="end">1</text><line class="zero" x1="173.3" y1="18" x2="173.3" y2="91"/><text class="lab" x="0" y="32.0">k = 10, paper</text><path class="p" d="M300.9 22.5L306.4 28.0L300.9 33.5L295.4 28.0Z"/><text class="lab" x="0" y="50.0">k = 10, ours</text><line class="o" x1="299.5" y1="46.0" x2="310.0" y2="46.0"/><line class="o" x1="299.5" y1="42.0" x2="299.5" y2="50.0"/><line class="o" x1="310.0" y1="42.0" x2="310.0" y2="50.0"/><circle class="o" cx="304.7" cy="46.0" r="4.2"/><text class="lab" x="0" y="68.0">k = 1, paper</text><path class="p" d="M202.7 58.5L208.2 64.0L202.7 69.5L197.2 64.0Z"/><text class="lab" x="0" y="86.0">k = 1, ours</text><line class="o" x1="185.0" y1="82.0" x2="193.4" y2="82.0"/><line class="o" x1="185.0" y1="78.0" x2="185.0" y2="86.0"/><line class="o" x1="193.4" y1="78.0" x2="193.4" y2="86.0"/><circle class="o" cx="189.2" cy="82.0" r="4.2"/></svg>
+</div>
+</div>
+<!-- end answer -->
 <p class="artifacts">Also for this paper: <a href="https://huggingface.co/datasets/chans/fb-fourrooms-spectral-repro">checkpoints and evaluations (Hub dataset)</a> · <a target="_self" href="#howto">re-run in one second</a></p>
-<p><a href="https://arxiv.org/abs/2603.20103v5">arXiv:2603.20103</a> · Figure 4 (a, b, c), p. 8 · author code pinned at
-<code>79454f73f02bb0f16bb21a563cc0e93ec8170462</code> on <a href="https://github.com/erfi/spectral_alignment">github.com/erfi/spectral_alignment</a>
-· agent: Claude Code · compute: one local GPU (NVIDIA GB10), no paid compute</p>
+<dl class="prov" data-ui="prov">
+<dt>Paper</dt><dd><a href="https://arxiv.org/abs/2603.20103v5">arXiv:2603.20103</a> · Figure 4 (a, b, c), p. 8</dd>
+<dt>Author code</dt><dd>pinned at <a href="https://github.com/erfi/spectral_alignment/commit/79454f73f02bb0f16bb21a563cc0e93ec8170462" title="79454f73f02bb0f16bb21a563cc0e93ec8170462"><code>79454f7</code></a> on <a href="https://github.com/erfi/spectral_alignment">github.com/erfi/spectral_alignment</a></dd>
+<dt>Agent</dt><dd>Claude Code</dd>
+<dt>Compute</dt><dd>one local GPU (NVIDIA GB10), no paid compute</dd>
+</dl>
 
-<h2>Claim under test</h2>
+<h2 id="claim-under-test">Claim under test</h2>
 <div class="quote">“In continuous Four-Rooms (γ = 0.95, d = 100), FB with action repetition k = 10 reaches a mean return of about 0.87,
 versus about 0.20 without repetition (k = 1); and at k = 1 no tested embedding dimension (d = 25, 100, 400) or discount
 (γ = 0.9, 0.99, 0.999) gets above about 0.21.”</div>
@@ -87,7 +158,7 @@ the committed files.</p>
 </div>
 
 <figure style="margin:16px 0">
-<a href="results/figure4_reproduction.png"><img src="results/figure4_reproduction.png" alt="Mean test return of model_top_1 per setting, 5 seeds each: k = 10 at 0.90; k = 1 at 0.10 to 0.16 for d 25, 100, 400 and gamma 0.9, 0.95, 0.99, 0.999; paper values as dashed marks" style="max-width:100%;height:auto;display:block"></a>
+<a href="results/figure4_reproduction.png"><img src="results/figure4_reproduction.png" width="1934" height="730" loading="lazy" alt="Mean test return of model_top_1 per setting, 5 seeds each: k = 10 at 0.90; k = 1 at 0.10 to 0.16 for d 25, 100, 400 and gamma 0.9, 0.95, 0.99, 0.999; paper values as dashed marks" style="max-width:100%;height:auto;display:block"></a>
 <figcaption class="note">Figure 4 (a–c) as we reproduce it: bars are the mean over 5 seeds of the 50-episode test return of
 <code>model_top_1.zip</code>, error bars the authors' 95% interval, dots single seeds; dashed black: the paper's values read off its Figure 4;
 dotted gray: the paper's “no k = 1 setting above ~0.21”. The k = 10 bar is repeated in (b) and (c) for comparison. Drawn by
@@ -95,7 +166,7 @@ dotted gray: the paper's “no k = 1 setting above ~0.21”. The k = 10 bar is r
 <a href="results/per_seed.csv">per-seed values</a>).</figcaption>
 </figure>
 
-<h2>Results</h2>
+<h2 id="results">Results</h2>
 <p>Mean test return = success rate over 50 test episodes per seed (sparse 0/1 reward), averaged over 5 seeds. Intervals are 95%.</p>
 <div class="scroll"><table>
 <tr><th>Group</th><th>Setting</th><th class="num">Paper</th><th class="num">Ours, <code>model_top_1</code></th><th>Authors' CI</th><th>t CI</th><th>Per seed</th><th class="num">Ours, final checkpoint</th></tr>
@@ -116,7 +187,7 @@ dotted gray: the paper's “no k = 1 setting above ~0.21”. The k = 10 bar is r
 </table></div>
 <p class="note">Full tables, the checkpoint-selection table per seed and the rule text: <a href="results/results.md"><code>results/results.md</code></a>.</p>
 
-<h2>What the runs show</h2>
+<h2 id="what-the-runs-show">What the runs show</h2>
 <ul>
 <li><b>Temporal abstraction is what helps.</b> k = 10 climbs to about 0.9 validation return by 700k steps; every k = 1 setting stays
 flat below about 0.26 for the whole million steps. An untrained policy scores 0.00 at either k (validation at step 0), so k = 1 learns a
@@ -129,12 +200,12 @@ return (<code>model_top_1.zip</code>, one of 101). For k = 1 that pick follows v
 validation but 0.06–0.22 on the 50 test episodes. The final checkpoints give the same picture (0.91 against 0.09–0.19).</li>
 </ul>
 <figure style="margin:16px 0">
-<a href="results/validation_curves.png"><img src="results/validation_curves.png" alt="Validation return (20 episodes every 10k steps, mean over 5 seeds) for every setting: k = 10 rises to about 0.9, all k = 1 settings stay below about 0.26" style="max-width:100%;height:auto;display:block"></a>
+<a href="results/validation_curves.png"><img src="results/validation_curves.png" width="1933" height="644" loading="lazy" alt="Validation return (20 episodes every 10k steps, mean over 5 seeds) for every setting: k = 10 rises to about 0.9, all k = 1 settings stay below about 0.26" style="max-width:100%;height:auto;display:block"></a>
 <figcaption class="note">Validation return during training (20 episodes every 10k steps, mean over 5 seeds), from each run's
 <code>evaluations.npz</code>.</figcaption>
 </figure>
 
-<h2>What we ran</h2>
+<h2 id="what-we-ran">What we ran</h2>
 <ul>
 <li>The authors' launcher <code>scripts/run_experiments.sh</code> unchanged, with <code>ENVIRONMENT=rooms</code>, the RBF encoder and their
 defaults (OGBench <code>pointmaze-rooms-navigate-v0</code> from the authors' fork, state observations, 105 start/goal pairs, 1,000 physics
@@ -145,7 +216,7 @@ group C (k = 1, γ 0.9, 0.99 and 0.999). All 35 ended normally; none was restart
 <code>main.py mode=evaluate</code>: 50 episodes, deterministic actions, the same 50 episodes for every model. 70 tests, all with exit code 0.</li>
 </ul>
 
-<h2>Deviations from the paper</h2>
+<h2 id="deviations-from-the-paper">Deviations from the paper</h2>
 <ul>
 <li>Hardware: NVIDIA GB10 (aarch64, CUDA 13, memory shared with the CPU) instead of an RTX 2080 Ti; torch 2.14.1+cu130 from the authors'
 lock file. Runs are not bitwise comparable to the authors' runs.</li>
@@ -156,7 +227,7 @@ context).</li>
 <li>No reduction in steps, seeds, episodes or tasks.</li>
 </ul>
 
-<h2>Compute (measured)</h2>
+<h2 id="compute-measured">Compute (measured)</h2>
 <ul>
 <li>One 1M-step run alone: 4.8 h (k = 1), 3.4 h (k = 10). Runs are bound by kernel launches and GPU syncs, not by GPU arithmetic; with MPS,
 10 runs side by side took 12.6 h each, so the 35 runs took 44 h instead of about 161 h one at a time.</li>
@@ -197,7 +268,7 @@ MPS=1 ./run.sh evaluate -j 10                          # 70 tests of 50 episodes
 <p class="note">Without MPS, <code>./run.sh queue -j 1</code> runs one at a time (about 6.7 days). On several GPUs,
 <code>--gpus 0,1,…</code> assigns them round-robin; <code>scripts/node.sh</code> stages a rented multi-GPU node.</p>
 
-<h2>Files and links</h2>
+<h2 id="files-and-links">Files and links</h2>
 <ul>
 <li>Full README with the code notes, the rule, timing and every intermediate step: <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2603.20103/blob/main/README.md">README.md</a></li>
 <li>Run script: <code>run.sh</code> (with <code>bin/python</code>, the shim that puts the authors' launcher under the GPU memory cap);

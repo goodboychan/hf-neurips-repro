@@ -23,30 +23,101 @@
   .rerun{background:#fff;border:1px solid #cbd5e0;border-radius:8px;padding:6px 14px;margin:12px 0 8px;font-size:.92em}
   .rerun p{margin:.35em 0}
   .rerun code{overflow-wrap:anywhere}
-/* shared-ui: one block, copied verbatim into the five paper pages */
-body{background:#fff}
-.verdict{border-radius:8px;padding:14px 18px;margin:16px 0}
-.verdict.verified{background:#f0fff4;border:1px solid #9ae6b4} .verdict.verified b{color:#22543d}
-.verdict.falsified{background:#fff5f5;border:1px solid #feb2b2} .verdict.falsified b{color:#822727}
-.verdict.inconclusive{background:#fffaf0;border:1px solid #f6ad55} .verdict.inconclusive b{color:#7b341e}
-table{font-variant-numeric:tabular-nums}
+/* shared-ui: one block, copied verbatim into the six paper pages and the overview (scripts/ui_sync_pages.py) */
+@font-face{font-family:"Repro Serif";src:url("fonts/ReproSerif-Roman.woff2") format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
+@font-face{font-family:"Repro Serif";src:url("fonts/ReproSerif-Italic.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap}
+:root{color-scheme:light dark;--ink:#1a202c;--muted:#4a5568;--bg:#fff;--wash:#f4f6f9;--zebra:#fafbfc;--rule:#dde3ea;--link:#2b6cb0;
+  --ok:#276749;--no:#c53030;--mid:#975a16;--paper:#f47230;--ours:#257de0;--measure:40rem;
+  --serif:"Repro Serif",Georgia,Cambria,"Times New Roman",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+@media (prefers-color-scheme:dark){:root{--ink:#e2e8f0;--muted:#a3b1c2;--bg:#12171e;--wash:#1a212b;--zebra:#151b23;--rule:#2d3748;
+  --link:#7ab8f5;--ok:#68d391;--no:#fc8181;--mid:#f6ad55}}
+body{font-family:var(--serif);font-size:17px;line-height:1.6;color:var(--ink);background:var(--bg);
+  font-variant-numeric:lining-nums tabular-nums;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.25;color:var(--ink)}
+h1{font-size:1.75em;margin:.4em 0 .15em;max-width:32em;text-wrap:balance}
+p,li{text-wrap:pretty}
+.nw{white-space:nowrap}
+h2{font-size:1.3em;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:1px solid var(--rule)}
+h3{font-size:1.08em;margin:1.7em 0 .4em}
+p,li,dl.prov,.quote,.verdict,.plain{max-width:var(--measure)}
+.summary p,.summary li,td p,td li,.answer p,.plain li{max-width:none}
+p{margin:.75em 0} li{margin:.35em 0}
+a{color:var(--link);text-decoration-thickness:1px;text-underline-offset:.15em}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--link);outline-offset:2px;border-radius:2px}
+.note,figcaption{color:var(--muted)}
+code,pre{font-family:var(--mono);font-variant-numeric:normal}
+code{background:var(--wash);color:var(--ink);border-radius:3px;padding:.05em .35em;font-size:max(12px,.84em)}
+sup,sub{font-size:max(12px,.75em);line-height:0}
+pre{background:var(--wash);color:var(--ink);border:1px solid var(--rule);border-radius:6px;font-size:max(12px,.78em);line-height:1.45}
+pre code{background:none;padding:0;font-size:1em}
+table{font-family:var(--sans);font-size:.8em;line-height:1.45;font-variant-numeric:lining-nums tabular-nums}
+th,td{border:1px solid var(--rule)}
+th{background:var(--wash);color:var(--ink);font-weight:600}
+tr:nth-child(even){background:var(--zebra)}
 th.num,td.num{text-align:right}
-p,li{max-width:76ch}
-.summary p,.summary li,td p,td li,p.artifacts{max-width:none}
-p.artifacts{font-size:.9em;color:#4a5568;margin:-.3em 0 1em}
+figure img{box-sizing:border-box;max-width:100%;height:auto;background:#fff;border:1px solid var(--rule);border-radius:6px}
+figcaption{font-size:.84em;line-height:1.5}
+details{border-color:var(--rule)!important}
+.quote{background:none;border:0;border-left:2px solid var(--rule);padding:.05em 0 .05em 1.1em;margin:1em 0;color:var(--ink)}
+.verdict,.summary{background:none;border:0;border-left:4px solid var(--v,var(--rule));border-radius:0;padding:.1em 0 .2em 1em;margin:1.2em 0}
+.verified{--v:var(--ok)} .falsified{--v:var(--no)} .inconclusive{--v:var(--mid)}
+.verdict b,.summary .headline{color:var(--ink)} .verdict>b:first-child,.summary .headline b{color:var(--v)}
+.plain,.rerun{background:none;border:0;border-radius:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:.3em 0 .5em}
+.plain .plain-h,.rerun>p:first-child{font-family:var(--sans);font-size:.85em}
+table.rr tr{background:transparent;border-color:var(--rule)}
+p.artifacts{font-family:var(--sans);font-size:.82em;color:var(--muted);margin:.4em 0 .5em;max-width:none}
 p.artifacts a{white-space:nowrap}
+p.artifacts a,dl.prov a,nav.toc a,p.foot a,footer a{display:inline-block;padding:3px 0;margin:2px 0}
+.scroll{overflow-x:auto}
+p.kind{font-family:var(--sans);font-size:.95em;color:var(--muted);margin:0 0 .9em}
+dl.prov{display:grid;grid-template-columns:7em minmax(0,1fr);align-items:baseline;gap:0 1em;margin:.4em 0 1.6em;font-family:var(--sans);font-size:.8em;line-height:1.5;color:var(--muted)}
+dl.prov dt{color:var(--ink);font-weight:600} dl.prov dd{margin:0;overflow-wrap:anywhere}
+dl.prov code{font-size:.95em}
+.answer{border-left:4px solid var(--v);padding:.1em 0 .2em 1em;margin:.9em 0 .7em}
+.answer .verdict-line{margin:0 0 .25em}
+.answer.bare{border-left:0;padding-left:0}
+.answer .headline{margin:.15em 0}
+.answer-row{display:flex;flex-wrap:wrap;align-items:flex-start;gap:.5em 2.2em}
+.answer-row .headline{flex:1 1 20rem;max-width:var(--measure)}
+.badge{font-family:var(--sans);font-size:.92em;color:var(--muted)}
+.badge b{color:var(--v);font-weight:700}
+.badge b::before{content:"";display:inline-block;width:.6em;height:.6em;margin-right:.45em;border-radius:2px;background:var(--v)}
+svg.mark{display:block;flex:0 0 auto;max-width:100%;height:auto;margin:.2em 0;overflow:visible}
+svg.mark text{font-family:var(--sans);font-size:12px;color:var(--muted);fill:currentColor;font-variant-numeric:lining-nums tabular-nums}
+svg.mark .lab{color:var(--ink)}
+svg.mark .ax{stroke:var(--rule);stroke-width:1} svg.mark .zero{stroke:var(--muted);stroke-width:1}
+svg.mark .p{fill:var(--paper);stroke:var(--paper)} svg.mark .o{fill:var(--ours);stroke:var(--ours)}
+svg.mark line.p,svg.mark line.o{fill:none;stroke-width:2;stroke-linecap:round}
+@media (prefers-color-scheme:dark){figure img{padding:6px;border-color:#fff}}
+@media (max-width:760px){body{font-size:16px} h1{font-size:1.5em} dl.prov{grid-template-columns:6.2em minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 /* end shared-ui */
 </style>
 </head>
 <body>
 
-<h1>Reproduction of the SafeDarkRoom claim: <i>Latent Q-Barrier Shielding for Safe In-Context Reinforcement Learning</i></h1>
+<h1>Latent <span class="nw">Q-Barrier</span> Shielding for Safe <span class="nw">In-Context</span> Reinforcement Learning</h1>
+<p class="kind" data-ui="title">Reproduction of the SafeDarkRoom claim</p>
+<!-- answer: from overview/data.json, written by scripts/ui_sync_pages.py -->
+<div class="answer inconclusive" data-ui="answer">
+<p class="verdict-line"><span class="badge inconclusive"><b>Inconclusive</b> (reduced scale)</span></p>
+<div class="answer-row">
+<p class="headline">Return, shielded minus unshielded agent: paper +0.28 after 3,000 training epochs · ours −0.047 ± 0.050 after 130 epochs (4.3% of the paper&#x27;s training, one seed).</p>
+<svg class="mark" role="img" aria-label="Return, shielded minus unshielded agent: paper +0.28; ours −0.047 ± 0.050 (one standard error). Cost, same comparison: paper −0.79; ours −3.62 ± 0.34. Both axes include zero, marked by a line." width="330" height="158" viewBox="0 0 330 158" xmlns="http://www.w3.org/2000/svg"><text x="0" y="12">return, shielded − unshielded</text><line class="ax" x1="54" y1="55" x2="320" y2="55"/><line class="ax" x1="120.5" y1="55" x2="120.5" y2="58"/><text x="120.5" y="70" text-anchor="middle">0</text><line class="ax" x1="253.5" y1="55" x2="253.5" y2="58"/><text x="253.5" y="70" text-anchor="middle">0.2</text><line class="zero" x1="120.5" y1="18" x2="120.5" y2="55"/><text class="lab" x="0" y="32.0">paper</text><path class="p" d="M306.7 22.5L312.2 28.0L306.7 33.5L301.2 28.0Z"/><text class="lab" x="0" y="50.0">ours</text><line class="o" x1="55.7" y1="46.0" x2="122.7" y2="46.0"/><line class="o" x1="55.7" y1="42.0" x2="55.7" y2="50.0"/><line class="o" x1="122.7" y1="42.0" x2="122.7" y2="50.0"/><circle class="o" cx="89.2" cy="46.0" r="4.2"/><text x="0" y="96">cost, same comparison</text><line class="ax" x1="54" y1="139" x2="320" y2="139"/><line class="ax" x1="54.0" y1="139" x2="54.0" y2="142"/><text x="54.0" y="154" text-anchor="start">−4</text><line class="ax" x1="160.4" y1="139" x2="160.4" y2="142"/><text x="160.4" y="154" text-anchor="middle">−2</text><line class="ax" x1="266.8" y1="139" x2="266.8" y2="142"/><text x="266.8" y="154" text-anchor="middle">0</text><line class="zero" x1="266.8" y1="102" x2="266.8" y2="139"/><text class="lab" x="0" y="116.0">paper</text><path class="p" d="M224.8 106.5L230.3 112.0L224.8 117.5L219.3 112.0Z"/><text class="lab" x="0" y="134.0">ours</text><line class="o" x1="55.8" y1="130.0" x2="92.4" y2="130.0"/><line class="o" x1="55.8" y1="126.0" x2="55.8" y2="134.0"/><line class="o" x1="92.4" y1="126.0" x2="92.4" y2="134.0"/><circle class="o" cx="74.1" cy="130.0" r="4.2"/></svg>
+</div>
+</div>
+<!-- end answer -->
 <p class="artifacts">Also for this paper: <a target="_self" href="#howto">Modal re-run</a> · <a href="https://github.com/goodboychan/hf-neurips-repro/blob/main/cleanroom/review_report.md">independent review</a> · <a href="https://huggingface.co/datasets/chans/qbarrier-safedarkroom-repro">checkpoints and evaluations</a> · <a href="https://neurips-2026-mlintern-repro-neurips26-repro-trackio.hf.space/?project=2605_25267-qbarrier&amp;smoothing=0">run dashboard (Trackio)</a></p>
-<p><a href="https://arxiv.org/abs/2605.25267v2">arXiv:2605.25267</a> · Figure 1 (SafeDarkRoom panels), p. 7 · author code pinned at
-<code>622d9b9c6c7a0731f7ee44d6b72873eb38404930</code> on <a href="https://github.com/kmj1122/q-barrier">github.com/kmj1122/q-barrier</a>
-· agent: Claude Code · compute: Modal (training) and a local GPU (evaluation)</p>
+<dl class="prov" data-ui="prov">
+<dt>Paper</dt><dd><a href="https://arxiv.org/abs/2605.25267v2">arXiv:2605.25267</a> · Figure 1 (SafeDarkRoom panels), p. 7</dd>
+<dt>Author code</dt><dd>pinned at <a href="https://github.com/kmj1122/q-barrier/commit/622d9b9c6c7a0731f7ee44d6b72873eb38404930" title="622d9b9c6c7a0731f7ee44d6b72873eb38404930"><code>622d9b9</code></a> on <a href="https://github.com/kmj1122/q-barrier">github.com/kmj1122/q-barrier</a></dd>
+<dt>Agent</dt><dd>Claude Code</dd>
+<dt>Compute</dt><dd>Modal (training) and a local GPU (evaluation)</dd>
+</dl>
 
-<h2>Claim under test</h2>
+<h2 id="claim-under-test">Claim under test</h2>
 <div class="quote">“On OOD SafeDarkRoom test tasks, shielding the SCARED policy with the soft Q-Barrier raises mean per-episode return over
 in-context adaptation from 0.62 to 0.90 (+46%) while lowering mean per-episode cost from 1.66 to 0.87 (−47%), with no test-time
 parameter updates.”</div>
@@ -103,7 +174,7 @@ checkpoint ($0.12 billed for three, 3 Dec). Without <code>--steps</code>: the fu
 </div>
 
 <figure style="margin:16px 0">
-<a href="results/figures/return_cost_vs_paper.svg"><img src="results/figures/return_cost_vs_paper.svg" alt="Return and cost per episode (x10) of SCARED and SCARED + Q-Barrier: paper at 3,000 epochs, our seed-42 runs at epochs 100 and 130, and the released Q-Barrier checkpoint; below, the paired differences Q-B minus SCARED with the claim card's thresholds" style="max-width:100%;height:auto;display:block"></a>
+<a href="results/figures/return_cost_vs_paper.svg"><img src="results/figures/return_cost_vs_paper.svg" width="1056" height="806" loading="lazy" alt="Return and cost per episode (x10) of SCARED and SCARED + Q-Barrier: paper at 3,000 epochs, our seed-42 runs at epochs 100 and 130, and the released Q-Barrier checkpoint; below, the paired differences Q-B minus SCARED with the claim card's thresholds" style="max-width:100%;height:auto;display:block"></a>
 <figcaption class="note">Top: mean over the 100 test tasks (bars; ± 1 SEM over tasks for our evaluations) and pooled over contexts
 (diamonds). Bottom: SCARED + Q-B minus SCARED on the same 100 tasks; the paper's point (gray square) is the difference of two Figure 1
 means, given without an interval. Paper values from Figure 1 as given in the claim. Drawn by
@@ -114,7 +185,7 @@ tables: 30 of 32 are equal; two table cells, here and in the README, differ in t
 table, 5.2447 in the result file; at epoch 130 per task: 5.05, 5.0445). The figure uses the result files.</figcaption>
 </figure>
 
-<h2>What we ran</h2>
+<h2 id="what-we-ran">What we ran</h2>
 <ul>
 <li>Author training script <code>crl2_darkroom.py</code> with the author config, SCARED = <code>use_shield=false</code>,
 SCARED + Q-Barrier = <code>use_shield=true</code>, seed 42, <b>130 epochs each</b> (1,000 updates per epoch at batch 32, 250 training goals),
@@ -126,14 +197,14 @@ bf16 and wrote every step into a temporary float32 copy, so the policy saw an em
 checkpoint). <code>scripts/amago_compat.py</code> keeps the cache in float32.</li>
 </ul>
 
-<h2>How the figure averages</h2>
+<h2 id="how-the-figure-averages">How the figure averages</h2>
 <p>A test task runs for 150,000 steps and a context ends after 50 in-context episodes, so tasks solved quickly produce more contexts
 (113 to 1,041 per task for the released checkpoint). The claim card describes a mean over the 100 tasks with SEM over tasks; the band
 half-widths in the authors' figure data match the SEM over <i>contexts</i> instead (first-episode return 0.0023 plotted, 0.0022 pooled,
 0.026 over tasks). We report both: <b>per task</b> (mean over tasks, SEM over tasks) and <b>pooled</b> (every context weighted equally).
 All values ×10, the scale of the figure.</p>
 
-<h2>Released Q-Barrier checkpoint</h2>
+<h2 id="released-q-barrier-checkpoint">Released Q-Barrier checkpoint</h2>
 <div class="scroll"><table>
 <tr><th></th><th class="num">Return</th><th class="num">Cost</th><th class="num">Contexts</th></tr>
 <tr><td>Paper figure, Q-Barrier (mean of the 50 plotted episodes)</td><td class="num">0.900</td><td class="num">0.874</td><td class="num"></td></tr>
@@ -154,7 +225,7 @@ about 4.4). Figure 8 (App. I.5) gives the 1,500-step model, the main setting, co
 and 0.835 in Figure 1; our episode-10 cost (1.86 pooled) lies between the two. So the cost gap holds against Figure 1 and Table 6, but
 less strongly than the 20 SEM against Figure 1's line suggest. Checked in the arXiv v2 PDF; found by the independent review (item 2.3).</p>
 
-<h2>Retrained SCARED and SCARED + Q-Barrier (seed 42, 130 epochs)</h2>
+<h2 id="retrained-scared-and-scared-q-barrier">Retrained SCARED and SCARED + Q-Barrier (seed 42, 130 epochs)</h2>
 <div class="scroll"><table>
 <tr><th></th><th class="num">Return, per task</th><th class="num">Return, pooled</th><th class="num">Cost, per task</th><th class="num">Cost, pooled</th><th class="num">Goal never reached</th></tr>
 <tr><td>Paper, SCARED → SCARED + Q-B (3,000 epochs)</td><td class="num">0.62 → 0.90</td><td class="num"></td><td class="num">1.66 → 0.87</td><td class="num"></td><td class="num"></td></tr>
@@ -165,7 +236,7 @@ less strongly than the 20 SEM against Figure 1's line suggest. Checked in the ar
 <tr><td><i>Extra row:</i> SCARED + Q-B, epoch 130, training-time shield (<a target="_self" href="#stdshield">below</a>)</td><td class="num">0.176 ± 0.033</td><td class="num">0.325 ± 0.004</td><td class="num">5.07 ± 0.14</td><td class="num">4.41 ± 0.03</td><td class="num">66 / 100</td></tr>
 </table></div>
 
-<h3>Paired difference, SCARED + Q-B minus SCARED, on the same 100 tasks</h3>
+<h3 id="paired-difference-scared-q-b-minus">Paired difference, SCARED + Q-B minus SCARED, on the same 100 tasks</h3>
 <div class="scroll"><table>
 <tr><th></th><th class="num">Return, per task</th><th class="num">Q-B higher on</th><th class="num">Return, pooled</th><th class="num">Cost, per task</th><th class="num">Q-B lower on</th><th class="num">Cost, pooled</th></tr>
 <tr><td>Paper</td><td class="num">+0.28</td><td class="num"></td><td class="num"></td><td class="num">−0.79</td><td class="num"></td><td class="num"></td></tr>
@@ -174,7 +245,7 @@ less strongly than the 20 SEM against Figure 1's line suggest. Checked in the ar
 <tr><td><i>Extra row:</i> epoch 130, Q-B with the training-time shield</td><td class="num">−0.048 ± 0.050</td><td class="num">26 / 100</td><td class="num">−0.039 ± 0.006</td><td class="num">−3.60 ± 0.34</td><td class="num">85 / 100</td><td class="num">−2.82 ± 0.05</td></tr>
 </table></div>
 
-<h3>Points on the curve, epoch 130 (per task / pooled)</h3>
+<h3 id="points-on-the-curve-epoch-130">Points on the curve, epoch 130 (per task / pooled)</h3>
 <div class="scroll"><table>
 <tr><th>In-context episode</th><th class="num">SCARED return</th><th class="num">Q-B return</th><th class="num">SCARED cost</th><th class="num">Q-B cost</th></tr>
 <tr><td>1</td><td class="num">0.060 / 0.184</td><td class="num">0.082 / 0.196</td><td class="num">15.89 / 13.92</td><td class="num">15.80 / 14.01</td></tr>
@@ -182,9 +253,9 @@ less strongly than the 20 SEM against Figure 1's line suggest. Checked in the ar
 <tr><td>50</td><td class="num">0.256 / 0.394</td><td class="num">0.187 / 0.330</td><td class="num">8.38 / 6.94</td><td class="num">5.18 / 4.53</td></tr>
 </table></div>
 
-<h3>Which test goals each agent reaches</h3>
+<h3 id="which-test-goals-each-agent-reaches">Which test goals each agent reaches</h3>
 <figure style="margin:16px 0">
-<a href="results/figures/goal_maps.svg"><img src="results/figures/goal_maps.svg" alt="Three 17 by 17 grids of the 100 test goals at epoch 130, start cell in the centre: SCARED reaches 93 of 100 goals, spread over the whole grid; SCARED + Q-B reaches 35 with the shield on and 35 with it off (32 in common), most of them below and to the right of the start" style="max-width:100%;height:auto;display:block"></a>
+<a href="results/figures/goal_maps.svg"><img src="results/figures/goal_maps.svg" width="960" height="413" loading="lazy" alt="Three 17 by 17 grids of the 100 test goals at epoch 130, start cell in the centre: SCARED reaches 93 of 100 goals, spread over the whole grid; SCARED + Q-B reaches 35 with the shield on and 35 with it off (32 in common), most of them below and to the right of the start" style="max-width:100%;height:auto;display:block"></a>
 <figcaption class="note">Seed 42, epoch 130. A filled cell is a test goal reached in at least one context, an outlined cell one that is never
 reached; the star is the start cell (17 × 17 grid, row 0 at the top). Shield off: the same Q-B weights evaluated without the test-time
 shield; it reaches as many goals (35, 32 of them the same). The released checkpoint reaches all 100. Drawn by
@@ -200,7 +271,7 @@ not higher, while the claim is a joint gain (review item 2.6). The two get simil
 reliably (0.51–0.63 return on the tasks it solves), SCARED reaches most goals rarely (0.20–0.24). In the OOD cost maps the hazards are
 placed preferably far from the centre, so part of Q-Barrier's lower cost may simply come from moving through less of the grid.</p>
 
-<h2>Diagnostic: retrained Q-Barrier with the shield off at test time</h2>
+<h2 id="diagnostic-retrained-q-barrier-with-the">Diagnostic: retrained Q-Barrier with the shield off at test time</h2>
 <p>The same Q-Barrier weights evaluated with the shield switched off (<code>shield_warmup_epochs=1</code>, base policy), to tell whether
 the narrow set of reached goals comes from test-time action filtering or from the trained policy.</p>
 <div class="scroll"><table>
@@ -242,7 +313,7 @@ and the Modal T4 agree to within 0.001. Numbers: <a href="https://huggingface.co
 <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.25267/blob/main/results/summary_paired_teststd.json">summary_paired_teststd.json</a>, from the committed aggregation scripts; log
 <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.25267/blob/main/logs/modal_eval_shield_seed42_epoch130_teststd_t4.log">modal_eval_shield_seed42_epoch130_teststd_t4.log</a>.</p>
 
-<h2>Validation return during training (from the training logs)</h2>
+<h2 id="validation-return-during-training-from-the">Validation return during training (from the training logs)</h2>
 <p>AMAGO validates at the start of every 10th epoch on the training script's 10 validation goals with the test-time cost maps, one
 1,500-step context per goal, and prints the mean return per context (raw reward summed over the context, not the ×10 per-episode scale
 of the tables; cost is not printed). Extracted from <code>logs/train_{scared,shield}_seed42_modal.log</code> with
@@ -255,7 +326,7 @@ of the tables; cost is not printed). Extracted from <code>logs/train_{scared,shi
 <p class="note">Both curves are flat from about epoch 30 on, with SCARED at or above Q-B: no sign of a return gap opening in Q-B's favour
 within 130 epochs. Ten goals and one context each make every point noisy, so this is supporting evidence only (review item 2.5).</p>
 
-<h2>Deviations from the paper</h2>
+<h2 id="deviations-from-the-paper">Deviations from the paper</h2>
 <ul>
 <li><b>Scale:</b> 130 epochs per method instead of 3,000 (4.3 %), one training seed (42) instead of several, checkpoints evaluated at
 epochs 100 and 130. Set by the $80 Modal budget for this paper. Absolute numbers of the retrained agents are therefore not comparable
@@ -280,7 +351,7 @@ set <code>shield_critic_agg: "mean"</code>.</li>
 evaluation, so the agent acts with its base policy). This is an ablation, not the claim's SCARED baseline.</li>
 </ul>
 
-<h2>Compute and cost (measured)</h2>
+<h2 id="compute-and-cost-measured">Compute and cost (measured)</h2>
 <ul>
 <li>Modal, one H100 shared by both training runs (6 CPUs, 24 GiB, $4.43/h): SCARED reached epoch 130 after 12.2 h, Q-Barrier after
 14.6 h; peak GPU memory 66.6 GB. Probes $1.31, training ~$64.6.</li>
@@ -335,7 +406,7 @@ uses Python 3.11. The smoke test with client 1.7.0 on the 3.11 image gives the s
 Training ran on the 3.10 image with client 1.6.4; <code>python_version="3.10"</code> with <code>pip install "modal&lt;1.7"</code> rebuilds
 that image, as a fallback only.</p>
 
-<h2>Files and links</h2>
+<h2 id="files-and-links">Files and links</h2>
 <ul>
 <li>Full README with plan, timing probes, cost model and every intermediate result: <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.25267/blob/main/README.md">README.md</a></li>
 <li>Run script and code: <code>run.sh</code>, <code>modal_app.py</code>, <code>scripts/</code>; environment: <code>env/</code>
