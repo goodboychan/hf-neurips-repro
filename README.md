@@ -228,7 +228,17 @@ session, and that session's trace is published with the paper.
   2605.25267 `1cfb0306`, 2509.23209 `7ff8d7ec`, 2603.20103 `f5596dc6`, 2605.27946 `69007ee8`, 2508.18741 `381c124d`,
   overview `41b78efc`, Trackio card `a156a2f2`. The 2605.05755 Space card body brought up to its README (Space
   `7b2e9848`). Trace `5c01f299.jsonl` (traces dataset `f217a1c2`).
-- Next: the submission form (not open yet on 6 Dec) and the five-paper lineup.
+- Submission form (open since 9 Dec): its own checks, run locally on the five paper Spaces, pass every required
+  item. Three of its recommended extras added: a `results.json` in each Space with the paper's value and ours for
+  every compared number ([`scripts/make_results_json.py`](scripts/make_results_json.py), read from the committed
+  result files and checked against the overview's numbers), `packaging==26.3` pinned in the 2509.23209 environment
+  (the version both runs installed), and the arXiv link on the 2605.05755 construction environment's card, which
+  gives it the `arxiv:2605.05755` tag (dataset `ec97a768`). Spaces: 2605.05755 `388e3440`, 2605.27946 `0ad8b3fc`,
+  2509.23209 `d5c4ee89`, 2603.20103 `3bf5d4d2`, 2605.25267 `e8c899f0`. Left as advice: a lockfile or Dockerfile
+  for the four Spaces with pinned `requirements.txt` only (one made now would not be the environment the runs
+  used), and an "email address" in 2603.20103's `scripts/scan_private.sh`, which is the authors' Hydra
+  interpolation `...@algorithm.goal`, not an address.
+- Next: submitting the five papers through the form.
 
 ## Layout
 
