@@ -13,7 +13,7 @@ trace is published as it is. Before doing anything, read:
 
 Our work is spread over six paper Spaces, five results datasets, two models, four apps, two RL environments, a
 Trackio dashboard and a traces dataset. The GitHub README and the Hugging Face collection
-[chans/five-rl-paper-reproductions-neurips-2026](https://huggingface.co/collections/chans/five-rl-paper-reproductions-neurips-2026)
+[Neurips-2026-MLIntern-Repro/five-rl-paper-reproductions-neurips-2026](https://huggingface.co/collections/Neurips-2026-MLIntern-Repro/five-rl-paper-reproductions-neurips-2026)
 list them, but nothing shows the five outcomes at a glance. Another participant's overview page gave us the idea
 of a one-page summary. Take only the idea: do not copy its code, text, images or design, and do not name it or
 link to it.

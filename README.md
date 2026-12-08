@@ -7,7 +7,7 @@ Reproductions of NeurIPS 2026 claims for the
 verdict of **verified**, **falsified** or **inconclusive**, with numbers next to the paper's.
 All our Hub artifacts (paper Spaces, papers, results datasets, models, apps, RL environments, the Trackio
 dashboard and the agent traces) are in one collection:
-[chans/five-rl-paper-reproductions-neurips-2026](https://huggingface.co/collections/chans/five-rl-paper-reproductions-neurips-2026).
+[Neurips-2026-MLIntern-Repro/five-rl-paper-reproductions-neurips-2026](https://huggingface.co/collections/Neurips-2026-MLIntern-Repro/five-rl-paper-reproductions-neurips-2026).
 
 ## Papers
 
@@ -206,7 +206,7 @@ session, and that session's trace is published with the paper.
   zero, and the torch-seed range is 0.006. 9 h 38 min, no failed or restarted job. Seed-1 checkpoints in the Hub
   dataset (`41f393c`); model card `50d795f`; Space `b533f88`. Trace `84cca3ad.jsonl`.
 - Hugging Face collection (8 Dec): 25 items, grouped by paper, each with a short note
-  ([chans/five-rl-paper-reproductions-neurips-2026](https://huggingface.co/collections/chans/five-rl-paper-reproductions-neurips-2026)).
+  ([Neurips-2026-MLIntern-Repro/five-rl-paper-reproductions-neurips-2026](https://huggingface.co/collections/Neurips-2026-MLIntern-Repro/five-rl-paper-reproductions-neurips-2026)).
 - Planned: one overview page for the five papers (`tasks/overview_page_task.md`): the outcomes at a glance, with
   every number read from the committed results.
 - Next: the submission form (not open yet on 6 Dec) and the five-paper lineup.
