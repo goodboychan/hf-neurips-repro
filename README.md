@@ -226,7 +226,8 @@ session, and that session's trace is published with the paper.
   red, inconclusive yellow). The text is unchanged (`scripts/ui_text_check.py`: 71 of 71); `check_overview.py` 111 of
   111; browser check 28 of 28 views, local and live ([`scripts/logs/`](scripts/logs/)). Spaces: 2605.05755 `4bb6610c`,
   2605.25267 `1cfb0306`, 2509.23209 `7ff8d7ec`, 2603.20103 `f5596dc6`, 2605.27946 `69007ee8`, 2508.18741 `381c124d`,
-  overview `41b78efc`, Trackio card `a156a2f2`.
+  overview `41b78efc`, Trackio card `a156a2f2`. The 2605.05755 Space card body brought up to its README (Space
+  `7b2e9848`). Trace `5c01f299.jsonl` (traces dataset `f217a1c2`).
 - Next: the submission form (not open yet on 6 Dec) and the five-paper lineup.
 
 ## Layout
