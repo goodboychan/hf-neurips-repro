@@ -21,7 +21,8 @@ files committed in this repository: no training, evaluation or GPU, and no value
   the file downloaded back from the bucket
   ([`logs/check_dashboard_bucket_2509.23209.log`](logs/check_dashboard_bucket_2509.23209.log)). The 242 seed-0 runs are
   unchanged ([`logs/seed0_unchanged_2509.23209.log`](logs/seed0_unchanged_2509.23209.log)). **In all now: six projects,
-  1,028 runs, 120,622 values.**
+  1,028 runs, 120,622 values.** Agent trace (Claude Code, `tasks/trackio_seed1_task.md`):
+  [chans/neurips26-repro-traces · 09446b43.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/09446b43.jsonl).
 - Live check of the Space in headless Chromium, 1366 px and 390 px: [`logs/browser_live.log`](logs/browser_live.log)
   (5 of 5 projects pass; run on 3 Dec, before 2603.20103 was added). Again on 6 Dec (UTC) with all six projects,
   Space commit `93b77947`: [`logs/browser_live_six_projects.log`](logs/browser_live_six_projects.log), 6 of 6 pass,
