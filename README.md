@@ -205,10 +205,15 @@ session, and that session's trace is published with the paper.
   0.891 / 0.681). On BlockedUnlockPickup seed 1 is weaker: normal AER 0.929, four streams keep 0.50-0.65 under
   zero, and the torch-seed range is 0.006. 9 h 38 min, no failed or restarted job. Seed-1 checkpoints in the Hub
   dataset (`41f393c`); model card `50d795f`; Space `b533f88`. Trace `84cca3ad.jsonl`.
-- Hugging Face collection (8 Dec): 25 items, grouped by paper, each with a short note
+- Hugging Face collection (8 Dec): 26 items, the overview first, then grouped by paper, each with a short note
   ([Neurips-2026-MLIntern-Repro/five-rl-paper-reproductions-neurips-2026](https://huggingface.co/collections/Neurips-2026-MLIntern-Repro/five-rl-paper-reproductions-neurips-2026)).
-- Planned: one overview page for the five papers (`tasks/overview_page_task.md`): the outcomes at a glance, with
-  every number read from the committed results.
+- [Overview of the five papers](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-overview)
+  (Claude Code, 8 Dec; `tasks/overview_page_task.md`, [`overview/`](overview/)): one static page with each claim as
+  a question, its verdict and the comparison the verdict rests on, every number read from the committed results
+  (`check_overview.py`: 111 of 111); Space `d5e8462f`. The six paper pages' footers now link it, and their
+  2509.23209 label reads "verified for two training seeds of our own" (Spaces: 2605.05755 `7061882d`, which also
+  gets the construction-demo link committed on 6 Dec; 2605.25267 `a60563b0`; 2509.23209 `37c865de`; 2603.20103
+  `b0dfcf8b`; 2605.27946 `f8b58113`; 2508.18741 `d4279be9`).
 - Next: the submission form (not open yet on 6 Dec) and the five-paper lineup.
 
 ## Layout
