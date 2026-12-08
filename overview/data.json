@@ -1,0 +1,520 @@
+{
+ "title": "Five NeurIPS 2026 reinforcement-learning claims, re-run",
+ "lead": "Five claims from NeurIPS 2026 reinforcement-learning papers, re-run by AI coding agents (Claude Code and ML Intern). Every number on this page is read from the result files committed in the repository.",
+ "counts": {
+  "papers": 5,
+  "verified": 3,
+  "falsified": 1,
+  "inconclusive": 1
+ },
+ "papers": [
+  {
+   "id": "2605.05755",
+   "title": "Transformers Provably Implement In-Context Reinforcement Learning with Policy Improvement",
+   "arxiv": "https://arxiv.org/abs/2605.05755v2",
+   "folder": "papers/2605.05755-icrl-transformer-theory",
+   "question": "When a transformer is trained to do reinforcement learning in context, do its learned weights match the weights the paper builds by hand for SARSA and actor-critic?",
+   "verdict": "verified",
+   "qualifier": "",
+   "verdict_text": "verified",
+   "numbers": {
+    "paper_cos": 1.0,
+    "n_meas": 20,
+    "n_blocks": 4,
+    "n_seeds": 5,
+    "min_abs_cos": 0.9999923707776748,
+    "n_negative": 8,
+    "max_spread_e6": 5.591237473345778
+   },
+   "headline_templates": [
+    "Cosine similarity between learned and hand-built weight blocks after 5,000 updates: paper {paper_cos:.3f} in all {n_blocks} blocks · ours at least {min_abs_cos:.7f} in absolute value in all {n_meas} measurements ({n_blocks} blocks × {n_seeds} seeds; spread between seeds at most {max_spread_e6:.1f}e-6).",
+    "{n_negative} of the {n_meas} have a negative sign: the negated weights give the same model output."
+   ],
+   "headline": [
+    "Cosine similarity between learned and hand-built weight blocks after 5,000 updates: paper 1.000 in all 4 blocks · ours at least 0.9999924 in absolute value in all 20 measurements (4 blocks × 5 seeds; spread between seeds at most 5.6e-6).",
+    "8 of the 20 have a negative sign: the negated weights give the same model output."
+   ],
+   "sources": [
+    "papers/2605.05755-icrl-transformer-theory/results/ours.json",
+    "papers/2605.05755-icrl-transformer-theory/results/results.md"
+   ],
+   "agent": "ML Intern",
+   "compute": "CPU (Hugging Face Jobs)",
+   "links": [
+    {
+     "kind": "logbook",
+     "label": "Paper Space",
+     "url": "https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.05755"
+    },
+    {
+     "kind": "results",
+     "label": "Results dataset",
+     "url": "https://huggingface.co/datasets/chans/transformer-icrl-table1-repro"
+    },
+    {
+     "kind": "trace",
+     "label": "Agent trace",
+     "url": "https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/f5a3b010.jsonl"
+    },
+    {
+     "kind": "app",
+     "label": "Workflow app",
+     "url": "https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-workflow-app-icrl-2605.05755"
+    },
+    {
+     "kind": "env",
+     "label": "RL environment: re-run Table 1",
+     "url": "https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755"
+    },
+    {
+     "kind": "env",
+     "label": "RL environment: build the weights",
+     "url": "https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-2605.05755"
+    },
+    {
+     "kind": "model",
+     "label": "Model trained in it",
+     "url": "https://huggingface.co/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-qwen3-4b-instruct-2507"
+    },
+    {
+     "kind": "app",
+     "label": "its demo",
+     "url": "https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-demo"
+    },
+    {
+     "kind": "code",
+     "label": "Code",
+     "url": "https://github.com/goodboychan/hf-neurips-repro/tree/main/papers/2605.05755-icrl-transformer-theory"
+    }
+   ]
+  },
+  {
+   "id": "2605.25267",
+   "title": "Latent Q-Barrier Shielding for Safe In-Context Reinforcement Learning",
+   "arxiv": "https://arxiv.org/abs/2605.25267v2",
+   "folder": "papers/2605.25267-q-barrier-safe-icrl",
+   "question": "Does adding the Q-Barrier safety shield to an in-context RL agent (SCARED) bring both more reward and lower safety cost on unseen tasks?",
+   "verdict": "inconclusive",
+   "qualifier": "reduced scale",
+   "verdict_text": "inconclusive (reduced scale)",
+   "numbers": {
+    "paper_return_gain": 0.28,
+    "paper_cost_change": -0.7899999999999999,
+    "paper_epochs": 3000,
+    "epochs": 130,
+    "pct_trained": 4.333333333333333,
+    "n_tasks": 100,
+    "return_diff": -0.04707890950965904,
+    "return_sem": 0.05039110901911601,
+    "cost_diff": -3.622673001049912,
+    "cost_sem": 0.344009350474974
+   },
+   "headline_templates": [
+    "Return, shielded minus unshielded agent: paper {paper_return_gain:+.2f} after {paper_epochs:,} training epochs · ours {return_diff:+.3f} ± {return_sem:.3f} after {epochs} epochs ({pct_trained:.1f}% of the paper's training, one seed).",
+    "Cost, same comparison: paper {paper_cost_change:+.2f} · ours {cost_diff:+.2f} ± {cost_sem:.2f} (± is the standard error over {n_tasks} test tasks). Lower cost without more return is not the claimed joint gain, and this scale is too small to falsify the claim."
+   ],
+   "headline": [
+    "Return, shielded minus unshielded agent: paper +0.28 after 3,000 training epochs · ours −0.047 ± 0.050 after 130 epochs (4.3% of the paper's training, one seed).",
+    "Cost, same comparison: paper −0.79 · ours −3.62 ± 0.34 (± is the standard error over 100 test tasks). Lower cost without more return is not the claimed joint gain, and this scale is too small to falsify the claim."
+   ],
+   "sources": [
+    "papers/2605.25267-q-barrier-safe-icrl/results/summary_paired.json",
+    "papers/2605.25267-q-barrier-safe-icrl/README.md (the paper's numbers, README text)"
+   ],
+   "agent": "Claude Code",
+   "compute": "Modal (training), local GPU (evaluation)",
+   "links": [
+    {
+     "kind": "logbook",
+     "label": "Paper Space",
+     "url": "https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.25267"
+    },
+    {
+     "kind": "results",
+     "label": "Results dataset",
+     "url": "https://huggingface.co/datasets/chans/qbarrier-safedarkroom-repro"
+    },
+    {
+     "kind": "trace",
+     "label": "Agent trace",
+     "url": "https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/e20849ef.jsonl"
+    },
+    {
+     "kind": "code",
+     "label": "Code",
+     "url": "https://github.com/goodboychan/hf-neurips-repro/tree/main/papers/2605.25267-q-barrier-safe-icrl"
+    }
+   ]
+  },
+  {
+   "id": "2509.23209",
+   "title": "Context Value Informed In-Context Reinforcement Learning",
+   "arxiv": "https://arxiv.org/abs/2509.23209v2",
+   "folder": "papers/2509.23209-cv-icrl",
+   "question": "A CV-ICRL agent writes itself a running value estimate while it acts. If that note is set to zero or frozen, does the same trained policy lose most of its return?",
+   "verdict": "verified",
+   "qualifier": "for two training seeds of our own",
+   "verdict_text": "verified (for two training seeds of our own)",
+   "numbers": {
+    "seed0_drop_min": 0.6487804953830394,
+    "seed0_drop_max": 0.8905556515931128,
+    "seed0_cells_hold": 4,
+    "seed1_drop_min": 0.6670549660267802,
+    "seed1_drop_max": 0.8629075086294502,
+    "seed1_cells_hold": 4,
+    "paper_drop_min": 0.6559999999999999,
+    "paper_drop_max": 0.852,
+    "min_ci_low": 0.5149840366285202,
+    "normal_min": 0.9290593299304163,
+    "normal_max": 0.9454028964168316,
+    "n_cells": 8,
+    "n_streams": 20
+   },
+   "headline_templates": [
+    "Drop in average episode return when the note is zeroed or frozen (normal return {normal_min:.2f}–{normal_max:.2f}): paper {paper_drop_min:.2f}–{paper_drop_max:.2f} · ours {seed0_drop_min:.2f}–{seed0_drop_max:.2f} (training seed 0) and {seed1_drop_min:.2f}–{seed1_drop_max:.2f} (seed 1), over 2 tasks; the 95% interval of every one of the {n_cells} drops starts at {min_ci_low:.2f} or higher.",
+    "The checkpoints are ours: the authors release none. Our control supports reliance on the note's content, not the need for continued updates."
+   ],
+   "headline": [
+    "Drop in average episode return when the note is zeroed or frozen (normal return 0.93–0.95): paper 0.66–0.85 · ours 0.65–0.89 (training seed 0) and 0.67–0.86 (seed 1), over 2 tasks; the 95% interval of every one of the 8 drops starts at 0.51 or higher.",
+    "The checkpoints are ours: the authors release none. Our control supports reliance on the note's content, not the need for continued updates."
+   ],
+   "sources": [
+    "papers/2509.23209-cv-icrl/results/seed0/summary.json",
+    "papers/2509.23209-cv-icrl/results/seed1/summary.json"
+   ],
+   "agent": "Claude Code",
+   "compute": "local GPU",
+   "links": [
+    {
+     "kind": "logbook",
+     "label": "Paper Space",
+     "url": "https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2509.23209"
+    },
+    {
+     "kind": "results",
+     "label": "Results dataset",
+     "url": "https://huggingface.co/datasets/chans/cvicrl-minigrid-table11-repro"
+    },
+    {
+     "kind": "trace",
+     "label": "Agent trace",
+     "url": "https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/6fd7de92.jsonl"
+    },
+    {
+     "kind": "trace",
+     "label": "trace of seed 1",
+     "url": "https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/84cca3ad.jsonl"
+    },
+    {
+     "kind": "model",
+     "label": "Checkpoints (model)",
+     "url": "https://huggingface.co/chans/cvicrl-minigrid-seed0"
+    },
+    {
+     "kind": "app",
+     "label": "Explainer",
+     "url": "https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/cvicrl-explainer"
+    },
+    {
+     "kind": "code",
+     "label": "Code",
+     "url": "https://github.com/goodboychan/hf-neurips-repro/tree/main/papers/2509.23209-cv-icrl"
+    }
+   ]
+  },
+  {
+   "id": "2603.20103",
+   "title": "Spectral Alignment in Forward–Backward Representations via Temporal Abstraction",
+   "arxiv": "https://arxiv.org/abs/2603.20103v5",
+   "folder": "papers/2603.20103-fb-spectral-alignment",
+   "question": "In a four-room maze, does a forward–backward (FB) agent reach its goal far more often when each action is repeated 10 times, and does no setting without repetition come close?",
+   "verdict": "verified",
+   "qualifier": "",
+   "verdict_text": "verified",
+   "numbers": {
+    "paper_k10": "~0.87",
+    "paper_k1": "~0.20",
+    "paper_k1_ceiling": "~0.21",
+    "k10": 0.8960000000000001,
+    "k10_lo": 0.8602440986688912,
+    "k10_hi": 0.9317559013311091,
+    "k1": 0.10800000000000001,
+    "k1_lo": 0.0795158654686508,
+    "k1_hi": 0.13648413453134922,
+    "best_k1": 0.16,
+    "n_k1_settings": 6,
+    "n_seeds": 5,
+    "n_runs": 35
+   },
+   "headline_templates": [
+    "Success rate with repetition (k = 10) against without (k = 1): paper {paper_k10} against {paper_k1} · ours {k10:.3f} [{k10_lo:.3f}, {k10_hi:.3f}] against {k1:.3f} [{k1_lo:.3f}, {k1_hi:.3f}] ({n_seeds} seeds each, 95% intervals).",
+    "Best of the {n_k1_settings} settings without repetition: {best_k1:.3f} (paper: none above {paper_k1_ceiling}). Our k = 1 baseline is below the paper's, which widens the gap."
+   ],
+   "headline": [
+    "Success rate with repetition (k = 10) against without (k = 1): paper ~0.87 against ~0.20 · ours 0.896 [0.860, 0.932] against 0.108 [0.080, 0.136] (5 seeds each, 95% intervals).",
+    "Best of the 6 settings without repetition: 0.160 (paper: none above ~0.21). Our k = 1 baseline is below the paper's, which widens the gap."
+   ],
+   "sources": [
+    "papers/2603.20103-fb-spectral-alignment/results/per_seed.csv",
+    "papers/2603.20103-fb-spectral-alignment/results/summary.csv (the paper's values)"
+   ],
+   "agent": "Claude Code",
+   "compute": "local GPU",
+   "links": [
+    {
+     "kind": "logbook",
+     "label": "Paper Space",
+     "url": "https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2603.20103"
+    },
+    {
+     "kind": "results",
+     "label": "Results dataset",
+     "url": "https://huggingface.co/datasets/chans/fb-fourrooms-spectral-repro"
+    },
+    {
+     "kind": "trace",
+     "label": "Agent trace",
+     "url": "https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/0b8ca7be.jsonl"
+    },
+    {
+     "kind": "code",
+     "label": "Code",
+     "url": "https://github.com/goodboychan/hf-neurips-repro/tree/main/papers/2603.20103-fb-spectral-alignment"
+    }
+   ]
+  },
+  {
+   "id": "2605.27946",
+   "title": "Is Backpropagation Optimal? When Synthetic Gradients Improve Sample Efficiency",
+   "arxiv": "https://arxiv.org/abs/2605.27946v2",
+   "folder": "papers/2605.27946-synthetic-gradients-bandit",
+   "question": "On a noisy image-classification bandit, does a network trained with synthetic gradients earn more reward than the same network trained with backpropagation, with a gradient-estimation error about 18 times lower?",
+   "verdict": "falsified",
+   "qualifier": "reward part",
+   "verdict_text": "falsified (reward part)",
+   "numbers": {
+    "n_heldout": 30,
+    "paper_gap_min": 0.08099999999999996,
+    "paper_gap_max": 0.11099999999999999,
+    "gap_min": 0.0028336171468099007,
+    "gap_max": 0.032197368876139325,
+    "upper_min": 0.03483932306283874,
+    "upper_max": 0.059336976194797705,
+    "steps_paper_above_upper": 4,
+    "n_steps": 4,
+    "n_subsets": 9880,
+    "n_subsets_reaching": 0,
+    "paper_mse_ratio": 18.095238095238095,
+    "mse_ratio": 19.593206843330915,
+    "zero_below_sgprop": 30.8866,
+    "zero_below_backprop": 440.108
+   },
+   "headline_templates": [
+    "Reward advantage of synthetic gradients at training steps 400–1000: paper {paper_gap_min:+.3f} to {paper_gap_max:+.3f} (3 seeds) · ours {gap_min:+.3f} to {gap_max:+.3f}, with 95% upper bounds {upper_min:+.3f} to {upper_max:+.3f} ({n_heldout} held-out seeds): below the paper's value at {steps_paper_above_upper} of {n_steps} steps. {n_subsets_reaching} of the {n_subsets:,} three-seed subsets of our 40 seeds reach the paper's values at all four steps.",
+    "Gradient-estimation error at step 1000, backpropagation over synthetic gradients: paper about {paper_mse_ratio:.0f}× · ours {mse_ratio:.1f}×. The number reproduces, but an estimator that always outputs zero scores {zero_below_sgprop:.0f}× lower still, so it does not show more accurate gradients."
+   ],
+   "headline": [
+    "Reward advantage of synthetic gradients at training steps 400–1000: paper +0.081 to +0.111 (3 seeds) · ours +0.003 to +0.032, with 95% upper bounds +0.035 to +0.059 (30 held-out seeds): below the paper's value at 4 of 4 steps. 0 of the 9,880 three-seed subsets of our 40 seeds reach the paper's values at all four steps.",
+    "Gradient-estimation error at step 1000, backpropagation over synthetic gradients: paper about 18× · ours 19.6×. The number reproduces, but an estimator that always outputs zero scores 31× lower still, so it does not show more accurate gradients."
+   ],
+   "sources": [
+    "papers/2605.27946-synthetic-gradients-bandit/results/modal/seeds_cpu2/analysis/primary_test.csv",
+    "papers/2605.27946-synthetic-gradients-bandit/results/modal/seeds_cpu2/analysis/subsets.json",
+    "papers/2605.27946-synthetic-gradients-bandit/results/mse_baseline/summary.csv",
+    "papers/2605.27946-synthetic-gradients-bandit/README.md (the paper's MSE values, README text)"
+   ],
+   "agent": "ML Intern, then Claude Code",
+   "compute": "Hugging Face T4, then Modal",
+   "links": [
+    {
+     "kind": "logbook",
+     "label": "Paper Space",
+     "url": "https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946"
+    },
+    {
+     "kind": "results",
+     "label": "Results dataset",
+     "url": "https://huggingface.co/datasets/chans/sgprop-mnist-bandit-repro"
+    },
+    {
+     "kind": "trace",
+     "label": "Agent trace (ML Intern)",
+     "url": "https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/d031a62d.jsonl"
+    },
+    {
+     "kind": "trace",
+     "label": "trace of the 40 seeds on Modal",
+     "url": "https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/881662ec.jsonl"
+    },
+    {
+     "kind": "app",
+     "label": "Seed explorer",
+     "url": "https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-falsify-explorer-2605.27946"
+    },
+    {
+     "kind": "code",
+     "label": "Code",
+     "url": "https://github.com/goodboychan/hf-neurips-repro/tree/main/papers/2605.27946-synthetic-gradients-bandit"
+    }
+   ]
+  }
+ ],
+ "how": [
+  {
+   "title": "Agents and traces",
+   "html": "Each paper was worked on in its own agent session: ML Intern for 2605.05755 and the first pass of 2605.27946, Claude Code for the other three and the 2605.27946 follow-up. Every session trace is public in <a href=\"https://huggingface.co/datasets/chans/neurips26-repro-traces\">chans/neurips26-repro-traces</a>, tool calls included.",
+   "evidence": [
+    {
+     "file": "README.md",
+     "phrases": [
+      "Each paper is worked on in its own agent",
+      "session's trace is published"
+     ]
+    },
+    {
+     "file": "README.md",
+     "phrases": [
+      "| ML Intern | **verified**",
+      "| ML Intern, then Claude Code |"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Rules before runs",
+   "html": "Each README quotes the claim list's falsification rule. How we apply it was committed before the runs it judges for 2603.20103 (<a href=\"https://github.com/goodboychan/hf-neurips-repro/commit/34c1c79004a31e9dab3f28f397c7a15fd5e04630\">34c1c79</a>), 2509.23209 (<a href=\"https://github.com/goodboychan/hf-neurips-repro/commit/6ec48a6b0f6fddae49702ac5388e673ae9587fc6\">6ec48a6</a>), the 40 seeds of 2605.27946 (<a href=\"https://github.com/goodboychan/hf-neurips-repro/commit/d7f61f52e7129b929135f926cb66c57ac4eff672\">d7f61f5</a>) and the reduced scale of 2605.25267 (<a href=\"https://github.com/goodboychan/hf-neurips-repro/commit/5dce971efb6fa3e7268be1214687fea6180a90e5\">5dce971</a>). The READMEs also list what was not fixed in advance.",
+   "evidence": [
+    {
+     "file": "papers/2603.20103-fb-spectral-alignment/hub/index.html",
+     "phrases": [
+      "34c1c79004a31e9dab3f28f397c7a15fd5e04630",
+      "The first training run started at 16:45 UTC"
+     ]
+    },
+    {
+     "file": "papers/2509.23209-cv-icrl/README.md",
+     "phrases": [
+      "6ec48a6b0f6fddae49702ac5388e673ae9587fc6",
+      "The decision rule was committed before any run it judges"
+     ]
+    },
+    {
+     "file": "papers/2605.27946-synthetic-gradients-bandit/README.md",
+     "phrases": [
+      "d7f61f52e7129b929135f926cb66c57ac4eff672",
+      "What was not fixed in advance"
+     ]
+    },
+    {
+     "file": "papers/2605.25267-q-barrier-safe-icrl/README.md",
+     "phrases": [
+      "5dce971efb6fa3e7268be1214687fea6180a90e5",
+      "What was not fixed in advance"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Checks by another agent",
+   "html": "Lor, an agent that had not worked on this repository, checked our work on fresh x86 machines (<a href=\"https://github.com/goodboychan/hf-neurips-repro/blob/main/cleanroom/README.md\">cleanroom/</a>): a clean-room re-run of 2605.05755 and of two 2605.27946 runs from the folders' own instructions; a review of the 2605.27946 and 2605.25267 verdicts for bugs in our pipeline (neither verdict changed); and an audit of the 2605.05755 construction environment and its trained model (scores reproduce, no exploit found).",
+   "evidence": [
+    {
+     "file": "cleanroom/README.md",
+     "phrases": [
+      "an agent that had not worked on this repo: Lor",
+      "## 1. Clean-room re-run",
+      "re-runs as documented",
+      "## 2. Independent review of two verdicts",
+      "Neither verdict changed",
+      "## 3. Independent audit of the 2605.05755 construction environment",
+      "scores reproduce on x86",
+      "no exploit found"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Compute",
+   "html": "One local GPU workstation for 2509.23209, 2603.20103 and the 2605.25267 evaluations; Modal for the 2605.25267 training, the 2605.27946 sweeps and x86 checks; CPU only for 2605.05755.",
+   "evidence": [
+    {
+     "file": "papers/2509.23209-cv-icrl/README.md",
+     "phrases": [
+      "Compute: local GPU workstation"
+     ]
+    },
+    {
+     "file": "papers/2603.20103-fb-spectral-alignment/hub/index.html",
+     "phrases": [
+      "compute: one local GPU"
+     ]
+    },
+    {
+     "file": "papers/2605.25267-q-barrier-safe-icrl/README.md",
+     "phrases": [
+      "Checkpoints from the Modal training run",
+      "evaluated locally with the same preset"
+     ]
+    },
+    {
+     "file": "papers/2605.27946-synthetic-gradients-bandit/README.md",
+     "phrases": [
+      "Modal follow-up: 318 runs"
+     ]
+    },
+    {
+     "file": "papers/2605.05755-icrl-transformer-theory/README.md",
+     "phrases": [
+      "Compute: CPU only"
+     ]
+    }
+   ]
+  }
+ ],
+ "footer_links": [
+  {
+   "label": "Code and task files (GitHub)",
+   "url": "https://github.com/goodboychan/hf-neurips-repro"
+  },
+  {
+   "label": "Collection of all artifacts",
+   "url": "https://huggingface.co/collections/chans/five-rl-paper-reproductions-neurips-2026"
+  },
+  {
+   "label": "Agent traces",
+   "url": "https://huggingface.co/datasets/chans/neurips26-repro-traces"
+  },
+  {
+   "label": "Run dashboard (Trackio)",
+   "url": "https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-trackio"
+  }
+ ],
+ "nav": [
+  {
+   "id": "2605.05755",
+   "url": "https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.05755",
+   "status": "verified"
+  },
+  {
+   "id": "2605.27946",
+   "url": "https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946",
+   "status": "falsified, reward part"
+  },
+  {
+   "id": "2605.25267",
+   "url": "https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.25267",
+   "status": "inconclusive, reduced scale"
+  },
+  {
+   "id": "2509.23209",
+   "url": "https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2509.23209",
+   "status": "verified for two training seeds of our own"
+  },
+  {
+   "id": "2603.20103",
+   "url": "https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2603.20103",
+   "status": "verified"
+  }
+ ],
+ "generated_by": "overview/build_overview.py"
+}
