@@ -27,7 +27,7 @@ GH = "https://github.com/goodboychan/hf-neurips-repro"
 HF = "https://huggingface.co"
 ORG = "Neurips-2026-MLIntern-Repro"
 TRACES = f"{HF}/datasets/chans/neurips26-repro-traces"
-COLLECTION = f"{HF}/collections/chans/five-rl-paper-reproductions-neurips-2026"
+COLLECTION = f"{HF}/collections/{ORG}/five-rl-paper-reproductions-neurips-2026"
 DASHBOARD = f"{HF}/spaces/{ORG}/neurips26-repro-trackio"
 
 FOLDERS = {
