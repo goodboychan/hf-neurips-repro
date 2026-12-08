@@ -218,6 +218,15 @@ session, and that session's trace is published with the paper.
 - Explainer link colour (8 Dec): link text and the guide's step numbers on the 2509.23209 explainer were
   3.9:1 against the page in light mode, below WCAG AA; a separate link colour (5.0:1) fixes that, the chart
   blue is unchanged (Space `ad2c6074`).
+- Look-and-feel pass (Claude Code, 8 Dec, no runs; task `tasks/ui_aesthetic_task.md` with two amendments after
+  reviews with the frontend-design and ui-ux-pro-max skills): the six paper pages and the overview open with the
+  verdict and one small paper-against-ours figure drawn from `overview/data.json`, the provenance as a short list
+  with 7-character hashes, dark mode, one self-hosted text face (a subset of Source Serif 4, OFL; [`fonts/`](fonts/)),
+  a 70-character measure, link targets of 24 px or more, and Space cards in one colour rule (verified green, falsified
+  red, inconclusive yellow). The text is unchanged (`scripts/ui_text_check.py`: 71 of 71); `check_overview.py` 111 of
+  111; browser check 28 of 28 views, local and live ([`scripts/logs/`](scripts/logs/)). Spaces: 2605.05755 `4bb6610c`,
+  2605.25267 `1cfb0306`, 2509.23209 `7ff8d7ec`, 2603.20103 `f5596dc6`, 2605.27946 `69007ee8`, 2508.18741 `381c124d`,
+  overview `41b78efc`, Trackio card `a156a2f2`.
 - Next: the submission form (not open yet on 6 Dec) and the five-paper lineup.
 
 ## Layout
