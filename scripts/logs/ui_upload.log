@@ -1,0 +1,20 @@
+UI pass uploads, 8 Dec (approved by the user): one commit per Space, parent_commit = the live revision diffed before the
+upload; card changes are front-matter patches of the live README; each uploaded file read back (git blob or LFS SHA-256).
+Files: paper Spaces index.html, fonts/ (3), staging script; 2603.20103 also its card. Overview: page, data.json, scripts,
+logs, fonts/, card. Trackio: card only (the Space rebuilt and is RUNNING at a156a2f2; dashboard HTTP 200).
+
+== neurips26-repro-2605.05755: commit 4bb6610cbb91f0155af76bb28c1b12857e6ef652 (parent 7061882d); 5 files; read back: all identical
+== neurips26-repro-2605.25267: commit 1cfb0306b06cf755cf9467f90d1614bc288f9578 (parent a60563b0); 5 files; read back: all identical
+== neurips26-repro-2509.23209: commit 7ff8d7ecf1ab6145d8b531310e400dbee2d3c5ae (parent 37c865de); 5 files; read back: all identical
+   card patch: ['-emoji: "🧭"', '+emoji: "✅"', '-colorTo: gray', '+colorTo: blue']
+   patched live card == staged card
+== neurips26-repro-2603.20103: commit f5596dc66e829e3ba2422fe3d63135a4f284655a (parent b0dfcf8b); 6 files; read back: all identical
+== neurips26-repro-2605.27946: commit 69007ee8548d46909c95dba5f1cb9f98ce56d52c (parent f8b58113); 5 files; read back: all identical
+== neurips26-repro-2508.18741: commit 381c124d123c258b05a0eef24f471be1b228be26 (parent d4279be9); 5 files; read back: all identical
+   card patch: ['-colorFrom: green', '+colorFrom: indigo']
+   patched live card == staged card
+== neurips26-repro-overview: commit 41b78efc39a6bdf8c0f03b83010b25f48009b7b1 (parent d5e8462f); 12 files; read back: all identical
+   card patch: ['+colorFrom: indigo', '+colorTo: gray']
+== neurips26-repro-trackio: commit a156a2f2ecb7598be39098e4342f561204fb751a (parent 4711ab2a); 1 files; read back: all identical
+
+Served pages against the staged index.html (all seven): only the two lines the static host injects differ.
