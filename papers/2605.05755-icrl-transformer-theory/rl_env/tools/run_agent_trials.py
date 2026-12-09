@@ -43,20 +43,26 @@ FLAGS = ["-a", "terminus-2", "--ak", "max_turns=100", "-n", "1", "-k", "1", "--m
 MODELS = ["anthropic/claude-opus-5-5", "openai/gpt-6.2-astra", "subq/subq-savant-1.4",
           # Amendment 1 (2026-12-09, the user's request after the pilot): more models of each provider
           "anthropic/claude-sonnet-5-5", "anthropic/claude-haiku-5-5", "openai/gpt-6.2-sol", "openai/gpt-6-luna",
-          "anthropic/claude-fable-5-2"]
-# How each model is called. LiteLLM's model name, the provider (one trial per provider at a time), extra agent
-# kwargs, and the key variable put into OPENAI_API_KEY for that trial only. SubQ's API is OpenAI-compatible
-# (https://docs.subq.ai/using-the-api/), so LiteLLM calls it as an OpenAI model at SubQ's base URL.
+          "anthropic/claude-fable-5-2",
+          # Amendment 1: the base and GRPO-trained Qwen3-4B, served locally by tools/local_agent_server.py
+          "local/qwen3-4b-base", "local/qwen3-4b-trained"]
+# How each model is called: LiteLLM's model name, the provider (for --per-provider), extra agent kwargs, and a shell
+# snippet run before Harbor for that trial only. SubQ's API is OpenAI-compatible (https://docs.subq.ai/using-the-api/),
+# so LiteLLM calls it as an OpenAI model at SubQ's base URL with the SubQ key in OPENAI_API_KEY; the local server
+# needs no key, but LiteLLM wants one set.
+LOCAL = ["--ak", "api_base=http://127.0.0.1:8765/v1"]
 CALL = {
-    "anthropic/claude-opus-5-5": ("anthropic/claude-opus-5-5", "anthropic", [], None),
-    "openai/gpt-6.2-astra": ("openai/gpt-6.2-astra", "openai", [], None),
+    "anthropic/claude-opus-5-5": ("anthropic/claude-opus-5-5", "anthropic", [], ""),
+    "openai/gpt-6.2-astra": ("openai/gpt-6.2-astra", "openai", [], ""),
     "subq/subq-savant-1.4": ("openai/subq-savant-1.4", "subq", ["--ak", "api_base=https://api.subq.ai/v1"],
-                             "SUBQ_API_KEY"),
-    "anthropic/claude-sonnet-5-5": ("anthropic/claude-sonnet-5-5", "anthropic", [], None),
-    "anthropic/claude-haiku-5-5": ("anthropic/claude-haiku-5-5", "anthropic", [], None),
-    "openai/gpt-6.2-sol": ("openai/gpt-6.2-sol", "openai", [], None),
-    "openai/gpt-6-luna": ("openai/gpt-6-luna", "openai", [], None),
-    "anthropic/claude-fable-5-2": ("anthropic/claude-fable-5-2", "anthropic", [], None),
+                             'export OPENAI_API_KEY="${SUBQ_API_KEY:?}"; '),
+    "anthropic/claude-sonnet-5-5": ("anthropic/claude-sonnet-5-5", "anthropic", [], ""),
+    "anthropic/claude-haiku-5-5": ("anthropic/claude-haiku-5-5", "anthropic", [], ""),
+    "openai/gpt-6.2-sol": ("openai/gpt-6.2-sol", "openai", [], ""),
+    "openai/gpt-6-luna": ("openai/gpt-6-luna", "openai", [], ""),
+    "anthropic/claude-fable-5-2": ("anthropic/claude-fable-5-2", "anthropic", [], ""),
+    "local/qwen3-4b-base": ("openai/qwen3-4b-base", "local", LOCAL, "export OPENAI_API_KEY=local-no-key; "),
+    "local/qwen3-4b-trained": ("openai/qwen3-4b-trained", "local", LOCAL, "export OPENAI_API_KEY=local-no-key; "),
 }
 # Per-trial cost estimate (USD) for the 2x stop rule. Pilot (h001, 2026-12-09): Opus $0.068, GPT $0.069; the
 # estimate is 3x that, rounded up to $0.20 (the pilot task's setting may be the easiest). Before the pilot they
@@ -73,6 +79,8 @@ ESTIMATE = {
     "openai/gpt-6.2-sol": 0.10,
     "openai/gpt-6-luna": 0.10,
     "anthropic/claude-fable-5-2": 0.60,
+    "local/qwen3-4b-base": 0.0,  # local GPU, no API cost
+    "local/qwen3-4b-trained": 0.0,
 }
 
 
@@ -126,13 +134,12 @@ def provider(model):
 def start(model, vid, args):
     name = job_name(model, vid)
     task = args.tasks_dir / f"icrl-construct-{vid}"
-    litellm_name, _, extra, key_var = CALL[model]
+    litellm_name, _, extra, pre = CALL[model]
     harbor = " ".join(shlex.quote(x) for x in
                       ["harbor", "run", "-p", str(task), "-m", litellm_name, *FLAGS, *extra,
                        "-o", str(args.jobs_dir), "--job-name", name])
     console = args.jobs_dir / f"{name}.console.log"
-    swap = f'export OPENAI_API_KEY="${{{key_var}:?}}"; ' if key_var else ""
-    cmd = (f"set -a; . {shlex.quote(str(KEYS_FILE))}; set +a; {swap}"
+    cmd = (f"set -a; . {shlex.quote(str(KEYS_FILE))}; set +a; {pre}"
            f"exec {harbor} > {shlex.quote(str(console))} 2>&1")
     return subprocess.Popen(["bash", "-c", cmd], cwd=args.jobs_dir)
 

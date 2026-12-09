@@ -650,7 +650,19 @@ At the user's request, more models on the same 18 tasks, with the same settings 
   smaller models and $8 to 10 for Fable. The cap for these 90 trials is $12. Up to two trials per provider run at
   once (`--per-provider 2`).
 - **Our own model as an agent.** The base and the GRPO-trained Qwen3-4B (`checkpoint-200`) also run as `terminus-2`
-  agents through a local vLLM server. Their settings are written here before their first trial.
+  agents through a local vLLM server. Settings, fixed before their first trial:
+  - **Server.** [`tools/local_agent_server.py`](tools/local_agent_server.py): an OpenAI-compatible chat endpoint on
+    127.0.0.1 with one vLLM 0.34 engine in its own process, under `tools/gpu_cap.py --gb 30`. It serves
+    `qwen3-4b-base` (Qwen3-4B-Instruct-2507 at revision `cdbee75f`) and `qwen3-4b-trained` (the same with the
+    LoRA adapter of `checkpoint-200`).
+  - **Generation.** Qwen's recommended sampling for this model (temperature 0.7, top_p 0.8, top_k 20), a seed derived
+    from the conversation, at most 4,096 new tokens per reply, a 65,536-token context. One request at a time.
+  - **Trials.** The same agent, tasks, `max_turns` and time limits as above, one trial per model and task, one at a
+    time; h001 first with both models.
+  - **How to read it.** GRPO trained the model to answer in one reply with a Python block, at level L1 and at most
+    1,024 tokens. Here it has to drive a shell through terminus-2's JSON replies at level L0. These trials measure
+    whether anything carries over to that setting, not the trained skill itself, which is the held-out L1 result
+    above.
 
 ## Publication (step 7)
 
