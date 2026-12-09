@@ -32,7 +32,7 @@ Every command behind the results below, stage by stage, is in [`run_all.sh`](run
 | 6. evaluation and audit | done: trained 0.470 vs base 0.034 on held-out L1 (paired CI [0.387, 0.488]); L0: no gain; audit below |
 | independent audit (x86, 6 Dec) | done by another agent: scores and the trained-model result reproduce, no exploit; F1 fixed in the callers, F2 documented (below) |
 | 7. publication | uploaded with the user's approval (public), see Publication below; GitHub push not yet |
-| frontier agents (10 Dec) | plan fixed below; pilot next |
+| frontier agents (10 Dec) | plan fixed below; pilot done (Opus and GPT 1.0 on h001); batch waits for the user's approval |
 
 ## The task family
 
@@ -626,6 +626,17 @@ level L0, nothing changed.
 Runner: [`tools/run_agent_trials.py`](tools/run_agent_trials.py). Saved jobs go to
 `validation/jobs/agent-<model>-<task>/` (scrubbed, secrets-checked by `tools/save_job.py`), and the progress log
 to `validation/agent_trials_run.log`.
+
+### Pilot (h001, 2026-12-09 20:55 UTC)
+
+| job | model | reward | cost (USD) | agent time | turns | input / cached / output tokens |
+|---|---|---|---|---|---|---|
+| [`agent-claude-opus-5-5-h001`](validation/jobs/agent-claude-opus-5-5-h001/) | `claude-opus-5-5` | 1.0 | 0.068 | 25 s | 4 | 13,658 / 8,362 / 2,004 |
+| [`agent-gpt-6.2-astra-h001`](validation/jobs/agent-gpt-6.2-astra-h001/) | `gpt-6.2-astra` | 1.0 | 0.069 | 21 s | 4 | 9,722 / 6,007 / 729 |
+
+Both wrote a general program for the spec in their first command; GPT also ran the public test scorer once.
+The per-trial estimate for the batch is 3x the pilot, $0.20 (h001's setting, mean with discounted next features,
+may be the easiest), so the 34 other Opus and GPT trials are estimated at about $2.40 and capped at $7.
 
 ## Publication (step 7)
 

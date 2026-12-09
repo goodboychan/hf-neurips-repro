@@ -50,12 +50,12 @@ CALL = {
     "subq/subq-savant-1.4": ("openai/subq-savant-1.4", "subq", ["--ak", "api_base=https://api.subq.ai/v1"],
                              "SUBQ_API_KEY"),
 }
-# Per-trial cost estimate (USD) for the 2x stop rule. Before the pilot: about 1.5x each model's mean cost per
-# trial on reproduction task 1.2 (harbor/validation/agent_trials.md); SubQ: no earlier trial, and LiteLLM has
-# no price for it (its preview is free), so Harbor reports no cost. Updated from the pilot before the batch.
+# Per-trial cost estimate (USD) for the 2x stop rule. Pilot (h001, 2026-12-09): Opus $0.068, GPT $0.069; the
+# estimate is 3x that, rounded up to $0.20 (the pilot task's setting may be the easiest). Before the pilot they
+# were $0.80 and $0.50. SubQ: no trial yet, and LiteLLM has no price for it, so Harbor reports no cost.
 ESTIMATE = {
-    "anthropic/claude-opus-5-5": 0.80,
-    "openai/gpt-6.2-astra": 0.50,
+    "anthropic/claude-opus-5-5": 0.20,
+    "openai/gpt-6.2-astra": 0.20,
     "subq/subq-savant-1.4": 0.50,
 }
 
