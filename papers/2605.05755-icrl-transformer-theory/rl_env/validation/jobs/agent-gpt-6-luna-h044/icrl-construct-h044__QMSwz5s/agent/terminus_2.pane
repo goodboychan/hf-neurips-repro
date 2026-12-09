@@ -1,0 +1,75 @@
+[?2004hroot@449344fda446:/app# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@449344fda446:/app# clear
+[?2004l[H[J[3J[?2004hroot@449344fda446:/app# cat > /app/solution.py <<'PY'
+[?2004l[?2004h> import json
+[?2004l[?2004h> import sys
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> def main():
+[?2004l[?2004h>     spec_path, out_path = sys.argv[1], sys.argv[2]
+[?2004l[?2004h>     with open(spec_path, "r", encoding="utf-8") as f:
+[?2004l[?2004h>         spec = json.load(f)
+[?2004l[?2004h> 
+[?2004l[?2004h>     D = int(spec["D"])
+[?2004l[?2004h>     n = int(spec["n"])
+[?2004l[?2004h>     blocks = {b["name"]: slice(int(b["start"]), int(b["stop"]))
+[?2004l[?2004h>               for b in spec["blocks"]}
+[?2004l[?2004h>     P = np.zeros((D, D), dtype=np.float64)
+[?2004l[?2004h>     V = np.zeros((D, D), dtype=np.float64)
+[?2004l[?2004h> 
+[?2004l[?2004h>     # The context-query score is the TD error:
+[?2004l[?2004h>     # r + (gamma or 1) * w·xn - w·x.
+[?2004l[?2004h>     x = blocks["x"]
+[?2004l[?2004h>     w = blocks["w"]
+[?2004l[?2004h>     r = blocks["r"]
+[?2004l[?2004h>     xn = blocks["xn"]
+[?2004l[?2004h>     one = blocks["one"]
+[?2004l[?2004h>     d = x.stop - x.start
+[?2004l[?2004h>     P[r.start, one.start] = 1.0
+[?2004l[?2004h>     P[x.start:x.stop, w.start:w.stop] = -np.eye(d)
+[?2004l[?2004h>     next_scale = float(spec["gamma"]) if spec["next_features"] == "raw" else 1.0
+[?2004l[?2004h>     P[xn.start:xn.stop, w.start:w.stop] = next_scale * np.eye(d)
+[?2004l[?2004h> 
+[?2004l[?2004h>     # The layer multiplies the context sum by 1/n. Compensate in V
+[?2004l[?2004h>     # so the resulting parameter increments have the specified sum/mean.
+[?2004l[?2004h>     norm = n if spec["normalization"] == "mean" else 1
+[?2004l[?2004h>     layer_compensation = n / norm
+[?2004l[?2004h>     beta = float(spec["beta"])
+[?2004l[?2004h>     V[w.start:w.stop, x.start:x.stop] = layer_compensation * beta * np.eye(d)
+[?2004l[?2004h> 
+[?2004l[?2004h>     if spec["algorithm"] == "actor-critic":
+[?2004l[?2004h>         g = blocks["g"]
+[?2004l[?2004h>         lam = blocks["lam"]
+[?2004l[?2004h>         m = g.stop - g.start
+[?2004l[?2004h>         alpha = float(spec["alpha"])
+[?2004l[?2004h>         V[lam.start:lam.stop, g.start:g.stop] = (
+[?2004l[?2004h>             layer_compensation * alpha * np.eye(m)
+[?2004l[?2004h>         )
+[?2004l[?2004h> 
+[?2004l[?2004h>     np.savez(out_path, P=P, V=V)
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> if __name__ == "__main__":
+[?2004l[?2004h>     main()
+[?2004l[?2004h> PY
+[?2004l[?2004hroot@449344fda446:/app# python3 /app/solution.py /app/spec.json /tmp/out.npz && python3 /app/env/verifier_core.py check /app/spec.json /tmp/out.npz --seed 1
+[?2004l{
+  "reward": 1.0,
+  "blocks": {
+    "lam": {
+      "error": 2.3756147514170816e-15,
+      "reward": 1.0
+    },
+    "w": {
+      "error": 4.693711579531633e-16,
+      "reward": 1.0
+    }
+  },
+  "valid": true,
+  "error_message": null,
+  "prompts": 64
+}
+[?2004hroot@449344fda446:/app# 

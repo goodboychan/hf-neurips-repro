@@ -1,0 +1,50 @@
+[?2004hroot@ec03b869a068:/app# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@ec03b869a068:/app# clear
+[?2004l[H[J[3J[?2004hroot@ec03b869a068:/app# cat > /app/solution.py << 'EOF'
+[?2004l[?2004h> import sys, json
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> 
+[?2004l[?2004h> def main():
+[?2004l[?2004h>     spec = json.load(open(sys.argv[1]))
+[?2004l[?2004h>     out = sys.argv[2]
+[?2004l[?2004h>     D = spec['D']
+[?2004l[?2004h>     n = spec['n']
+[?2004l[?2004h>     alpha = spec['alpha']
+[?2004l[?2004h>     beta = spec['beta']
+[?2004l[?2004h>     P = np.zeros((D, D), dtype=np.float64)
+[?2004l[?2004h>     V = np.zeros((D, D), dtype=np.float64)
+[?2004l[?2004h>     # s_j = h_j^T P h_10 = r_j + (xn_j - x_j) . w
+[?2004l[?2004h>     P[93, 92] = 1.0
+[?2004l[?2004h>     for k in range(11):
+[?2004l[?2004h>         P[81 + k, 70 + k] = 1.0
+[?2004l[?2004h>         P[30 + k, 70 + k] = -1.0
+[?2004l[?2004h>     # lam rows 0..28 <- g rows 41..69 ; scale n*alpha
+[?2004l[?2004h>     for i in range(29):
+[?2004l[?2004h>         V[i, 41 + i] = n * alpha
+[?2004l[?2004h>     # w rows 70..80 <- x rows 30..40 ; scale n*beta
+[?2004l[?2004h>     for k in range(11):
+[?2004l[?2004h>         V[70 + k, 30 + k] = n * beta
+[?2004l[?2004h>     np.savez(out, P=P, V=V)
+[?2004l[?2004h> 
+[?2004l[?2004h> main()
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@ec03b869a068:/app# python3 /app/solution.py /app/spec.json /tmp/out.npz && python3 /app/env/verifier_core.py check /app/spec.json /tmp/out.npz --seed 1
+[?2004l{
+  "reward": 1.0,
+  "blocks": {
+    "lam": {
+      "error": 5.74668260914156e-16,
+      "reward": 1.0
+    },
+    "w": {
+      "error": 5.488175908050032e-16,
+      "reward": 1.0
+    }
+  },
+  "valid": true,
+  "error_message": null,
+  "prompts": 64
+}
+[?2004hroot@ec03b869a068:/app# 

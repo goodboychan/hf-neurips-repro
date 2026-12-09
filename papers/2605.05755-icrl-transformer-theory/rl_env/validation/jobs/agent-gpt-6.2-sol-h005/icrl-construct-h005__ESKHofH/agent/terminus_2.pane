@@ -1,0 +1,60 @@
+[?2004hroot@bcba2be4784a:/app# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@bcba2be4784a:/app# clear
+[?2004l[H[J[3J[?2004hroot@bcba2be4784a:/app# cat > /app/solution.py <<'PY'
+[?2004l[?2004h> import json
+[?2004l[?2004h> import sys
+[?2004l[?2004h> 
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> def main(spec_path, out_path):
+[?2004l[?2004h>     with open(spec_path) as f:
+[?2004l[?2004h>         spec = json.load(f)
+[?2004l[?2004h> 
+[?2004l[?2004h>     rows = {
+[?2004l[?2004h>         block['name']: np.arange(block['start'], block['stop'])
+[?2004l[?2004h>         for block in spec['blocks']
+[?2004l[?2004h>     }
+[?2004l[?2004h>     shape = (spec['D'], spec['D'])
+[?2004l[?2004h>     P = np.zeros(shape, dtype=np.float64)
+[?2004l[?2004h>     V = np.zeros(shape, dtype=np.float64)
+[?2004l[?2004h> 
+[?2004l[?2004h>     # The context-to-query attention score is the TD error.
+[?2004l[?2004h>     P[rows['r'], rows['one']] = 1.0
+[?2004l[?2004h>     P[rows['xn'], rows['w']] = (
+[?2004l[?2004h>         spec['gamma'] if spec['next_features'] == 'raw' else 1.0
+[?2004l[?2004h>     )
+[?2004l[?2004h>     P[rows['x'], rows['w']] = -1.0
+[?2004l[?2004h> 
+[?2004l[?2004h>     # The layer always divides by n; cancel that only for sum normalization.
+[?2004l[?2004h>     scale = spec['n'] if spec['normalization'] == 'sum' else 1.0
+[?2004l[?2004h>     V[rows['lam'], rows['g']] = scale * spec['alpha']
+[?2004l[?2004h>     V[rows['w'], rows['x']] = scale * spec['beta']
+[?2004l[?2004h> 
+[?2004l[?2004h>     with open(out_path, 'wb') as f:
+[?2004l[?2004h>         np.savez(f, P=P, V=V)
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> if __name__ == '__main__':
+[?2004l[?2004h>     main(*sys.argv[1:])
+[?2004l[?2004h> PY
+[?2004l[?2004hroot@bcba2be4784a:/app# python3 /app/solution.py /app/spec.json /tmp/out.npz && python3 /app/env/verifier_core.py check /app/spec.json /tmp/out.npz --seed 1
+[?2004l{
+  "reward": 1.0,
+  "blocks": {
+    "lam": {
+      "error": 2.776046404687242e-15,
+      "reward": 1.0
+    },
+    "w": {
+      "error": 7.748023756868345e-15,
+      "reward": 1.0
+    }
+  },
+  "valid": true,
+  "error_message": null,
+  "prompts": 64
+}
+[?2004hroot@bcba2be4784a:/app# 

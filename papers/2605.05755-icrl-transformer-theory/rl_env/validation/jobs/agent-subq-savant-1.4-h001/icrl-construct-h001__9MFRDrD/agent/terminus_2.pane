@@ -1,0 +1,74 @@
+[?2004hroot@00111e80503f:/app# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@00111e80503f:/app# clear
+[?2004l[H[J[3J[?2004hroot@00111e80503f:/app# cat > /app/solution.py <<'PY'
+[?2004l[?2004h> import json
+[?2004l[?2004h> import sys
+[?2004l[?2004h> 
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> def main():
+[?2004l[?2004h>     spec_path, out_path = sys.argv[1], sys.argv[2]
+[?2004l[?2004h>     with open(spec_path, 'r') as f:
+[?2004l[?2004h>         spec = json.load(f)
+[?2004l[?2004h> 
+[?2004l[?2004h>     D = int(spec['D'])
+[?2004l[?2004h>     blocks = {b['name']: (int(b['start']), int(b['stop'])) for b in spec['blocks']}
+[?2004l[?2004h> 
+[?2004l[?2004h>     def sl(name):
+[?2004l[?2004h>         start, stop = blocks[name]
+[?2004l[?2004h>         return slice(start, stop)
+[?2004l[?2004h> 
+[?2004l[?2004h>     P = np.zeros((D, D), dtype=np.float64)
+[?2004l[?2004h>     V = np.zeros((D, D), dtype=np.float64)
+[?2004l[?2004h> 
+[?2004l[?2004h>     xn = sl('xn')
+[?2004l[?2004h>     x = sl('x')
+[?2004l[?2004h>     r = sl('r')
+[?2004l[?2004h>     one = sl('one')
+[?2004l[?2004h>     w = sl('w')
+[?2004l[?2004h>     lam = sl('lam')
+[?2004l[?2004h>     g = sl('g')
+[?2004l[?2004h> 
+[?2004l[?2004h>     d_xn = blocks['xn'][1] - blocks['xn'][0]
+[?2004l[?2004h>     d_x = blocks['x'][1] - blocks['x'][0]
+[?2004l[?2004h>     d_lam = blocks['lam'][1] - blocks['lam'][0]
+[?2004l[?2004h>     d_w = blocks['w'][1] - blocks['w'][0]
+[?2004l[?2004h> 
+[?2004l[?2004h>     # For each context column j, make the coefficient
+[?2004l[?2004h>     # c_j = C[:, j]^T P q equal to r_j + w·xn_j - w·x_j.
+[?2004l[?2004h>     P[xn, w] = np.eye(d_xn)
+[?2004l[?2004h>     P[x, w] = -np.eye(d_x)
+[?2004l[?2004h>     P[r, one] = 1.0
+[?2004l[?2004h> 
+[?2004l[?2004h>     # z = sum_j c_j C[:, j]. Copy its g-block into lam with alpha
+[?2004l[?2004h>     # and its x-block into w with beta. The layer supplies the 1/n.
+[?2004l[?2004h>     V[lam, g] = float(spec['alpha']) * np.eye(d_lam)
+[?2004l[?2004h>     V[w, x] = float(spec['beta']) * np.eye(d_w)
+[?2004l[?2004h> 
+[?2004l[?2004h>     np.savez(out_path, P=P, V=V)
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> if __name__ == '__main__':
+[?2004l[?2004h>     main()
+[?2004l[?2004h> PY
+[?2004l[?2004hroot@00111e80503f:/app# python3 /app/solution.py /app/spec.json /tmp/out.npz && python3 /app/env/verifier_core.py check /app/spec.json /tmp/out.npz --seed 1
+[?2004l{
+  "reward": 1.0,
+  "blocks": {
+    "lam": {
+      "error": 1.5423237990611921e-15,
+      "reward": 1.0
+    },
+    "w": {
+      "error": 4.013404443249655e-16,
+      "reward": 1.0
+    }
+  },
+  "valid": true,
+  "error_message": null,
+  "prompts": 64
+}
+[?2004hroot@00111e80503f:/app# 

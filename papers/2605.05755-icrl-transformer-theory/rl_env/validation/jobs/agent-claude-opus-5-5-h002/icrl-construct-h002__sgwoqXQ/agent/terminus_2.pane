@@ -1,0 +1,67 @@
+[?2004hroot@a16b031134af:/app# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@a16b031134af:/app# clear
+[?2004l[H[J[3J[?2004hroot@a16b031134af:/app# grep -n -i 'sarsa\|alpha\|beta' /app/env/verifier_core.py | head -40
+[?2004l19:Reward, per parameter block b (SARSA: w; actor-critic: lam and w), over the prompts H:
+48:ALGORITHMS = ("sarsa", "actor-critic")
+68:    return ("w",) if spec["algorithm"] == "sarsa" else ("lam", "w")
+80:        if d < 1 or n < 1 or (algo == "sarsa") != (m == 0):
+81:            raise InvalidSpec("need d >= 1, n >= 1, and m = 0 exactly for SARSA")
+86:        for key in ("alpha", "gamma") + (("beta",) if algo == "actor-critic" else ()):
+174:    SARSA:         w' = w + alpha c sum_j delta_j x_j
+175:    actor-critic:  lam' = lam + alpha c sum_j delta_j g_j,   w' = w + beta c sum_j delta_j x_j"""
+192:    if spec["algorithm"] == "sarsa":
+193:        return {"w": (w, w + spec["alpha"] * c * (x @ delta))}
+195:    return {"lam": (lam, lam + spec["alpha"] * c * (g @ delta)),
+196:            "w": (w, w + spec["beta"] * c * (x @ delta))}
+[?2004hroot@a16b031134af:/app# ls -la /app/solution.py; python3 /app/solution.py /app/spec.json /tmp/out.npz && python3 /app/env/verifier_core.py check /app/spec.json /tmp/out.npz --seed 1; echo EXIT $?
+[?2004lls: cannot access '/app/solution.py': No such file or directory
+python3: can't open file '/app/solution.py': [Errno 2] No such file or directory
+EXIT 2
+[?2004hroot@a16b031134af:/app# cat > /app/solution.py <<'EOF'
+[?2004l[?2004h> import sys, json
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> 
+[?2004l[?2004h> spec = json.load(open(sys.argv[1]))
+[?2004l[?2004h> D = int(spec['D']); n = int(spec['n'])
+[?2004l[?2004h> B = {b['name']: (int(b['start']), int(b['stop'])) for b in spec['blocks']}
+[?2004l[?2004h> gam = float(spec['gamma']) if spec.get('next_features', 'raw') == 'raw' else 1.0
+[?2004l[?2004h> scale = 1.0 if spec.get('normalization', 'mean') == 'mean' else float(n)
+[?2004l[?2004h> P = np.zeros((D, D)); V = np.zeros((D, D))
+[?2004l[?2004h> P[B['r'][0], B['one'][0]] = 1.0
+[?2004l[?2004h> ws, we = B['w']; d = we - ws
+[?2004l[?2004h> for k in range(d):
+[?2004l[?2004h>     P[B['xn'][0] + k, ws + k] = gam
+[?2004l[?2004h>     P[B['x'][0] + k, ws + k] = -1.0
+[?2004l[?2004h> if spec['algorithm'] == 'actor-critic':
+[?2004l[?2004h>     ls, le = B['lam']
+[?2004l[?2004h>     for i in range(le - ls):
+[?2004l[?2004h>         V[ls + i, B['g'][0] + i] = float(spec['alpha']) * scale
+[?2004l[?2004h>     wb = float(spec['beta'])
+[?2004l[?2004h> else:
+[?2004l[?2004h>     wb = float(spec['alpha'])
+[?2004l[?2004h> for k in range(d):
+[?2004l[?2004h>     V[ws + k, B['x'][0] + k] = wb * scale
+[?2004l[?2004h> np.savez(sys.argv[2], P=P, V=V)
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@a16b031134af:/app# ls -la /app/solution.py; python3 /app/solution.py /app/spec.json /tmp/out.npz && python3 /app/env/verifier_core.py check /app/spec.json /tmp/out.npz --seed 1; echo EXIT $?
+[?2004l-rw-r--r-- 1 root root 849 Dec  9 21:01 /app/solution.py
+{
+  "reward": 1.0,
+  "blocks": {
+    "lam": {
+      "error": 3.903746068014274e-15,
+      "reward": 1.0
+    },
+    "w": {
+      "error": 2.0653927814748146e-15,
+      "reward": 1.0
+    }
+  },
+  "valid": true,
+  "error_message": null,
+  "prompts": 64
+}
+EXIT 0
+[?2004hroot@a16b031134af:/app# 

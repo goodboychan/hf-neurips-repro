@@ -1,0 +1,146 @@
+{
+    "schema_version": 1,
+    "id": "2986a6b9-994c-40e5-be0f-a235d319aef8",
+    "task_name": "neurips26/icrl-construct-h004",
+    "trial_name": "icrl-construct-h004__V2chuRU",
+    "trial_uri": "file://<jobs-dir>/agent-gpt-6-luna-h004/icrl-construct-h004__V2chuRU",
+    "task_id": {
+        "path": "<home>/.cache/hf-neurips-repro/rl-agent-trials/tasks/icrl-construct-h004"
+    },
+    "source": null,
+    "task_checksum": "30e606a92dfa8b524aef7b0b4188845d93b4d4047358ee08e8ba8e238a620d6c",
+    "config": {
+        "schema_version": 1,
+        "task": {
+            "path": "<home>/.cache/hf-neurips-repro/rl-agent-trials/tasks/icrl-construct-h004",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "icrl-construct-h004__V2chuRU",
+        "trials_dir": "<jobs-dir>/agent-gpt-6-luna-h004",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "terminus-2",
+            "import_path": null,
+            "model_name": "openai/gpt-6-luna",
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {
+                "max_turns": 100
+            },
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "stream": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "override_error_policy": {},
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "f7bca396-69cd-4fd9-ad72-29c48b8f52e7",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "terminus-2",
+        "version": "2.0.0",
+        "model_info": {
+            "name": "gpt-6-luna",
+            "provider": "openai"
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 14923,
+        "n_cache_tokens": 10457,
+        "n_output_tokens": 1846,
+        "cost_usd": 0.0015855200000000002,
+        "model_usage": {
+            "gpt-6-luna": {
+                "n_input_tokens": 14923,
+                "n_cache_tokens": 10457,
+                "n_output_tokens": 1846,
+                "cost_usd": 0.0015855200000000002
+            }
+        },
+        "rollout_details": [],
+        "metadata": {
+            "n_episodes": 4,
+            "api_request_times_msec": [
+                10424.585103988647,
+                3634.4735622406006,
+                1505.5973529815674,
+                2455.2855491638184
+            ],
+            "summarization_count": 0
+        }
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 1.0,
+            "valid": 1.0
+        }
+    },
+    "verifier_environment_mode": "separate",
+    "exception_info": null,
+    "started_at": "2026-12-09T21:16:07.734915Z",
+    "finished_at": "2026-12-09T21:17:01.942231Z",
+    "environment_setup": {
+        "started_at": "2026-12-09T21:16:07.743021Z",
+        "finished_at": "2026-12-09T21:16:12.274854Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-12-09T21:16:12.274997Z",
+        "finished_at": "2026-12-09T21:16:13.845033Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-12-09T21:16:13.845473Z",
+        "finished_at": "2026-12-09T21:16:35.101379Z"
+    },
+    "verifier": {
+        "started_at": "2026-12-09T21:16:46.224618Z",
+        "finished_at": "2026-12-09T21:17:01.942217Z"
+    },
+    "step_results": null,
+    "reward_valid": true
+}

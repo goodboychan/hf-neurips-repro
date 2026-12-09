@@ -32,7 +32,7 @@ Every command behind the results below, stage by stage, is in [`run_all.sh`](run
 | 6. evaluation and audit | done: trained 0.470 vs base 0.034 on held-out L1 (paired CI [0.387, 0.488]); L0: no gain; audit below |
 | independent audit (x86, 6 Dec) | done by another agent: scores and the trained-model result reproduce, no exploit; F1 fixed in the callers, F2 documented (below) |
 | 7. publication | uploaded with the user's approval (public), see Publication below; GitHub push not yet |
-| frontier agents (10 Dec) | plan fixed below; pilot done; Opus, GPT and SubQ batches running; Amendment 1 adds five models and the local Qwen3-4B pair |
+| frontier agents (10 Dec) | API models done: 6 of 8 solved all 18 tasks; every API trial below 1.0 had its replies refused by the API (Sonnet stopped after 9 trials); local Qwen3-4B pair running; results below |
 
 ## The task family
 
@@ -663,6 +663,67 @@ At the user's request, more models on the same 18 tasks, with the same settings 
     1,024 tokens. Here it has to drive a shell through terminus-2's JSON replies at level L0. These trials measure
     whether anything carries over to that setting, not the trained skill itself, which is the held-out L1 result
     above.
+
+### Results: API models (2026-12-09, 20:55 to 22:16 UTC)
+
+Per model, from [`validation/agent_trials.md`](validation/agent_trials.md) (per trial, per setting) and
+[`.json`](validation/agent_trials.json). Interactive page: [`results/agent_trials.html`](results/agent_trials.html)
+(response time against cost, every trial's time, tokens and cost, a timeline and a table); static figure:
+[`results/agent_trials.png`](results/agent_trials.png).
+
+| model | trials run | at 1.0 | mean reward | cost (USD) | per trial | median agent time | median turns | median input / output tokens | trials with empty replies |
+|---|---|---|---|---|---|---|---|---|---|
+| `claude-opus-5-5` | 18 | 18 | 1.000 | 1.57 | 0.087 | 24 s | 3 | 14,034 / 2,008 | 1 |
+| `claude-fable-5-2` | 18 | 18 | 1.000 | 5.42 | 0.301 | 59 s | 5 | 42,456 / 4,646 | 4 |
+| `claude-sonnet-5-5` | 9 | 3 | 0.333 | 0.77 | 0.085 | 103 s | 100 | 760,150 / 0 | 6 |
+| `claude-haiku-5-5` | 18 | 15 | 0.833 | 0.23 | 0.013 | 146 s | 10.5 | 100,264 / 8,102 | 12 |
+| `gpt-6.2-astra` | 18 | 18 | 1.000 | 1.23 | 0.068 | 22 s | 3 | 9,572 / 731 | 0 |
+| `gpt-6.2-sol` | 18 | 18 | 1.000 | 0.32 | 0.018 | 17 s | 3 | 9,659 / 790 | 0 |
+| `gpt-6-luna` | 18 | 18 | 1.000 | 0.03 | 0.0015 | 17 s | 3 | 10,314 / 1,566 | 0 |
+| `subq-savant-1.4` | 18 | 18 | 1.000 | – | – | 68 s | 4 | 22,292 / 6,752 | 0 |
+
+![Agent time, tokens and cost of every trial](results/agent_trials.png)
+
+- **At L0 the tasks do not separate these agents.** Six of the eight models solved all 18 tasks, in all eight
+  settings, including the three where the trained 4B model has no sample at 1.0. All 126 trials at 1.0 ran the
+  public test scorer in their container before finishing: with a shell, the scorer and 30 minutes, a frontier agent
+  checks its construction until it passes. The agents are a reference point for the task, as planned, not a
+  like-for-like comparison with one 1,024-token reply.
+- **Cost and time differ far more than reward.** For the same reward of 1.0 on every task, `gpt-6-luna` used $0.0015
+  and 17 s per trial (median) and `claude-fable-5-2` $0.30 and 59 s, 200 times the cost.
+- **Every trial below 1.0 had its replies refused by the API.** Each of the nine (six Sonnet, three Haiku) has
+  97 to 100 empty replies out of 100 turns; eight never wrote `/app/solution.py`, and Haiku h044 wrote a wrong one
+  (block errors 1.6 and 2.8) before its replies went empty. Re-sent once
+  ([`validation/empty_reply_probe.log`](validation/empty_reply_probe.log), script
+  [`tools/empty_reply_probe.py`](tools/empty_reply_probe.py)), the first request of Sonnet h004 came back with
+  `stop_reason` `refusal`, category `reasoning_extraction` ("reverse engineering or duplicating model outputs"), and
+  no output tokens, both through the Anthropic SDK and through LiteLLM, which turns it into `finish_reason`
+  `content_filter` with empty text. terminus-2 reads that as a reply without JSON and asks again, so a refused trial
+  sends 100 refused requests and its input grows to about 760,000 tokens.
+  - The refusals depend on time, not only on the prompt: Sonnet solved h001 to h003 (21:13 to 21:18 UTC) and was
+    refused on every request from 21:22 on; at 21:45 h001's first request, answered at 21:13, was refused too, while
+    an unrelated prompt ("What is 17 times 23?") was answered by Sonnet and Haiku. The likely reading is that the
+    API's classifier reacted to many similar task prompts from one key within minutes; the API does not say.
+  - Haiku had empty replies in 12 of its 18 trials and Fable in 4, Opus in 1 (paper-ac, 98 of 100, after it had
+    solved the task); 14 of these trials still reached 1.0 because the solution was written before the replies
+    went empty. The saved trajectories do not record the stop reason, so these empty replies are most likely, not
+    certainly, the same refusal. No OpenAI or SubQ trial had an empty reply.
+- **Spend.** $2.80 for Opus and GPT-6.2-astra (pilot included; cap $7), $6.77 for the five models of Amendment 1
+  plus $0.11 for the two stopped trials (cap $12), and about $0.03 for the probes: about $9.71 in all.
+
+### Deviations (agent trials)
+
+- **Sonnet stopped after 9 of 18 trials** (the user's decision, 21:46:49 UTC). After six refused trials in a row, and
+  with each further one sending 100 refused requests, the user chose to stop Sonnet and keep the other models.
+  Sonnet's other nine tasks (h021 to h044 and the paper's two) were not run.
+- **Two trials cut off by that stop.** Stopping the batch also stopped Sonnet h021 (its 100 refused turns done,
+  stopped in the verifier; $0.105) and Haiku h021 (3 turns; $0.004). Neither is counted; both are saved as
+  `validation/jobs/stopped-agent-*`. Haiku h021 ran again from the start when the batch restarted with Haiku and
+  Fable only (cap $7.50, the rest of the $12).
+- **Probes outside the plan**, with the user's approval: five single requests, logged in
+  `validation/empty_reply_probe.log`: Sonnet h004's first request through the SDK and through LiteLLM, h001's first
+  request through the SDK, and one unrelated control prompt each to Sonnet and Haiku. An earlier SDK attempt on h004
+  lost its output to a broken pipe in the shell, so one more request may have been sent.
 
 ## Publication (step 7)
 

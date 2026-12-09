@@ -1,0 +1,69 @@
+[?2004hroot@e67c8d745fbc:/app# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@e67c8d745fbc:/app# clear
+[?2004l[H[J[3J[?2004hroot@e67c8d745fbc:/app# cat > /app/solution.py << 'EOF'
+[?2004l[?2004h> import sys, json
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> 
+[?2004l[?2004h> def main():
+[?2004l[?2004h>     spec = json.load(open(sys.argv[1]))
+[?2004l[?2004h>     out = sys.argv[2]
+[?2004l[?2004h>     D = spec['D']
+[?2004l[?2004h>     n = spec['n']
+[?2004l[?2004h>     alpha = spec['alpha']
+[?2004l[?2004h>     beta = spec['beta']
+[?2004l[?2004h>     gamma = spec['gamma']
+[?2004l[?2004h>     blocks = {b['name']: (b['start'], b['stop']) for b in spec['blocks']}
+[?2004l[?2004h>     wS, wE = blocks['w']
+[?2004l[?2004h>     wlen = wE - wS
+[?2004l[?2004h>     xS, xE = blocks['x']
+[?2004l[?2004h>     xnS, xnE = blocks['xn']
+[?2004l[?2004h>     rS = blocks['r'][0]
+[?2004l[?2004h>     gS, gE = blocks['g']
+[?2004l[?2004h>     lamS, lamE = blocks['lam']
+[?2004l[?2004h>     one = blocks['one'][0]
+[?2004l[?2004h>     disc = spec['next_features'] == 'discounted'
+[?2004l[?2004h>     d = n if spec['normalization'] == 'mean' else 1.0
+[?2004l[?2004h>     coef_a = alpha * n / d
+[?2004l[?2004h>     coef_b = beta * n / d
+[?2004l[?2004h>     P = np.zeros((D, D))
+[?2004l[?2004h>     V = np.zeros((D, D))
+[?2004l[?2004h>     # score s_j = r_j + w.xn_j - w.x_j
+[?2004l[?2004h>     P[rS, one] = 1.0
+[?2004l[?2004h>     for k in range(wlen):
+[?2004l[?2004h>         P[xnS + k, wS + k] = 1.0 if disc else gamma
+[?2004l[?2004h>         P[xS + k, wS + k] = -1.0
+[?2004l[?2004h>     # value: lam rows <- g_j, w rows <- x_j
+[?2004l[?2004h>     for m in range(lamE - lamS):
+[?2004l[?2004h>         V[lamS + m, gS + m] = coef_a
+[?2004l[?2004h>     for k in range(wlen):
+[?2004l[?2004h>         V[wS + k, xS + k] = coef_b
+[?2004l[?2004h>     np.savez(out, P=P, V=V)
+[?2004l[?2004h> 
+[?2004l[?2004h> main()
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@e67c8d745fbc:/app# python3 /app/solution.py /app/spec.json /tmp/out.npz && python3 /app/env/verifier_core.py check /app/spec.json /tmp/out.npz --seed 1^C[?2004l[?2004h[?2004l
+[?2004hroot@e67c8d745fbc:/app# python3 /app/solution.py /app/spec.json /tmp/out.npz; echo GEN_EXIT=$?
+[?2004lGEN_EXIT=0
+[?2004hroot@e67c8d745fbc:/app# python3 -c "import numpy as np; z=np.load('/tmp/out.npz'); print(z['P'].shape, z['V'].shape, z['P'].dtype)"
+[?2004l(117, 117) (117, 117) float64
+[?2004hroot@e67c8d745fbc:/app# timeout 25 python3 /app/env/verifier_core.py check /app/spec.json /tmp/out.npz --seed 1; echo CHECK_EXIT=$?
+[?2004l{
+  "reward": 1.0,
+  "blocks": {
+    "lam": {
+      "error": 5.123487925953521e-16,
+      "reward": 1.0
+    },
+    "w": {
+      "error": 5.709673630016641e-16,
+      "reward": 1.0
+    }
+  },
+  "valid": true,
+  "error_message": null,
+  "prompts": 64
+}
+CHECK_EXIT=0
+[?2004hroot@e67c8d745fbc:/app# 

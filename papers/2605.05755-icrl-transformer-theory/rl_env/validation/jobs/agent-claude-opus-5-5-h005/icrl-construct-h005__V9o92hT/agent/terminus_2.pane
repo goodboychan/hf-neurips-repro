@@ -1,0 +1,47 @@
+[?2004hroot@8045e8b176ff:/app# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@8045e8b176ff:/app# clear
+[?2004l[H[J[3J[?2004hroot@8045e8b176ff:/app# cat > /app/solution.py << 'EOF'
+[?2004l[?2004h> import sys, json
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> spec = json.load(open(sys.argv[1]))
+[?2004l[?2004h> D = spec['D']; n = spec['n']
+[?2004l[?2004h> B = {b['name']: (b['start'], b['stop']) for b in spec['blocks']}
+[?2004l[?2004h> def sl(name): a, b = B[name]; return slice(a, b)
+[?2004l[?2004h> gamma = spec['gamma']
+[?2004l[?2004h> g = gamma if spec.get('next_features', 'raw') == 'raw' else 1.0
+[?2004l[?2004h> scale = 1.0 if spec.get('normalization', 'mean') == 'mean' else float(n)
+[?2004l[?2004h> alpha = spec['alpha']; beta = spec.get('beta')
+[?2004l[?2004h> P = np.zeros((D, D)); V = np.zeros((D, D))
+[?2004l[?2004h> d = B['w'][1] - B['w'][0]
+[?2004l[?2004h> I = np.eye(d)
+[?2004l[?2004h> P[B['r'][0], B['one'][0]] = 1.0
+[?2004l[?2004h> P[sl('xn'), sl('w')] = g * I
+[?2004l[?2004h> P[sl('x'), sl('w')] = -I
+[?2004l[?2004h> if 'lam' in B and B['lam'][1] > B['lam'][0] and 'g' in B:
+[?2004l[?2004h>     m = B['lam'][1] - B['lam'][0]
+[?2004l[?2004h>     V[sl('lam'), sl('g')] = alpha * scale * np.eye(m)
+[?2004l[?2004h>     V[sl('w'), sl('x')] = (beta if beta is not None else alpha) * scale * I
+[?2004l[?2004h> else:
+[?2004l[?2004h>     V[sl('w'), sl('x')] = (beta if beta is not None else alpha) * scale * I
+[?2004l[?2004h> np.savez(sys.argv[2], P=P, V=V)
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@8045e8b176ff:/app# python3 /app/solution.py /app/spec.json /tmp/out.npz && python3 /app/env/verifier_core.py check /app/spec.json /tmp/out.npz --seed 1
+[?2004l{
+  "reward": 1.0,
+  "blocks": {
+    "lam": {
+      "error": 2.776046404687242e-15,
+      "reward": 1.0
+    },
+    "w": {
+      "error": 7.748023756868345e-15,
+      "reward": 1.0
+    }
+  },
+  "valid": true,
+  "error_message": null,
+  "prompts": 64
+}
+[?2004hroot@8045e8b176ff:/app# 

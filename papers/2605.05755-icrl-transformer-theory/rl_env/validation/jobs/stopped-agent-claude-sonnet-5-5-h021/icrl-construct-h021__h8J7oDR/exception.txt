@@ -1,0 +1,56 @@
+Traceback (most recent call last):
+  File "<home>/.local/share/uv/python/cpython-3.12.13-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "<home>/.local/share/uv/python/cpython-3.12.13-linux-aarch64-gnu/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>/.local/share/uv/python/cpython-3.12.13-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 678, in run_until_complete
+    self.run_forever()
+  File "<home>/.local/share/uv/python/cpython-3.12.13-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 645, in run_forever
+    self._run_once()
+  File "<home>/.local/share/uv/python/cpython-3.12.13-linux-aarch64-gnu/lib/python3.12/asyncio/base_events.py", line 1961, in _run_once
+    event_list = self._selector.select(timeout)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>/.local/share/uv/python/cpython-3.12.13-linux-aarch64-gnu/lib/python3.12/selectors.py", line 468, in select
+    fd_event_list = self._selector.poll(timeout, max_ev)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/cli/jobs.py", line 412, in _handle_sigterm
+    raise KeyboardInterrupt
+KeyboardInterrupt
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/trial/trial.py", line 616, in run
+    await self._run()
+  File "<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/trial/single_step.py", line 52, in _run
+    await self._run_verifier()
+  File "<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/trial/single_step.py", line 102, in _run_verifier
+    self.result.verifier_result = await self._run_separate_verifier(
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/trial/trial.py", line 1044, in _run_separate_verifier
+    definition = resolve_verifier_environment_definition(
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/models/task/verifier_mode.py", line 110, in resolve_verifier_environment_definition
+    paths.validate_input_tree(directory, exclude=file_filter.is_excluded)
+  File "<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/models/task/paths.py", line 53, in validate_input_tree
+    validate_input_tree(path, self.task_dir, exclude=exclude)
+  File "<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/utils/path_safety.py", line 31, in validate_input_tree
+    visit(path, frozenset())
+  File "<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/utils/path_safety.py", line 28, in visit
+    visit(child, ancestors | {resolved})
+  File "<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/utils/path_safety.py", line 16, in visit
+    if exclude is not None and exclude(candidate):
+                               ^^^^^^^^^^^^^^^^^^
+  File "<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/models/task/file_filter.py", line 78, in is_excluded
+    resolved = path.resolve()
+               ^^^^^^^^^^^^^^
+  File "<home>/.local/share/uv/python/cpython-3.12.13-linux-aarch64-gnu/lib/python3.12/pathlib.py", line 1240, in resolve
+    s = self._flavour.realpath(self, strict=strict)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen posixpath>", line 424, in realpath
+  File "<frozen posixpath>", line 468, in _joinrealpath
+  File "<home>/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/cli/jobs.py", line 412, in _handle_sigterm
+    raise KeyboardInterrupt
+KeyboardInterrupt

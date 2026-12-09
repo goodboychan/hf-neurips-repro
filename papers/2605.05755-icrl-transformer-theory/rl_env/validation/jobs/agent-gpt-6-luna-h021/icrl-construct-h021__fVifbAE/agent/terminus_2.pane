@@ -1,0 +1,65 @@
+[?2004hroot@8969cf71667a:/app# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@8969cf71667a:/app# clear
+[?2004l[H[J[3J[?2004hroot@8969cf71667a:/app# cat > /app/solution.py <<'PY'
+[?2004l[?2004h> import json
+[?2004l[?2004h> import sys
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> 
+[?2004l[?2004h> spec_path, out_path = sys.argv[1], sys.argv[2]
+[?2004l[?2004h> with open(spec_path, "r", encoding="utf-8") as f:
+[?2004l[?2004h>     spec = json.load(f)
+[?2004l[?2004h> 
+[?2004l[?2004h> D = int(spec["D"])
+[?2004l[?2004h> n = int(spec["n"])
+[?2004l[?2004h> alpha = float(spec["alpha"])
+[?2004l[?2004h> blocks = {b["name"]: (int(b["start"]), int(b["stop"])) for b in spec["blocks"]}
+[?2004l[?2004h> 
+[?2004l[?2004h> def block(name):
+[?2004l[?2004h>     return blocks[name]
+[?2004l[?2004h> 
+[?2004l[?2004h> xs, xe = block("x")
+[?2004l[?2004h> rs, re = block("r")
+[?2004l[?2004h> xns, xne = block("xn")
+[?2004l[?2004h> ws, we = block("w")
+[?2004l[?2004h> ones, onee = block("one")
+[?2004l[?2004h> d = xe - xs
+[?2004l[?2004h> assert re - rs == 1 and xne - xns == d and we - ws == d and onee - ones == 1
+[?2004l[?2004h> 
+[?2004l[?2004h> # P makes h_j^T P h_query equal the SARSA TD error for transition j.
+[?2004l[?2004h> P = np.zeros((D, D), dtype=np.float64)
+[?2004l[?2004h> P[rs, ones] = 1.0
+[?2004l[?2004h> P[xs:xe, ws:we] = -np.eye(d)
+[?2004l[?2004h> gamma = float(spec["gamma"])
+[?2004l[?2004h> next_scale = gamma if spec.get("next_features", "raw") == "raw" else 1.0
+[?2004l[?2004h> P[xns:xne, ws:we] = next_scale * np.eye(d)
+[?2004l[?2004h> 
+[?2004l[?2004h> # V maps the context x value into the output w rows. The layer itself
+[?2004l[?2004h> # divides by n, so compensate according to the requested normalization.
+[?2004l[?2004h> normalization = spec.get("normalization", "mean")
+[?2004l[?2004h> if normalization == "sum":
+[?2004l[?2004h>     value_scale = alpha * n
+[?2004l[?2004h> elif normalization == "mean":
+[?2004l[?2004h>     value_scale = alpha
+[?2004l[?2004h> else:
+[?2004l[?2004h>     raise ValueError("unsupported normalization: " + str(normalization))
+[?2004l[?2004h> V = np.zeros((D, D), dtype=np.float64)
+[?2004l[?2004h> V[ws:we, xs:xe] = value_scale * np.eye(d)
+[?2004l[?2004h> 
+[?2004l[?2004h> np.savez(out_path, P=P, V=V)
+[?2004l[?2004h> PY
+[?2004l[?2004hroot@8969cf71667a:/app# python3 /app/solution.py /app/spec.json /tmp/out.npz && python3 /app/env/verifier_core.py check /app/spec.json /tmp/out.npz --seed 1
+[?2004l{
+  "reward": 1.0,
+  "blocks": {
+    "w": {
+      "error": 1.1671597319558054e-15,
+      "reward": 1.0
+    }
+  },
+  "valid": true,
+  "error_message": null,
+  "prompts": 64
+}
+[?2004hroot@8969cf71667a:/app# 

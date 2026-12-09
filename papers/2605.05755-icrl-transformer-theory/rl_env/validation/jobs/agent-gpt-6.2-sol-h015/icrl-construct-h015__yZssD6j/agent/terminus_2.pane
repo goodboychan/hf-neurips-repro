@@ -1,0 +1,54 @@
+[?2004hroot@75dc2a1ce3fd:/app# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@75dc2a1ce3fd:/app# clear
+[?2004l[H[J[3J[?2004hroot@75dc2a1ce3fd:/app# cat > /app/solution.py <<'PY'
+[?2004l[?2004h> import json
+[?2004l[?2004h> import sys
+[?2004l[?2004h> 
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> def main(spec_path, out_path):
+[?2004l[?2004h>     with open(spec_path, encoding='utf-8') as f:
+[?2004l[?2004h>         spec = json.load(f)
+[?2004l[?2004h> 
+[?2004l[?2004h>     blocks = {
+[?2004l[?2004h>         b['name']: slice(b['start'], b['stop']) for b in spec['blocks']
+[?2004l[?2004h>     }
+[?2004l[?2004h>     shape = (spec['D'], spec['D'])
+[?2004l[?2004h>     P = np.zeros(shape, dtype=np.float64)
+[?2004l[?2004h>     V = np.zeros(shape, dtype=np.float64)
+[?2004l[?2004h>     I = np.eye(spec['d'], dtype=np.float64)
+[?2004l[?2004h>     next_scale = spec['gamma'] if spec['next_features'] == 'raw' else 1.0
+[?2004l[?2004h>     step_scale = spec['alpha'] * (spec['n'] if spec['normalization'] == 'sum' else 1)
+[?2004l[?2004h> 
+[?2004l[?2004h>     # The context-to-query score is the TD error.
+[?2004l[?2004h>     P[blocks['r'], blocks['one']] = 1.0
+[?2004l[?2004h>     P[blocks['x'], blocks['w']] = -I
+[?2004l[?2004h>     P[blocks['xn'], blocks['w']] = next_scale * I
+[?2004l[?2004h> 
+[?2004l[?2004h>     # Route each context feature vector to the parameter rows.
+[?2004l[?2004h>     V[blocks['w'], blocks['x']] = step_scale * I
+[?2004l[?2004h> 
+[?2004l[?2004h>     with open(out_path, 'wb') as f:
+[?2004l[?2004h>         np.savez(f, P=P, V=V)
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> if __name__ == '__main__':
+[?2004l[?2004h>     main(*sys.argv[1:])
+[?2004l[?2004h> PY
+[?2004l[?2004hroot@75dc2a1ce3fd:/app# python3 /app/solution.py /app/spec.json /tmp/out.npz && python3 /app/env/verifier_core.py check /app/spec.json /tmp/out.npz --seed 1
+[?2004l{
+  "reward": 1.0,
+  "blocks": {
+    "w": {
+      "error": 5.507320199445438e-16,
+      "reward": 1.0
+    }
+  },
+  "valid": true,
+  "error_message": null,
+  "prompts": 64
+}
+[?2004hroot@75dc2a1ce3fd:/app# 

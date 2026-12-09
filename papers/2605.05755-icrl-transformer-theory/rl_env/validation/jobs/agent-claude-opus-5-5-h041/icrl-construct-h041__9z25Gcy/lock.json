@@ -1,0 +1,43 @@
+{
+    "schema_version": 2,
+    "task": {
+        "name": "icrl-construct-h041",
+        "version": "1.0",
+        "type": "local",
+        "digest": "sha256:9f0915c1c53c403ab905a6d237c2f769ccea0d4a86439093220b965f74bd290c",
+        "path": "<home>/.cache/hf-neurips-repro/rl-agent-trials/tasks/icrl-construct-h041"
+    },
+    "install_only": false,
+    "timeout_multiplier": 1.0,
+    "agent": {
+        "name": "terminus-2",
+        "model_name": "anthropic/claude-opus-5-5",
+        "skip_model_parsing": false,
+        "skills": [],
+        "resume_trajectory": false,
+        "extra_allowed_hosts": [],
+        "kwargs": {
+            "max_turns": 100
+        },
+        "mcp_servers": []
+    },
+    "bridge_inputs": {},
+    "skills": [],
+    "environment": {
+        "type": "docker",
+        "force_build": false,
+        "delete": true,
+        "stream": false,
+        "cpu_enforcement_policy": "auto",
+        "memory_enforcement_policy": "auto",
+        "extra_docker_compose": [],
+        "kwargs": {},
+        "extra_allowed_hosts": []
+    },
+    "verifier": {
+        "disable": false,
+        "environment_mode": "separate"
+    },
+    "artifacts": [],
+    "override_error_policy": {}
+}

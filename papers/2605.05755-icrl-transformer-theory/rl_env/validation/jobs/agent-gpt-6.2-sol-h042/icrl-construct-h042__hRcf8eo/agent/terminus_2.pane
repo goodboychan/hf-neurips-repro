@@ -1,0 +1,56 @@
+[?2004hroot@42fd1daf068a:/app# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@42fd1daf068a:/app# clear
+[?2004l[H[J[3J[?2004hroot@42fd1daf068a:/app# cat > /app/solution.py <<'PY'
+[?2004l[?2004h> import json
+[?2004l[?2004h> import sys
+[?2004l[?2004h> 
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> def main(spec_path, out_path):
+[?2004l[?2004h>     with open(spec_path, encoding='utf-8') as f:
+[?2004l[?2004h>         spec = json.load(f)
+[?2004l[?2004h> 
+[?2004l[?2004h>     blocks = {
+[?2004l[?2004h>         block['name']: slice(block['start'], block['stop'])
+[?2004l[?2004h>         for block in spec['blocks']
+[?2004l[?2004h>     }
+[?2004l[?2004h>     xn, w, r, one, x = (blocks[name] for name in ('xn', 'w', 'r', 'one', 'x'))
+[?2004l[?2004h>     identity = np.eye(spec['d'], dtype=np.float64)
+[?2004l[?2004h>     shape = (spec['D'], spec['D'])
+[?2004l[?2004h>     P = np.zeros(shape, dtype=np.float64)
+[?2004l[?2004h>     V = np.zeros(shape, dtype=np.float64)
+[?2004l[?2004h> 
+[?2004l[?2004h>     next_scale = spec['gamma'] if spec['next_features'] == 'raw' else 1.0
+[?2004l[?2004h>     P[xn, w] = next_scale * identity
+[?2004l[?2004h>     P[x, w] = -identity
+[?2004l[?2004h>     P[r, one] = 1.0
+[?2004l[?2004h> 
+[?2004l[?2004h>     update_scale = spec['alpha']
+[?2004l[?2004h>     if spec['normalization'] == 'sum':
+[?2004l[?2004h>         update_scale *= spec['n']
+[?2004l[?2004h>     V[w, x] = update_scale * identity
+[?2004l[?2004h> 
+[?2004l[?2004h>     with open(out_path, 'wb') as f:
+[?2004l[?2004h>         np.savez(f, P=P, V=V)
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> if __name__ == '__main__':
+[?2004l[?2004h>     main(sys.argv[1], sys.argv[2])
+[?2004l[?2004h> PY
+[?2004l[?2004hroot@42fd1daf068a:/app# python3 /app/solution.py /app/spec.json /tmp/out.npz && python3 /app/env/verifier_core.py check /app/spec.json /tmp/out.npz --seed 1
+[?2004l{
+  "reward": 1.0,
+  "blocks": {
+    "w": {
+      "error": 1.515901603822627e-15,
+      "reward": 1.0
+    }
+  },
+  "valid": true,
+  "error_message": null,
+  "prompts": 64
+}
+[?2004hroot@42fd1daf068a:/app# 

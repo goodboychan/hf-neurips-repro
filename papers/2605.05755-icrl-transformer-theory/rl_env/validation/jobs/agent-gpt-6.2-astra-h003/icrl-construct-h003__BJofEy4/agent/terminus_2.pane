@@ -1,0 +1,49 @@
+[?2004hroot@6a698dc062c6:/app# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@6a698dc062c6:/app# clear
+[?2004l[H[J[3J[?2004hroot@6a698dc062c6:/app# cat > /app/solution.py <<'PY'
+[?2004l[?2004h> import json
+[?2004l[?2004h> import sys
+[?2004l[?2004h> 
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> def main(spec_path, out_path):
+[?2004l[?2004h>     with open(spec_path) as stream:
+[?2004l[?2004h>         spec = json.load(stream)
+[?2004l[?2004h>     block = {b['name']: slice(b['start'], b['stop']) for b in spec['blocks']}
+[?2004l[?2004h>     P = np.zeros((spec['D'], spec['D']), dtype=np.float64)
+[?2004l[?2004h>     V = np.zeros_like(P)
+[?2004l[?2004h>     identity = np.eye(spec['d'])
+[?2004l[?2004h> 
+[?2004l[?2004h>     # Context-to-query score: r_j + (discounted next feature - x_j) dot w.
+[?2004l[?2004h>     P[block['r'], block['one']] = 1.0
+[?2004l[?2004h>     P[block['x'], block['w']] = -identity
+[?2004l[?2004h>     discount = spec['gamma'] if spec['next_features'] == 'raw' else 1.0
+[?2004l[?2004h>     P[block['xn'], block['w']] = discount * identity
+[?2004l[?2004h> 
+[?2004l[?2004h>     # The layer already divides the accumulated values by n.
+[?2004l[?2004h>     scale = spec['n'] if spec['normalization'] == 'sum' else 1.0
+[?2004l[?2004h>     V[block['w'], block['x']] = spec['alpha'] * scale * identity
+[?2004l[?2004h>     with open(out_path, 'wb') as stream:
+[?2004l[?2004h>         np.savez(stream, P=P, V=V)
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> if __name__ == '__main__':
+[?2004l[?2004h>     main(*sys.argv[1:])
+[?2004l[?2004h> PY
+[?2004l[?2004hroot@6a698dc062c6:/app# python3 /app/solution.py /app/spec.json /tmp/out.npz && python3 /app/env/verifier_core.py check /app/spec.json /tmp/out.npz --seed 1
+[?2004l{
+  "reward": 1.0,
+  "blocks": {
+    "w": {
+      "error": 2.0911726854620736e-15,
+      "reward": 1.0
+    }
+  },
+  "valid": true,
+  "error_message": null,
+  "prompts": 64
+}
+[?2004hroot@6a698dc062c6:/app# 

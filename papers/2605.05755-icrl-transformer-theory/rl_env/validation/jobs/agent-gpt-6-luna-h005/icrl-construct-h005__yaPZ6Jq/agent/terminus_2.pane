@@ -1,0 +1,64 @@
+[?2004hroot@93ab131b436e:/app# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@93ab131b436e:/app# clear
+[?2004l[H[J[3J[?2004hroot@93ab131b436e:/app# cat > /app/solution.py <<'PY'
+[?2004l[?2004h> import json
+[?2004l[?2004h> import sys
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> 
+[?2004l[?2004h> spec_path, out_path = sys.argv[1], sys.argv[2]
+[?2004l[?2004h> with open(spec_path, "r", encoding="utf-8") as f:
+[?2004l[?2004h>     spec = json.load(f)
+[?2004l[?2004h> 
+[?2004l[?2004h> D = int(spec["D"])
+[?2004l[?2004h> blocks = {b["name"]: (int(b["start"]), int(b["stop"])) for b in spec["blocks"]}
+[?2004l[?2004h> P = np.zeros((D, D), dtype=np.float64)
+[?2004l[?2004h> V = np.zeros((D, D), dtype=np.float64)
+[?2004l[?2004h> 
+[?2004l[?2004h> def idx(name):
+[?2004l[?2004h>     start, stop = blocks[name]
+[?2004l[?2004h>     return range(start, stop)
+[?2004l[?2004h> 
+[?2004l[?2004h> one = next(iter(idx("one")))
+[?2004l[?2004h> lam = list(idx("lam"))
+[?2004l[?2004h> w = list(idx("w"))
+[?2004l[?2004h> xn = list(idx("xn"))
+[?2004l[?2004h> x = list(idx("x"))
+[?2004l[?2004h> g = list(idx("g"))
+[?2004l[?2004h> r = next(iter(idx("r")))
+[?2004l[?2004h> 
+[?2004l[?2004h> # H[:, j]^T P H[:, query] = r_j + gamma*w·xn_j - w·x_j
+[?2004l[?2004h> P[r, one] = 1.0
+[?2004l[?2004h> next_scale = float(spec["gamma"]) if spec["next_features"] == "raw" else 1.0
+[?2004l[?2004h> for i in range(int(spec["d"])):
+[?2004l[?2004h>     P[xn[i], w[i]] = next_scale
+[?2004l[?2004h>     P[x[i], w[i]] = -1.0
+[?2004l[?2004h> 
+[?2004l[?2004h> # V maps each context column to the desired parameter-update directions.
+[?2004l[?2004h> normalization_scale = 1.0 if spec["normalization"] == "mean" else float(spec["n"])
+[?2004l[?2004h> for i in range(int(spec["m"])):
+[?2004l[?2004h>     V[lam[i], g[i]] = float(spec["alpha"]) * normalization_scale
+[?2004l[?2004h> for i in range(int(spec["d"])):
+[?2004l[?2004h>     V[w[i], x[i]] = float(spec["beta"]) * normalization_scale
+[?2004l[?2004h> 
+[?2004l[?2004h> np.savez(out_path, P=P, V=V)
+[?2004l[?2004h> PY
+[?2004l[?2004hroot@93ab131b436e:/app# python3 /app/solution.py /app/spec.json /tmp/out.npz && python3 /app/env/verifier_core.py check /app/spec.json /tmp/out.npz --seed 1
+[?2004l{
+  "reward": 1.0,
+  "blocks": {
+    "lam": {
+      "error": 2.776046404687242e-15,
+      "reward": 1.0
+    },
+    "w": {
+      "error": 7.748023756868345e-15,
+      "reward": 1.0
+    }
+  },
+  "valid": true,
+  "error_message": null,
+  "prompts": 64
+}
+[?2004hroot@93ab131b436e:/app# 

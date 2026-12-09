@@ -1,0 +1,136 @@
+[?2004hroot@c5566ed4c8a3:/app# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@c5566ed4c8a3:/app# clear
+[?2004l[H[J[3J[?2004hroot@c5566ed4c8a3:/app# cat /app/spec.json && python3 /app/env/verifier_core.py --help
+[?2004l{
+  "algorithm": "sarsa",
+  "d": 6,
+  "m": 0,
+  "n": 20,
+  "D": 23,
+  "alpha": 0.2,
+  "gamma": 0.5,
+  "next_features": "discounted",
+  "normalization": "sum",
+  "blocks": [
+    {"name": "one", "start": 0, "stop": 1},
+    {"name": "x", "start": 1, "stop": 7},
+    {"name": "xn", "start": 7, "stop": 13},
+    {"name": "w", "start": 13, "stop": 19},
+    {"name": "aux", "start": 19, "stop": 22},
+    {"name": "r", "start": 22, "stop": 23}
+  ]
+}
+cat > /app/solution.py <<'PY'
+import json
+import sys
+import numpy as np
+
+
+def main():
+    spec_path, out_path = sys.argv[1], sys.argv[2]
+    with open(spec_path, "r", encoding="utf-8") as f:
+        spec = json.load(f)
+
+    D = int(spec["D"])
+    n = int(spec["n"])
+    alpha = float(spec["alpha"])
+    blocks = {b["name"]: (int(b["start"]), int(b["stop"])) for b in spec["blocks"]}
+    P = np.zeros((D, D), dtype=np.float64)
+    V = np.zeros((D, D), dtype=np.float64)
+
+    one_start, one_stop = blocks["one"]
+    x_start, x_stop = blocks["x"]
+    xn_start, xn_stop = blocks["xn"]
+    w_start, w_stop = blocks["w"]
+    r_start, r_stop = blocks["r"]
+    d = min(x_stop - x_start, xn_stop - xn_start, w_stop - w_start)
+
+    # h_j^T P h_query = r_j + (gamma if raw, else 1) w·xn_j - w·x_j.
+    P[r_start, one_start] = 1.0
+    next_scale = float(spec["gamma"]) if spec["next_features"] == "raw" else 1.0
+    for i in range(d):
+        P[x_start + i, w_start + i] = -1.0
+        P[xn_start + i, w_start + i] = next_scale
+
+    # The layer contributes (1/n) V times the score-weighted context sum.
+    # Choose this coefficient to implement the requested sum or mean update.
+    route_scale = alpha * n if spec["normalization"] == "sum" else alpha
+    for i in range(d):
+        V[w_start + i, x_start + i] = route_scale
+
+    np.savez(out_path, P=P, V=V)
+
+
+if __name__ == "__main__":
+    main()
+PY
+python3 /app/solution.py /app/spec.json /tmp/out.npz && python3 /app/env/verifier_core.py check /app/spec.json /tmp/out.npz --seed 1
+usage: verifier_core.py [-h] {check,prompts} ...
+
+Score P, V on public random prompts (the verifier uses a hidden seed).
+
+positional arguments:
+  {check,prompts}
+
+options:
+  -h, --help       show this help message and exit
+[?2004hroot@c5566ed4c8a3:/app# cat > /app/solution.py <<'PY'
+[?2004l[?2004h> import json
+[?2004l[?2004h> import sys
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> def main():
+[?2004l[?2004h>     spec_path, out_path = sys.argv[1], sys.argv[2]
+[?2004l[?2004h>     with open(spec_path, "r", encoding="utf-8") as f:
+[?2004l[?2004h>         spec = json.load(f)
+[?2004l[?2004h> 
+[?2004l[?2004h>     D = int(spec["D"])
+[?2004l[?2004h>     n = int(spec["n"])
+[?2004l[?2004h>     alpha = float(spec["alpha"])
+[?2004l[?2004h>     blocks = {b["name"]: (int(b["start"]), int(b["stop"])) for b in spec["blocks"]}
+[?2004l[?2004h>     P = np.zeros((D, D), dtype=np.float64)
+[?2004l[?2004h>     V = np.zeros((D, D), dtype=np.float64)
+[?2004l[?2004h> 
+[?2004l[?2004h>     one_start, one_stop = blocks["one"]
+[?2004l[?2004h>     x_start, x_stop = blocks["x"]
+[?2004l[?2004h>     xn_start, xn_stop = blocks["xn"]
+[?2004l[?2004h>     w_start, w_stop = blocks["w"]
+[?2004l[?2004h>     r_start, r_stop = blocks["r"]
+[?2004l[?2004h>     d = min(x_stop - x_start, xn_stop - xn_start, w_stop - w_start)
+[?2004l[?2004h> 
+[?2004l[?2004h>     # h_j^T P h_query = r_j + (gamma if raw, else 1) w·xn_j - w·x_j.
+[?2004l[?2004h>     P[r_start, one_start] = 1.0
+[?2004l[?2004h>     next_scale = float(spec["gamma"]) if spec["next_features"] == "raw" else 1.0
+[?2004l[?2004h>     for i in range(d):
+[?2004l[?2004h>         P[x_start + i, w_start + i] = -1.0
+[?2004l[?2004h>         P[xn_start + i, w_start + i] = next_scale
+[?2004l[?2004h> 
+[?2004l[?2004h>     # The layer contributes (1/n) V times the score-weighted context sum.
+[?2004l[?2004h>     # Choose this coefficient to implement the requested sum or mean update.
+[?2004l[?2004h>     route_scale = alpha * n if spec["normalization"] == "sum" else alpha
+[?2004l[?2004h>     for i in range(d):
+[?2004l[?2004h>         V[w_start + i, x_start + i] = route_scale
+[?2004l[?2004h> 
+[?2004l[?2004h>     np.savez(out_path, P=P, V=V)
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> if __name__ == "__main__":
+[?2004l[?2004h>     main()
+[?2004l[?2004h> PY
+[?2004l[?2004hroot@c5566ed4c8a3:/app# python3 /app/solution.py /app/spec.json /tmp/out.npz && python3 /app/env/verifier_core.py check /app/spec.json /tmp/out.npz --seed 1
+[?2004l{
+  "reward": 1.0,
+  "blocks": {
+    "w": {
+      "error": 5.507320199445438e-16,
+      "reward": 1.0
+    }
+  },
+  "valid": true,
+  "error_message": null,
+  "prompts": 64
+}
+[?2004hroot@c5566ed4c8a3:/app# 

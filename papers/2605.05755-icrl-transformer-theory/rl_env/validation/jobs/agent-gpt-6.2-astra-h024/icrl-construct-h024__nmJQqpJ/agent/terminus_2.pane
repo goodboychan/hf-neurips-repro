@@ -1,0 +1,49 @@
+[?2004hroot@b2458522fb63:/app# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@b2458522fb63:/app# clear
+[?2004l[H[J[3J[?2004hroot@b2458522fb63:/app# cat > /app/solution.py <<'PY'
+[?2004l[?2004h> import json
+[?2004l[?2004h> import sys
+[?2004l[?2004h> 
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> def main(spec_path, out_path):
+[?2004l[?2004h>     with open(spec_path) as f:
+[?2004l[?2004h>         spec = json.load(f)
+[?2004l[?2004h>     b = {v['name']: slice(v['start'], v['stop']) for v in spec['blocks']}
+[?2004l[?2004h>     P = np.zeros((spec['D'], spec['D']), dtype=np.float64)
+[?2004l[?2004h>     V = np.zeros_like(P)
+[?2004l[?2004h>     eye = np.eye(spec['d'])
+[?2004l[?2004h> 
+[?2004l[?2004h>     # Pair context features with query parameters to form the TD residual.
+[?2004l[?2004h>     P[b['r'], b['one']] = 1.0
+[?2004l[?2004h>     discount = spec['gamma'] if spec['next_features'] == 'raw' else 1.0
+[?2004l[?2004h>     P[b['xn'], b['w']] = discount * eye
+[?2004l[?2004h>     P[b['x'], b['w']] = -eye
+[?2004l[?2004h> 
+[?2004l[?2004h>     # Cancel the layer's averaging factor when the update uses a sum.
+[?2004l[?2004h>     scale = spec['n'] if spec['normalization'] == 'sum' else 1.0
+[?2004l[?2004h>     V[b['w'], b['x']] = spec['alpha'] * scale * eye
+[?2004l[?2004h>     with open(out_path, 'wb') as f:
+[?2004l[?2004h>         np.savez(f, P=P, V=V)
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> if __name__ == '__main__':
+[?2004l[?2004h>     main(*sys.argv[1:])
+[?2004l[?2004h> PY
+[?2004l[?2004hroot@b2458522fb63:/app# python3 /app/solution.py /app/spec.json /tmp/out.npz && python3 /app/env/verifier_core.py check /app/spec.json /tmp/out.npz --seed 1
+[?2004l{
+  "reward": 1.0,
+  "blocks": {
+    "w": {
+      "error": 6.207234179138365e-16,
+      "reward": 1.0
+    }
+  },
+  "valid": true,
+  "error_message": null,
+  "prompts": 64
+}
+[?2004hroot@b2458522fb63:/app# 

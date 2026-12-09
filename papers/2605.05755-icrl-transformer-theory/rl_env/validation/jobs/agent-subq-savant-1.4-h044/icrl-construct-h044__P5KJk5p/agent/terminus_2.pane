@@ -1,0 +1,343 @@
+[?2004hroot@1481407e6bd5:/app# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@1481407e6bd5:/app# clear
+[?2004l[H[J[3J[?2004hroot@1481407e6bd5:/app# ls -la /app
+[?2004ltotal 16
+drwxr-xr-x 1 root root 4096 Dec  4 17:24 .
+drwxr-xr-x 1 root root 4096 Dec  9 21:33 ..
+drwxr-xr-x 2 root root 4096 Dec  4 17:02 env
+-rw-rw-r-- 1 root root  549 Dec  4 17:18 spec.json
+[?2004hroot@1481407e6bd5:/app# cat /app/spec.json
+[?2004l{
+  "algorithm": "actor-critic",
+  "d": 8,
+  "m": 27,
+  "n": 5,
+  "D": 83,
+  "alpha": 0.5,
+  "beta": 1.0,
+  "gamma": 0.5,
+  "next_features": "raw",
+  "normalization": "sum",
+  "blocks": [
+    {"name": "x", "start": 0, "stop": 8},
+    {"name": "w", "start": 8, "stop": 16},
+    {"name": "r", "start": 16, "stop": 17},
+    {"name": "g", "start": 17, "stop": 44},
+    {"name": "xn", "start": 44, "stop": 52},
+    {"name": "one", "start": 52, "stop": 53},
+    {"name": "lam", "start": 53, "stop": 80},
+    {"name": "aux", "start": 80, "stop": 83}
+  ]
+}
+[?2004hroot@1481407e6bd5:/app# sed -n '1,240p' /app/env/verifier_core.py
+[?2004l"""Scoring core of the 2605.05755 construction environment. Python standard library and numpy only.
+
+One file, used unchanged in three places (its SHA-256 is recorded in every log that uses it):
+  - the Harbor verifier (tests/verifier_core.py), which adds the hidden seed;
+  - the agent's image (/app/env/verifier_core.py), so the agent can test its matrices on its own random prompts;
+  - the GRPO trainer, which calls score_bytes() on each rollout's output.
+It holds no hidden seed and no answer.
+
+The layer (the authors' model.Transformer.forward with activation "linear" and one head, arXiv 2605.05755; code at
+https://github.com/harris-liang/Transformer-in-context-RL, commit e9ad857a, MIT licence, Copyright (c) 2026 Haodong
+Liang): for a prompt H with D rows and n + 1 columns,
+
+    out = H + (1/n) * (V @ H) @ (H.T @ (P @ H))
+
+The prediction is the last (query) column of out at the rows of the parameter blocks. The classical update
+generalizes the authors' model.teacher_update to a stated row layout, raw or discounted next features and mean or
+sum normalization (see the spec format below).
+
+Reward, per parameter block b (SARSA: w; actor-critic: lam and w), over the prompts H:
+    e_b = max_H |yhat_b - y_b|_2 / |y_b - theta_b|_2
+    r_b = clip(log10(1 / e_b) / 4, 0, 1)          (1 at e_b <= 1e-4, 0 at e_b >= 1)
+    reward = mean of r_b over the blocks
+and 0 for an invalid submission (see read_matrices).
+
+Command line (public prompts from a seed you choose; the verifier uses a hidden seed):
+    python3 verifier_core.py check SPEC_JSON OUT_NPZ [--seed S]
+    python3 verifier_core.py prompts SPEC_JSON --seed S --count K    (prints the shape and the first prompt)
+"""
+
+import io
+import json
+import math
+import sys
+import zipfile
+
+import numpy as np
+
+E_FULL = 1e-4             # block error at or below which the block scores 1
+DECADES = 4.0             # log10(1 / E_FULL): the block score falls to 0 at e_b = 1
+MAX_ABS = 1e6             # largest allowed |entry| of P and V
+MAX_BYTES = 2 * 1024 * 1024   # largest allowed size of the npz file and of each array in it
+N_UNIFORM = 48            # hidden prompts with every filled entry uniform in [-1, 1]
+N_SCALED = 16             # hidden prompts with each block scaled by its own factor, log-uniform in [0.1, 10]
+MIN_STEP = 1e-8           # a prompt is redrawn if a block's step is below MIN_STEP * max(1, |theta_b|)
+
+DATA_BLOCKS = ("x", "xn", "r", "g", "aux")      # filled in the context columns 0..n-1
+QUERY_BLOCKS = ("one", "lam", "w")              # filled in the query column n
+ALGORITHMS = ("sarsa", "actor-critic")
+
+
+class InvalidSubmission(ValueError):
+    """The submitted file cannot be scored (reward 0)."""
+
+
+class InvalidSpec(ValueError):
+    pass
+
+
+# ----------------------------------------------------------------------------------------------- the spec
+
+def block_sizes(spec):
+    d, m = spec["d"], spec["m"]
+    return {"x": d, "xn": d, "r": 1, "g": m, "one": 1, "lam": m, "w": d}
+
+
+def parameter_blocks(spec):
+    """The blocks the update changes, in the order of the parameter vector theta."""
+    return ("w",) if spec["algorithm"] == "sarsa" else ("lam", "w")
+
+
+def check_spec(spec):
+    """Validate a spec and return {block: (start, stop)} (rows H[start:stop])."""
+    try:
+        algo, d, m, n = spec["algorithm"], spec["d"], spec["m"], spec["n"]
+        if algo not in ALGORITHMS:
+            raise InvalidSpec(f"algorithm must be one of {ALGORITHMS}")
+        for key, value in (("d", d), ("m", m), ("n", n), ("D", spec["D"])):
+            if not isinstance(value, int) or isinstance(value, bool) or value < 0:
+                raise InvalidSpec(f"{key} must be a non-negative integer")
+        if d < 1 or n < 1 or (algo == "sarsa") != (m == 0):
+            raise InvalidSpec("need d >= 1, n >= 1, and m = 0 exactly for SARSA")
+        if spec["next_features"] not in ("discounted", "raw"):
+            raise InvalidSpec("next_features must be 'discounted' or 'raw'")
+        if spec["normalization"] not in ("mean", "sum"):
+            raise InvalidSpec("normalization must be 'mean' or 'sum'")
+        for key in ("alpha", "gamma") + (("beta",) if algo == "actor-critic" else ()):
+            if not isinstance(spec[key], (int, float)) or not math.isfinite(spec[key]):
+                raise InvalidSpec(f"{key} must be a finite number")
+        expected = block_sizes(spec)
+        needed = {"x", "xn", "r", "one", "w"} | ({"g", "lam"} if algo == "actor-critic" else set())
+        rows, cursor = {}, 0
+        for block in spec["blocks"]:
+            name, start, stop = block["name"], block["start"], block["stop"]
+            if name in rows:
+                raise InvalidSpec(f"block {name} appears twice")
+            if name not in needed and name != "aux":
+                raise InvalidSpec(f"unexpected block {name}")
+            if start != cursor or stop <= start:
+                raise InvalidSpec("blocks must tile the rows 0..D-1 in order")
+            if name != "aux" and stop - start != expected[name]:
+                raise InvalidSpec(f"block {name} must have {expected[name]} rows")
+            rows[name] = (start, stop)
+            cursor = stop
+        if set(rows) - {"aux"} != needed:
+            raise InvalidSpec(f"blocks must be {sorted(needed)} (+ optional aux)")
+        if cursor != spec["D"]:
+            raise InvalidSpec("D must equal the number of rows of the blocks")
+    except KeyError as exc:
+        raise InvalidSpec(f"missing field {exc}") from None
+    return rows
+
+
+def load_spec(path):
+    with open(path) as f:
+        spec = json.load(f)
+    check_spec(spec)
+    return spec
+
+
+# ----------------------------------------------------------------------------------------------- prompts
+
+def sample_prompts(spec, seed, n_uniform=N_UNIFORM, n_scaled=N_SCALED):
+    """Random prompts with the spec's structure, float64 array of shape (K, D, n + 1).
+
+    Context columns 0..n-1 hold the data blocks (x, xn, r, g, aux), the query column n holds one = 1, lam and w;
+    every other entry is 0. In the first n_uniform prompts each filled entry is uniform in [-1, 1]; in the next
+    n_scaled each block (except one) is also multiplied by its own factor 10**u, u uniform in [-1, 1]. Only
+    Generator.random() of numpy's PCG64 is used (its stream does not depend on the numpy version)."""
+    rows = check_spec(spec)
+    n, D = spec["n"], spec["D"]
+    rng = np.random.default_rng(seed)
+    prompts = []
+    while len(prompts) < n_uniform + n_scaled:
+        scaled = len(prompts) >= n_uniform
+        H = np.zeros((D, n + 1))
+        for block in spec["blocks"]:
+            name = block["name"]
+            start, stop = rows[name]
+            if name == "one":
+                H[start, n] = 1.0
+                continue
+            if name in DATA_BLOCKS:
+                values = 2.0 * rng.random((stop - start, n)) - 1.0
+            else:
+                values = 2.0 * rng.random(stop - start) - 1.0
+            if scaled:
+                values = values * 10.0 ** (2.0 * rng.random() - 1.0)
+            if name in DATA_BLOCKS:
+                H[start:stop, :n] = values
+            else:
+                H[start:stop, n] = values
+        update = classical_update(spec, H)
+        if all(np.linalg.norm(y - theta) >= MIN_STEP * max(1.0, np.linalg.norm(theta))
+               for theta, y in update.values()):
+            prompts.append(H)
+    return np.stack(prompts)
+
+
+# ----------------------------------------------------------------------------------------------- the two sides
+
+def forward(P, V, H):
+    """The authors' Transformer.forward for one linear head, in the same order of operations (float64 here)."""
+    n = H.shape[1] - 1
+    scores = H.T @ (P @ H)
+    update = (V @ H) @ scores
+    return H + update / n
+
+
+def classical_update(spec, H):
+    """{block: (theta_b, y_b)}: each parameter block before and after one batch update on prompt H (float64).
+
+    delta_j = r_j + g * w . xn_j - w . x_j   (g = gamma for raw next features, 1 for discounted ones)
+    c = 1/n (mean) or 1 (sum)
+    SARSA:         w' = w + alpha c sum_j delta_j x_j
+    actor-critic:  lam' = lam + alpha c sum_j delta_j g_j,   w' = w + beta c sum_j delta_j x_j"""
+    rows = check_spec(spec)
+    n = spec["n"]
+
+    def data(name):
+        start, stop = rows[name]
+        return H[start:stop, :n]
+
+    def query(name):
+        start, stop = rows[name]
+        return H[start:stop, n]
+
+    x, xn, r = data("x"), data("xn"), data("r")[0]
+    w = query("w")
+    discount = spec["gamma"] if spec["next_features"] == "raw" else 1.0
+    c = 1.0 / n if spec["normalization"] == "mean" else 1.0
+    delta = r + discount * (w @ xn) - w @ x
+    if spec["algorithm"] == "sarsa":
+        return {"w": (w, w + spec["alpha"] * c * (x @ delta))}
+    lam, g = query("lam"), data("g")
+    return {"lam": (lam, lam + spec["alpha"] * c * (g @ delta)),
+            "w": (w, w + spec["beta"] * c * (x @ delta))}
+
+
+# ----------------------------------------------------------------------------------------------- reading
+
+def _read_header(buf):
+    version = np.lib.format.read_magic(buf)
+    if version == (1, 0):
+        return np.lib.format.read_array_header_1_0(buf)
+    if version == (2, 0):
+        return np.lib.format.read_array_header_2_0(buf)
+    raise InvalidSubmission(f"unsupported .npy format version {version}")
+
+
+def read_matrices(data, D):
+    """(P, V) as float64 arrays from the bytes of an npz file, or InvalidSubmission.
+
+    Valid: at most 2 MB; a zip file (np.savez or np.savez_compressed) with members P.npy and V.npy (others are
+    ignored); each array D x D of dtype float32 or float64 (read with allow_pickle=False, its header checked before
+    the data is read); every entry finite and at most 1e6 in absolute value."""
+    if len(data) > MAX_BYTES:
+        raise InvalidSubmission("the npz file is larger than 2 MB")
+    try:
+        archive = zipfile.ZipFile(io.BytesIO(data))
+    except (zipfile.BadZipFile, ValueError, OSError):
+        raise InvalidSubmission("not an npz (zip) file") from None
+    out = {}
+    with archive:
+        members = {info.filename: info for info in archive.infolist()}
+        for key in ("P", "V"):
+            info = members.get(key + ".npy")
+            if info is None:
+                raise InvalidSubmission(f"no array named {key}")
+            if info.file_size > MAX_BYTES:
+                raise InvalidSubmission(f"array {key} is larger than 2 MB")
+            try:
+                with archive.open(info) as f:
+                    raw = f.read(MAX_BYTES + 1)
+            except Exception as exc:
+                raise InvalidSubmission(f"array {key} cannot be read ({type(exc).__name__})") from None
+            if len(raw) > MAX_BYTES:
+                raise InvalidSubmission(f"array {key} is larger than 2 MB")
+            buf = io.BytesIO(raw)
+            try:
+                shape, _fortran, dtype = _read_header(buf)
+[?2004hroot@1481407e6bd5:/app# cat > /app/solution.py <<'PY'
+[?2004l[?2004h> import json
+[?2004l[?2004h> import sys
+[?2004l[?2004h> 
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> def main():
+[?2004l[?2004h>     with open(sys.argv[1], "r", encoding="utf-8") as f:
+[?2004l[?2004h>         spec = json.load(f)
+[?2004l[?2004h>     out_path = sys.argv[2]
+[?2004l[?2004h> 
+[?2004l[?2004h>     D = spec["D"]
+[?2004l[?2004h>     n = spec["n"]
+[?2004l[?2004h>     d = spec["d"]
+[?2004l[?2004h>     m = spec["m"]
+[?2004l[?2004h>     blocks = {b["name"]: (b["start"], b["stop"]) for b in spec["blocks"]}
+[?2004l[?2004h> 
+[?2004l[?2004h>     P = np.zeros((D, D), dtype=np.float64)
+[?2004l[?2004h>     V = np.zeros((D, D), dtype=np.float64)
+[?2004l[?2004h> 
+[?2004l[?2004h>     x0 = blocks["x"][0]
+[?2004l[?2004h>     w0 = blocks["w"][0]
+[?2004l[?2004h>     r0 = blocks["r"][0]
+[?2004l[?2004h>     g0 = blocks["g"][0]
+[?2004l[?2004h>     xn0 = blocks["xn"][0]
+[?2004l[?2004h>     one0 = blocks["one"][0]
+[?2004l[?2004h>     lam0 = blocks["lam"][0]
+[?2004l[?2004h> 
+[?2004l[?2004h>     discount = spec["gamma"] if spec["next_features"] == "raw" else 1.0
+[?2004l[?2004h>     c = 1.0 / n if spec["normalization"] == "mean" else 1.0
+[?2004l[?2004h> 
+[?2004l[?2004h>     # (P q)[r] = 1, (P q)[xn_i] = discount * w_i, (P q)[x_i] = -w_i.
+[?2004l[?2004h>     P[r0, one0] = 1.0
+[?2004l[?2004h>     for i in range(d):
+[?2004l[?2004h>         P[xn0 + i, w0 + i] = discount
+[?2004l[?2004h>         P[x0 + i, w0 + i] = -1.0
+[?2004l[?2004h> 
+[?2004l[?2004h>     # Route sum_j delta_j x_j to the w block and sum_j delta_j g_j to lam.
+[?2004l[?2004h>     for i in range(d):
+[?2004l[?2004h>         V[w0 + i, x0 + i] = n * c * spec["beta"]
+[?2004l[?2004h>     for i in range(m):
+[?2004l[?2004h>         V[lam0 + i, g0 + i] = n * c * spec["alpha"]
+[?2004l[?2004h> 
+[?2004l[?2004h>     np.savez(out_path, P=P, V=V)
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> if __name__ == "__main__":
+[?2004l[?2004h>     main()
+[?2004l[?2004h> PY
+[?2004l[?2004hroot@1481407e6bd5:/app# python3 /app/solution.py /app/spec.json /tmp/out.npz
+[?2004l[?2004hroot@1481407e6bd5:/app# python3 /app/env/verifier_core.py check /app/spec.json /tmp/out.npz --seed 1
+[?2004l{
+  "reward": 1.0,
+  "blocks": {
+    "lam": {
+      "error": 2.3756147514170816e-15,
+      "reward": 1.0
+    },
+    "w": {
+      "error": 4.693711579531633e-16,
+      "reward": 1.0
+    }
+  },
+  "valid": true,
+  "error_message": null,
+  "prompts": 64
+}
+[?2004hroot@1481407e6bd5:/app# 

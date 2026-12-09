@@ -1,0 +1,35 @@
+[?2004hroot@2c1a51e2fc46:/app# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@2c1a51e2fc46:/app# clear
+[?2004l[H[J[3J[?2004hroot@2c1a51e2fc46:/app# cat > /app/solution.py <<'EOF'
+[?2004l[?2004h> import sys, json
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> spec = json.load(open(sys.argv[1]))
+[?2004l[?2004h> D = spec['D']; n = spec['n']; a = spec['alpha']; g = spec['gamma']
+[?2004l[?2004h> b = {x['name']: slice(x['start'], x['stop']) for x in spec['blocks']}
+[?2004l[?2004h> P = np.zeros((D, D)); V = np.zeros((D, D))
+[?2004l[?2004h> d = b['w'].stop - b['w'].start
+[?2004l[?2004h> I = np.eye(d)
+[?2004l[?2004h> gx = 1.0 if spec.get('next_features') == 'discounted' else g
+[?2004l[?2004h> P[b['r'], b['one']] = 1.0
+[?2004l[?2004h> P[b['xn'], b['w']] = gx * I
+[?2004l[?2004h> P[b['x'], b['w']] = -I
+[?2004l[?2004h> scale = a * n if spec.get('normalization') == 'sum' else a
+[?2004l[?2004h> V[b['w'], b['x']] = scale * I
+[?2004l[?2004h> np.savez(sys.argv[2], P=P, V=V)
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@2c1a51e2fc46:/app# python3 /app/solution.py /app/spec.json /tmp/out.npz && python3 /app/env/verifier_core.py check /app/spec.json /tmp/out.npz --seed 1
+[?2004l{
+  "reward": 1.0,
+  "blocks": {
+    "w": {
+      "error": 6.207234179138365e-16,
+      "reward": 1.0
+    }
+  },
+  "valid": true,
+  "error_message": null,
+  "prompts": 64
+}
+[?2004hroot@2c1a51e2fc46:/app# 

@@ -1,0 +1,55 @@
+[?2004hroot@78b50d2d684a:/app# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@78b50d2d684a:/app# clear
+[?2004l[H[J[3J[?2004hroot@78b50d2d684a:/app# cat > /app/solution.py <<'PY'
+[?2004l[?2004h> import json
+[?2004l[?2004h> import sys
+[?2004l[?2004h> 
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> def main(spec_path, output_path):
+[?2004l[?2004h>     with open(spec_path) as f:
+[?2004l[?2004h>         spec = json.load(f)
+[?2004l[?2004h>     b = {v['name']: slice(v['start'], v['stop']) for v in spec['blocks']}
+[?2004l[?2004h>     P = np.zeros((spec['D'], spec['D']), dtype=np.float64)
+[?2004l[?2004h>     V = np.zeros_like(P)
+[?2004l[?2004h> 
+[?2004l[?2004h>     # Context-to-query score: reward plus the change in critic value.
+[?2004l[?2004h>     eye_d = np.eye(spec['d'])
+[?2004l[?2004h>     discount = spec['gamma'] if spec['next_features'] == 'raw' else 1.0
+[?2004l[?2004h>     P[b['r'], b['one']] = 1.0
+[?2004l[?2004h>     P[b['x'], b['w']] = -eye_d
+[?2004l[?2004h>     P[b['xn'], b['w']] = discount * eye_d
+[?2004l[?2004h> 
+[?2004l[?2004h>     # Context values: the two update directions share the same TD score.
+[?2004l[?2004h>     scale = 1.0 if spec['normalization'] == 'mean' else spec['n']
+[?2004l[?2004h>     V[b['lam'], b['g']] = scale * spec['alpha'] * np.eye(spec['m'])
+[?2004l[?2004h>     V[b['w'], b['x']] = scale * spec['beta'] * eye_d
+[?2004l[?2004h> 
+[?2004l[?2004h>     with open(output_path, 'wb') as f:
+[?2004l[?2004h>         np.savez(f, P=P, V=V)
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> if __name__ == '__main__':
+[?2004l[?2004h>     main(*sys.argv[1:])
+[?2004l[?2004h> PY
+[?2004l[?2004hroot@78b50d2d684a:/app# python3 /app/solution.py /app/spec.json /tmp/out.npz && python3 /app/env/verifier_core.py check /app/spec.json /tmp/out.npz --seed 1
+[?2004l{
+  "reward": 1.0,
+  "blocks": {
+    "lam": {
+      "error": 3.903746068014274e-15,
+      "reward": 1.0
+    },
+    "w": {
+      "error": 2.0653927814748146e-15,
+      "reward": 1.0
+    }
+  },
+  "valid": true,
+  "error_message": null,
+  "prompts": 64
+}
+[?2004hroot@78b50d2d684a:/app# 

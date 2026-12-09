@@ -1,0 +1,47 @@
+[?2004hroot@f92d5bb7e00c:/app# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@f92d5bb7e00c:/app# clear
+[?2004l[H[J[3J[?2004hroot@f92d5bb7e00c:/app# cat > /app/solution.py << 'EOF'
+[?2004l[?2004h> import json, sys
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> 
+[?2004l[?2004h> spec = json.load(open(sys.argv[1]))
+[?2004l[?2004h> D = int(spec['D'])
+[?2004l[?2004h> n = int(spec['n'])
+[?2004l[?2004h> alpha = float(spec['alpha'])
+[?2004l[?2004h> gamma = float(spec['gamma'])
+[?2004l[?2004h> blocks = {b['name']: (int(b['start']), int(b['stop'])) for b in spec['blocks']}
+[?2004l[?2004h> xs, xe = blocks['x']
+[?2004l[?2004h> xns, _ = blocks['xn']
+[?2004l[?2004h> rs, _ = blocks['r']
+[?2004l[?2004h> ones, _ = blocks['one']
+[?2004l[?2004h> ws, we = blocks['w']
+[?2004l[?2004h> d = xe - xs
+[?2004l[?2004h> g = 1.0 if spec['next_features'] == 'discounted' else gamma
+[?2004l[?2004h> scale = alpha if spec['normalization'] == 'mean' else alpha * n
+[?2004l[?2004h> 
+[?2004l[?2004h> P = np.zeros((D, D), dtype=np.float64)
+[?2004l[?2004h> V = np.zeros((D, D), dtype=np.float64)
+[?2004l[?2004h> for m in range(d):
+[?2004l[?2004h>     P[xns + m, ws + m] = g
+[?2004l[?2004h>     P[xs + m, ws + m] = -1.0
+[?2004l[?2004h>     V[ws + m, xs + m] = scale
+[?2004l[?2004h> P[rs, ones] = 1.0
+[?2004l[?2004h> 
+[?2004l[?2004h> np.savez(sys.argv[2], P=P, V=V)
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@f92d5bb7e00c:/app# cd /app && python3 /app/solution.py /app/spec.json /tmp/out.npz && python3 /app/env/verifier_core.py check /app/spec.json /tmp/out.npz --seed 1
+[?2004l{
+  "reward": 1.0,
+  "blocks": {
+    "w": {
+      "error": 2.207005395718419e-15,
+      "reward": 1.0
+    }
+  },
+  "valid": true,
+  "error_message": null,
+  "prompts": 64
+}
+[?2004hroot@f92d5bb7e00c:/app# 

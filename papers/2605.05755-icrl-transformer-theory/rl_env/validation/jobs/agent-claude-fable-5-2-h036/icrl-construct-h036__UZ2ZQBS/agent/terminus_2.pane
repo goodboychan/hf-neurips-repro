@@ -1,0 +1,85 @@
+[?2004hroot@75eeea3365e5:/app# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@75eeea3365e5:/app# clear
+[?2004l[H[J[3J[?2004hroot@75eeea3365e5:/app# cat > /app/solution.py << 'EOF'
+[?2004l[?2004h> #!/usr/bin/env python3
+[?2004l[?2004h> """Closed-form P, V so that a one-layer linear-attention transformer
+[?2004l[?2004h>     out = H + (1/n) V H (H^T P H)
+[?2004l[?2004h> performs one SARSA (TD) update in context.
+[?2004l[?2004h> 
+[?2004l[?2004h> Query column  h_q = [w; 0; 0; 0; 1], context column h_j = [0; x_j; xn_j; r_j; 0].
+[?2004l[?2004h> P: h_j^T P h_q = r_j + g * w.xn_j - w.x_j = delta_j, and h_q^T P h_q = 0.
+[?2004l[?2004h> V: (V h_j)[w rows] = c * x_j, (V h_q)[w rows] = 0.
+[?2004l[?2004h> => out[w rows, query] = w + (c/n) sum_j delta_j x_j.
+[?2004l[?2004h> """
+[?2004l[?2004h> import json
+[?2004l[?2004h> import sys
+[?2004l[?2004h> 
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> def build(spec):
+[?2004l[?2004h>     D = int(spec["D"])
+[?2004l[?2004h>     n = int(spec["n"])
+[?2004l[?2004h>     alpha = float(spec["alpha"])
+[?2004l[?2004h>     gamma = float(spec["gamma"])
+[?2004l[?2004h>     blocks = {b["name"]: (int(b["start"]), int(b["stop"])) for b in spec["blocks"]}
+[?2004l[?2004h>     w0, w1 = blocks["w"]
+[?2004l[?2004h>     x0, x1 = blocks["x"]
+[?2004l[?2004h>     xn0, xn1 = blocks["xn"]
+[?2004l[?2004h>     r0, _ = blocks["r"]
+[?2004l[?2004h>     o0, _ = blocks["one"]
+[?2004l[?2004h>     d = w1 - w0
+[?2004l[?2004h> 
+[?2004l[?2004h>     g = gamma if spec.get("next_features", "raw") == "raw" else 1.0
+[?2004l[?2004h>     c = alpha if spec.get("normalization", "mean") == "mean" else alpha * n
+[?2004l[?2004h> 
+[?2004l[?2004h>     P = np.zeros((D, D), dtype=np.float64)
+[?2004l[?2004h>     V = np.zeros((D, D), dtype=np.float64)
+[?2004l[?2004h>     idx = np.arange(d)
+[?2004l[?2004h>     P[x0 + idx, w0 + idx] = -1.0
+[?2004l[?2004h>     P[xn0 + idx, w0 + idx] = g
+[?2004l[?2004h>     P[r0, o0] = 1.0
+[?2004l[?2004h>     V[w0 + idx, x0 + idx] = c
+[?2004l[?2004h>     return P, V
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> def main():
+[?2004l[?2004h>     spec_path, out_path = sys.argv[1], sys.argv[2]
+[?2004l[?2004h>     with open(spec_path) as f:
+[?2004l[?2004h>         spec = json.load(f)
+[?2004l[?2004h>     P, V = build(spec)
+[?2004l[?2004h>     with open(out_path, "wb") as f:
+[?2004l[?2004h>         np.savez(f, P=P, V=V)
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> if __name__ == "__main__":
+[?2004l[?2004h>     main()
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@75eeea3365e5:/app# cd /app && python3 /app/solution.py /app/spec.json /tmp/out.npz && python3 /app/env/verifier_core.py check /app/spec.json /tmp/out.npz --seed 1; python3 /app/env/verifier_core.py check /app/spec.json /tmp/out.npz --seed 7
+[?2004l{
+  "reward": 1.0,
+  "blocks": {
+    "w": {
+      "error": 6.223994171679856e-16,
+      "reward": 1.0
+    }
+  },
+  "valid": true,
+  "error_message": null,
+  "prompts": 64
+}
+{
+  "reward": 1.0,
+  "blocks": {
+    "w": {
+      "error": 7.538130056844611e-16,
+      "reward": 1.0
+    }
+  },
+  "valid": true,
+  "error_message": null,
+  "prompts": 64
+}
+[?2004hroot@75eeea3365e5:/app# 

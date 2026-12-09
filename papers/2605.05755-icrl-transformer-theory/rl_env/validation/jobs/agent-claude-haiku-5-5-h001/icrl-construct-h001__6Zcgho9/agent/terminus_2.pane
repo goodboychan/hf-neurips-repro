@@ -1,0 +1,55 @@
+[?2004hroot@ecae10e5e42c:/app# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@ecae10e5e42c:/app# clear
+[?2004l[H[J[3J[?2004hroot@ecae10e5e42c:/app# cat > /app/solution.py << 'EOF'
+[?2004l[?2004h> import sys, json
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> 
+[?2004l[?2004h> spec = json.load(open(sys.argv[1]))
+[?2004l[?2004h> D = spec['D']
+[?2004l[?2004h> d = spec['d']
+[?2004l[?2004h> m = spec['m']
+[?2004l[?2004h> n = spec['n']
+[?2004l[?2004h> alpha = spec['alpha']
+[?2004l[?2004h> beta = spec['beta']
+[?2004l[?2004h> gamma = spec['gamma']
+[?2004l[?2004h> blk = {b['name']: b['start'] for b in spec['blocks']}
+[?2004l[?2004h> xn = blk['xn']; x = blk['x']; r = blk['r']; lam = blk['lam']
+[?2004l[?2004h> one = blk['one']; w = blk['w']; g = blk['g']
+[?2004l[?2004h> 
+[?2004l[?2004h> P = np.zeros((D, D), dtype=np.float64)
+[?2004l[?2004h> V = np.zeros((D, D), dtype=np.float64)
+[?2004l[?2004h> 
+[?2004l[?2004h> fac = gamma if spec.get('next_features', 'discounted') == 'raw' else 1.0
+[?2004l[?2004h> for i in range(d):
+[?2004l[?2004h>     P[xn + i, w + i] = fac
+[?2004l[?2004h>     P[x + i, w + i] = -1.0
+[?2004l[?2004h> P[r, one] = 1.0
+[?2004l[?2004h> 
+[?2004l[?2004h> scale = float(n) if spec.get('normalization', 'mean') == 'sum' else 1.0
+[?2004l[?2004h> for k in range(m):
+[?2004l[?2004h>     V[lam + k, g + k] = alpha * scale
+[?2004l[?2004h> for i in range(d):
+[?2004l[?2004h>     V[w + i, x + i] = beta * scale
+[?2004l[?2004h> 
+[?2004l[?2004h> np.savez(sys.argv[2], P=P, V=V)
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@ecae10e5e42c:/app# cd /app && python3 /app/solution.py /app/spec.json /tmp/out.npz && python3 /app/env/verifier_core.py check /app/spec.json /tmp/out.npz --seed 1
+[?2004l{
+  "reward": 1.0,
+  "blocks": {
+    "lam": {
+      "error": 1.5423237990611921e-15,
+      "reward": 1.0
+    },
+    "w": {
+      "error": 4.013404443249655e-16,
+      "reward": 1.0
+    }
+  },
+  "valid": true,
+  "error_message": null,
+  "prompts": 64
+}
+[?2004hroot@ecae10e5e42c:/app# 

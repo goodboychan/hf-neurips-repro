@@ -1,0 +1,58 @@
+[?2004hroot@5d30b7f827b2:/app# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@5d30b7f827b2:/app# clear
+[?2004l[H[J[3J[?2004hroot@5d30b7f827b2:/app# cat > /app/solution.py << 'EOF'
+[?2004l[?2004h> import sys, json
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> 
+[?2004l[?2004h> spec = json.load(open(sys.argv[1]))
+[?2004l[?2004h> D = spec['D']
+[?2004l[?2004h> n = spec['n']
+[?2004l[?2004h> alpha = spec['alpha']
+[?2004l[?2004h> beta = spec['beta']
+[?2004l[?2004h> gamma = spec['gamma']
+[?2004l[?2004h> blocks = {b['name']: (b['start'], b['stop']) for b in spec['blocks']}
+[?2004l[?2004h> xs, xe = blocks['x']
+[?2004l[?2004h> os_, oe = blocks['one']
+[?2004l[?2004h> ns, ne = blocks['xn']
+[?2004l[?2004h> ls, le = blocks['lam']
+[?2004l[?2004h> rs, re_ = blocks['r']
+[?2004l[?2004h> ws, we = blocks['w']
+[?2004l[?2004h> gs, ge = blocks['g']
+[?2004l[?2004h> d = xe - xs
+[?2004l[?2004h> m = le - ls
+[?2004l[?2004h> gn = gamma if spec['next_features'] == 'raw' else 1.0
+[?2004l[?2004h> sc = 1.0 if spec['normalization'] == 'mean' else float(n)
+[?2004l[?2004h> 
+[?2004l[?2004h> P = np.zeros((D, D))
+[?2004l[?2004h> V = np.zeros((D, D))
+[?2004l[?2004h> P[rs, os_] = 1.0
+[?2004l[?2004h> for i in range(d):
+[?2004l[?2004h>     P[ns + i, ws + i] = gn
+[?2004l[?2004h>     P[xs + i, ws + i] = -1.0
+[?2004l[?2004h> for k in range(m):
+[?2004l[?2004h>     V[ls + k, gs + k] = alpha * sc
+[?2004l[?2004h> for i in range(d):
+[?2004l[?2004h>     V[ws + i, xs + i] = beta * sc
+[?2004l[?2004h> 
+[?2004l[?2004h> np.savez(sys.argv[2], P=P, V=V)
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@5d30b7f827b2:/app# python3 /app/solution.py /app/spec.json /tmp/out.npz && python3 /app/env/verifier_core.py check /app/spec.json /tmp/out.npz --seed 1
+[?2004l{
+  "reward": 1.0,
+  "blocks": {
+    "lam": {
+      "error": 1.987142140879457e-15,
+      "reward": 1.0
+    },
+    "w": {
+      "error": 1.6574182902546348e-15,
+      "reward": 1.0
+    }
+  },
+  "valid": true,
+  "error_message": null,
+  "prompts": 64
+}
+[?2004hroot@5d30b7f827b2:/app# 

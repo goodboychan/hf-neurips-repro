@@ -1,0 +1,45 @@
+[?2004hroot@0efab88ac565:/app# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@0efab88ac565:/app# clear
+[?2004l[H[J[3J[?2004hroot@0efab88ac565:/app# cat > /app/solution.py <<'EOF'
+[?2004l[?2004h> import sys, json
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> spec = json.load(open(sys.argv[1]))
+[?2004l[?2004h> D = spec['D']; n = spec['n']
+[?2004l[?2004h> b = {x['name']: x['start'] for x in spec['blocks']}
+[?2004l[?2004h> d = spec['d']; m = spec['m']
+[?2004l[?2004h> g = spec['gamma']; al = spec['alpha']; be = spec.get('beta', al)
+[?2004l[?2004h> alg = spec['algorithm']
+[?2004l[?2004h> scale = 1.0 if spec['normalization'] == 'mean' else float(n)
+[?2004l[?2004h> P = np.zeros((D, D)); V = np.zeros((D, D))
+[?2004l[?2004h> P[b['r'], b['one']] = 1.0
+[?2004l[?2004h> gm = g if spec['next_features'] == 'raw' else 1.0
+[?2004l[?2004h> for i in range(d):
+[?2004l[?2004h>     P[b['xn']+i, b['w']+i] = gm
+[?2004l[?2004h>     P[b['x']+i, b['w']+i] = -1.0
+[?2004l[?2004h> for i in range(m):
+[?2004l[?2004h>     V[b['lam']+i, b['g']+i] = al * scale
+[?2004l[?2004h> if alg == 'actor-critic':
+[?2004l[?2004h>     for i in range(d):
+[?2004l[?2004h>         V[b['w']+i, b['x']+i] = be * scale
+[?2004l[?2004h> np.savez(sys.argv[2], P=P, V=V)
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@0efab88ac565:/app# cd /app && python3 solution.py spec.json /tmp/out.npz && python3 env/verifier_core.py check spec.json /tmp/out.npz --seed 1
+[?2004l{
+  "reward": 1.0,
+  "blocks": {
+    "lam": {
+      "error": 3.903746068014274e-15,
+      "reward": 1.0
+    },
+    "w": {
+      "error": 2.0653927814748146e-15,
+      "reward": 1.0
+    }
+  },
+  "valid": true,
+  "error_message": null,
+  "prompts": 64
+}
+[?2004hroot@0efab88ac565:/app# 

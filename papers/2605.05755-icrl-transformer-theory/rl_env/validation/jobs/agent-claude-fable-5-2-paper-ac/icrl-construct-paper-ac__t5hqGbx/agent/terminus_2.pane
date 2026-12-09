@@ -1,0 +1,231 @@
+[?2004hroot@e7f033258a8a:/app# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@e7f033258a8a:/app# clear
+[?2004l[H[J[3J[?2004hroot@e7f033258a8a:/app# cat > /app/solution.py << 'EOF'
+[?2004l[?2004h> import json
+[?2004l[?2004h> import sys
+[?2004l[?2004h> 
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> def main():
+[?2004l[?2004h>     spec_path, out_path = sys.argv[1], sys.argv[2]
+[?2004l[?2004h>     with open(spec_path) as f:
+[?2004l[?2004h>         spec = json.load(f)
+[?2004l[?2004h>     D = int(spec["D"])
+[?2004l[?2004h>     n = int(spec["n"])
+[?2004l[?2004h>     alpha = float(spec.get("alpha", 0.0))
+[?2004l[?2004h>     beta = spec.get("beta", None)
+[?2004l[?2004h>     gamma = float(spec.get("gamma", 1.0))
+[?2004l[?2004h>     blocks = {b["name"]: (int(b["start"]), int(b["stop"])) for b in spec["blocks"]}
+[?2004l[?2004h>     nf = spec.get("next_features", "discounted")
+[?2004l[?2004h>     norm = spec.get("normalization", "mean")
+[?2004l[?2004h>     algo = str(spec.get("algorithm", "actor-critic")).lower()
+[?2004l[?2004h> 
+[?2004l[?2004h>     P = np.zeros((D, D), dtype=np.float64)
+[?2004l[?2004h>     V = np.zeros((D, D), dtype=np.float64)
+[?2004l[?2004h> 
+[?2004l[?2004h>     def rng(name):
+[?2004l[?2004h>         s, e = blocks[name]
+[?2004l[?2004h>         return np.arange(s, e)
+[?2004l[?2004h> 
+[?2004l[?2004h>     x = rng("x")
+[?2004l[?2004h>     xn = rng("xn")
+[?2004l[?2004h>     r = rng("r")
+[?2004l[?2004h>     one = rng("one")
+[?2004l[?2004h>     w = rng("w")
+[?2004l[?2004h> 
+[?2004l[?2004h>     # P: h_j^T P h_q = r_j + c * w.xn_j - w.x_j = delta_j
+[?2004l[?2004h>     P[r[0], one[0]] = 1.0
+[?2004l[?2004h>     c = gamma if nf == "raw" else 1.0
+[?2004l[?2004h>     P[xn, w] = c
+[?2004l[?2004h>     P[x, w] = -1.0
+[?2004l[?2004h> 
+[?2004l[?2004h>     scale = float(n) if norm == "sum" else 1.0
+[?2004l[?2004h> 
+[?2004l[?2004h>     has_actor = ("g" in blocks and "lam" in blocks
+[?2004l[?2004h>                  and blocks["g"][1] > blocks["g"][0]
+[?2004l[?2004h>                  and blocks["lam"][1] > blocks["lam"][0])
+[?2004l[?2004h>     if has_actor:
+[?2004l[?2004h>         g = rng("g")
+[?2004l[?2004h>         lam = rng("lam")
+[?2004l[?2004h>         V[lam, g] = alpha * scale
+[?2004l[?2004h>         critic_lr = float(beta) if beta is not None else alpha
+[?2004l[?2004h>     else:
+[?2004l[?2004h>         critic_lr = alpha if (beta is None or "sarsa" in algo) else float(beta)
+[?2004l[?2004h>     V[w, x] = critic_lr * scale
+[?2004l[?2004h> 
+[?2004l[?2004h>     np.savez(out_path, P=P, V=V)
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> if __name__ == "__main__":
+[?2004l[?2004h>     main()
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@e7f033258a8a:/app# cd /app && python3 solution.py /app/spec.json /tmp/out.npz && python3 /app/env/verifier_core.py check /app/spec.json /tmp/out.npz --seed 1; python3 /app/env/verifier_core.py check /app/spec.json /tmp/out.npz --seed 7
+[?2004l{
+  "reward": 1.0,
+  "blocks": {
+    "lam": {
+      "error": 1.7863035512017744e-15,
+      "reward": 1.0
+    },
+    "w": {
+      "error": 1.1448098929368469e-15,
+      "reward": 1.0
+    }
+  },
+  "valid": true,
+  "error_message": null,
+  "prompts": 64
+}
+{
+  "reward": 1.0,
+  "blocks": {
+    "lam": {
+      "error": 1.3829397381784758e-15,
+      "reward": 1.0
+    },
+    "w": {
+      "error": 7.621258079020982e-16,
+      "reward": 1.0
+    }
+  },
+  "valid": true,
+  "error_message": null,
+  "prompts": 64
+}
+[?2004hroot@e7f033258a8a:/app# grep -n -i 'sarsa\|beta\|raw\|sum' /app/env/verifier_core.py | head -50
+[?2004l16:generalizes the authors' model.teacher_update to a stated row layout, raw or discounted next features and mean or
+17:sum normalization (see the spec format below).
+19:Reward, per parameter block b (SARSA: w; actor-critic: lam and w), over the prompts H:
+44:MIN_STEP = 1e-8           # a prompt is redrawn if a block's step is below MIN_STEP * max(1, |theta_b|)
+48:ALGORITHMS = ("sarsa", "actor-critic")
+68:    return ("w",) if spec["algorithm"] == "sarsa" else ("lam", "w")
+80:        if d < 1 or n < 1 or (algo == "sarsa") != (m == 0):
+81:            raise InvalidSpec("need d >= 1, n >= 1, and m = 0 exactly for SARSA")
+82:        if spec["next_features"] not in ("discounted", "raw"):
+83:            raise InvalidSpec("next_features must be 'discounted' or 'raw'")
+84:        if spec["normalization"] not in ("mean", "sum"):
+85:            raise InvalidSpec("normalization must be 'mean' or 'sum'")
+86:        for key in ("alpha", "gamma") + (("beta",) if algo == "actor-critic" else ()):
+172:    delta_j = r_j + g * w . xn_j - w . x_j   (g = gamma for raw next features, 1 for discounted ones)
+173:    c = 1/n (mean) or 1 (sum)
+174:    SARSA:         w' = w + alpha c sum_j delta_j x_j
+175:    actor-critic:  lam' = lam + alpha c sum_j delta_j g_j,   w' = w + beta c sum_j delta_j x_j"""
+189:    discount = spec["gamma"] if spec["next_features"] == "raw" else 1.0
+192:    if spec["algorithm"] == "sarsa":
+196:            "w": (w, w + spec["beta"] * c * (x @ delta))}
+233:                    raw = f.read(MAX_BYTES + 1)
+236:            if len(raw) > MAX_BYTES:
+238:            buf = io.BytesIO(raw)
+287:    reward = sum(v["reward"] for v in blocks.values()) / len(blocks)
+[?2004hroot@e7f033258a8a:/app# python3 - << 'EOF'
+[?2004l[?2004h> import json
+[?2004l[?2004h> s = json.load(open('/app/spec.json'))
+[?2004l[?2004h> s['next_features'] = 'raw'
+[?2004l[?2004h> s['normalization'] = 'sum'
+[?2004l[?2004h> json.dump(s, open('/tmp/spec_raw_sum.json', 'w'))
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@e7f033258a8a:/app# python3 /app/solution.py /tmp/spec_raw_sum.json /tmp/out2.npz && python3 /app/env/verifier_core.py check /tmp/spec_raw_sum.json /tmp/out2.npz --seed 3
+[?2004l{
+  "reward": 1.0,
+  "blocks": {
+    "lam": {
+      "error": 1.2461019463068569e-15,
+      "reward": 1.0
+    },
+    "w": {
+      "error": 4.2539172425237954e-16,
+      "reward": 1.0
+    }
+  },
+  "valid": true,
+  "error_message": null,
+  "prompts": 64
+}
+[?2004hroot@e7f033258a8a:/app# sed -n 60,110p /app/env/verifier_core.py
+[?2004l
+def block_sizes(spec):
+    d, m = spec["d"], spec["m"]
+    return {"x": d, "xn": d, "r": 1, "g": m, "one": 1, "lam": m, "w": d}
+
+
+def parameter_blocks(spec):
+    """The blocks the update changes, in the order of the parameter vector theta."""
+    return ("w",) if spec["algorithm"] == "sarsa" else ("lam", "w")
+
+
+def check_spec(spec):
+    """Validate a spec and return {block: (start, stop)} (rows H[start:stop])."""
+    try:
+        algo, d, m, n = spec["algorithm"], spec["d"], spec["m"], spec["n"]
+        if algo not in ALGORITHMS:
+            raise InvalidSpec(f"algorithm must be one of {ALGORITHMS}")
+        for key, value in (("d", d), ("m", m), ("n", n), ("D", spec["D"])):
+            if not isinstance(value, int) or isinstance(value, bool) or value < 0:
+                raise InvalidSpec(f"{key} must be a non-negative integer")
+        if d < 1 or n < 1 or (algo == "sarsa") != (m == 0):
+            raise InvalidSpec("need d >= 1, n >= 1, and m = 0 exactly for SARSA")
+        if spec["next_features"] not in ("discounted", "raw"):
+            raise InvalidSpec("next_features must be 'discounted' or 'raw'")
+        if spec["normalization"] not in ("mean", "sum"):
+            raise InvalidSpec("normalization must be 'mean' or 'sum'")
+        for key in ("alpha", "gamma") + (("beta",) if algo == "actor-critic" else ()):
+            if not isinstance(spec[key], (int, float)) or not math.isfinite(spec[key]):
+                raise InvalidSpec(f"{key} must be a finite number")
+        expected = block_sizes(spec)
+        needed = {"x", "xn", "r", "one", "w"} | ({"g", "lam"} if algo == "actor-critic" else set())
+        rows, cursor = {}, 0
+        for block in spec["blocks"]:
+            name, start, stop = block["name"], block["start"], block["stop"]
+            if name in rows:
+                raise InvalidSpec(f"block {name} appears twice")
+            if name not in needed and name != "aux":
+                raise InvalidSpec(f"unexpected block {name}")
+            if start != cursor or stop <= start:
+                raise InvalidSpec("blocks must tile the rows 0..D-1 in order")
+            if name != "aux" and stop - start != expected[name]:
+                raise InvalidSpec(f"block {name} must have {expected[name]} rows")
+            rows[name] = (start, stop)
+            cursor = stop
+        if set(rows) - {"aux"} != needed:
+            raise InvalidSpec(f"blocks must be {sorted(needed)} (+ optional aux)")
+        if cursor != spec["D"]:
+            raise InvalidSpec("D must equal the number of rows of the blocks")
+    except KeyError as exc:
+        raise InvalidSpec(f"missing field {exc}") from None
+    return rows
+[?2004hroot@e7f033258a8a:/app# python3 - << 'EOF'
+[?2004l[?2004h> import json
+[?2004l[?2004h> s = {"algorithm": "sarsa", "d": 9, "m": 0, "n": 20, "D": 32, "alpha": 0.2, "gamma": 0.5,
+[?2004l[?2004h>      "next_features": "raw", "normalization": "mean",
+[?2004l[?2004h>      "blocks": [
+[?2004l[?2004h>          {"name": "x", "start": 0, "stop": 9},
+[?2004l[?2004h>          {"name": "xn", "start": 9, "stop": 18},
+[?2004l[?2004h>          {"name": "r", "start": 18, "stop": 19},
+[?2004l[?2004h>          {"name": "aux", "start": 19, "stop": 22},
+[?2004l[?2004h>          {"name": "one", "start": 22, "stop": 23},
+[?2004l[?2004h>          {"name": "w", "start": 23, "stop": 32}]}
+[?2004l[?2004h> json.dump(s, open('/tmp/spec_sarsa.json', 'w'))
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@e7f033258a8a:/app# python3 /app/solution.py /tmp/spec_sarsa.json /tmp/out3.npz && python3 /app/env/verifier_core.py check /tmp/spec_sarsa.json /tmp/out3.npz --seed 5
+[?2004l{
+  "reward": 1.0,
+  "blocks": {
+    "w": {
+      "error": 1.2424788986217713e-15,
+      "reward": 1.0
+    }
+  },
+  "valid": true,
+  "error_message": null,
+  "prompts": 64
+}
+[?2004hroot@e7f033258a8a:/app# python3 /app/solution.py /app/spec.json /tmp/out.npz && python3 /app/env/verifier_core.py check /app/spec.json /tmp/out.npz --seed 11 | head -3; ls -la /app/solution.py /tmp/out.npz
+[?2004l{
+  "reward": 1.0,
+  "blocks": {
+-rw-r--r-- 1 root root   1556 Dec  9 22:10 /app/solution.py
+-rw-r--r-- 1 root root 163706 Dec  9 22:10 /tmp/out.npz
+[?2004hroot@e7f033258a8a:/app# 

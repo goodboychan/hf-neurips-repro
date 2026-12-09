@@ -1,0 +1,52 @@
+[?2004hroot@057f1b389bbf:/app# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@057f1b389bbf:/app# clear
+[?2004l[H[J[3J[?2004hroot@057f1b389bbf:/app# cat > /app/solution.py <<'PY'
+[?2004l[?2004h> import json
+[?2004l[?2004h> import sys
+[?2004l[?2004h> 
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> def main(spec_path, out_path):
+[?2004l[?2004h>     with open(spec_path, encoding='utf-8') as f:
+[?2004l[?2004h>         spec = json.load(f)
+[?2004l[?2004h> 
+[?2004l[?2004h>     b = {block['name']: slice(block['start'], block['stop'])
+[?2004l[?2004h>          for block in spec['blocks']}
+[?2004l[?2004h>     D = spec['D']
+[?2004l[?2004h>     eye = np.eye(spec['d'], dtype=np.float64)
+[?2004l[?2004h>     P = np.zeros((D, D), dtype=np.float64)
+[?2004l[?2004h>     V = np.zeros_like(P)
+[?2004l[?2004h> 
+[?2004l[?2004h>     # For context h_j and query q, h_j.T @ P @ q is the SARSA residual.
+[?2004l[?2004h>     P[b['r'], b['one']] = 1.0
+[?2004l[?2004h>     P[b['xn'], b['w']] = (spec['gamma'] if spec['next_features'] == 'raw' else 1.0) * eye
+[?2004l[?2004h>     P[b['x'], b['w']] = -eye
+[?2004l[?2004h> 
+[?2004l[?2004h>     # V sends current features to the parameter block and annihilates q.
+[?2004l[?2004h>     scale = spec['alpha'] * (spec['n'] if spec['normalization'] == 'sum' else 1)
+[?2004l[?2004h>     V[b['w'], b['x']] = scale * eye
+[?2004l[?2004h> 
+[?2004l[?2004h>     with open(out_path, 'wb') as f:
+[?2004l[?2004h>         np.savez(f, P=P, V=V)
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> if __name__ == '__main__':
+[?2004l[?2004h>     main(*sys.argv[1:])
+[?2004l[?2004h> PY
+[?2004l[?2004hroot@057f1b389bbf:/app# python3 /app/solution.py /app/spec.json /tmp/out.npz && python3 /app/env/verifier_core.py check /app/spec.json /tmp/out.npz --seed 1
+[?2004l{
+  "reward": 1.0,
+  "blocks": {
+    "w": {
+      "error": 2.4813751658007946e-15,
+      "reward": 1.0
+    }
+  },
+  "valid": true,
+  "error_message": null,
+  "prompts": 64
+}
+[?2004hroot@057f1b389bbf:/app# 

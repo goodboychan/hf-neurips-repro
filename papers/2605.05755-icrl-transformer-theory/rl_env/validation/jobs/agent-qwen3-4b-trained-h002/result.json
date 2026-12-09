@@ -1,0 +1,50 @@
+{
+    "schema_version": 1,
+    "id": "59bbaa7c-13ae-4365-87cf-265b38c04c40",
+    "started_at": "2026-12-10T06:43:01.058752",
+    "updated_at": "2026-12-10T07:13:35.660852",
+    "finished_at": "2026-12-10T07:13:35.660852",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 1,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "terminus-2__qwen3-4b-trained__adhoc": {
+                "n_trials": 1,
+                "n_errors": 1,
+                "metrics": [
+                    {
+                        "reward": 0.0,
+                        "valid": 0.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "0.0": [
+                            "icrl-construct-h002__a4k7UmH"
+                        ]
+                    },
+                    "valid": {
+                        "0.0": [
+                            "icrl-construct-h002__a4k7UmH"
+                        ]
+                    }
+                },
+                "exception_stats": {
+                    "AgentTimeoutError": [
+                        "icrl-construct-h002__a4k7UmH"
+                    ]
+                }
+            }
+        },
+        "n_input_tokens": 630925,
+        "n_cache_tokens": 0,
+        "n_output_tokens": 29012,
+        "cost_usd": null
+    }
+}

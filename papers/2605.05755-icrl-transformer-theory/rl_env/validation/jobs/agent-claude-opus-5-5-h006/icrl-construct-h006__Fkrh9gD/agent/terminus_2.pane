@@ -1,0 +1,54 @@
+[?2004hroot@ff6e7de70fb6:/app# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@ff6e7de70fb6:/app# clear
+[?2004l[H[J[3J[?2004hroot@ff6e7de70fb6:/app# cat > /app/solution.py << 'EOF'
+[?2004l[?2004h> import json, sys
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> 
+[?2004l[?2004h> def main():
+[?2004l[?2004h>     spec = json.load(open(sys.argv[1]))
+[?2004l[?2004h>     D = spec['D']; n = spec['n']
+[?2004l[?2004h>     B = {b['name']: (b['start'], b['stop']) for b in spec['blocks']}
+[?2004l[?2004h>     P = np.zeros((D, D)); V = np.zeros((D, D))
+[?2004l[?2004h>     gamma = spec.get('gamma', 1.0)
+[?2004l[?2004h>     c = gamma if spec.get('next_features', 'discounted') == 'raw' else 1.0
+[?2004l[?2004h>     s = 1.0 if spec.get('normalization', 'mean') == 'mean' else float(n)
+[?2004l[?2004h>     one = B['one'][0]; r = B['r'][0]
+[?2004l[?2004h>     x0, x1 = B['x']; xn0 = B['xn'][0]; w0 = B['w'][0]
+[?2004l[?2004h>     d = x1 - x0
+[?2004l[?2004h>     P[r, one] = 1.0
+[?2004l[?2004h>     for k in range(d):
+[?2004l[?2004h>         P[xn0 + k, w0 + k] += c
+[?2004l[?2004h>         P[x0 + k, w0 + k] += -1.0
+[?2004l[?2004h>     alpha = spec['alpha']
+[?2004l[?2004h>     if 'lam' in B and 'g' in B:
+[?2004l[?2004h>         l0, l1 = B['lam']; g0 = B['g'][0]
+[?2004l[?2004h>         for k in range(l1 - l0):
+[?2004l[?2004h>             V[l0 + k, g0 + k] = alpha * s
+[?2004l[?2004h>     beta = spec.get('beta')
+[?2004l[?2004h>     if beta is not None:
+[?2004l[?2004h>         for k in range(d):
+[?2004l[?2004h>             V[w0 + k, x0 + k] = beta * s
+[?2004l[?2004h>     np.savez(sys.argv[2], P=P, V=V)
+[?2004l[?2004h> 
+[?2004l[?2004h> main()
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@ff6e7de70fb6:/app# python3 /app/solution.py /app/spec.json /tmp/out.npz && python3 /app/env/verifier_core.py check /app/spec.json /tmp/out.npz --seed 1
+[?2004l{
+  "reward": 1.0,
+  "blocks": {
+    "lam": {
+      "error": 1.987142140879457e-15,
+      "reward": 1.0
+    },
+    "w": {
+      "error": 1.6574182902546348e-15,
+      "reward": 1.0
+    }
+  },
+  "valid": true,
+  "error_message": null,
+  "prompts": 64
+}
+[?2004hroot@ff6e7de70fb6:/app# 

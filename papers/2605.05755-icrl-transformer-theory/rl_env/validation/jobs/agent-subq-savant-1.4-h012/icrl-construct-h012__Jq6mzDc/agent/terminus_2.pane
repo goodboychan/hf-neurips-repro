@@ -1,0 +1,77 @@
+[?2004hroot@3213c763f365:/app# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@3213c763f365:/app# clear
+[?2004l[H[J[3J[?2004hroot@3213c763f365:/app# ls -la /app
+[?2004ltotal 16
+drwxr-xr-x 1 root root 4096 Dec  4 17:19 .
+drwxr-xr-x 1 root root 4096 Dec  9 21:14 ..
+drwxr-xr-x 2 root root 4096 Dec  4 17:02 env
+-rw-rw-r-- 1 root root  567 Dec  4 17:18 spec.json
+[?2004hroot@3213c763f365:/app# cat > /app/solution.py <<'PY'
+[?2004l[?2004h> import json
+[?2004l[?2004h> import sys
+[?2004l[?2004h> 
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> def main():
+[?2004l[?2004h>     spec_path, out_path = sys.argv[1], sys.argv[2]
+[?2004l[?2004h>     with open(spec_path, 'r', encoding='utf-8') as f:
+[?2004l[?2004h>         spec = json.load(f)
+[?2004l[?2004h> 
+[?2004l[?2004h>     D = int(spec['D'])
+[?2004l[?2004h>     n = int(spec['n'])
+[?2004l[?2004h>     alpha = float(spec['alpha'])
+[?2004l[?2004h>     beta = float(spec['beta'])
+[?2004l[?2004h>     blocks = {b['name']: (int(b['start']), int(b['stop'])) for b in spec['blocks']}
+[?2004l[?2004h> 
+[?2004l[?2004h>     w0, w1 = blocks['w']
+[?2004l[?2004h>     x0, x1 = blocks['x']
+[?2004l[?2004h>     xn0, xn1 = blocks['xn']
+[?2004l[?2004h>     r0, _ = blocks['r']
+[?2004l[?2004h>     one0, _ = blocks['one']
+[?2004l[?2004h>     g0, g1 = blocks['g']
+[?2004l[?2004h>     lam0, lam1 = blocks['lam']
+[?2004l[?2004h> 
+[?2004l[?2004h>     P = np.zeros((D, D), dtype=np.float32)
+[?2004l[?2004h>     V = np.zeros((D, D), dtype=np.float32)
+[?2004l[?2004h> 
+[?2004l[?2004h>     # p = P q is -w on x rows, +w on xn rows, and +1 on the reward row.
+[?2004l[?2004h>     # Therefore (H^T p)_j = r_j + w . xn_j - w . x_j = delta_j.
+[?2004l[?2004h>     dw = min(w1 - w0, x1 - x0, xn1 - xn0)
+[?2004l[?2004h>     P[x0:x0 + dw, w0:w0 + dw] = -np.eye(dw, dtype=np.float32)
+[?2004l[?2004h>     P[xn0:xn0 + dw, w0:w0 + dw] = np.eye(dw, dtype=np.float32)
+[?2004l[?2004h>     P[r0, one0] = 1.0
+[?2004l[?2004h> 
+[?2004l[?2004h>     # For a lam row, row_i(V) H is n*alpha*g_j[i] on context columns.
+[?2004l[?2004h>     m = min(g1 - g0, lam1 - lam0)
+[?2004l[?2004h>     V[lam0:lam0 + m, g0:g0 + m] = n * alpha * np.eye(m, dtype=np.float32)
+[?2004l[?2004h> 
+[?2004l[?2004h>     # For a w row, row_i(V) H is n*beta*x_j[i] on context columns.
+[?2004l[?2004h>     V[w0:w0 + dw, x0:x0 + dw] = n * beta * np.eye(dw, dtype=np.float32)
+[?2004l[?2004h> 
+[?2004l[?2004h>     np.savez(out_path, P=P, V=V)
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> if __name__ == '__main__':
+[?2004l[?2004h>     main()
+[?2004l[?2004h> PY
+[?2004l[?2004hroot@3213c763f365:/app# python3 /app/solution.py /app/spec.json /tmp/out.npz && python3 /app/env/verifier_core.py check /app/spec.json /tmp/out.npz --seed 1
+[?2004l{
+  "reward": 1.0,
+  "blocks": {
+    "lam": {
+      "error": 5.123487925953521e-16,
+      "reward": 1.0
+    },
+    "w": {
+      "error": 5.709673630016641e-16,
+      "reward": 1.0
+    }
+  },
+  "valid": true,
+  "error_message": null,
+  "prompts": 64
+}
+[?2004hroot@3213c763f365:/app# 

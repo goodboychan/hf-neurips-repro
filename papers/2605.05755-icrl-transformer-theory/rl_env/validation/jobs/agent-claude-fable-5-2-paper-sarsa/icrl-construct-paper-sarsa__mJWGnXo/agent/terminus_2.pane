@@ -1,0 +1,138 @@
+[?2004hroot@d85d2c416124:/app# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@d85d2c416124:/app# clear
+[?2004l[H[J[3J[?2004hroot@d85d2c416124:/app# cat > /app/solution.py << 'EOF'
+[?2004l[?2004h> import json
+[?2004l[?2004h> import sys
+[?2004l[?2004h> 
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> def main():
+[?2004l[?2004h>     spec_path, out_path = sys.argv[1], sys.argv[2]
+[?2004l[?2004h>     with open(spec_path) as f:
+[?2004l[?2004h>         spec = json.load(f)
+[?2004l[?2004h>     D = int(spec["D"])
+[?2004l[?2004h>     n = int(spec["n"])
+[?2004l[?2004h>     alpha = float(spec["alpha"])
+[?2004l[?2004h>     gamma = float(spec.get("gamma", 1.0))
+[?2004l[?2004h>     blocks = {b["name"]: (int(b["start"]), int(b["stop"])) for b in spec["blocks"]}
+[?2004l[?2004h>     xs, xe = blocks["x"]
+[?2004l[?2004h>     ns, ne = blocks["xn"]
+[?2004l[?2004h>     rs, re_ = blocks["r"]
+[?2004l[?2004h>     os_, oe = blocks["one"]
+[?2004l[?2004h>     ws, we = blocks["w"]
+[?2004l[?2004h>     d = xe - xs
+[?2004l[?2004h> 
+[?2004l[?2004h>     P = np.zeros((D, D), dtype=np.float64)
+[?2004l[?2004h>     V = np.zeros((D, D), dtype=np.float64)
+[?2004l[?2004h> 
+[?2004l[?2004h>     # h_j^T P h_q = r_j + g * w.xn_j - w.x_j = delta_j
+[?2004l[?2004h>     g = gamma if spec.get("next_features", "discounted") == "raw" else 1.0
+[?2004l[?2004h>     idx = np.arange(d)
+[?2004l[?2004h>     P[xs + idx, ws + idx] = -1.0
+[?2004l[?2004h>     P[ns + idx, ws + idx] = g
+[?2004l[?2004h>     P[rs, os_] = 1.0
+[?2004l[?2004h> 
+[?2004l[?2004h>     # V h_j puts scale * x_j into the w rows
+[?2004l[?2004h>     scale = alpha
+[?2004l[?2004h>     if spec.get("normalization", "mean") == "sum":
+[?2004l[?2004h>         scale = alpha * n  # layer divides by n; cancel it
+[?2004l[?2004h>     V[ws + idx, xs + idx] = scale
+[?2004l[?2004h> 
+[?2004l[?2004h>     np.savez(out_path, P=P, V=V)
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> if __name__ == "__main__":
+[?2004l[?2004h>     main()
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@d85d2c416124:/app# python3 /app/solution.py /app/spec.json /tmp/out.npz && python3 /app/env/verifier_core.py check /app/spec.json /tmp/out.npz --seed 1; python3 /app/env/verifier_core.py check /app/spec.json /tmp/out.npz --seed 7
+[?2004l{
+  "reward": 1.0,
+  "blocks": {
+    "w": {
+      "error": 2.207005395718419e-15,
+      "reward": 1.0
+    }
+  },
+  "valid": true,
+  "error_message": null,
+  "prompts": 64
+}
+{
+  "reward": 1.0,
+  "blocks": {
+    "w": {
+      "error": 5.4328013446225324e-15,
+      "reward": 1.0
+    }
+  },
+  "valid": true,
+  "error_message": null,
+  "prompts": 64
+}
+[?2004hroot@d85d2c416124:/app# sed -i 's|    np.savez(out_path, P=P, V=V)|    with open(out_path, "wb") as f:\n        np.savez(f, P=P, V=V)|' /app/solution.py && tail -8 /app/solution.py
+[?2004l    V[ws + idx, xs + idx] = scale
+
+    with open(out_path, "wb") as f:
+        np.savez(f, P=P, V=V)
+
+
+if __name__ == "__main__":
+    main()
+[?2004hroot@d85d2c416124:/app# cd /tmp && rm -f /tmp/out_noext /tmp/out_noext.npz && python3 /app/solution.py /app/spec.json /tmp/out_noext && ls -la /tmp/out_noext* && python3 /app/env/verifier_core.py check /app/spec.json /tmp/out_noext --seed 3; cd /app
+[?2004l-rw-r--r-- 1 root root 194090 Dec  9 22:08 /tmp/out_noext
+{
+  "reward": 1.0,
+  "blocks": {
+    "w": {
+      "error": 9.501443463718403e-16,
+      "reward": 1.0
+    }
+  },
+  "valid": true,
+  "error_message": null,
+  "prompts": 64
+}
+[?2004hroot@d85d2c416124:/app# python3 /app/env/verifier_core.py --help 2>&1 | head -30; python3 /app/env/verifier_core.py check --help 2>&1 | head -30; grep -n -i 'mdp\|def \|add_argument' /app/env/verifier_core.py | head -60
+[?2004lusage: verifier_core.py [-h] {check,prompts} ...
+
+Score P, V on public random prompts (the verifier uses a hidden seed).
+
+positional arguments:
+  {check,prompts}
+
+options:
+  -h, --help       show this help message and exit
+usage: verifier_core.py check [-h] [--seed SEED] spec npz
+
+positional arguments:
+  spec
+  npz
+
+options:
+  -h, --help   show this help message and exit
+  --seed SEED
+61:def block_sizes(spec):
+66:def parameter_blocks(spec):
+71:def check_spec(spec):
+113:def load_spec(path):
+122:def sample_prompts(spec, seed, n_uniform=N_UNIFORM, n_scaled=N_SCALED):
+161:def forward(P, V, H):
+169:def classical_update(spec, H):
+179:    def data(name):
+183:    def query(name):
+201:def _read_header(buf):
+210:def read_matrices(data, D):
+265:def block_reward(e):
+273:def score_matrices(spec, P, V, prompts):
+291:def score_bytes(spec, data, seed, extra_prompts=None):
+309:def _main(argv):
+315:    c.add_argument("spec")
+316:    c.add_argument("npz")
+317:    c.add_argument("--seed", type=int, default=0)
+319:    p.add_argument("spec")
+320:    p.add_argument("--seed", type=int, default=0)
+321:    p.add_argument("--count", type=int, default=4)
+[?2004hroot@d85d2c416124:/app# 

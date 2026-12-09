@@ -1,0 +1,65 @@
+[?2004hroot@43b0970c19e6:/app# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@43b0970c19e6:/app# clear
+[?2004l[H[J[3J[?2004hroot@43b0970c19e6:/app# cat > /app/solution.py <<'PY'
+[?2004l[?2004h> import json
+[?2004l[?2004h> import sys
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> def main():
+[?2004l[?2004h>     spec_path, out_path = sys.argv[1], sys.argv[2]
+[?2004l[?2004h>     with open(spec_path, "r", encoding="utf-8") as f:
+[?2004l[?2004h>         spec = json.load(f)
+[?2004l[?2004h> 
+[?2004l[?2004h>     blocks = {b["name"]: b for b in spec["blocks"]}
+[?2004l[?2004h>     D = int(spec["D"])
+[?2004l[?2004h>     P = np.zeros((D, D), dtype=np.float64)
+[?2004l[?2004h>     V = np.zeros((D, D), dtype=np.float64)
+[?2004l[?2004h> 
+[?2004l[?2004h>     def start(name):
+[?2004l[?2004h>         return int(blocks[name]["start"])
+[?2004l[?2004h> 
+[?2004l[?2004h>     d = int(spec["d"])
+[?2004l[?2004h>     # Attention score for context j: r_j + w · xn_j - w · x_j.
+[?2004l[?2004h>     P[start("r"), start("one")] = 1.0
+[?2004l[?2004h>     next_scale = float(spec["gamma"]) if spec["next_features"] == "raw" else 1.0
+[?2004l[?2004h>     for i in range(d):
+[?2004l[?2004h>         P[start("xn") + i, start("w") + i] = next_scale
+[?2004l[?2004h>         P[start("x") + i, start("w") + i] = -1.0
+[?2004l[?2004h> 
+[?2004l[?2004h>     # The layer has a fixed 1/n multiplier. Compensate for sum normalization.
+[?2004l[?2004h>     norm_scale = 1.0 if spec["normalization"] == "mean" else float(spec["n"])
+[?2004l[?2004h>     actor_scale = float(spec["alpha"]) * norm_scale
+[?2004l[?2004h>     critic_scale = float(spec["beta"]) * norm_scale
+[?2004l[?2004h>     m = int(spec["m"])
+[?2004l[?2004h>     for i in range(m):
+[?2004l[?2004h>         V[start("lam") + i, start("g") + i] = actor_scale
+[?2004l[?2004h>     for i in range(d):
+[?2004l[?2004h>         V[start("w") + i, start("x") + i] = critic_scale
+[?2004l[?2004h> 
+[?2004l[?2004h>     np.savez(out_path, P=P, V=V)
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> if __name__ == "__main__":
+[?2004l[?2004h>     main()
+[?2004l[?2004h> PY
+[?2004l[?2004hroot@43b0970c19e6:/app# python3 /app/solution.py /app/spec.json /tmp/out.npz && python3 /app/env/verifier_core.py check /app/spec.json /tmp/out.npz --seed 1
+[?2004l{
+  "reward": 1.0,
+  "blocks": {
+    "lam": {
+      "error": 1.987142140879457e-15,
+      "reward": 1.0
+    },
+    "w": {
+      "error": 1.6574182902546348e-15,
+      "reward": 1.0
+    }
+  },
+  "valid": true,
+  "error_message": null,
+  "prompts": 64
+}
+[?2004hroot@43b0970c19e6:/app# 

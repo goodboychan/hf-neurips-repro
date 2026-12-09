@@ -1,0 +1,140 @@
+[?2004hroot@4702cc5b4f1e:/app# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@4702cc5b4f1e:/app# clear
+[?2004l[H[J[3J[?2004hroot@4702cc5b4f1e:/app# cat > /app/solution.py << 'EOF'
+[?2004l[?2004h> import sys, json
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> def main():
+[?2004l[?2004h>     spec_path, out_path = sys.argv[1], sys.argv[2]
+[?2004l[?2004h>     with open(spec_path) as f:
+[?2004l[?2004h>         spec = json.load(f)
+[?2004l[?2004h>     D = int(spec["D"])
+[?2004l[?2004h>     n = int(spec["n"])
+[?2004l[?2004h>     alpha = float(spec["alpha"])
+[?2004l[?2004h>     gamma = float(spec["gamma"])
+[?2004l[?2004h>     blocks = {b["name"]: (int(b["start"]), int(b["stop"])) for b in spec["blocks"]}
+[?2004l[?2004h>     r0, r1 = blocks["r"]
+[?2004l[?2004h>     xn0, xn1 = blocks["xn"]
+[?2004l[?2004h>     x0, x1 = blocks["x"]
+[?2004l[?2004h>     w0, w1 = blocks["w"]
+[?2004l[?2004h>     o0, o1 = blocks["one"]
+[?2004l[?2004h>     d = w1 - w0
+[?2004l[?2004h> 
+[?2004l[?2004h>     g = gamma if spec.get("next_features", "raw") == "raw" else 1.0
+[?2004l[?2004h>     scale = alpha if spec.get("normalization", "mean") == "mean" else alpha * n
+[?2004l[?2004h> 
+[?2004l[?2004h>     P = np.zeros((D, D), dtype=np.float64)
+[?2004l[?2004h>     V = np.zeros((D, D), dtype=np.float64)
+[?2004l[?2004h>     I = np.eye(d)
+[?2004l[?2004h>     # h_j^T P h_q = r_j + g * xn_j.w - x_j.w = delta_j
+[?2004l[?2004h>     P[r0, o0] = 1.0
+[?2004l[?2004h>     P[xn0:xn1, w0:w1] = g * I
+[?2004l[?2004h>     P[x0:x1, w0:w1] = -I
+[?2004l[?2004h>     # V maps x_j into the w rows, scaled by alpha
+[?2004l[?2004h>     V[w0:w1, x0:x1] = scale * I
+[?2004l[?2004h> 
+[?2004l[?2004h>     with open(out_path, "wb") as f:
+[?2004l[?2004h>         np.savez(f, P=P, V=V)
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> if __name__ == "__main__":
+[?2004l[?2004h>     main()
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@4702cc5b4f1e:/app# cd /app && python3 solution.py /app/spec.json /tmp/out.npz && python3 /app/env/verifier_core.py check /app/spec.json /tmp/out.npz --seed 1
+[?2004l{
+  "reward": 1.0,
+  "blocks": {
+    "w": {
+      "error": 2.4813751658007946e-15,
+      "reward": 1.0
+    }
+  },
+  "valid": true,
+  "error_message": null,
+  "prompts": 64
+}
+[?2004hroot@4702cc5b4f1e:/app# python3 /app/env/verifier_core.py check /app/spec.json /tmp/out.npz --seed 7; head -c 3000 /app/env/verifier_core.py
+[?2004l{
+  "reward": 1.0,
+  "blocks": {
+    "w": {
+      "error": 1.2776459596276495e-15,
+      "reward": 1.0
+    }
+  },
+  "valid": true,
+  "error_message": null,
+  "prompts": 64
+}
+"""Scoring core of the 2605.05755 construction environment. Python standard library and numpy only.
+
+One file, used unchanged in three places (its SHA-256 is recorded in every log that uses it):
+  - the Harbor verifier (tests/verifier_core.py), which adds the hidden seed;
+  - the agent's image (/app/env/verifier_core.py), so the agent can test its matrices on its own random prompts;
+  - the GRPO trainer, which calls score_bytes() on each rollout's output.
+It holds no hidden seed and no answer.
+
+The layer (the authors' model.Transformer.forward with activation "linear" and one head, arXiv 2605.05755; code at
+https://github.com/harris-liang/Transformer-in-context-RL, commit e9ad857a, MIT licence, Copyright (c) 2026 Haodong
+Liang): for a prompt H with D rows and n + 1 columns,
+
+    out = H + (1/n) * (V @ H) @ (H.T @ (P @ H))
+
+The prediction is the last (query) column of out at the rows of the parameter blocks. The classical update
+generalizes the authors' model.teacher_update to a stated row layout, raw or discounted next features and mean or
+sum normalization (see the spec format below).
+
+Reward, per parameter block b (SARSA: w; actor-critic: lam and w), over the prompts H:
+    e_b = max_H |yhat_b - y_b|_2 / |y_b - theta_b|_2
+    r_b = clip(log10(1 / e_b) / 4, 0, 1)          (1 at e_b <= 1e-4, 0 at e_b >= 1)
+    reward = mean of r_b over the blocks
+and 0 for an invalid submission (see read_matrices).
+
+Command line (public prompts from a seed you choose; the verifier uses a hidden seed):
+    python3 verifier_core.py check SPEC_JSON OUT_NPZ [--seed S]
+    python3 verifier_core.py prompts SPEC_JSON --seed S --count K    (prints the shape and the first prompt)
+"""
+
+import io
+import json
+import math
+import sys
+import zipfile
+
+import numpy as np
+
+E_FULL = 1e-4             # block error at or below which the block scores 1
+DECADES = 4.0             # log10(1 / E_FULL): the block score falls to 0 at e_b = 1
+MAX_ABS = 1e6             # largest allowed |entry| of P and V
+MAX_BYTES = 2 * 1024 * 1024   # largest allowed size of the npz file and of each array in it
+N_UNIFORM = 48            # hidden prompts with every filled entry uniform in [-1, 1]
+N_SCALED = 16             # hidden prompts with each block scaled by its own factor, log-uniform in [0.1, 10]
+MIN_STEP = 1e-8           # a prompt is redrawn if a block's step is below MIN_STEP * max(1, |theta_b|)
+
+DATA_BLOCKS = ("x", "xn", "r", "g", "aux")      # filled in the context columns 0..n-1
+QUERY_BLOCKS = ("one", "lam", "w")              # filled in the query column n
+ALGORITHMS = ("sarsa", "actor-critic")
+
+
+class InvalidSubmission(ValueError):
+    """The submitted file cannot be scored (reward 0)."""
+
+
+class InvalidSpec(ValueError):
+    pass
+
+
+# ----------------------------------------------------------------------------------------------- the spec
+
+def block_sizes(spec):
+    d, m = spec["d"], spec["m"]
+    return {"x": d, "xn": d, "r": 1, "g": m, "one": 1, "lam": m, "w": d}
+
+
+def parameter_blocks(spec):
+[?2004hroot@4702cc5b4f1e:/app# python3 -c "import numpy as np; z=np.load('/tmp/out.npz'); print(z['P'].shape, z['P'].dtype, z['V'].shape, z['V'].dtype)"
+[?2004l(35, 35) float64 (35, 35) float64
+[?2004hroot@4702cc5b4f1e:/app# 

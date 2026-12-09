@@ -1,0 +1,145 @@
+{
+    "schema_version": 1,
+    "id": "fa7e39c0-7384-4bcb-a3bd-f313c65282f2",
+    "task_name": "neurips26/icrl-construct-paper-sarsa",
+    "trial_name": "icrl-construct-paper-sarsa__6Hf4xvv",
+    "trial_uri": "file://<jobs-dir>/agent-gpt-6.2-sol-paper-sarsa/icrl-construct-paper-sarsa__6Hf4xvv",
+    "task_id": {
+        "path": "<home>/.cache/hf-neurips-repro/rl-agent-trials/tasks/icrl-construct-paper-sarsa"
+    },
+    "source": null,
+    "task_checksum": "7a966daac34b45284d9c87f271172e4a8a1a54cc3f671f423a53cab97744aff4",
+    "config": {
+        "schema_version": 1,
+        "task": {
+            "path": "<home>/.cache/hf-neurips-repro/rl-agent-trials/tasks/icrl-construct-paper-sarsa",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "icrl-construct-paper-sarsa__6Hf4xvv",
+        "trials_dir": "<jobs-dir>/agent-gpt-6.2-sol-paper-sarsa",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "terminus-2",
+            "import_path": null,
+            "model_name": "openai/gpt-6.2-sol",
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {
+                "max_turns": 100
+            },
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "stream": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "override_error_policy": {},
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "593cbb79-fa57-4c0f-b1ee-19196f2aeef8",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "terminus-2",
+        "version": "2.0.0",
+        "model_info": {
+            "name": "gpt-6.2-sol",
+            "provider": "openai"
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 9535,
+        "n_cache_tokens": 5847,
+        "n_output_tokens": 808,
+        "cost_usd": 0.017880200000000002,
+        "model_usage": {
+            "gpt-6.2-sol": {
+                "n_input_tokens": 9535,
+                "n_cache_tokens": 5847,
+                "n_output_tokens": 808,
+                "cost_usd": 0.017880200000000002
+            }
+        },
+        "rollout_details": [],
+        "metadata": {
+            "n_episodes": 3,
+            "api_request_times_msec": [
+                10297.828197479248,
+                2745.2399730682373,
+                2303.5857677459717
+            ],
+            "summarization_count": 0
+        }
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 1.0,
+            "valid": 1.0
+        }
+    },
+    "verifier_environment_mode": "separate",
+    "exception_info": null,
+    "started_at": "2026-12-09T21:29:20.406103Z",
+    "finished_at": "2026-12-09T21:30:12.647534Z",
+    "environment_setup": {
+        "started_at": "2026-12-09T21:29:20.418458Z",
+        "finished_at": "2026-12-09T21:29:24.931764Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-12-09T21:29:24.931873Z",
+        "finished_at": "2026-12-09T21:29:26.545706Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-12-09T21:29:26.546089Z",
+        "finished_at": "2026-12-09T21:29:44.163980Z"
+    },
+    "verifier": {
+        "started_at": "2026-12-09T21:29:55.795798Z",
+        "finished_at": "2026-12-09T21:30:12.647504Z"
+    },
+    "step_results": null,
+    "reward_valid": true
+}
