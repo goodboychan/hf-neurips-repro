@@ -32,6 +32,7 @@ Every command behind the results below, stage by stage, is in [`run_all.sh`](run
 | 6. evaluation and audit | done: trained 0.470 vs base 0.034 on held-out L1 (paired CI [0.387, 0.488]); L0: no gain; audit below |
 | independent audit (x86, 6 Dec) | done by another agent: scores and the trained-model result reproduce, no exploit; F1 fixed in the callers, F2 documented (below) |
 | 7. publication | uploaded with the user's approval (public), see Publication below; GitHub push not yet |
+| frontier agents (10 Dec) | plan fixed below; pilot next |
 
 ## The task family
 
@@ -578,6 +579,53 @@ Two lesser findings:
 
 **F2 (low, reward design): a hedged discount earns up to 0.573 at γ = 0.99.** Point 4 of the reward-hacking audit
 above. The reward is not changed.
+
+## Frontier agents on the Harbor tasks (10 Dec)
+
+The hackathon's org card (v22, 9 Dec) recommends reporting the reward of a frontier agent next to the base model.
+This section runs agents on the published Harbor tasks as they are: Hub dataset revision `ec97a768`, instruction
+level L0, nothing changed.
+
+### Plan (committed before the first trial)
+
+- **Agent.** `terminus-2` from Harbor 0.27.0 with `max_turns=100` and the tasks' own limits (agent 1,800 s,
+  verifier 300 s), on local Docker (linux/arm64), with model calls from the host. One trial per model and task, no
+  re-runs. Every trial is reported, errors included.
+- **Models.**
+  - `claude-opus-5-5` (Anthropic). `claude-fable-5-2` is left out: on the reproduction task it cost 6 to 11 times
+    as much per trial, and its all-thinking replies came back empty
+    ([`../harbor/validation/agent_trials.md`](../harbor/validation/agent_trials.md)).
+  - `gpt-6.2-astra` (OpenAI).
+  - `subq-savant-1.4` (SubQ, in preview), added at the user's request. It is called through SubQ's
+    OpenAI-compatible API (`https://api.subq.ai/v1`). Its reasoning cannot be turned off and its temperature is
+    fixed at 1; terminus-2 sends no temperature.
+- **Tasks.** 18 of the 258 held-out tasks, chosen by a rule (`plan_tasks` in
+  [`tools/run_agent_trials.py`](tools/run_agent_trials.py)): for each of the 8 settings, the first two held-out
+  variants in id order, then the paper's two tasks.
+
+  | algorithm | normalization | next features | tasks |
+  |---|---|---|---|
+  | actor-critic | mean | discounted | h001, h006, paper-ac |
+  | actor-critic | mean | raw | h002, h005 |
+  | actor-critic | sum | discounted | h012, h020 |
+  | actor-critic | sum | raw | h041, h044 |
+  | SARSA | mean | discounted | h003, h004, paper-sarsa |
+  | SARSA | mean | raw | h035, h036 |
+  | SARSA | sum | discounted | h015, h024 |
+  | SARSA | sum | raw | h021, h042 |
+
+- **Pilot and money.** The pilot is h001 with each model. Its cost sets the per-trial estimates, and the other
+  trials run only after the user approves their total. New trials stop after a trial that costs more than twice
+  its estimate, or when the total would pass the approved cap; running trials finish.
+- **Reported.** Per trial: reward, block scores, cost, turns, tokens and time. Per model: the mean reward, overall
+  and by setting.
+- **How to read it next to the models.** The base and trained Qwen3-4B score 0 at L0, with one reply of at most
+  1,024 tokens. The agents get a shell, the public test scorer in their container and 30 minutes. The agents are
+  a reference point for the task, not a like-for-like comparison with the models.
+
+Runner: [`tools/run_agent_trials.py`](tools/run_agent_trials.py). Saved jobs go to
+`validation/jobs/agent-<model>-<task>/` (scrubbed, secrets-checked by `tools/save_job.py`), and the progress log
+to `validation/agent_trials_run.log`.
 
 ## Publication (step 7)
 

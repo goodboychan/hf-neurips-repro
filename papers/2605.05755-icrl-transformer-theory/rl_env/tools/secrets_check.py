@@ -5,7 +5,7 @@
     python3 rl_env/tools/secrets_check.py DIR [DIR ...]
 
 Searches every file (text and binary, as bytes) for:
-  key_value   the literal value of ANTHROPIC_API_KEY or OPENAI_API_KEY, read from the key file
+  key_value   the literal value of ANTHROPIC_API_KEY, OPENAI_API_KEY or SUBQ_API_KEY, read from the key file
               (AGENT_KEYS_FILE, default ~/.config/hf-neurips-repro/agent-keys.env) and compared in memory
   sk_token    any token that looks like an API key: sk-... or sk-ant-...
   hf_token    any token that looks like a Hugging Face token (hf_ and 30 or more letters and digits), and the
@@ -24,7 +24,7 @@ import socket
 import sys
 from pathlib import Path
 
-KEY_NAMES = ("ANTHROPIC_API_KEY", "OPENAI_API_KEY")
+KEY_NAMES = ("ANTHROPIC_API_KEY", "OPENAI_API_KEY", "SUBQ_API_KEY")
 DEFAULT_KEYS_FILE = Path.home() / ".config" / "hf-neurips-repro" / "agent-keys.env"
 SK_TOKEN = re.compile(rb"(?<![A-Za-z0-9])sk-(?:ant-)?[A-Za-z0-9_\-]{16,}")
 HF_TOKEN = re.compile(rb"(?<![A-Za-z0-9])hf_[A-Za-z0-9]{30,}")
