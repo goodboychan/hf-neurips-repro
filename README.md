@@ -238,7 +238,11 @@ session, and that session's trace is published with the paper.
   for the four Spaces with pinned `requirements.txt` only (one made now would not be the environment the runs
   used), and an "email address" in 2603.20103's `scripts/scan_private.sh`, which is the authors' Hydra
   interpolation `...@algorithm.goal`, not an address.
-- Next: submitting the five papers through the form.
+- Submitted (9 Dec, 04:07–05:29 UTC): all five papers, each marked complete by the form, at the Space commits
+  above (2605.05755 `388e3440`, 2605.27946 `0ad8b3fc`, 2509.23209 `d5c4ee89`, 2603.20103 `3bf5d4d2`, 2605.25267
+  `e8c899f0`). The takeaways are the user's own text; agents checked their numbers against the READMEs. A change
+  to any of these five Spaces before the deadline would need that paper to be submitted again.
+- Next: none before the deadline (Dec 13, 23:59 AoE).
 
 ## Layout
 
