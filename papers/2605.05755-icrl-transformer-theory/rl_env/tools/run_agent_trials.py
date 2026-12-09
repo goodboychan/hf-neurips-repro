@@ -15,8 +15,8 @@ command only (this script never reads the file). Then tools/save_job.py copies t
 validation/jobs/NAME with local details scrubbed and the secrets check passed. A trial whose job is already
 saved there is not run again.
 
---pilot runs only the first task, with every model. --models limits a run to some of the models. Up to --workers trials run at once, at most one per
-provider. No new trial starts when the 5-minute load average is above 18 (it waits), and none at all after:
+--pilot runs only the first task, with every model. --models limits a run to some of the models. Up to --workers trials run at once, at most
+--per-provider of them (default 1) for one provider. No new trial starts when the 5-minute load average is above 18 (it waits), and none at all after:
 available memory below 20 GiB, a finished trial that cost more than twice its estimate, a failed save, or a
 batch total (finished trials plus the estimates of running ones and of the next) that would pass
 --batch-cap. Running trials are always let finish. Progress lines go to stdout and to
@@ -40,7 +40,10 @@ RUN_LOG = RL_ENV / "validation" / "agent_trials_run.log"
 KEYS_FILE = Path(os.environ.get("AGENT_KEYS_FILE", Path.home() / ".config" / "hf-neurips-repro" / "agent-keys.env"))
 REVISION = "ec97a768"  # Hub dataset revision of the task folders
 FLAGS = ["-a", "terminus-2", "--ak", "max_turns=100", "-n", "1", "-k", "1", "--max-retries", "0", "-q"]
-MODELS = ["anthropic/claude-opus-5-5", "openai/gpt-6.2-astra", "subq/subq-savant-1.4"]
+MODELS = ["anthropic/claude-opus-5-5", "openai/gpt-6.2-astra", "subq/subq-savant-1.4",
+          # Amendment 1 (2026-12-09, the user's request after the pilot): more models of each provider
+          "anthropic/claude-sonnet-5-5", "anthropic/claude-haiku-5-5", "openai/gpt-6.2-sol", "openai/gpt-6-luna",
+          "anthropic/claude-fable-5-2"]
 # How each model is called. LiteLLM's model name, the provider (one trial per provider at a time), extra agent
 # kwargs, and the key variable put into OPENAI_API_KEY for that trial only. SubQ's API is OpenAI-compatible
 # (https://docs.subq.ai/using-the-api/), so LiteLLM calls it as an OpenAI model at SubQ's base URL.
@@ -49,6 +52,11 @@ CALL = {
     "openai/gpt-6.2-astra": ("openai/gpt-6.2-astra", "openai", [], None),
     "subq/subq-savant-1.4": ("openai/subq-savant-1.4", "subq", ["--ak", "api_base=https://api.subq.ai/v1"],
                              "SUBQ_API_KEY"),
+    "anthropic/claude-sonnet-5-5": ("anthropic/claude-sonnet-5-5", "anthropic", [], None),
+    "anthropic/claude-haiku-5-5": ("anthropic/claude-haiku-5-5", "anthropic", [], None),
+    "openai/gpt-6.2-sol": ("openai/gpt-6.2-sol", "openai", [], None),
+    "openai/gpt-6-luna": ("openai/gpt-6-luna", "openai", [], None),
+    "anthropic/claude-fable-5-2": ("anthropic/claude-fable-5-2", "anthropic", [], None),
 }
 # Per-trial cost estimate (USD) for the 2x stop rule. Pilot (h001, 2026-12-09): Opus $0.068, GPT $0.069; the
 # estimate is 3x that, rounded up to $0.20 (the pilot task's setting may be the easiest). Before the pilot they
@@ -57,6 +65,14 @@ ESTIMATE = {
     "anthropic/claude-opus-5-5": 0.20,
     "openai/gpt-6.2-astra": 0.20,
     "subq/subq-savant-1.4": 0.50,
+    # Amendment 1: each model's cost per trial on reproduction task 1.1 times the pilot's Opus ratio (0.068 / 0.22),
+    # at least $0.10 as in the earlier trial plans: Sonnet ~0.05, Haiku ~0.003, sol ~0.02, luna ~0.002,
+    # Fable ~0.44 (rounded up to 0.60: its empty all-thinking replies added turns before).
+    "anthropic/claude-sonnet-5-5": 0.10,
+    "anthropic/claude-haiku-5-5": 0.10,
+    "openai/gpt-6.2-sol": 0.10,
+    "openai/gpt-6-luna": 0.10,
+    "anthropic/claude-fable-5-2": 0.60,
 }
 
 
@@ -154,6 +170,7 @@ def main():
     ap.add_argument("--pilot", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--models", nargs="*", default=MODELS, choices=MODELS)
+    ap.add_argument("--per-provider", type=int, default=1)
     ARGS = args = ap.parse_args()
     args.tasks_dir, args.jobs_dir = args.tasks_dir.resolve(), args.jobs_dir.resolve()
     args.jobs_dir.mkdir(parents=True, exist_ok=True)
@@ -184,8 +201,8 @@ def main():
                 stop = reason
                 log(f"STOP (no new trials): {reason}")
         if pending and not stop and len(running) < args.workers:
-            busy = {provider(m) for m, _, _ in running.values()}
-            nxt = next(((m, v) for m, v in pending if provider(m) not in busy), None)
+            busy = [provider(m) for m, _, _ in running.values()]
+            nxt = next(((m, v) for m, v in pending if busy.count(provider(m)) < args.per_provider), None)
             if nxt is not None:
                 model, vid = nxt
                 committed = spent + sum(ESTIMATE[m] for m, _, _ in running.values()) + ESTIMATE[model]

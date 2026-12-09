@@ -32,7 +32,7 @@ Every command behind the results below, stage by stage, is in [`run_all.sh`](run
 | 6. evaluation and audit | done: trained 0.470 vs base 0.034 on held-out L1 (paired CI [0.387, 0.488]); L0: no gain; audit below |
 | independent audit (x86, 6 Dec) | done by another agent: scores and the trained-model result reproduce, no exploit; F1 fixed in the callers, F2 documented (below) |
 | 7. publication | uploaded with the user's approval (public), see Publication below; GitHub push not yet |
-| frontier agents (10 Dec) | plan fixed below; pilot done (Opus and GPT 1.0 on h001); batch waits for the user's approval |
+| frontier agents (10 Dec) | plan fixed below; pilot done; Opus, GPT and SubQ batches running; Amendment 1 adds five models and the local Qwen3-4B pair |
 
 ## The task family
 
@@ -637,6 +637,20 @@ to `validation/agent_trials_run.log`.
 Both wrote a general program for the spec in their first command; GPT also ran the public test scorer once.
 The per-trial estimate for the batch is 3x the pilot, $0.20 (h001's setting, mean with discounted next features,
 may be the easiest), so the 34 other Opus and GPT trials are estimated at about $2.40 and capped at $7.
+
+### Amendment 1 (2026-12-09, after the pilot, before any of these trials)
+
+At the user's request, more models on the same 18 tasks, with the same settings and rules:
+- **Anthropic:** `claude-sonnet-5-5`, `claude-haiku-5-5`, and `claude-fable-5-2` (left out at first for its cost;
+  the user chose to include it).
+- **OpenAI:** `gpt-6.2-sol`, `gpt-6-luna`.
+- **Estimates and cap.** Per trial, each model's cost on reproduction task 1.1 times the pilot's ratio for Opus
+  (0.068 / 0.22): Sonnet about $0.05, Haiku $0.003, sol $0.02, luna $0.002, Fable $0.44. The stop rule uses at
+  least $0.10 per trial, as the earlier trial plans did, and $0.60 for Fable. The user approved about $1.5 for the four
+  smaller models and $8 to 10 for Fable. The cap for these 90 trials is $12. Up to two trials per provider run at
+  once (`--per-provider 2`).
+- **Our own model as an agent.** The base and the GRPO-trained Qwen3-4B (`checkpoint-200`) also run as `terminus-2`
+  agents through a local vLLM server. Their settings are written here before their first trial.
 
 ## Publication (step 7)
 
