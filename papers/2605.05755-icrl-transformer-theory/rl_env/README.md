@@ -831,6 +831,18 @@ paragraph to the model card (`hub/model_card.md`, `f7fadf06` -> `7a3ec2ae`) and 
 and served again (RUNNING at 04:15:47 UTC, `/config` answers). The form's checks on the submission still pass. The
 copies of the cards inside the dataset's `rl_env/` folder are the snapshot of 26ffe62f and were not changed.
 
+**Submission page, demo link and the dataset's `rl_env/` copy (2026-12-10, with the user's approval).** The paper's
+submission Space linked the Table-1 Harbor task and the RL demo, but not this environment's dataset, the model or the
+agent trials. A "Construction RL environment" section was added to the paper README and `hub/index.html` (Space
+`388e3440` -> `b0fcb487`, only those two files changed); the form's checks give complete, and the paper is to be
+resubmitted through the form. The demo's Links slide now links the agent-trials page (Space `01a23cab` -> `0693381e`).
+An audit then staged every Space, dataset and model of the project from the repository and compared each with the
+Hub. All matched except this dataset's `rl_env/` copy, still the snapshot of 26ffe62f: 3,346 files (18.6 MB: the
+agent-trial tools, results and validation files, the 209 saved Harbor jobs, and 5 files with newer versions) were
+uploaded on top of the live commit (dataset `65ca4b0a` -> `045728f8`), staged by `hub/stage.py` from 7bd3e8e with
+the secrets check passed. After the upload the copy matched the repository file for file; this paragraph is the only
+part of `rl_env/` that is newer than it.
+
 ## Licences
 
 The paper's construction comes from arXiv 2605.05755. The author code is used read-only at commit
