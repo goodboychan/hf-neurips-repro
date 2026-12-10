@@ -66,7 +66,7 @@ This Space shows the environment and the result in a minute:
 | app, data build, test, browser checks | done on stand-in data (2026-12-05), then on the **held-out evaluation** (2026-12-06) |
 | held-out data (base and trained) and the walkthrough's result slides | done (2026-12-06), from `rl_env` commits `179b3a7` to `4c6a7f0` |
 | Live mode | off: the model repository is published (2026-12-06) and `live.py` pins it; ZeroGPU hardware is not set up |
-| interface review (2026-12-10) | fixes done and checked on the local app (below, *Browser check*); upload to the Space waits for the user's approval |
+| interface review (2026-12-10) | fixes checked on the local app, uploaded to the Space with the user's approval (Space commit `c5a31c62`, from project commit `2c11ff5`) and checked there (below, *Browser check*) |
 | Space | created **private** on CPU Basic (2026-12-05); held-out version uploaded 2026-12-06 (Space commit `740626c9`, from project commit `79fbc89`) and checked there; **public** since 2026-12-06, with the user's approval; scorer fix uploaded 2026-12-06 (Space commit `400c107f`, from project commit `461fb34`) and checked there |
 
 ## The result, as `rl_env/README.md` reports it
@@ -296,6 +296,11 @@ the accordion labels inside their boxes, and the walkthrough's title below the H
 stand-in of the header's size and place). Run against the app with server-side rendering on, as on Spaces
 (`GRADIO_SSR_MODE=true`), and against the private Space itself (`--hf-auth`).
 
+- *Interface fixes, public Space (2026-12-10, Space commit `c5a31c62`), without a login:* no problem at either width
+  with the extended check: the title 31-33 px below the Hub's header, 2 text runs below 4.5:1 (the `x` labels, as on
+  the local app), headings h1, h2, h2, h3, h3, the holds and stops as above, and the re-score there gives the recorded
+  result. The first run on the Space flagged two texts of the Hub's own header (its `/` separator and its like
+  count); the check now leaves that header out. The only console error is the owner's avatar 404, as before.
 - *Interface review, local app (2026-12-10):* a review of the public Space (Space commit `8105d805`, card only since
   `400c107f`) at 390, 720 and 1366 px, then the extended check on it, found: the Hub's fixed header on the Space's
   host over the walkthrough's title line (title at 39-41 px, header to 54 px); about 180 text runs below 4.5:1

@@ -9,7 +9,7 @@ that a re-score of a recorded program says it gives the recorded result. With pr
 starts paused and does not advance; without it, it advances after one slide's time, holds while the mouse is over the
 slides and goes on after it leaves, and stops on keyboard focus inside it and when a slide's details are opened (the
 next slide closes them). On the first view: text below 4.5:1 contrast (the white labels on the layout blocks are
-listed but not counted as a problem), text below 12 px, the headings (one h1), the variant summary and the accordion
+listed but not counted as a problem; the Hub's own header is left out), text below 12 px, the headings (one h1), the variant summary and the accordion
 labels inside their boxes, and the walkthrough's title below the Hub's fixed header (a stand-in of the header's size
 and place when the page is not on the Space's own host). Console errors are listed. Writes OUT_DIR/check_pages.json
 and screenshots.
@@ -51,7 +51,7 @@ READING = r"""() => {
   const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (w.nextNode()) {
     const el = w.currentNode.parentElement, text = w.currentNode.textContent.trim();
-    if (!text || !el || seen.has(el) || el.closest('svg') || !shown(el)) continue;
+    if (!text || !el || seen.has(el) || el.closest('svg, #huggingface-space-header') || !shown(el)) continue;
     seen.add(el);
     const s = getComputedStyle(el), size = parseFloat(s.fontSize), b = bg(el);
     const x = lum(s.color), y = lum(b), ratio = (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
