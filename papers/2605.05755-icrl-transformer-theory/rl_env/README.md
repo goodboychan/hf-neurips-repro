@@ -687,7 +687,8 @@ first request at 01:52 UTC, on the same 18 tasks with the same settings.
 
 Per model, from [`validation/agent_trials.md`](validation/agent_trials.md) (per trial, per setting) and
 [`.json`](validation/agent_trials.json). Interactive page: [`results/agent_trials.html`](results/agent_trials.html)
-(response time against cost, every trial's time, tokens and cost, a timeline and a table); static figure:
+(response time against cost, every trial's time, tokens and cost, a timeline and a table; also on the Hub as the
+static Space [neurips26-rl-env-icrl-agent-trials](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-agent-trials)); static figure:
 [`results/agent_trials.png`](results/agent_trials.png).
 
 | model | trials run | at 1.0 | mean reward | cost (USD) | per trial | median agent time | median turns | median input / output tokens | trials with refused / thinking-only replies |
@@ -811,6 +812,15 @@ that differ from the live repo, checked file by file against it before and after
   the recorded result (665 bit-identical, 2,126 equal to 1e-9), as before the fix; details in
   [`../rl_demo/README.md`](../rl_demo/README.md). These checks went to the Space as **`b7d54684`** (README and the
   check's log only).
+
+**Agent-trials page (2026-12-10, with the user's approval).** The interactive page of the frontier-agent trials is a
+public static Space, [Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-agent-trials](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-agent-trials):
+`044ae506` (first upload, private, from project commit 1a30c4c: the card `hub/agent_trials_space/README.md`,
+`results/agent_trials.html` as `index.html`, `results/agent_trials.png`, `validation/agent_trials.json`), then
+`9d4a21ec` (the static template's `style.css` removed). Staged by `hub/stage_agent_trials_space.sh`, secrets check
+passed; checked in a headless browser at 1366 px (light and dark) and 390 px while private (no console errors, no
+sideways scroll, all 12 model labels), then made public and fetched without a token. None of the submission Spaces
+changed.
 
 ## Licences
 
