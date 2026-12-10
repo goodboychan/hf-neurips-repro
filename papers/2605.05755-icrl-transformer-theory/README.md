@@ -163,6 +163,31 @@ agent score 0.
 - Agent trace of the version 1.2 session (design, validation and the 21 agent trials; Claude Code):
   [chans/neurips26-repro-traces · 48f20417.jsonl](https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/48f20417.jsonl)
 
+## Construction RL environment
+
+A second Harbor environment, built on the paper's construction rather than on Table 1. Each task states a prompt
+layout, SARSA or actor-critic, step sizes, a discount and a normalization; the agent writes a program that returns
+the matrices P and V of the paper's linear-attention layer. A verifier runs the layer on 64 hidden prompts and
+compares its output with the classical update, block by block (reward 1.0 at a relative error of 1e-4 or less).
+1,024 training and 258 held-out variants; the held-out ones use block orders and dimensions that never occur in
+training.
+
+- Hub dataset (tasks, verifier, oracle, baselines, splits):
+  [Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-2605.05755](https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-2605.05755)
+- Post-trained model: Qwen3-4B-Instruct-2507 with a LoRA adapter trained by GRPO on the training variants at
+  instruction level L1. Mean reward on the 258 held-out variants 0.034 → 0.470 (paired difference 0.436, 95% CI
+  [0.387, 0.488]; improvement by the rule fixed before training). All 5,128 distinct programs that reached 1.0 score 1.0
+  again on fresh hidden prompts. Without the L1 hint (level L0) both models score 0.
+  [Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-qwen3-4b-instruct-2507](https://huggingface.co/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-qwen3-4b-instruct-2507)
+- Frontier agents (Harbor `terminus-2`, 18 held-out tasks at L0, one trial per model and task, 9 and 10 Dec 2026):
+  8 of the 10 API models solved all 18; the base and the trained Qwen3-4B as agents solved none. Mean cost per
+  trial ran from $0.0015 (`gpt-6-luna`) to $0.30 (`claude-fable-5-2`). Every API trial below 1.0 ended in empty
+  replies, 7 of the 9 refused by the API. Every trial on one page:
+  [neurips26-rl-env-icrl-agent-trials](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-agent-trials)
+- Demo (Gradio): [neurips26-rl-env-icrl-construct-demo](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-demo),
+  what both models wrote on each held-out variant, re-scored on the Space's CPU
+- Plan, training, evaluation, reward-hacking audit and the agent trials: [`rl_env/`](rl_env/)
+
 ## Workflow app
 
 A `gr.Workflow` app ("Workflow app") puts each trained checkpoint next to the classical update it imitates:

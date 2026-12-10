@@ -259,6 +259,16 @@ actor-critic evaluation; ~28 min + ~5 min total.</li>
 <li>Agent trace of the version 1.2 session (design, validation and the 21 agent trials; Claude Code, in English): <a href="https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/48f20417.jsonl">chans/neurips26-repro-traces · 48f20417.jsonl</a></li>
 </ul>
 
+<h2 id="construction-rl-environment">Construction RL environment</h2>
+<p>A second Harbor environment, built on the paper's construction rather than on Table 1. Each task states a prompt layout, SARSA or actor-critic, step sizes, a discount and a normalization; the agent writes a program that returns the matrices P and V of the paper's linear-attention layer. A verifier runs the layer on 64 hidden prompts and compares its output with the classical update, block by block (reward 1.0 at a relative error of 1e-4 or less). 1,024 training and 258 held-out variants; the held-out ones use block orders and dimensions that never occur in training.</p>
+<ul>
+<li>Hub dataset (tasks, verifier, oracle, baselines, splits): <a href="https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-2605.05755">Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-2605.05755</a></li>
+<li>Post-trained model: Qwen3-4B-Instruct-2507 with a LoRA adapter trained by GRPO on the training variants at instruction level L1. Mean reward on the 258 held-out variants <b>0.034 → 0.470</b> (paired difference 0.436, 95% CI [0.387, 0.488]; improvement by the rule fixed before training). All 5,128 distinct programs that reached 1.0 score 1.0 again on fresh hidden prompts. Without the L1 hint (level L0) both models score 0. <a href="https://huggingface.co/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-qwen3-4b-instruct-2507">Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-qwen3-4b-instruct-2507</a></li>
+<li>Frontier agents (Harbor <code>terminus-2</code>, 18 held-out tasks at L0, one trial per model and task, 9 and 10 Dec 2026): <b>8 of the 10 API models solved all 18</b>; the base and the trained Qwen3-4B as agents solved none. Mean cost per trial ran from $0.0015 (<code>gpt-6-luna</code>) to $0.30 (<code>claude-fable-5-2</code>). Every API trial below 1.0 ended in empty replies, 7 of the 9 refused by the API. Every trial on one page: <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-agent-trials">neurips26-rl-env-icrl-agent-trials</a></li>
+<li>Demo (Gradio): <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-demo">neurips26-rl-env-icrl-construct-demo</a>, what both models wrote on each held-out variant, re-scored on the Space's CPU</li>
+<li>Plan, training, evaluation, reward-hacking audit and the agent trials: <a href="https://github.com/goodboychan/hf-neurips-repro/tree/main/papers/2605.05755-icrl-transformer-theory/rl_env">rl_env/ on GitHub</a></li>
+</ul>
+
 <h2 id="links">Links</h2>
 <ul>
 <li>Paper: <a href="https://arxiv.org/abs/2605.05755">arXiv:2605.05755v2</a></li>

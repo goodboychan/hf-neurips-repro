@@ -23,6 +23,7 @@ LINKS = {   # name: (url, published). The dataset and the model were published b
     "dataset": (f"{HUB}/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-2605.05755", True),
     "model": (f"{HUB}/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-qwen3-4b-instruct-2507", True),
     "harbor": (f"{HUB}/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755", True),
+    "agents": (f"{HUB}/spaces/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-agent-trials", True),  # 2026-12-10
     "rl_env": (f"{REPO}/rl_env", True),
     "demo": (f"{REPO}/rl_demo", True),
     "paper": ("https://arxiv.org/abs/2605.05755", True),
@@ -326,6 +327,7 @@ hidden seed (it must give the recorded reward) and with a fresh seed.</p></div><
 <ul class="wt-links">
 <li>Environment (Harbor format, verifier, variants, validation): {link(facts, 'dataset', 'Hub dataset')}</li>
 <li>Post-trained model (LoRA on Qwen3-4B-Instruct-2507): {link(facts, 'model', 'Hub model')}</li>
+<li>Frontier agents and the two models as agents on the Harbor tasks: {link(facts, 'agents', 'agent-trials page')}</li>
 <li>Code, plan and results: {link(facts, 'rl_env', 'rl_env/ on GitHub')} · this demo: {link(facts, 'demo', 'rl_demo/')}</li>
 <li>The paper: {link(facts, 'paper', 'arXiv 2605.05755')} (Liang and Lai) · the reproduction's own agent task:
 {link(facts, 'harbor', 'Harbor task')}</li></ul>
