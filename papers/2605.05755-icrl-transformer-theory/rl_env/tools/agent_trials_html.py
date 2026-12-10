@@ -72,7 +72,7 @@ svg text.ink { fill:var(--ink); }
 svg text.lbl { fill:var(--ink); font-size:13px; paint-order:stroke; stroke:var(--card); stroke-width:4px; stroke-linejoin:round; }
 table { border-collapse:collapse; width:100%; font-size:14px; font-variant-numeric:tabular-nums; }
 th, td { text-align:right; padding:6px 8px; border-bottom:1px solid var(--grid); white-space:nowrap; }
-th { color:var(--ink2); font-weight:500; }
+th { color:var(--ink2); font-weight:500; white-space:normal; vertical-align:bottom; }
 th.l, td.l { text-align:left; }
 .key { display:inline-block; width:14px; height:2px; vertical-align:middle; margin-right:8px; border-radius:1px; }
 .scroll { overflow-x:auto; }
@@ -369,8 +369,7 @@ function renderScatter() {
     text(svg, L - 8, y(v) + 4, FMT.usd(v, [y0, y1]), {"text-anchor": "end"});
   }
   el("rect", {x: L, y: bandTop, width: W - R - L, height: bandH, fill: "var(--band)", rx: 4}, svg);
-  if (narrow) { text(svg, L - 8, bandMid - 3, "no API", {"text-anchor": "end"}); text(svg, L - 8, bandMid + 12, "price", {"text-anchor": "end"}); }
-  else text(svg, L - 8, bandMid + 4, "no API price", {"text-anchor": "end"});
+  text(svg, L - 8, bandMid - 3, "no API", {"text-anchor": "end"}); text(svg, L - 8, bandMid + 12, "price", {"text-anchor": "end"});
   el("line", {x1: L, x2: W - R, y1: axisY, y2: axisY, stroke: "var(--axis)", "stroke-width": 1}, svg);
   const pts = [];
   for (const m of ms_) for (const r of trialsOf(m)) {
@@ -395,15 +394,28 @@ function renderScatter() {
     hit.addEventListener("blur", hideTip);
     hit.addEventListener("pointermove", e => modelTip(m, e.clientX, e.clientY));
     hit.addEventListener("pointerleave", hideTip);
-    const wTxt = m.name.length * 7.2 + 4;
-    for (const [dx, dy, anchor] of [[9, 4, "start"], [-9, 4, "end"], [0, -11, "middle"], [0, 19, "middle"], [9, -9, "start"],
-                                    [9, 15, "start"], [-9, -9, "end"], [-9, 15, "end"], [0, -24, "middle"], [0, 32, "middle"]]) {
+  }
+  // labels in two passes: every model tries the spots next to its point first; only then do the labels that found
+  // none go further up or down, with a leader line, so that every model keeps its label
+  const near = [[9, 4, "start"], [-9, 4, "end"], [0, -11, "middle"], [0, 19, "middle"], [9, -9, "start"],
+                [9, 15, "start"], [-9, -9, "end"], [-9, 15, "end"], [0, -24, "middle"], [0, 32, "middle"]];
+  const far = [];
+  for (const k of [1, 2, 3, 4, 5]) for (const s of [-1, 1])
+    far.push([12, 4 + s * (14 + 14 * k), "start"], [-12, 4 + s * (14 + 14 * k), "end"], [0, 4 + s * (20 + 14 * k), "middle"]);
+  const tryPlace = ({px, py, name}, cands) => {
+    const wTxt = name.length * 7.2 + 4;
+    for (const [dx, dy, anchor] of cands) {
       const bx = anchor === "start" ? px + dx : anchor === "end" ? px + dx - wTxt : px - wTxt / 2;
       const b = {x: bx, y: py + dy - 11, w: wTxt, h: 14};
-      if (bx < 2 || bx + wTxt > W - 2 || collide(b)) continue;
-      placed.push(b); text(svg, px + dx, py + dy, m.name, {"text-anchor": anchor, class: "lbl"}); break;
+      if (bx < 2 || bx + wTxt > W - 2 || b.y < 0 || b.y + b.h > axisY || collide(b)) continue;
+      if (Math.abs(dy) > 33) el("line", {x1: px, y1: py + Math.sign(dy) * 6, x2: px + dx * .7, y2: py + dy - 4 - Math.sign(dy) * 2,
+                                         stroke: "var(--ink2)", "stroke-width": 1}, svg);
+      placed.push(b); text(svg, px + dx, py + dy, name, {"text-anchor": anchor, class: "lbl"}); return true;
     }
-  }
+    return false;
+  };
+  const labels = spots.map(({m, px, py}) => ({px, py, name: narrow ? m.name.replace(" (local)", "") : m.name}));
+  labels.filter(l => !tryPlace(l, near)).forEach(l => tryPlace(l, far));
   hoverLayer(svg, L, top, W - R - L, axisY - top, pts, 14);
   svg.querySelectorAll(".hit").forEach(h => svg.appendChild(h));
 }
@@ -529,8 +541,11 @@ function renderHead() {
   const timed = api.map(m => [m, stats(m)]).filter(([, s]) => s.time != null).sort((a, b) => a[1].time - b[1].time);
   if (timed.length > 1) { const [lo, hi] = [timed[0], timed[timed.length - 1]];
     tile(box, `${Math.round(lo[1].time)}–${Math.round(hi[1].time)} s`, `median agent time per trial, ${lo[0].name} to ${hi[0].name}`); }
-  const refused = apiRs.filter(r => r.refused_replies > 0);
-  tile(box, String(refused.length), `API trials with replies refused by the API; ${refused.filter(r => r.reward !== 1).length} of them below 1.0`);
+  // a trial below 1.0 counts as refused when most of its empty replies had 0 output tokens, else as thinking only
+  const refusedFails = fails.filter(r => r.empty_replies && 2 * r.refused_replies > r.empty_replies).length;
+  const thinkingFails = fails.filter(r => r.empty_replies && 2 * r.refused_replies <= r.empty_replies).length;
+  if (fails.length) tile(box, String(fails.length), `API trials below 1.0: ${refusedFails} ended in replies refused by the API, ` +
+    `${thinkingFails} in thinking-only replies` + (refusedFails + thinkingFails < fails.length ? `, ${fails.length - refusedFails - thinkingFails} otherwise` : ""));
   if (loc.length) { const rs = loc.flatMap(trialsOf);
     tile(box, `${rs.filter(r => r.reward === 1).length} of ${rs.length}`, `local Qwen3-4B trials at 1.0` +
       (rs.length < tasks * loc.length ? ` (${rs.length} of ${tasks * loc.length} run so far)` : "")); }

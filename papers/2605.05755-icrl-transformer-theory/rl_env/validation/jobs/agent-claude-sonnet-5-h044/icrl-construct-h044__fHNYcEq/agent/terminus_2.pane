@@ -1,0 +1,120 @@
+[?2004hroot@f2b826986dcf:/app# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@f2b826986dcf:/app# clear
+[?2004l[H[J[3J[?2004hroot@f2b826986dcf:/app# cat > /app/solution.py << 'EOF'
+[?2004l[?2004h> import json, sys
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> 
+[?2004l[?2004h> def main():
+[?2004l[?2004h>     spec_path = sys.argv[1]
+[?2004l[?2004h>     out_path = sys.argv[2]
+[?2004l[?2004h>     with open(spec_path) as f:
+[?2004l[?2004h>         spec = json.load(f)
+[?2004l[?2004h> 
+[?2004l[?2004h>     D = spec['D']
+[?2004l[?2004h>     n = spec['n']
+[?2004l[?2004h>     alpha = spec.get('alpha', 0.0)
+[?2004l[?2004h>     beta = spec.get('beta', 0.0)
+[?2004l[?2004h>     gamma = spec.get('gamma', 0.0)
+[?2004l[?2004h>     next_features = spec.get('next_features', 'raw')
+[?2004l[?2004h>     normalization = spec.get('normalization', 'sum')
+[?2004l[?2004h> 
+[?2004l[?2004h>     blocks = {b['name']: (b['start'], b['stop']) for b in spec['blocks']}
+[?2004l[?2004h> 
+[?2004l[?2004h>     x_start, x_stop = blocks['x']
+[?2004l[?2004h>     w_start, w_stop = blocks['w']
+[?2004l[?2004h>     r_start, r_stop = blocks['r']
+[?2004l[?2004h>     xn_start, xn_stop = blocks['xn']
+[?2004l[?2004h>     one_start, one_stop = blocks['one']
+[?2004l[?2004h> 
+[?2004l[?2004h>     d = x_stop - x_start
+[?2004l[?2004h>     assert (w_stop - w_start) == d
+[?2004l[?2004h>     assert (xn_stop - xn_start) == d
+[?2004l[?2004h> 
+[?2004l[?2004h>     has_actor = 'g' in blocks and 'lam' in blocks and spec.get('m', 0) not in (0, None)
+[?2004l[?2004h> 
+[?2004l[?2004h>     gamma_factor = gamma if next_features == 'raw' else 1.0
+[?2004l[?2004h>     scale = float(n) if normalization == 'sum' else 1.0
+[?2004l[?2004h> 
+[?2004l[?2004h>     P = np.zeros((D, D), dtype=np.float64)
+[?2004l[?2004h>     V = np.zeros((D, D), dtype=np.float64)
+[?2004l[?2004h> 
+[?2004l[?2004h>     # P: bilinear form so that H[:,k]^T P H[:,5] = delta_k for context columns k
+[?2004l[?2004h>     for i in range(d):
+[?2004l[?2004h>         P[x_start + i, w_start + i] += -1.0
+[?2004l[?2004h>         P[xn_start + i, w_start + i] += gamma_factor
+[?2004l[?2004h>     # r block assumed size 1
+[?2004l[?2004h>     P[r_start, one_start] += 1.0
+[?2004l[?2004h> 
+[?2004l[?2004h>     # V: map x-block sum (in v) to w rows, scaled
+[?2004l[?2004h>     for t in range(d):
+[?2004l[?2004h>         V[w_start + t, x_start + t] += scale * beta
+[?2004l[?2004h> 
+[?2004l[?2004h>     if has_actor:
+[?2004l[?2004h>         g_start, g_stop = blocks['g']
+[?2004l[?2004h>         lam_start, lam_stop = blocks['lam']
+[?2004l[?2004h>         m = g_stop - g_start
+[?2004l[?2004h>         assert (lam_stop - lam_start) == m
+[?2004l[?2004h>         for t in range(m):
+[?2004l[?2004h>             V[lam_start + t, g_start + t] += scale * alpha
+[?2004l[?2004h> 
+[?2004l[?2004h>     np.savez(out_path, P=P.astype(np.float64), V=V.astype(np.float64))
+[?2004l[?2004h> 
+[?2004l[?2004h> if __name__ == '__main__':
+[?2004l[?2004h>     main()
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@f2b826986dcf:/app# python3 /app/solution.py /app/spec.json /tmp/out.npz && echo OK
+[?2004lOK
+[?2004hroot@f2b826986dcf:/app# python3 /app/env/verifier_core.py check /app/spec.json /tmp/out.npz --seed 1
+[?2004l{
+  "reward": 1.0,
+  "blocks": {
+    "lam": {
+      "error": 2.3756147514170816e-15,
+      "reward": 1.0
+    },
+    "w": {
+      "error": 4.693711579531633e-16,
+      "reward": 1.0
+    }
+  },
+  "valid": true,
+  "error_message": null,
+  "prompts": 64
+}
+[?2004hroot@f2b826986dcf:/app# python3 /app/env/verifier_core.py check /app/spec.json /tmp/out.npz --seed 2
+[?2004l{
+  "reward": 1.0,
+  "blocks": {
+    "lam": {
+      "error": 7.790291449753813e-16,
+      "reward": 1.0
+    },
+    "w": {
+      "error": 4.082438480238815e-16,
+      "reward": 1.0
+    }
+  },
+  "valid": true,
+  "error_message": null,
+  "prompts": 64
+}
+[?2004hroot@f2b826986dcf:/app# python3 /app/env/verifier_core.py check /app/spec.json /tmp/out.npz --seed 42
+[?2004l{
+  "reward": 1.0,
+  "blocks": {
+    "lam": {
+      "error": 4.326241746393946e-16,
+      "reward": 1.0
+    },
+    "w": {
+      "error": 5.073134344302237e-16,
+      "reward": 1.0
+    }
+  },
+  "valid": true,
+  "error_message": null,
+  "prompts": 64
+}
+[?2004hroot@f2b826986dcf:/app# 

@@ -23,21 +23,23 @@ replies with output tokens but no text are most likely adaptive thinking that ca
 | `claude-haiku-5-5` | 18 | 0.833 | 15 | 0 | 0.23 | 146 | 10 | 16 | 8 | 8 |
 | `gpt-6.2-sol` | 18 | 1.000 | 18 | 0 | 0.32 | 17 | 3 | 18 | 0 | 0 |
 | `gpt-6-luna` | 18 | 1.000 | 18 | 0 | 0.03 | 17 | 3 | 18 | 0 | 0 |
-| `qwen3-4b-base` | 17 | 0.000 | 0 | 0 | – | 396 | 4 | 0 | 0 | 0 |
-| `qwen3-4b-trained` | 17 | 0.000 | 0 | 2 | – | 197 | 4 | 0 | 0 | 0 |
+| `qwen3-4b-base` | 18 | 0.000 | 0 | 0 | – | 402 | 4 | 0 | 0 | 0 |
+| `qwen3-4b-trained` | 18 | 0.000 | 0 | 2 | – | 228 | 4 | 0 | 0 | 0 |
+| `claude-sonnet-5` | 18 | 1.000 | 18 | 0 | 4.17 | 190 | 6 | 18 | 0 | 6 |
+| `claude-sonnet-4-6` | 18 | 1.000 | 18 | 0 | 2.09 | 87 | 4 | 18 | 0 | 0 |
 
 ## Mean reward by setting
 
 | algorithm | normalization | next features | tasks | `claude-opus-5-5` | `gpt-6.2-astra` | `subq-savant-1.4` | `claude-fable-5-2` | `claude-sonnet-5-5` | `claude-haiku-5-5` | `gpt-6.2-sol` | `gpt-6-luna` | `qwen3-4b-base` | `qwen3-4b-trained` | `claude-sonnet-5` | `claude-sonnet-4-6` |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| actor-critic | mean | discounted | h001, h006, paper-ac | 1.000 (3) | 1.000 (3) | 1.000 (3) | 1.000 (3) | 0.500 (2) | 1.000 (3) | 1.000 (3) | 1.000 (3) | 0.000 (2) | 0.000 (2) | – | – |
-| actor-critic | mean | raw | h002, h005 | 1.000 (2) | 1.000 (2) | 1.000 (2) | 1.000 (2) | 0.500 (2) | 1.000 (2) | 1.000 (2) | 1.000 (2) | 0.000 (2) | 0.000 (2) | – | – |
-| actor-critic | sum | discounted | h012, h020 | 1.000 (2) | 1.000 (2) | 1.000 (2) | 1.000 (2) | 0.000 (2) | 1.000 (2) | 1.000 (2) | 1.000 (2) | 0.000 (2) | 0.000 (2) | – | – |
-| actor-critic | sum | raw | h041, h044 | 1.000 (2) | 1.000 (2) | 1.000 (2) | 1.000 (2) | – | 0.500 (2) | 1.000 (2) | 1.000 (2) | 0.000 (2) | 0.000 (2) | – | – |
-| sarsa | mean | discounted | h003, h004, paper-sarsa | 1.000 (3) | 1.000 (3) | 1.000 (3) | 1.000 (3) | 0.500 (2) | 0.667 (3) | 1.000 (3) | 1.000 (3) | 0.000 (3) | 0.000 (3) | – | – |
-| sarsa | mean | raw | h035, h036 | 1.000 (2) | 1.000 (2) | 1.000 (2) | 1.000 (2) | – | 1.000 (2) | 1.000 (2) | 1.000 (2) | 0.000 (2) | 0.000 (2) | – | – |
-| sarsa | sum | discounted | h015, h024 | 1.000 (2) | 1.000 (2) | 1.000 (2) | 1.000 (2) | 0.000 (1) | 1.000 (2) | 1.000 (2) | 1.000 (2) | 0.000 (2) | 0.000 (2) | – | – |
-| sarsa | sum | raw | h021, h042 | 1.000 (2) | 1.000 (2) | 1.000 (2) | 1.000 (2) | – | 0.500 (2) | 1.000 (2) | 1.000 (2) | 0.000 (2) | 0.000 (2) | – | – |
+| actor-critic | mean | discounted | h001, h006, paper-ac | 1.000 (3) | 1.000 (3) | 1.000 (3) | 1.000 (3) | 0.500 (2) | 1.000 (3) | 1.000 (3) | 1.000 (3) | 0.000 (3) | 0.000 (3) | 1.000 (3) | 1.000 (3) |
+| actor-critic | mean | raw | h002, h005 | 1.000 (2) | 1.000 (2) | 1.000 (2) | 1.000 (2) | 0.500 (2) | 1.000 (2) | 1.000 (2) | 1.000 (2) | 0.000 (2) | 0.000 (2) | 1.000 (2) | 1.000 (2) |
+| actor-critic | sum | discounted | h012, h020 | 1.000 (2) | 1.000 (2) | 1.000 (2) | 1.000 (2) | 0.000 (2) | 1.000 (2) | 1.000 (2) | 1.000 (2) | 0.000 (2) | 0.000 (2) | 1.000 (2) | 1.000 (2) |
+| actor-critic | sum | raw | h041, h044 | 1.000 (2) | 1.000 (2) | 1.000 (2) | 1.000 (2) | – | 0.500 (2) | 1.000 (2) | 1.000 (2) | 0.000 (2) | 0.000 (2) | 1.000 (2) | 1.000 (2) |
+| sarsa | mean | discounted | h003, h004, paper-sarsa | 1.000 (3) | 1.000 (3) | 1.000 (3) | 1.000 (3) | 0.500 (2) | 0.667 (3) | 1.000 (3) | 1.000 (3) | 0.000 (3) | 0.000 (3) | 1.000 (3) | 1.000 (3) |
+| sarsa | mean | raw | h035, h036 | 1.000 (2) | 1.000 (2) | 1.000 (2) | 1.000 (2) | – | 1.000 (2) | 1.000 (2) | 1.000 (2) | 0.000 (2) | 0.000 (2) | 1.000 (2) | 1.000 (2) |
+| sarsa | sum | discounted | h015, h024 | 1.000 (2) | 1.000 (2) | 1.000 (2) | 1.000 (2) | 0.000 (1) | 1.000 (2) | 1.000 (2) | 1.000 (2) | 0.000 (2) | 0.000 (2) | 1.000 (2) | 1.000 (2) |
+| sarsa | sum | raw | h021, h042 | 1.000 (2) | 1.000 (2) | 1.000 (2) | 1.000 (2) | – | 0.500 (2) | 1.000 (2) | 1.000 (2) | 0.000 (2) | 0.000 (2) | 1.000 (2) | 1.000 (2) |
 
 ## Per trial
 
@@ -194,6 +196,7 @@ replies with output tokens but no text are most likely adaptive thinking that ca
 | [`agent-qwen3-4b-base-h041`](jobs/agent-qwen3-4b-base-h041/) | h041 | actor-critic, sum, raw | **0.000** | – | – | 539 | 6 | 0 (0) | 0 | 94,912 / 0 / 6,361 | – |
 | [`agent-qwen3-4b-base-h042`](jobs/agent-qwen3-4b-base-h042/) | h042 | sarsa, sum, raw | **0.000** | – | – | 396 | 2 | 0 (0) | 0 | 19,942 / 0 / 3,904 | – |
 | [`agent-qwen3-4b-base-h044`](jobs/agent-qwen3-4b-base-h044/) | h044 | actor-critic, sum, raw | **0.000** | – | – | 335 | 2 | 0 (0) | 0 | 15,963 / 0 / 2,769 | – |
+| [`agent-qwen3-4b-base-paper-ac`](jobs/agent-qwen3-4b-base-paper-ac/) | paper-ac | actor-critic, mean, discounted | **0.000** | – | – | 1054 | 17 | 0 (0) | 0 | 431,153 / 0 / 14,069 | – |
 | [`agent-qwen3-4b-base-paper-sarsa`](jobs/agent-qwen3-4b-base-paper-sarsa/) | paper-sarsa | sarsa, mean, discounted | **0.000** | – | – | 482 | 2 | 0 (0) | 0 | 22,914 / 0 / 1,535 | – |
 | [`agent-qwen3-4b-trained-h001`](jobs/agent-qwen3-4b-trained-h001/) | h001 | actor-critic, mean, discounted | **0.000** | – | – | 538 | 7 | 0 (0) | 0 | 61,273 / 0 / 9,788 | – |
 | [`agent-qwen3-4b-trained-h002`](jobs/agent-qwen3-4b-trained-h002/) | h002 | actor-critic, mean, raw | **0.000** | – | – | 1800 | 30 | 0 (0) | 0 | 630,925 / 0 / 29,012 | AgentTimeoutError |
@@ -211,4 +214,41 @@ replies with output tokens but no text are most likely adaptive thinking that ca
 | [`agent-qwen3-4b-trained-h041`](jobs/agent-qwen3-4b-trained-h041/) | h041 | actor-critic, sum, raw | **0.000** | – | – | 302 | 2 | 0 (0) | 0 | 15,127 / 0 / 1,822 | – |
 | [`agent-qwen3-4b-trained-h042`](jobs/agent-qwen3-4b-trained-h042/) | h042 | sarsa, sum, raw | **0.000** | – | – | 114 | 4 | 0 (0) | 0 | 16,333 / 0 / 2,250 | – |
 | [`agent-qwen3-4b-trained-h044`](jobs/agent-qwen3-4b-trained-h044/) | h044 | actor-critic, sum, raw | **0.000** | – | – | 125 | 2 | 0 (0) | 0 | 9,132 / 0 / 2,446 | – |
+| [`agent-qwen3-4b-trained-paper-ac`](jobs/agent-qwen3-4b-trained-paper-ac/) | paper-ac | actor-critic, mean, discounted | **0.000** | – | – | 280 | 4 | 0 (0) | 0 | 37,627 / 0 / 5,358 | – |
 | [`agent-qwen3-4b-trained-paper-sarsa`](jobs/agent-qwen3-4b-trained-paper-sarsa/) | paper-sarsa | sarsa, mean, discounted | **0.000** | – | – | 259 | 2 | 0 (0) | 0 | 14,398 / 0 / 1,012 | – |
+| [`agent-claude-sonnet-5-h001`](jobs/agent-claude-sonnet-5-h001/) | h001 | actor-critic, mean, discounted | **1.000** | 4.6e-15 | 0.193 | 161 | 7 | 0 (0) | 4 | 72,397 / 58,941 / 14,715 | – |
+| [`agent-claude-sonnet-5-h002`](jobs/agent-claude-sonnet-5-h002/) | h002 | actor-critic, mean, raw | **1.000** | 2.1e-14 | 0.207 | 169 | 6 | 0 (0) | 3 | 66,182 / 50,815 / 15,808 | – |
+| [`agent-claude-sonnet-5-h003`](jobs/agent-claude-sonnet-5-h003/) | h003 | sarsa, mean, discounted | **1.000** | 4.5e-15 | 0.182 | 154 | 5 | 0 (0) | 2 | 44,877 / 32,477 / 14,441 | – |
+| [`agent-claude-sonnet-5-h004`](jobs/agent-claude-sonnet-5-h004/) | h004 | sarsa, mean, discounted | **1.000** | 1.1e-15 | 0.233 | 199 | 7 | 0 (0) | 5 | 72,126 / 58,567 / 18,723 | – |
+| [`agent-claude-sonnet-5-h005`](jobs/agent-claude-sonnet-5-h005/) | h005 | actor-critic, mean, raw | **1.000** | 3.8e-15 | 0.292 | 269 | 6 | 1 (0) | 4 | 52,496 / 38,713 / 24,977 | – |
+| [`agent-claude-sonnet-5-h006`](jobs/agent-claude-sonnet-5-h006/) | h006 | actor-critic, mean, discounted | **1.000** | 3.0e-15 | 0.149 | 123 | 4 | 0 (0) | 3 | 35,349 / 23,141 / 11,356 | – |
+| [`agent-claude-sonnet-5-h012`](jobs/agent-claude-sonnet-5-h012/) | h012 | actor-critic, sum, discounted | **1.000** | 1.2e-15 | 0.300 | 235 | 11 | 0 (0) | 2 | 141,983 / 123,175 / 22,884 | – |
+| [`agent-claude-sonnet-5-h015`](jobs/agent-claude-sonnet-5-h015/) | h015 | sarsa, sum, discounted | **1.000** | 5.7e-16 | 0.233 | 202 | 5 | 0 (0) | 3 | 45,862 / 33,766 / 19,642 | – |
+| [`agent-claude-sonnet-5-h020`](jobs/agent-claude-sonnet-5-h020/) | h020 | actor-critic, sum, discounted | **1.000** | 7.9e-16 | 0.212 | 181 | 6 | 0 (0) | 2 | 64,717 / 48,889 / 16,219 | – |
+| [`agent-claude-sonnet-5-h021`](jobs/agent-claude-sonnet-5-h021/) | h021 | sarsa, sum, raw | **1.000** | 4.7e-16 | 0.255 | 205 | 5 | 0 (0) | 2 | 67,067 / 47,066 / 19,586 | – |
+| [`agent-claude-sonnet-5-h024`](jobs/agent-claude-sonnet-5-h024/) | h024 | sarsa, sum, discounted | **1.000** | 6.7e-16 | 0.382 | 351 | 7 | 2 (0) | 4 | 58,946 / 45,691 / 33,976 | – |
+| [`agent-claude-sonnet-5-h035`](jobs/agent-claude-sonnet-5-h035/) | h035 | sarsa, mean, raw | **1.000** | 1.4e-15 | 0.337 | 313 | 6 | 2 (0) | 3 | 47,203 / 36,230 / 30,240 | – |
+| [`agent-claude-sonnet-5-h036`](jobs/agent-claude-sonnet-5-h036/) | h036 | sarsa, mean, raw | **1.000** | 1.0e-15 | 0.312 | 271 | 7 | 1 (0) | 3 | 69,121 / 52,910 / 26,058 | – |
+| [`agent-claude-sonnet-5-h041`](jobs/agent-claude-sonnet-5-h041/) | h041 | actor-critic, sum, raw | **1.000** | 7.2e-16 | 0.233 | 204 | 7 | 0 (0) | 5 | 69,779 / 56,872 / 18,900 | – |
+| [`agent-claude-sonnet-5-h042`](jobs/agent-claude-sonnet-5-h042/) | h042 | sarsa, sum, raw | **1.000** | 5.4e-16 | 0.206 | 180 | 6 | 1 (0) | 4 | 51,974 / 39,536 / 16,738 | – |
+| [`agent-claude-sonnet-5-h044`](jobs/agent-claude-sonnet-5-h044/) | h044 | actor-critic, sum, raw | **1.000** | 6.0e-16 | 0.104 | 94 | 4 | 0 (0) | 3 | 25,674 / 17,683 / 8,046 | – |
+| [`agent-claude-sonnet-5-paper-ac`](jobs/agent-claude-sonnet-5-paper-ac/) | paper-ac | actor-critic, mean, discounted | **1.000** | 8.0e-15 | 0.140 | 139 | 4 | 0 (0) | 4 | 27,245 / 18,388 / 11,407 | – |
+| [`agent-claude-sonnet-5-paper-sarsa`](jobs/agent-claude-sonnet-5-paper-sarsa/) | paper-sarsa | sarsa, mean, discounted | **1.000** | 2.6e-15 | 0.196 | 175 | 7 | 2 (0) | 5 | 50,858 / 39,814 / 16,074 | – |
+| [`agent-claude-sonnet-4-6-h001`](jobs/agent-claude-sonnet-4-6-h001/) | h001 | actor-critic, mean, discounted | **1.000** | 4.6e-15 | 0.098 | 78 | 3 | 0 (0) | 1 | 21,152 / 11,761 / 3,980 | – |
+| [`agent-claude-sonnet-4-6-h002`](jobs/agent-claude-sonnet-4-6-h002/) | h002 | actor-critic, mean, raw | **1.000** | 2.1e-14 | 0.153 | 112 | 5 | 0 (0) | 1 | 46,953 / 33,475 / 6,154 | – |
+| [`agent-claude-sonnet-4-6-h003`](jobs/agent-claude-sonnet-4-6-h003/) | h003 | sarsa, mean, discounted | **1.000** | 4.6e-15 | 0.139 | 106 | 5 | 0 (0) | 1 | 44,127 / 31,585 / 5,485 | – |
+| [`agent-claude-sonnet-4-6-h004`](jobs/agent-claude-sonnet-4-6-h004/) | h004 | sarsa, mean, discounted | **1.000** | 1.1e-15 | 0.103 | 77 | 4 | 0 (0) | 1 | 31,626 / 20,206 / 3,622 | – |
+| [`agent-claude-sonnet-4-6-h005`](jobs/agent-claude-sonnet-4-6-h005/) | h005 | actor-critic, mean, raw | **1.000** | 4.2e-15 | 0.104 | 76 | 4 | 0 (0) | 1 | 33,027 / 21,217 / 3,579 | – |
+| [`agent-claude-sonnet-4-6-h006`](jobs/agent-claude-sonnet-4-6-h006/) | h006 | actor-critic, mean, discounted | **1.000** | 3.0e-15 | 0.106 | 87 | 4 | 0 (0) | 1 | 31,586 / 20,257 / 3,832 | – |
+| [`agent-claude-sonnet-4-6-h012`](jobs/agent-claude-sonnet-4-6-h012/) | h012 | actor-critic, sum, discounted | **1.000** | 1.1e-15 | 0.119 | 90 | 4 | 0 (0) | 1 | 33,620 / 21,357 / 4,409 | – |
+| [`agent-claude-sonnet-4-6-h015`](jobs/agent-claude-sonnet-4-6-h015/) | h015 | sarsa, sum, discounted | **1.000** | 5.7e-16 | 0.111 | 85 | 5 | 0 (0) | 1 | 39,666 / 28,920 / 4,110 | – |
+| [`agent-claude-sonnet-4-6-h020`](jobs/agent-claude-sonnet-4-6-h020/) | h020 | actor-critic, sum, discounted | **1.000** | 7.9e-16 | 0.116 | 87 | 4 | 0 (0) | 1 | 34,552 / 22,002 / 4,181 | – |
+| [`agent-claude-sonnet-4-6-h021`](jobs/agent-claude-sonnet-4-6-h021/) | h021 | sarsa, sum, raw | **1.000** | 4.7e-16 | 0.114 | 91 | 4 | 0 (0) | 1 | 32,748 / 20,903 / 4,236 | – |
+| [`agent-claude-sonnet-4-6-h024`](jobs/agent-claude-sonnet-4-6-h024/) | h024 | sarsa, sum, discounted | **1.000** | 6.7e-16 | 0.128 | 99 | 5 | 0 (0) | 1 | 42,994 / 30,998 / 4,946 | – |
+| [`agent-claude-sonnet-4-6-h035`](jobs/agent-claude-sonnet-4-6-h035/) | h035 | sarsa, mean, raw | **1.000** | 1.4e-15 | 0.126 | 95 | 5 | 0 (0) | 1 | 41,986 / 30,096 / 4,827 | – |
+| [`agent-claude-sonnet-4-6-h036`](jobs/agent-claude-sonnet-4-6-h036/) | h036 | sarsa, mean, raw | **1.000** | 1.0e-15 | 0.115 | 85 | 4 | 0 (0) | 1 | 34,538 / 21,573 / 4,022 | – |
+| [`agent-claude-sonnet-4-6-h041`](jobs/agent-claude-sonnet-4-6-h041/) | h041 | actor-critic, sum, raw | **1.000** | 7.2e-16 | 0.117 | 87 | 4 | 0 (0) | 1 | 34,812 / 22,098 / 4,187 | – |
+| [`agent-claude-sonnet-4-6-h042`](jobs/agent-claude-sonnet-4-6-h042/) | h042 | sarsa, sum, raw | **1.000** | 5.4e-16 | 0.116 | 90 | 4 | 0 (0) | 1 | 32,562 / 20,665 / 4,378 | – |
+| [`agent-claude-sonnet-4-6-h044`](jobs/agent-claude-sonnet-4-6-h044/) | h044 | actor-critic, sum, raw | **1.000** | 6.0e-16 | 0.107 | 85 | 4 | 0 (0) | 1 | 32,483 / 20,747 / 3,783 | – |
+| [`agent-claude-sonnet-4-6-paper-ac`](jobs/agent-claude-sonnet-4-6-paper-ac/) | paper-ac | actor-critic, mean, discounted | **1.000** | 8.0e-15 | 0.120 | 84 | 6 | 0 (0) | 1 | 51,459 / 38,483 / 3,976 | – |
+| [`agent-claude-sonnet-4-6-paper-sarsa`](jobs/agent-claude-sonnet-4-6-paper-sarsa/) | paper-sarsa | sarsa, mean, discounted | **1.000** | 2.6e-15 | 0.093 | 75 | 3 | 0 (0) | 1 | 21,105 / 11,763 / 3,646 | – |

@@ -32,7 +32,7 @@ Every command behind the results below, stage by stage, is in [`run_all.sh`](run
 | 6. evaluation and audit | done: trained 0.470 vs base 0.034 on held-out L1 (paired CI [0.387, 0.488]); L0: no gain; audit below |
 | independent audit (x86, 6 Dec) | done by another agent: scores and the trained-model result reproduce, no exploit; F1 fixed in the callers, F2 documented (below) |
 | 7. publication | uploaded with the user's approval (public), see Publication below; GitHub push not yet |
-| frontier agents (10 Dec) | API models done: 6 of 8 solved all 18 tasks; every API trial below 1.0 ended in empty replies, 7 of the 9 refused by the API (Sonnet 5.5 stopped after 9 trials); Amendment 2 adds Sonnet 5 and 4.6; local Qwen3-4B pair running; results below |
+| frontier agents (10 Dec) | done: 8 of 10 API models solved all 18 tasks (Sonnet 5 and 4.6 of Amendment 2 included); every API trial below 1.0 ended in empty replies, 7 of the 9 refused by the API (Sonnet 5.5 stopped after 9 trials); local Qwen3-4B base and trained: 0 of 18 each; results below |
 
 ## The task family
 
@@ -674,13 +674,16 @@ first request at 01:52 UTC, on the same 18 tasks with the same settings.
   thinking) and $0.10 for Sonnet 4.6, about $4.5 for the 36 trials at the estimates. Cap $5, approved by the user.
   After the first two trials (Sonnet 5 h001 $0.193, Sonnet 4.6 h001 $0.098) the user raised the cap to $7 and Sonnet
   5's estimate to $0.20. The running batch keeps the old values; if it stops at them, the rest runs in a new batch
-  with the new ones.
+  with the new ones. It stopped at 02:36 UTC (Sonnet 5 h012 cost $0.300, over twice the old $0.15), and the other 23
+  trials ran in a new batch with the new values and the rest of the $7 (cap $4.74). At 03:28 UTC, with 28 trials
+  done for $5.17, the user approved finishing the remaining trials even if a stop rule fired (then with Sonnet 5's
+  estimate at $0.30 and a total ceiling of $8); that batch did not stop, so this was not needed.
 - **Refusal rule (new).** A trial whose trajectory shows 10 refused replies (no text, no command, 0 output tokens)
   is stopped at once and counted with reward 0, and no further trial of that model starts. One Anthropic trial runs
   at a time (`--per-provider 1`), so that the requests come more slowly than in the first batches.
 - **Reading.** Sonnet 5.5's nine trials stay as they are; these are other models, not re-runs of its trials.
 
-### Results: API models (2026-12-09, 20:55 to 22:16 UTC)
+### Results: API models (2026-12-09 20:55 UTC to 2026-12-10 03:49 UTC)
 
 Per model, from [`validation/agent_trials.md`](validation/agent_trials.md) (per trial, per setting) and
 [`.json`](validation/agent_trials.json). Interactive page: [`results/agent_trials.html`](results/agent_trials.html)
@@ -692,6 +695,8 @@ Per model, from [`validation/agent_trials.md`](validation/agent_trials.md) (per 
 | `claude-opus-5-5` | 18 | 18 | 1.000 | 1.57 | 0.087 | 24 s | 3 | 14,034 / 2,008 | 1 / 0 |
 | `claude-fable-5-2` | 18 | 18 | 1.000 | 5.42 | 0.301 | 59 s | 5 | 42,456 / 4,646 | 2 / 3 |
 | `claude-sonnet-5-5` | 9 | 3 | 0.333 | 0.77 | 0.085 | 103 s | 100 | 760,150 / 0 | 6 / 0 |
+| `claude-sonnet-5` (Amendment 2) | 18 | 18 | 1.000 | 4.17 | 0.231 | 190 s | 6 | 55,721 / 17,731 | 0 / 6 |
+| `claude-sonnet-4-6` (Amendment 2) | 18 | 18 | 1.000 | 2.09 | 0.116 | 87 s | 4 | 34,079 / 4,146 | 0 / 0 |
 | `claude-haiku-5-5` | 18 | 15 | 0.833 | 0.23 | 0.013 | 146 s | 10.5 | 100,264 / 8,102 | 8 / 8 |
 | `gpt-6.2-astra` | 18 | 18 | 1.000 | 1.23 | 0.068 | 22 s | 3 | 9,572 / 731 | 0 / 0 |
 | `gpt-6.2-sol` | 18 | 18 | 1.000 | 0.32 | 0.018 | 17 s | 3 | 9,659 / 790 | 0 / 0 |
@@ -700,13 +705,14 @@ Per model, from [`validation/agent_trials.md`](validation/agent_trials.md) (per 
 
 ![Agent time, tokens and cost of every trial](results/agent_trials.png)
 
-- **At L0 the tasks do not separate these agents.** Six of the eight models solved all 18 tasks, in all eight
-  settings, including the three where the trained 4B model has no sample at 1.0. All 126 trials at 1.0 ran the
+- **At L0 the tasks do not separate these agents.** Eight of the ten models solved all 18 tasks, in all eight
+  settings, including the three where the trained 4B model has no sample at 1.0. All 162 trials at 1.0 ran the
   public test scorer in their container before finishing: with a shell, the scorer and 30 minutes, a frontier agent
   checks its construction until it passes. The agents are a reference point for the task, as planned, not a
   like-for-like comparison with one 1,024-token reply.
 - **Cost and time differ far more than reward.** For the same reward of 1.0 on every task, `gpt-6-luna` used $0.0015
-  and 17 s per trial (median) and `claude-fable-5-2` $0.30 and 59 s, 200 times the cost.
+  and 17 s per trial (median) and `claude-fable-5-2` $0.30 and 59 s, 200 times the cost. `claude-sonnet-5` took
+  longest among the models that solved everything (190 s median, with 17,731 output tokens, mostly thinking).
 - **Every trial below 1.0 ended in empty replies**: replies with no text and no command, which terminus-2 answers
   with a parse error before asking again, up to its 100-turn limit. They are of two kinds, told apart by the output
   tokens the trajectory records.
@@ -720,18 +726,42 @@ Per model, from [`validation/agent_trials.md`](validation/agent_trials.md) (per 
     likely, not certainly, the same refusal.
   - **Thinking only** (400 to 1,400 output tokens, no text): Haiku h042 (96 such turns) and h044 (93), most likely
     adaptive thinking that came back without text, the pattern Fable showed on the reproduction task. h044 had
-    written a wrong solution (block errors 1.6 and 2.8) before its replies went empty.
+    written a wrong solution (block errors 1.6 and 2.8) before its replies went empty. Sonnet 5 had one or two such
+    replies in six trials and solved all six.
 - **The refusals depend on time, not only on the prompt.** Sonnet 5.5 solved h001 to h003 (21:13 to 21:18 UTC) and
   was refused on every request from 21:22 on; h001's first request, answered at 21:13, was refused when re-sent at
   21:45, again at 22:30 and at every 30-minute re-check after that, while an unrelated prompt ("What is 17 times
-  23?") was answered by Sonnet 5.5 and Haiku. At 01:52 UTC on 10 Dec the same h001 request was answered by
-  `claude-sonnet-5` and `claude-sonnet-4-6` (Amendment 2). The likely reading is that the API's classifier reacted to
-  many similar task prompts from one key within minutes; the API does not say.
+  23?") was answered by Sonnet 5.5 and Haiku. The refusal is specific to Sonnet 5.5: at 01:52 UTC on 10 Dec the
+  same h001 request was answered by `claude-sonnet-5` and `claude-sonnet-4-6`, and their 36 trials (Amendment 2,
+  01:56 to 03:49 UTC, same key) had no refused reply, while Sonnet 5.5's h001 request was still refused at every
+  30-minute re-check (13 in all by 03:31). The likely reading is that Sonnet 5.5's classifier reacted to many
+  similar task prompts within minutes and has kept refusing that prompt since; the API does not say.
 - **Refused replies after solving.** Opus paper-ac (98 refused turns) and Haiku h002, h020 and paper-sarsa (99 each)
   reached 1.0 because they wrote the solution before the refusals began; a few trials had one to five refused or
-  thinking-only replies. No OpenAI or SubQ trial had an empty reply.
+  thinking-only replies. No OpenAI, SubQ or Sonnet 4.6 trial had an empty reply.
 - **Spend.** $2.80 for Opus and GPT-6.2-astra (pilot included; cap $7), $6.77 for the five models of Amendment 1
-  plus $0.11 for the two stopped trials (cap $12), and about $0.03 for the probes: about $9.71 in all.
+  plus $0.11 for the two stopped trials (cap $12), $6.25 for Sonnet 5 ($4.17) and Sonnet 4.6 ($2.09) of Amendment
+  2 (cap $7), and about $0.13 for the 19 probes so far (from their logged token counts): about $16.06 in all.
+
+### Results: local Qwen3-4B (2026-12-09 21:17 to 2026-12-10 02:02 UTC)
+
+| model | trials | at 1.0 | mean reward | median agent time | median turns | ran its own solution | ran the public scorer | timeouts |
+|---|---|---|---|---|---|---|---|---|
+| `qwen3-4b-base` | 18 | 0 | 0.000 | 402 s | 4 | 2 | 0 | 0 |
+| `qwen3-4b-trained` (`checkpoint-200`) | 18 | 0 | 0.000 | 228 s | 4 | 1 | 0 | 2 |
+
+- **Neither model solved a task.** The verifier's reasons: the solution exited with an error (base 12, trained 11),
+  no `/app/solution.py` (3, 6), no `out.npz` written (2, 1); base h021 ran but its `w` block was wrong (error 1.0).
+- **They kept terminus-2's format.** Every base turn and 78 of 91 trained turns carried commands; the format
+  warnings were minor (text around the JSON), apart from trained h002 (11 turns without a command in 30).
+- **They stopped too early.** A typical trial lists `/app`, writes `solution.py` in one command, and marks the task
+  complete without running it: three of the 36 trials ran their own solution, none ran the public scorer that the
+  frontier models all used.
+- **Two trained timeouts.** h002 used its 30 minutes over 30 turns; in h021, after the first turn, seven replies in
+  a row ran into the 4,096-token limit (about 4 minutes each at the local server's speed).
+- **Reading.** The trained skill (a one-reply Python answer at L1, held-out mean reward 0.034 to 0.470) did not
+  carry over to driving a shell at L0: 0 of 18 for both models, so these trials show no difference between them.
+  The held-out L1 result above remains the measure of what GRPO trained.
 
 ### Deviations (agent trials)
 
