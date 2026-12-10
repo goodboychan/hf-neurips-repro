@@ -1,0 +1,454 @@
+[?2004hroot@38ac17b684fe:/app# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@38ac17b684fe:/app# clear
+[?2004l[H[J[3J[?2004hroot@38ac17b684fe:/app# echo 'import json
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> 
+[?2004l[?2004h> # Read spec file
+[?2004l[?2004h> with open("spec.json") as f:
+[?2004l[?2004h>     spec = json.load(f)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Extract parameters
+[?2004l[?2004h> D = spec["D"]
+[?2004l[?2004h> n = spec["n"]
+[?2004l[?2004h> alpha = spec["alpha"]
+[?2004l[?2004h> beta = spec["beta"]
+[?2004l[?2004h> gamma = spec["gamma"]
+[?2004l[?2004h> normalization = spec["normalization"]
+[?2004l[?2004h> next_features = spec["next_features"]
+[?2004l[?2004h> 
+[?2004l[?2004h> # Define block row ranges
+[?2004l[?2004h> blocks = spec["blocks"]
+[?2004l[?2004h> 
+[?2004l[?2004h> # Initialize P and V as zero matrices
+[?2004l[?2004h> P = np.zeros((D, D), dtype=np.float64)
+[?2004l[?2004h> V = np.zeros((D, D), dtype=np.float64)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Set up block row indices
+[?2004l[?2004h> one_start, one_stop = blocks[0]["start"], blocks[0]["stop"]
+[?2004l[?2004h> lam_start, lam_stop = blocks[1]["start"], blocks[1]["stop"]
+[?2004l[?2004h> w_start, w_stop = blocks[2]["start"], blocks[2]["stop"]
+[?2004l[?2004h> xn_start, xn_stop = blocks[3]["start"], blocks[3]["stop"]
+[?2004l[?2004h> x_start, x_stop = blocks[4]["start"], blocks[4]["stop"]
+[?2004l[?2004h> aux_start, aux_stop = blocks[5]["start"], blocks[5]["stop"]
+[?2004l[?2004h> g_start, g_stop = blocks[6]["start"], blocks[6]["stop"]
+[?2004l[?2004h> r_start, r_stop = blocks[7]["start"], blocks[7]["stop"]
+[?2004l[?2004h> 
+[?2004l[?2004h> # Compute P and V matrices
+[?2004l[?2004h> # P is used in H^T @ P @ H
+[?2004l[?2004h> # V is used in V @ H @ (H^T @ P @ H)
+[?2004l[?2004h> 
+[?2004l[?2004h> # P matrix: diagonal terms for the update
+[?2004l[?2004h> # P is set to make the update match the actor and critic gradients
+[?2004l[?2004h> # The update is: λ' = λ + α * (1/n) * Σ_j δ_j * g_j
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@38ac17b684fe:/app# # w' = w + β * (1/n) * Σ_j δ_j * x_j
+[?2004l[?2004hroot@38ac17b684fe:/app# 
+[?2004l[?2004hroot@38ac17b684fe:/app# # P has entries: P[g_j, g_j] = 1 for j in 0 to 4
+[?2004l[?2004hroot@38ac17b684fe:/app# # P[r_j, r_j] = 1 for j in 0 to 4
+[?2004l[?2004hroot@38ac17b684fe:/app# # P[x_j, x_j] = 1 for j in 0 to 4
+[?2004l[?2004hroot@38ac17b684fe:/app# # P[xn_j, xn_j] = gamma for j in 0 to 4
+[?2004l[?2004hroot@38ac17b684fe:/app# # P[x_j, g_j] = 1 for j in 0 to 4
+[?2004l[?2004hroot@38ac17b684fe:/app# # P[x_j, r_j] = 1 for j in 0 to 4
+[?2004l[?2004hroot@38ac17b684fe:/app# # P[x_j, xn_j] = gamma for j in 0 to 4
+[?2004l[?2004hroot@38ac17b684fe:/app# 
+[?2004l[?2004hroot@38ac17b684fe:/app# # Set P
+[?2004l[?2004hroot@38ac17b684fe:/app# for j in range(n):
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@38ac17b684fe:/app#     P[g_start + j, g_start + j] = 1.0
+[?2004lbash: P[g_start + j, g_start + j]: command not found
+[?2004hroot@38ac17b684fe:/app#     P[r_start + j, r_start + j] = 1.0
+[?2004lbash: P[r_start + j, r_start + j]: command not found
+[?2004hroot@38ac17b684fe:/app#     P[x_start + j, x_start + j] = 1.0
+[?2004lbash: P[x_start + j, x_start + j]: command not found
+[?2004hroot@38ac17b684fe:/app#     P[xn_start + j, xn_start + j] = gamma
+[?2004lbash: P[xn_start + j, xn_start + j]: command not found
+[?2004hroot@38ac17b684fe:/app#     P[x_start + j, g_start + j] = 1.0
+[?2004lbash: P[x_start + j, g_start + j]: command not found
+[?2004hroot@38ac17b684fe:/app#     P[x_start + j, r_start + j] = 1.0
+[?2004lbash: P[x_start + j, r_start + j]: command not found
+[?2004hroot@38ac17b684fe:/app#     P[x_start + j, xn_start + j] = gamma
+[?2004lbash: P[x_start + j, xn_start + j]: command not found
+[?2004hroot@38ac17b684fe:/app# 
+[?2004l[?2004hroot@38ac17b684fe:/app# # V matrix: V is used in V @ H @ (H^T @ P @ H)
+[?2004l[?2004hroot@38ac17b684fe:/app# # V must be such that the output for lam and w matches the update
+[?2004l[?2004hroot@38ac17b684fe:/app# # V has entries: V[lam_start + j, g_start + j] = alpha / n for j in 0 to 4
+[?2004l[?2004hroot@38ac17b684fe:/app# # V[w_start + j, x_start + j] = beta / n for j in 0 to 4
+[?2004l[?2004hroot@38ac17b684fe:/app# 
+[?2004l[?2004hroot@38ac17b684fe:/app# for j in range(n):
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@38ac17b684fe:/app#     V[lam_start + j, g_start + j] = alpha / n
+[?2004lbash: V[lam_start + j, g_start + j]: command not found
+[?2004hroot@38ac17b684fe:/app#     V[w_start + j, x_start + j] = beta / n
+[?2004lbash: V[w_start + j, x_start + j]: command not found
+[?2004hroot@38ac17b684fe:/app# 
+[?2004l[?2004hroot@38ac17b684fe:/app# # Save matrices to output file
+[?2004l[?2004hroot@38ac17b684fe:/app# np.savez_compressed("out.npz", P=P, V=V)
+[?2004lbash: syntax error near unexpected token `"out.npz",'
+[?2004hroot@38ac17b684fe:/app# ' > /app/solution.py
+[?2004l[?2004h> ls -la
+[?2004l[?2004h> cd /app
+[?2004l[?2004h> echo 'import json
+[?2004lbash:  > /app/solution.py
+ls -la
+cd /app
+echo import: No such file or directory
+[?2004hroot@38ac17b684fe:/app# import numpy as np
+[?2004lbash: import: command not found
+[?2004hroot@38ac17b684fe:/app# 
+[?2004l[?2004hroot@38ac17b684fe:/app# # Read spec file
+[?2004l[?2004hroot@38ac17b684fe:/app# with open("spec.json") as f:
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@38ac17b684fe:/app#     spec = json.load(f)
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@38ac17b684fe:/app# 
+[?2004l[?2004hroot@38ac17b684fe:/app# # Extract parameters
+[?2004l[?2004hroot@38ac17b684fe:/app# D = spec["D"]
+[?2004lbash: D: command not found
+[?2004hroot@38ac17b684fe:/app# n = spec["n"]
+[?2004lbash: n: command not found
+[?2004hroot@38ac17b684fe:/app# alpha = spec["alpha"]
+[?2004lbash: alpha: command not found
+[?2004hroot@38ac17b684fe:/app# beta = spec["beta"]
+[?2004lbash: beta: command not found
+[?2004hroot@38ac17b684fe:/app# gamma = spec["gamma"]
+[?2004lbash: gamma: command not found
+[?2004hroot@38ac17b684fe:/app# normalization = spec["normalization"]
+[?2004lbash: normalization: command not found
+[?2004hroot@38ac17b684fe:/app# next_features = spec["next_features"]
+[?2004lbash: next_features: command not found
+[?2004hroot@38ac17b684fe:/app# 
+[?2004l[?2004hroot@38ac17b684fe:/app# # Define block row ranges
+[?2004l[?2004hroot@38ac17b684fe:/app# blocks = spec["blocks"]
+[?2004lbash: blocks: command not found
+[?2004hroot@38ac17b684fe:/app# 
+[?2004l[?2004hroot@38ac17b684fe:/app# # Initialize P and V as zero matrices
+[?2004l[?2004hroot@38ac17b684fe:/app# P = np.zeros((D, D), dtype=np.float64)
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@38ac17b684fe:/app# V = np.zeros((D, D), dtype=np.float64)
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@38ac17b684fe:/app# 
+[?2004l[?2004hroot@38ac17b684fe:/app# # Set up block row indices
+[?2004l[?2004hroot@38ac17b684fe:/app# one_start, one_stop = blocks[0]["start"], blocks[0]["stop"]
+[?2004lbash: one_start,: command not found
+[?2004hroot@38ac17b684fe:/app# lam_start, lam_stop = blocks[1]["start"], blocks[1]["stop"]
+[?2004lbash: lam_start,: command not found
+[?2004hroot@38ac17b684fe:/app# w_start, w_stop = blocks[2]["start"], blocks[2]["stop"]
+[?2004lbash: w_start,: command not found
+[?2004hroot@38ac17b684fe:/app# xn_start, xn_stop = blocks[3]["start"], blocks[3]["stop"]
+[?2004lbash: xn_start,: command not found
+[?2004hroot@38ac17b684fe:/app# x_start, x_stop = blocks[4]["start"], blocks[4]["stop"]
+[?2004lbash: x_start,: command not found
+[?2004hroot@38ac17b684fe:/app# aux_start, aux_stop = blocks[5]["start"], blocks[5]["stop"]
+[?2004lbash: aux_start,: command not found
+[?2004hroot@38ac17b684fe:/app# g_start, g_stop = blocks[6]["start"], blocks[6]["stop"]
+[?2004lbash: g_start,: command not found
+[?2004hroot@38ac17b684fe:/app# r_start, r_stop = blocks[7]["start"], blocks[7]["stop"]
+[?2004lbash: r_start,: command not found
+[?2004hroot@38ac17b684fe:/app# 
+[?2004l[?2004hroot@38ac17b684fe:/app# # Compute P and V matrices
+[?2004l[?2004hroot@38ac17b684fe:/app# # P is used in H^T @ P @ H
+[?2004l[?2004hroot@38ac17b684fe:/app# # V is used in V @ H @ (H^T @ P @ H)
+[?2004l[?2004hroot@38ac17b684fe:/app# 
+[?2004l[?2004hroot@38ac17b684fe:/app# # Set P matrix
+[?2004l[?2004hroot@38ac17b684fe:/app# for j in range(n):
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@38ac17b684fe:/app#     P[g_start + j, g_start + j] = 1.0
+[?2004lbash: P[g_start + j, g_start + j]: command not found
+[?2004hroot@38ac17b684fe:/app#     P[r_start + j, r_start + j] = 1.0
+[?2004lbash: P[r_start + j, r_start + j]: command not found
+[?2004hroot@38ac17b684fe:/app#     P[x_start + j, x_start + j] = 1.0
+[?2004lbash: P[x_start + j, x_start + j]: command not found
+[?2004hroot@38ac17b684fe:/app#     P[xn_start + j, xn_start + j] = gamma
+[?2004lbash: P[xn_start + j, xn_start + j]: command not found
+[?2004hroot@38ac17b684fe:/app#     P[x_start + j, g_start + j] = 1.0
+[?2004lbash: P[x_start + j, g_start + j]: command not found
+[?2004hroot@38ac17b684fe:/app#     P[x_start + j, r_start + j] = 1.0
+[?2004lbash: P[x_start + j, r_start + j]: command not found
+[?2004hroot@38ac17b684fe:/app#     P[x_start + j, xn_start + j] = gamma
+[?2004lbash: P[x_start + j, xn_start + j]: command not found
+[?2004hroot@38ac17b684fe:/app# 
+[?2004l[?2004hroot@38ac17b684fe:/app# # Set V matrix
+[?2004l[?2004hroot@38ac17b684fe:/app# for j in range(n):
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@38ac17b684fe:/app#     V[lam_start + j, g_start + j] = alpha / n
+[?2004lbash: V[lam_start + j, g_start + j]: command not found
+[?2004hroot@38ac17b684fe:/app#     V[w_start + j, x_start + j] = beta / n
+[?2004lbash: V[w_start + j, x_start + j]: command not found
+[?2004hroot@38ac17b684fe:/app# 
+[?2004l[?2004hroot@38ac17b684fe:/app# # Save matrices to output file
+[?2004l[?2004hroot@38ac17b684fe:/app# np.savez_compressed("out.npz", P=P, V=V)
+[?2004lbash: syntax error near unexpected token `"out.npz",'
+[?2004hroot@38ac17b684fe:/app# ' > /app/solution.py
+[?2004l[?2004h> ls -la
+[?2004l[?2004h> cat /app/solution.py
+[?2004l[?2004h> echo 'import json
+[?2004lbash:  > /app/solution.py
+ls -la
+cat /app/solution.py
+echo import: No such file or directory
+[?2004hroot@38ac17b684fe:/app# import numpy as np
+[?2004lbash: import: command not found
+[?2004hroot@38ac17b684fe:/app# 
+[?2004l[?2004hroot@38ac17b684fe:/app# # Read spec file
+[?2004l[?2004hroot@38ac17b684fe:/app# with open("spec.json") as f:
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@38ac17b684fe:/app#     spec = json.load(f)
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@38ac17b684fe:/app# 
+[?2004l[?2004hroot@38ac17b684fe:/app# # Extract parameters
+[?2004l[?2004hroot@38ac17b684fe:/app# D = spec["D"]
+[?2004lbash: D: command not found
+[?2004hroot@38ac17b684fe:/app# n = spec["n"]
+[?2004lbash: n: command not found
+[?2004hroot@38ac17b684fe:/app# alpha = spec["alpha"]
+[?2004lbash: alpha: command not found
+[?2004hroot@38ac17b684fe:/app# beta = spec["beta"]
+[?2004lbash: beta: command not found
+[?2004hroot@38ac17b684fe:/app# gamma = spec["gamma"]
+[?2004lbash: gamma: command not found
+[?2004hroot@38ac17b684fe:/app# normalization = spec["normalization"]
+[?2004lbash: normalization: command not found
+[?2004hroot@38ac17b684fe:/app# next_features = spec["next_features"]
+[?2004lbash: next_features: command not found
+[?2004hroot@38ac17b684fe:/app# 
+[?2004l[?2004hroot@38ac17b684fe:/app# # Define block row ranges
+[?2004l[?2004hroot@38ac17b684fe:/app# blocks = spec["blocks"]
+[?2004lbash: blocks: command not found
+[?2004hroot@38ac17b684fe:/app# 
+[?2004l[?2004hroot@38ac17b684fe:/app# # Initialize P and V as zero matrices
+[?2004l[?2004hroot@38ac17b684fe:/app# P = np.zeros((D, D), dtype=np.float64)
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@38ac17b684fe:/app# V = np.zeros((D, D), dtype=np.float64)
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@38ac17b684fe:/app# 
+[?2004l[?2004hroot@38ac17b684fe:/app# # Set up block row indices
+[?2004l[?2004hroot@38ac17b684fe:/app# one_start, one_stop = blocks[0]["start"], blocks[0]["stop"]
+[?2004lbash: one_start,: command not found
+[?2004hroot@38ac17b684fe:/app# lam_start, lam_stop = blocks[1]["start"], blocks[1]["stop"]
+[?2004lbash: lam_start,: command not found
+[?2004hroot@38ac17b684fe:/app# w_start, w_stop = blocks[2]["start"], blocks[2]["stop"]
+[?2004lbash: w_start,: command not found
+[?2004hroot@38ac17b684fe:/app# xn_start, xn_stop = blocks[3]["start"], blocks[3]["stop"]
+[?2004lbash: xn_start,: command not found
+[?2004hroot@38ac17b684fe:/app# x_start, x_stop = blocks[4]["start"], blocks[4]["stop"]
+[?2004lbash: x_start,: command not found
+[?2004hroot@38ac17b684fe:/app# aux_start, aux_stop = blocks[5]["start"], blocks[5]["stop"]
+[?2004lbash: aux_start,: command not found
+[?2004hroot@38ac17b684fe:/app# g_start, g_stop = blocks[6]["start"], blocks[6]["stop"]
+[?2004lbash: g_start,: command not found
+[?2004hroot@38ac17b684fe:/app# r_start, r_stop = blocks[7]["start"], blocks[7]["stop"]
+[?2004lbash: r_start,: command not found
+[?2004hroot@38ac17b684fe:/app# 
+[?2004l[?2004hroot@38ac17b684fe:/app# # Compute P and V matrices
+[?2004l[?2004hroot@38ac17b684fe:/app# # P is used in H^T @ P @ H
+[?2004l[?2004hroot@38ac17b684fe:/app# # V is used in V @ H @ (H^T @ P @ H)
+[?2004l[?2004hroot@38ac17b684fe:/app# 
+[?2004l[?2004hroot@38ac17b684fe:/app# # Set P matrix
+[?2004l[?2004hroot@38ac17b684fe:/app# for j in range(n):
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@38ac17b684fe:/app#     P[g_start + j, g_start + j] = 1.0
+[?2004lbash: P[g_start + j, g_start + j]: command not found
+[?2004hroot@38ac17b684fe:/app#     P[r_start + j, r_start + j] = 1.0
+[?2004lbash: P[r_start + j, r_start + j]: command not found
+[?2004hroot@38ac17b684fe:/app#     P[x_start + j, x_start + j] = 1.0
+[?2004lbash: P[x_start + j, x_start + j]: command not found
+[?2004hroot@38ac17b684fe:/app#     P[xn_start + j, xn_start + j] = gamma
+[?2004lbash: P[xn_start + j, xn_start + j]: command not found
+[?2004hroot@38ac17b684fe:/app#     P[x_start + j, g_start + j] = 1.0
+[?2004lbash: P[x_start + j, g_start + j]: command not found
+[?2004hroot@38ac17b684fe:/app#     P[x_start + j, r_start + j] = 1.0
+[?2004lbash: P[x_start + j, r_start + j]: command not found
+[?2004hroot@38ac17b684fe:/app#     P[x_start + j, xn_start + j] = gamma
+[?2004lbash: P[x_start + j, xn_start + j]: command not found
+[?2004hroot@38ac17b684fe:/app# 
+[?2004l[?2004hroot@38ac17b684fe:/app# # Set V matrix
+[?2004l[?2004hroot@38ac17b684fe:/app# for j in range(n):
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@38ac17b684fe:/app#     V[lam_start + j, g_start + j] = alpha / n
+[?2004lbash: V[lam_start + j, g_start + j]: command not found
+[?2004hroot@38ac17b684fe:/app#     V[w_start + j, x_start + j] = beta / n
+[?2004lbash: V[w_start + j, x_start + j]: command not found
+[?2004hroot@38ac17b684fe:/app# 
+[?2004l[?2004hroot@38ac17b684fe:/app# # Save matrices to output file
+[?2004l[?2004hroot@38ac17b684fe:/app# np.savez_compressed("out.npz", P=P, V=V)
+[?2004lbash: syntax error near unexpected token `"out.npz",'
+[?2004hroot@38ac17b684fe:/app# ' > /app/solution.py
+[?2004l[?2004h> ls -la
+[?2004l[?2004h> cat /app/solution.py
+[?2004l[?2004h> cat > /app/solution.py << 'EOF'
+[?2004l[?2004h> import json
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> 
+[?2004l[?2004h> # Read spec file
+[?2004l[?2004h> with open("spec.json") as f:
+[?2004l[?2004h>     spec = json.load(f)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Extract parameters
+[?2004l[?2004h> D = spec["D"]
+[?2004l[?2004h> n = spec["n"]
+[?2004l[?2004h> alpha = spec["alpha"]
+[?2004l[?2004h> beta = spec["beta"]
+[?2004l[?2004h> gamma = spec["gamma"]
+[?2004l[?2004h> normalization = spec["normalization"]
+[?2004l[?2004h> next_features = spec["next_features"]
+[?2004l[?2004h> 
+[?2004l[?2004h> # Define block row ranges
+[?2004l[?2004h> blocks = spec["blocks"]
+[?2004l[?2004h> 
+[?2004l[?2004h> # Initialize P and V as zero matrices
+[?2004l[?2004h> P = np.zeros((D, D), dtype=np.float64)
+[?2004l[?2004h> V = np.zeros((D, D), dtype=np.float64)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Set up block row indices
+[?2004l[?2004h> one_start, one_stop = blocks[0]["start"], blocks[0]["stop"]
+[?2004l[?2004h> lam_start, lam_stop = blocks[1]["start"], blocks[1]["stop"]
+[?2004l[?2004h> w_start, w_stop = blocks[2]["start"], blocks[2]["stop"]
+[?2004l[?2004h> xn_start, xn_stop = blocks[3]["start"], blocks[3]["stop"]
+[?2004l[?2004h> x_start, x_stop = blocks[4]["start"], blocks[4]["stop"]
+[?2004l[?2004h> aux_start, aux_stop = blocks[5]["start"], blocks[5]["stop"]
+[?2004l[?2004h> g_start, g_stop = blocks[6]["start"], blocks[6]["stop"]
+[?2004l[?2004h> r_start, r_stop = blocks[7]["start"], blocks[7]["stop"]
+[?2004l[?2004h> 
+[?2004l[?2004h> # Compute P and V matrices
+[?2004l[?2004h> # P is used in H^T @ P @ H
+[?2004l[?2004h> # V is used in V @ H @ (H^T @ P @ H)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Set P matrix
+[?2004l[?2004h> for j in range(n):
+[?2004l[?2004h>     P[g_start + j, g_start + j] = 1.0
+[?2004l[?2004h>     P[r_start + j, r_start + j] = 1.0
+[?2004l[?2004h>     P[x_start + j, x_start + j] = 1.0
+[?2004l[?2004h>     P[xn_start + j, xn_start + j] = gamma
+[?2004l[?2004h>     P[x_start + j, g_start + j] = 1.0
+[?2004l[?2004h>     P[x_start + j, r_start + j] = 1.0
+[?2004l[?2004h>     P[x_start + j, xn_start + j] = gamma
+[?2004l[?2004h> 
+[?2004l[?2004h> # Set V matrix
+[?2004l[?2004h> for j in range(n):
+[?2004l[?2004h>     V[lam_start + j, g_start + j] = alpha / n
+[?2004l[?2004h>     V[w_start + j, x_start + j] = beta / n
+[?2004l[?2004h> 
+[?2004l[?2004h> # Save matrices to output file
+[?2004l[?2004h> np.savez_compressed("out.npz", P=P, V=V)
+[?2004l[?2004h> EOF
+[?2004l[?2004h> ls -la
+[?2004l[?2004h> cat /app/solution.py
+[?2004l[?2004h> cat > /app/solution.py << 'EOF'
+[?2004l[?2004h> import json
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> 
+[?2004l[?2004h> # Read spec file
+[?2004l[?2004h> with open("spec.json") as f:
+[?2004l[?2004h>     spec = json.load(f)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Extract parameters
+[?2004l[?2004h> D = spec["D"]
+[?2004l[?2004h> n = spec["n"]
+[?2004l[?2004h> alpha = spec["alpha"]
+[?2004l[?2004h> beta = spec["beta"]
+[?2004l[?2004h> gamma = spec["gamma"]
+[?2004l[?2004h> normalization = spec["normalization"]
+[?2004l[?2004h> next_features = spec["next_features"]
+[?2004l[?2004h> 
+[?2004l[?2004h> # Define block row ranges
+[?2004l[?2004h> blocks = spec["blocks"]
+[?2004l[?2004h> 
+[?2004l[?2004h> # Initialize P and V as zero matrices
+[?2004l[?2004h> P = np.zeros((D, D), dtype=np.float64)
+[?2004l[?2004h> V = np.zeros((D, D), dtype=np.float64)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Set up block row indices
+[?2004l[?2004h> one_start, one_stop = blocks[0]["start"], blocks[0]["stop"]
+[?2004l[?2004h> lam_start, lam_stop = blocks[1]["start"], blocks[1]["stop"]
+[?2004l[?2004h> w_start, w_stop = blocks[2]["start"], blocks[2]["stop"]
+[?2004l[?2004h> xn_start, xn_stop = blocks[3]["start"], blocks[3]["stop"]
+[?2004l[?2004h> x_start, x_stop = blocks[4]["start"], blocks[4]["stop"]
+[?2004l[?2004h> aux_start, aux_stop = blocks[5]["start"], blocks[5]["stop"]
+[?2004l[?2004h> g_start, g_stop = blocks[6]["start"], blocks[6]["stop"]
+[?2004l[?2004h> r_start, r_stop = blocks[7]["start"], blocks[7]["stop"]
+[?2004l[?2004h> 
+[?2004l[?2004h> # Compute P and V matrices
+[?2004l[?2004h> # P is used in H^T @ P @ H
+[?2004l[?2004h> # V is used in V @ H @ (H^T @ P @ H)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Set P matrix
+[?2004l[?2004h> for j in range(n):
+[?2004l[?2004h>     P[g_start + j, g_start + j] = 1.0
+[?2004l[?2004h>     P[r_start + j, r_start + j] = 1.0
+[?2004l[?2004h>     P[x_start + j, x_start + j] = 1.0
+[?2004l[?2004h>     P[xn_start + j, xn_start + j] = gamma
+[?2004l[?2004h>     P[x_start + j, g_start + j] = 1.0
+[?2004l[?2004h>     P[x_start + j, r_start + j] = 1.0
+[?2004l[?2004h>     P[x_start + j, xn_start + j] = gamma
+[?2004l[?2004h> 
+[?2004l[?2004h> # Set V matrix
+[?2004l[?2004h> for j in range(n):
+[?2004l[?2004h>     V[lam_start + j, g_start + j] = alpha / n
+[?2004l[?2004h>     V[w_start + j, x_start + j] = beta / n
+[?2004l[?2004h> 
+[?2004l[?2004h> # Save matrices to output file
+[?2004l[?2004h> np.savez_compressed("out.npz", P=P, V=V)
+[?2004l[?2004h> EOF
+[?2004l[?2004h> ls -la
+[?2004l[?2004h> cat /app/solution.py
+[?2004l[?2004h> cat > /app/solution.py << 'EOF'
+[?2004l[?2004h> import json
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> 
+[?2004l[?2004h> # Read spec file
+[?2004l[?2004h> with open("spec.json") as f:
+[?2004l[?2004h>     spec = json.load(f)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Extract parameters
+[?2004l[?2004h> D = spec["D"]
+[?2004l[?2004h> n = spec["n"]
+[?2004l[?2004h> alpha = spec["alpha"]
+[?2004l[?2004h> beta = spec["beta"]
+[?2004l[?2004h> gamma = spec["gamma"]
+[?2004l[?2004h> normalization = spec["normalization"]
+[?2004l[?2004h> next_features = spec["next_features"]
+[?2004l[?2004h> 
+[?2004l[?2004h> # Define block row ranges
+[?2004l[?2004h> blocks = spec["blocks"]
+[?2004l[?2004h> 
+[?2004l[?2004h> # Initialize P and V as zero matrices
+[?2004l[?2004h> P = np.zeros((D, D), dtype=np.float64)
+[?2004l[?2004h> V = np.zeros((D, D), dtype=np.float64)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Set up block row indices
+[?2004l[?2004h> one_start, one_stop = blocks[0]["start"], blocks[0]["stop"]
+[?2004l[?2004h> lam_start, lam_stop = blocks[1]["start"], blocks[1]["stop"]
+[?2004l[?2004h> w_start, w_stop = blocks[2]["start"], blocks[2]["stop"]
+[?2004l[?2004h> xn_start, xn_stop = blocks[3]["start"], blocks[3]["stop"]
+[?2004l[?2004h> x_start, x_stop = blocks[4]["start"], blocks[4]["stop"]
+[?2004l[?2004h> aux_start, aux_stop = blocks[5]["start"], blocks[5]["stop"]
+[?2004l[?2004h> g_start, g_stop = blocks[6]["start"], blocks[6]["stop"]
+[?2004l[?2004h> r_start, r_stop = blocks[7]["start"], blocks[7]["stop"]
+[?2004l[?2004h> 
+[?2004l[?2004h> # Compute P and V matrices
+[?2004l[?2004h> # P is used in H^T @ P @ H
+[?2004l[?2004h> # V is used in V @ H @ (H^T @ P @ H)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Set P matrix
+[?2004l[?2004h> for j in range(n):
+[?2004l[?2004h>     P[g_start + j, g_start + j] = 1.0
+[?2004l[?2004h>     P[r_start + j, r_start + j] = 1.0
+[?2004l[?2004h>     P[x_start + j, x_start + j] = 1.0
+[?2004l[?2004h>     P[xn_start + j, xn_start + j] = gamma
+[?2004l[?2004h>     P[x_start + j, g_start + j] = 1.0
+[?2004l[?2004h>     P[x_start + j, r_start + j] = 1.0
+[?2004l[?2004h>     P[x_start + j, xn_start + j] = gamma
+[?2004l[?2004h> 
+[?2004l[?2004h> # Set V matrix
+[?2004l[?2004h> for j in range(n):
+[?2004l[?2004h>     V[lam_start + j, g_start + j] = alpha / n
+[?2004l[?2004h>     V[w_start + j, x_start + j] = beta / n
+[?2004l[?2004h> 
+[?2004l[?2004h> # Save matrices to output file
+[?2004l[?2004h> np.savez_compressed("out.npz", P=P, V=V)
+[?2004l[?2004h> EOF
+[?2004l[?2004h> ls -la
+[?2004l[?2004h> cat /app/solution.py
+[?2004l[?2004h> 

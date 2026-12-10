@@ -1,0 +1,424 @@
+[?2004hroot@3c15394a679f:/app# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@3c15394a679f:/app# clear
+[?2004l[H[J[3J[?2004hroot@3c15394a679f:/app# echo 'import numpy as np
+[?2004l[?2004h> import json
+[?2004l[?2004h> 
+[?2004l[?2004h> # Read spec file
+[?2004l[?2004h> with open("spec.json") as f:
+[?2004l[?2004h>     spec = json.load(f)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Extract parameters
+[?2004l[?2004h> D = spec["D"]
+[?2004l[?2004h> n = spec["n"]
+[?2004l[?2004h> alpha = spec["alpha"]
+[?2004l[?2004h> gamma = spec["gamma"]
+[?2004l[?2004h> next_features = spec["next_features"]
+[?2004l[?2004h> normalization = spec["normalization"]
+[?2004l[?2004h> 
+[?2004l[?2004h> # Define block indices
+[?2004l[?2004h> xn_start, xn_stop = spec["blocks"][0]["start"], spec["blocks"][0]["stop"]
+[?2004l[?2004h> w_start, w_stop = spec["blocks"][1]["start"], spec["blocks"][1]["stop"]
+[?2004l[?2004h> r_start, r_stop = spec["blocks"][2]["start"], spec["blocks"][2]["stop"]
+[?2004l[?2004h> one_start, one_stop = spec["blocks"][3]["start"], spec["blocks"][3]["stop"]
+[?2004l[?2004h> x_start, x_stop = spec["blocks"][4]["start"], spec["blocks"][4]["stop"]
+[?2004l[?2004h> 
+[?2004l=[?2004h> # Compute the matrices P and V
+[?2004l[?2004h> # The update rule is:
+[?2004l[?2004h> # w' = w + alpha * sum_j [r_j + gamma * (w @ xn_j) - w @ x_j] * x_j
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@3c15394a679f:/app# # This must be equivalent to:
+[?2004l[?2004hroot@3c15394a679f:/app# # out = H + (1/n) * V * H * (H^T @ P @ H)
+[?2004l[?2004hroot@3c15394a679f:/app# # We derive P and V such that:
+[?2004l[?2004hroot@3c15394a679f:/app# # (1/n) * V * H * (H^T @ P @ H)[20] = alpha * sum_j [r_j * x_j + gamma * (w @ xn_j) * x_j - w @ x_j * x_j]
+[?2004l[?2004hroot@3c15394a679f:/app# 
+[?2004l[?2004hroot@3c15394a679f:/app# # We define:
+[?2004l[?2004hroot@3c15394a679f:/app# # A = sum_j r_j * x_j
+[?2004l[?2004hroot@3c15394a679f:/app# # B = sum_j xn_j * x_j
+[?2004l[?2004hroot@3c15394a679f:/app# # C = sum_j x_j * x_j
+[?2004l[?2004hroot@3c15394a679f:/app# 
+[?2004l[?2004hroot@3c15394a679f:/app# # These are computed as outer products of the feature vectors.
+[?2004l[?2004hroot@3c15394a679f:/app# A = np.zeros((D, D))
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@3c15394a679f:/app# B = np.zeros((D, D))
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@3c15394a679f:/app# C = np.zeros((D, D))
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@3c15394a679f:/app# 
+[?2004l[?2004hroot@3c15394a679f:/app# # For each j in 0 to 19:
+[?2004l[?2004hroot@3c15394a679f:/app# # r_j is at row r_start, column j
+[?2004l[?2004hroot@3c15394a679f:/app# # x_j is at rows x_start to x_stop-1, column j
+[?2004l[?2004hroot@3c15394a679f:/app# # xn_j is at rows xn_start to xn_stop-1, column j
+[?2004l[?2004hroot@3c15394a679f:/app# 
+[?2004l[?2004hroot@3c15394a679f:/app# for j in range(n):
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@3c15394a679f:/app#     # r_j is at row r_start, column j
+[?2004l[?2004hroot@3c15394a679f:/app#     r_vec = np.zeros(D)
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@3c15394a679f:/app#     r_vec[j] = 1.0
+[?2004lbash: r_vec[j]: command not found
+[?2004hroot@3c15394a679f:/app#     # x_j is at rows x_start to x_stop-1, column j
+[?2004l[?2004hroot@3c15394a679f:/app#     x_vec = np.zeros(D)
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@3c15394a679f:/app#     x_vec[j] = 1.0
+[?2004lbash: x_vec[j]: command not found
+[?2004hroot@3c15394a679f:/app#     # xn_j is at rows xn_start to xn_stop-1, column j
+[?2004l[?2004hroot@3c15394a679f:/app#     xn_vec = np.zeros(D)
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@3c15394a679f:/app#     xn_vec[j] = 1.0
+[?2004lbash: xn_vec[j]: command not found
+[?2004hroot@3c15394a679f:/app#     
+[?2004l[?2004hroot@3c15394a679f:/app#     # A += r_j * x_j
+[?2004l[?2004hroot@3c15394a679f:/app#     A += np.outer(r_vec, x_vec)
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@3c15394a679f:/app#     # B += xn_j * x_j
+[?2004l[?2004hroot@3c15394a679f:/app#     B += np.outer(xn_vec, x_vec)
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@3c15394a679f:/app#     # C += x_j * x_j
+[?2004l[?2004hroot@3c15394a679f:/app#     C += np.outer(x_vec, x_vec)
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@3c15394a679f:/app# 
+[?2004l[?2004hroot@3c15394a679f:/app# # The update term is:
+[?2004l[?2004hroot@3c15394a679f:/app# # sum_j [r_j * x_j + gamma * (w @ xn_j) * x_j - w @ x_j * x_j]
+[?2004l[?2004hroot@3c15394a679f:/app# # = A + gamma * (w @ B) - (w @ C)
+[?2004l[?2004hroot@3c15394a679f:/app# # But this is a vector, and we need to express it as a linear transformation.
+[?2004l[?2004hroot@3c15394a679f:/app# 
+[?2004l[?2004hroot@3c15394a679f:/app# # We define P such that (H^T @ P @ H)[20] = sum_j [r_j * x_j + gamma * (w @ xn_j) * x_j - w @ x_j * x_j]
+[?2004l[?2004hroot@3c15394a679f:/app# # This is a scalar, and it is equivalent to:
+[?2004l[?2004hroot@3c15394a679f:/app# # (H^T @ P @ H)[20] = A + gamma * (w @ B) - (w @ C)
+[?2004l[?2004hroot@3c15394a679f:/app# 
+[?2004l[?2004hroot@3c15394a679f:/app# # We now define P as a matrix that makes this hold.
+[?2004l[?2004hroot@3c15394a679f:/app# # Since the only non-zero entries in H are in the blocks, we set:
+[?2004l[?2004hroot@3c15394a679f:/app# # P = (1 / n) * (A + gamma * B - C)
+[?2004l[?2004hroot@3c15394a679f:/app# 
+[?2004l[?2004hroot@3c15394a679f:/app# P = (1 / n) * (A + gamma * B - C)
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@3c15394a679f:/app# 
+[?2004l[?2004hroot@3c15394a679f:/app# # For V, we require:
+[?2004l[?2004hroot@3c15394a679f:/app# # (1/n) * V * H * (H^T @ P @ H)[20] = alpha * (A + gamma * (w @ B) - (w @ C))
+[?2004l[?2004hroot@3c15394a679f:/app# # So:
+[?2004l[?2004hroot@3c15394a679f:/app# # V * H * (H^T @ P @ H)[20] = n * alpha * (A + gamma * (w @ B) - (w @ C))
+[?2004l[?2004hroot@3c15394a679f:/app# 
+[?2004l[?2004hroot@3c15394a679f:/app# # But (H^T @ P @ H)[20] is a scalar, and we want the output at row 20 to be the update.
+[?2004l[?2004hroot@3c15394a679f:/app# 
+[?2004l[?2004hroot@3c15394a679f:/app# # We define V such that:
+[?2004l[?2004hroot@3c15394a679f:/app# # V = (1 / n) * (alpha * (A + gamma * B - C))
+[?2004l[?2004hroot@3c15394a679f:/app# 
+[?2004l[?2004hroot@3c15394a679f:/app# V = (1 / n) * (alpha * (A + gamma * B - C))
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@3c15394a679f:/app# 
+[?2004l[?2004hroot@3c15394a679f:/app# # Save the matrices to output
+[?2004l[?2004hroot@3c15394a679f:/app# np.savez("out.npz", P=P, V=V)
+[?2004lbash: syntax error near unexpected token `"out.npz",'
+[?2004hroot@3c15394a679f:/app# 
+[?2004l[?2004hroot@3c15394a679f:/app# # Write to the required file
+[?2004l[?2004hroot@3c15394a679f:/app# with open("solution.py", "w") as f:
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@3c15394a679f:/app#     f.write("import numpy as np
+[?2004l[?2004h> import json
+[?2004l[?2004h> 
+[?2004l[?2004h> # Read spec file
+[?2004l[?2004h> with open("spec.json") as f:
+[?2004l[?2004h>     spec = json.load(f)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Extract parameters
+[?2004l[?2004h> D = spec["D"]
+[?2004l[?2004h> n = spec["n"]
+[?2004l[?2004h> alpha = spec["alpha"]
+[?2004l[?2004h> gamma = spec["gamma"]
+[?2004l[?2004h> next_features = spec["next_features"]
+[?2004l[?2004h> normalization = spec["normalization"]
+[?2004l[?2004h> 
+[?2004l[?2004h> # Define block indices
+[?2004l[?2004h> xn_start, xn_stop = spec["blocks"][0]["start"], spec["blocks"][0]["stop"]
+[?2004l[?2004h> w_start, w_stop = spec["blocks"][1]["start"], spec["blocks"][1]["stop"]
+[?2004l[?2004h> r_start, r_stop = spec["blocks"][2]["start"], spec["blocks"][2]["stop"]
+[?2004l[?2004h> one_start, one_stop = spec["blocks"][3]["start"], spec["blocks"][3]["stop"]
+[?2004l[?2004h> x_start, x_stop = spec["blocks"][4]["start"], spec["blocks"][4]["stop"]
+[?2004l[?2004h> 
+[?2004l[?2004h> # Compute the matrices P and V
+[?2004l[?2004h> A = np.zeros((D, D))
+[?2004l[?2004h> B = np.zeros((D, D))
+[?2004l[?2004h> C = np.zeros((D, D))
+[?2004l[?2004h> 
+[?2004l[?2004h> for j in range(n):
+[?2004l[?2004h>     r_vec = np.zeros(D)
+[?2004l[?2004h>     r_vec[j] = 1.0
+[?2004l[?2004h>     x_vec = np.zeros(D)
+[?2004l[?2004h>     x_vec[j] = 1.0
+[?2004l[?2004h>     xn_vec = np.zeros(D)
+[?2004l[?2004h>     xn_vec[j] = 1.0
+[?2004l[?2004h>     
+[?2004l[?2004h>     A += np.outer(r_vec, x_vec)
+[?2004l[?2004h>     B += np.outer(xn_vec, x_vec)
+[?2004l[?2004h>     C += np.outer(x_vec, x_vec)
+[?2004l[?2004h> 
+[?2004l[?2004h> P = (1 / n) * (A + gamma * B - C)
+[?2004l[?2004h> V = (1 / n) * (alpha * (A + gamma * B - C))
+[?2004l[?2004h> 
+[?2004l[?2004h> # Save to output file
+[?2004l[?2004h> np.savez("out.npz", P=P, V=V)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Write to solution.py
+[?2004l[?2004h> with open("solution.py", "w") as f:
+[?2004l[?2004h>     f.write("import numpy as np
+[?2004lbash: syntax error near unexpected token `$'"import numpy as np\nimport json\n\n# Read spec file\nwith open("spec.json") as f:\n    spec = json.load(f)\n\n# Extract parameters\nD = spec["D"]\nn = spec["n"]\nalpha = spec["alpha"]\ngamma = spec["gamma"]\nnext_features = spec["next_features"]\nnormalization = spec["normalization"]\n\n# Define block indices\nxn_start, xn_stop = spec["blocks"][0]["start"], spec["blocks"][0]["stop"]\nw_start, w_stop = spec["blocks"][1]["start"], spec["blocks"][1]["stop"]\nr_start, r_stop = spec["blocks"][2]["start"], spec["blocks"][2]["stop"]\none_start, one_stop = spec["blocks"][3]["start"], spec["blocks"][3]["stop"]\nx_start, x_stop = spec["blocks"][4]["start"], spec["blocks"][4]["stop"]\n\n# Compute the matrices P and V\nA = np.zeros((D, D))\nB = np.zeros((D, D))\nC = np.zeros((D, D))\n\nfor j in range(n):\n    r_vec = np.zeros(D)\n    r_vec[j] = 1.0\n    x_vec = np.zeros(D)\n    x_vec[j] = 1.0\n    xn_vec = np.zeros(D)\n    xn_vec[j] = 1.0\n    \n    A += np.outer(r_vec, x_vec)\n    B += np.outer(xn_vec, x_vec)\n    C += np.outer(x_vec, x_vec)\n\nP = (1 / n) * (A + gamma * B - C)\nV = (1 / n) * (alpha * (A + gamma * B - C))\n\n# Save to output file\nnp.savez("out.npz", P=P, V=V)\n\n# Write to solution.py\nwith open("solution.py", "w") as f:\n    f.write("import''
+[?2004hroot@3c15394a679f:/app# import json
+[?2004lbash: import: command not found
+[?2004hroot@3c15394a679f:/app# 
+[?2004l[?2004hroot@3c15394a679f:/app# # Read spec file
+[?2004l[?2004hroot@3c15394a679f:/app# with open("spec.json") as f:
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@3c15394a679f:/app#     spec = json.load(f)
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@3c15394a679f:/app# 
+[?2004l[?2004hroot@3c15394a679f:/app# # Extract parameters
+[?2004l[?2004hroot@3c15394a679f:/app# D = spec["D"]
+[?2004lbash: D: command not found
+[?2004hroot@3c15394a679f:/app# n = spec["n"]
+[?2004lbash: n: command not found
+[?2004hroot@3c15394a679f:/app# alpha = spec["alpha"]
+[?2004lbash: alpha: command not found
+[?2004hroot@3c15394a679f:/app# gamma = spec["gamma"]
+[?2004lbash: gamma: command not found
+[?2004hroot@3c15394a679f:/app# next_features = spec["next_features"]
+[?2004lbash: next_features: command not found
+[?2004hroot@3c15394a679f:/app# normalization = spec["normalization"]
+[?2004lbash: normalization: command not found
+[?2004hroot@3c15394a679f:/app# 
+[?2004l[?2004hroot@3c15394a679f:/app# # Define block indices
+[?2004l[?2004hroot@3c15394a679f:/app# xn_start, xn_stop = spec["blocks"][0]["start"], spec["blocks"][0]["stop"]
+[?2004lbash: xn_start,: command not found
+[?2004hroot@3c15394a679f:/app# w_start, w_stop = spec["blocks"][1]["start"], spec["blocks"][1]["stop"]
+[?2004lbash: w_start,: command not found
+[?2004hroot@3c15394a679f:/app# r_start, r_stop = spec["blocks"][2]["start"], spec["blocks"][2]["stop"]
+[?2004lbash: r_start,: command not found
+[?2004hroot@3c15394a679f:/app# one_start, one_stop = spec["blocks"][3]["start"], spec["blocks"][3]["stop"]
+[?2004lbash: one_start,: command not found
+[?2004hroot@3c15394a679f:/app# x_start, x_stop = spec["blocks"][4]["start"], spec["blocks"][4]["stop"]
+[?2004lbash: x_start,: command not found
+[?2004hroot@3c15394a679f:/app# 
+[?2004l[?2004hroot@3c15394a679f:/app# # Compute the matrices P and V
+[?2004l[?2004hroot@3c15394a679f:/app# A = np.zeros((D, D))
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@3c15394a679f:/app# B = np.zeros((D, D))
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@3c15394a679f:/app# C = np.zeros((D, D))
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@3c15394a679f:/app# 
+[?2004l[?2004hroot@3c15394a679f:/app# for j in range(n):
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@3c15394a679f:/app#     r_vec = np.zeros(D)
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@3c15394a679f:/app#     r_vec[j] = 1.0
+[?2004lbash: r_vec[j]: command not found
+[?2004hroot@3c15394a679f:/app#     x_vec = np.zeros(D)
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@3c15394a679f:/app#     x_vec[j] = 1.0
+[?2004lbash: x_vec[j]: command not found
+[?2004hroot@3c15394a679f:/app#     xn_vec = np.zeros(D)
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@3c15394a679f:/app#     xn_vec[j] = 1.0
+[?2004lbash: xn_vec[j]: command not found
+[?2004hroot@3c15394a679f:/app#     
+[?2004l[?2004hroot@3c15394a679f:/app#     A += np.outer(r_vec, x_vec)
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@3c15394a679f:/app#     B += np.outer(xn_vec, x_vec)
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@3c15394a679f:/app#     C += np.outer(x_vec, x_vec)
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@3c15394a679f:/app# 
+[?2004l[?2004hroot@3c15394a679f:/app# P = (1 / n) * (A + gamma * B - C)
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@3c15394a679f:/app# V = (1 / n) * (alpha * (A + gamma * B - C))
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@3c15394a679f:/app# 
+[?2004l[?2004hroot@3c15394a679f:/app# # Save to output file
+[?2004l[?2004hroot@3c15394a679f:/app# np.savez("out.npz", P=P, V=V)
+[?2004lbash: syntax error near unexpected token `"out.npz",'
+[?2004hroot@3c15394a679f:/app# ")
+[?2004l[?2004h> 
+[?2004l[?2004h> # Move solution.py to the correct location
+[?2004l[?2004h> mv solution.py /app/solution.py
+[?2004l[?2004h> ' > /app/solution.py
+[?2004l[?2004h> echo 'import numpy as np
+[?2004l[?2004h> import json
+[?2004l[?2004h> 
+[?2004l[?2004h> # Read spec file
+[?2004l[?2004h> with open("spec.json") as f:
+[?2004l[?2004h>     spec = json.load(f)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Extract parameters
+[?2004l[?2004h> D = spec["D"]
+[?2004l[?2004h> n = spec["n"]
+[?2004l[?2004h> alpha = spec["alpha"]
+[?2004l[?2004h> gamma = spec["gamma"]
+[?2004l[?2004h> next_features = spec["next_features"]
+[?2004l[?2004h> normalization = spec["normalization"]
+[?2004l[?2004h> 
+[?2004l[?2004h> # Define block indices
+[?2004l[?2004h> xn_start, xn_stop = spec["blocks"][0]["start"], spec["blocks"][0]["stop"]
+[?2004l[?2004h> w_start, w_stop = spec["blocks"][1]["start"], spec["blocks"][1]["stop"]
+[?2004l[?2004h> r_start, r_stop = spec["blocks"][2]["start"], spec["blocks"][2]["stop"]
+[?2004l[?2004h> one_start, one_stop = spec["blocks"][3]["start"], spec["blocks"][3]["stop"]
+[?2004l[?2004h> x_start, x_stop = spec["blocks"][4]["start"], spec["blocks"][4]["stop"]
+[?2004l[?2004h> 
+[?2004l[?2004h> # Compute the matrices P and V
+[?2004l[?2004h> A = np.zeros((D, D))
+[?2004l[?2004h> B = np.zeros((D, D))
+[?2004l[?2004h> C = np.zeros((D, D))
+[?2004l[?2004h> 
+[?2004l[?2004h> for j in range(n):
+[?2004l[?2004h>     r_vec = np.zeros(D)
+[?2004l[?2004h>     r_vec[j] = 1.0
+[?2004l[?2004h>     x_vec = np.zeros(D)
+[?2004l[?2004h>     x_vec[j] = 1.0
+[?2004l[?2004h>     xn_vec = np.zeros(D)
+[?2004l[?2004h>     xn_vec[j] = 1.0
+[?2004l[?2004h>     
+[?2004l[?2004h>     A += np.outer(r_vec, x_vec)
+[?2004l[?2004h>     B += np.outer(xn_vec, x_vec)
+[?2004l[?2004h>     C += np.outer(x_vec, x_vec)
+[?2004l[?2004h> 
+[?2004l[?2004h> P = (1 / n) * (A + gamma * B - C)
+[?2004l[?2004h> V = (1 / n) * (alpha * (A + gamma * B - C))
+[?2004l[?2004h> 
+[?2004l[?2004h> # Save the matrices to output file
+[?2004l[?2004h> np.savez("out.npz", P=P, V=V)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Write the solution script to the required location
+[?2004l[?2004h> with open("solution.py", "w") as f:
+[?2004l[?2004h>     f.write("import numpy as np
+[?2004lbash: )
+
+# Move solution.py to the correct location
+mv solution.py /app/solution.py
+' > /app/solution.py
+echo 'import numpy as np
+import json
+
+# Read spec file
+with open(spec.json) as f:
+    spec = json.load(f)
+
+# Extract parameters
+D = spec[D]
+n = spec[n]
+alpha = spec[alpha]
+gamma = spec[gamma]
+next_features = spec[next_features]
+normalization = spec[normalization]
+
+# Define block indices
+xn_start, xn_stop = spec[blocks][0][start], spec[blocks][0][stop]
+w_start, w_stop = spec[blocks][1][start], spec[blocks][1][stop]
+r_start, r_stop = spec[blocks][2][start], spec[blocks][2][stop]
+one_start, one_stop = spec[blocks][3][start], spec[blocks][3][stop]
+x_start, x_stop = spec[blocks][4][start], spec[blocks][4][stop]
+
+# Compute the matrices P and V
+A = np.zeros((D, D))
+B = np.zeros((D, D))
+C = np.zeros((D, D))
+
+for j in range(n):
+    r_vec = np.zeros(D)
+    r_vec[j] = 1.0
+    x_vec = np.zeros(D)
+    x_vec[j] = 1.0
+    xn_vec = np.zeros(D)
+    xn_vec[j] = 1.0
+    
+    A += np.outer(r_vec, x_vec)
+    B += np.outer(xn_vec, x_vec)
+    C += np.outer(x_vec, x_vec)
+
+P = (1 / n) * (A + gamma * B - C)
+V = (1 / n) * (alpha * (A + gamma * B - C))
+
+# Save the matrices to output file
+np.savez(out.npz, P=P, V=V)
+
+# Write the solution script to the required location
+with open(solution.py, w) as f:
+    f.write(import: No such file or directory
+[?2004hroot@3c15394a679f:/app# import json
+[?2004lbash: import: command not found
+[?2004hroot@3c15394a679f:/app# 
+[?2004l[?2004hroot@3c15394a679f:/app# # Read spec file
+[?2004l[?2004hroot@3c15394a679f:/app# with open("spec.json") as f:
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@3c15394a679f:/app#     spec = json.load(f)
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@3c15394a679f:/app# 
+[?2004l[?2004hroot@3c15394a679f:/app# # Extract parameters
+[?2004l[?2004hroot@3c15394a679f:/app# D = spec["D"]
+[?2004lbash: D: command not found
+[?2004hroot@3c15394a679f:/app# n = spec["n"]
+[?2004lbash: n: command not found
+[?2004hroot@3c15394a679f:/app# alpha = spec["alpha"]
+[?2004lbash: alpha: command not found
+[?2004hroot@3c15394a679f:/app# gamma = spec["gamma"]
+[?2004lbash: gamma: command not found
+[?2004hroot@3c15394a679f:/app# next_features = spec["next_features"]
+[?2004lbash: next_features: command not found
+[?2004hroot@3c15394a679f:/app# normalization = spec["normalization"]
+[?2004lbash: normalization: command not found
+[?2004hroot@3c15394a679f:/app# 
+[?2004l[?2004hroot@3c15394a679f:/app# # Define block indices
+[?2004l[?2004hroot@3c15394a679f:/app# xn_start, xn_stop = spec["blocks"][0]["start"], spec["blocks"][0]["stop"]
+[?2004lbash: xn_start,: command not found
+[?2004hroot@3c15394a679f:/app# w_start, w_stop = spec["blocks"][1]["start"], spec["blocks"][1]["stop"]
+[?2004lbash: w_start,: command not found
+[?2004hroot@3c15394a679f:/app# r_start, r_stop = spec["blocks"][2]["start"], spec["blocks"][2]["stop"]
+[?2004lbash: r_start,: command not found
+[?2004hroot@3c15394a679f:/app# one_start, one_stop = spec["blocks"][3]["start"], spec["blocks"][3]["stop"]
+[?2004lbash: one_start,: command not found
+[?2004hroot@3c15394a679f:/app# x_start, x_stop = spec["blocks"][4]["start"], spec["blocks"][4]["stop"]
+[?2004lbash: x_start,: command not found
+[?2004hroot@3c15394a679f:/app# 
+[?2004l[?2004hroot@3c15394a679f:/app# # Compute the matrices P and V
+[?2004l[?2004hroot@3c15394a679f:/app# A = np.zeros((D, D))
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@3c15394a679f:/app# B = np.zeros((D, D))
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@3c15394a679f:/app# C = np.zeros((D, D))
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@3c15394a679f:/app# 
+[?2004l[?2004hroot@3c15394a679f:/app# for j in range(n):
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@3c15394a679f:/app#     r_vec = np.zeros(D)
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@3c15394a679f:/app#     r_vec[j] = 1.0
+[?2004lbash: r_vec[j]: command not found
+[?2004hroot@3c15394a679f:/app#     x_vec = np.zeros(D)
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@3c15394a679f:/app#     x_vec[j] = 1.0
+[?2004lbash: x_vec[j]: command not found
+[?2004hroot@3c15394a679f:/app#     xn_vec = np.zeros(D)
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@3c15394a679f:/app#     xn_vec[j] = 1.0
+[?2004lbash: xn_vec[j]: command not found
+[?2004hroot@3c15394a679f:/app#     
+[?2004l[?2004hroot@3c15394a679f:/app#     A += np.outer(r_vec, x_vec)
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@3c15394a679f:/app#     B += np.outer(xn_vec, x_vec)
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@3c15394a679f:/app#     C += np.outer(x_vec, x_vec)
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@3c15394a679f:/app# 
+[?2004l[?2004hroot@3c15394a679f:/app# P = (1 / n) * (A + gamma * B - C)
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@3c15394a679f:/app# V = (1 / n) * (alpha * (A + gamma * B - C))
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@3c15394a679f:/app# 
+[?2004l[?2004hroot@3c15394a679f:/app# # Save the matrices to output file
+[?2004l[?2004hroot@3c15394a679f:/app# np.savez("out.npz", P=P, V=V)")
+[?2004lbash: syntax error near unexpected token `"out.npz",'
+[?2004hroot@3c15394a679f:/app# 
+[?2004l[?2004hroot@3c15394a679f:/app# # Move the solution script to the correct location
+[?2004l[?2004hroot@3c15394a679f:/app# mv solution.py /app/solution.py
+[?2004lmv: cannot stat 'solution.py': No such file or directory
+[?2004hroot@3c15394a679f:/app# ' > /app/solution.py
+[?2004l[?2004h> 

@@ -1,0 +1,42 @@
+[?2004hroot@baae172ffe6f:/app# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@baae172ffe6f:/app# clear
+[?2004l[H[J[3J[?2004hroot@baae172ffe6f:/app# echo 'import json
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> 
+[?2004l[?2004h> # Read spec file
+[?2004l[?2004h> with open("/app/spec.json") as f:
+[?2004l[?2004h>     spec = json.load(f)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Extract parameters
+[?2004l[?2004h> D = spec["D"]
+[?2004l[?2004h> n = spec["n"]
+[?2004l[?2004h> alpha = spec["alpha"]
+[?2004l[?2004h> gamma = spec["gamma"]
+[?2004l[?2004h> normalization = spec["normalization"]
+[?2004l[?2004h> next_features = spec["next_features"]
+[?2004l[?2004h> 
+[?2004l[?2004h> # Extract block bounds
+[?2004l[?2004h> blocks = spec["blocks"]
+[?2004l[?2004h> x_start, x_stop = blocks[0]["start"], blocks[0]["stop"]
+[?2004l[?2004h> xn_start, xn_stop = blocks[1]["start"], blocks[1]["stop"]
+[?2004l[?2004h> r_start, r_stop = blocks[2]["start"], blocks[2]["stop"]
+[?2004l[?2004h> one_start, one_stop = blocks[3]["start"], blocks[3]["stop"]
+[?2004l[?2004h> w_start, w_stop = blocks[4]["start"], blocks[4]["stop"]
+[?2004l[?2004h> 
+[?2004l[?2004h> # Initialize D x D matrices P and V with zeros
+[?2004l[?2004h> P = np.zeros((D, D), dtype=np.float64)
+[?2004l[?2004h> V = np.zeros((D, D), dtype=np.float64)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Set P to be block-diagonal with appropriate blocks
+[?2004l[?2004h> P[x_start:x_stop, x_start:x_stop] = -np.eye(x_stop - x_start)
+[?2004l[?2004h> P[xn_start:xn_stop, xn_start:xn_stop] = np.eye(xn_stop - xn_start)
+[?2004l[?2004h> P[r_start:r_stop, r_start:r_stop] = np.eye(1)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Set V to be alpha/n times identity in the w block
+[?2004l[?2004h> V[w_start:w_stop, w_start:w_stop] = alpha / n * np.eye(w_stop - w_start)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Save P and V to output file
+[?2004l[?2004h> np.savez_compressed("/tmp/out.npz", P=P, V=V)' > /app/solution.py
+[?2004l[?2004hroot@baae172ffe6f:/app# 

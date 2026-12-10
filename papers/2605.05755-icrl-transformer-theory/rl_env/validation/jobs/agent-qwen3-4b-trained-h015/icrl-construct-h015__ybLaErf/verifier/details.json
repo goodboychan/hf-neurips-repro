@@ -1,0 +1,14 @@
+{
+  "variant": "h015",
+  "verifier_core_sha256": "debfe8ddc43945433528c5ba1b87ecb1cd14434c0332523a64b3dde35fd71fba",
+  "program": "1016 bytes",
+  "exit_status": 1,
+  "seconds": 0.038,
+  "timed_out": false,
+  "runner_processes_left": false,
+  "log_tail": "Traceback (most recent call last):\n  File \"/app/solution.py\", line 10, in <module>\n    spec = np.load(f, allow_pickle=True).item()\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/numpy/lib/_npyio_impl.py\", line 467, in load\n    fid.seek(-min(N, len(magic)), 1)  # back-up\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nio.UnsupportedOperation: can't do nonzero cur-relative seeks\n",
+  "valid": false,
+  "reward": 0.0,
+  "blocks": null,
+  "error_message": "ValueError: the program exited with status 1"
+}

@@ -19,7 +19,10 @@ saved there is not run again.
 --per-provider of them (default 1) for one provider. No new trial starts when the 5-minute load average is above 18 (it waits), and none at all after:
 available memory below 20 GiB, a finished trial that cost more than twice its estimate, a failed save, or a
 batch total (finished trials plus the estimates of running ones and of the next) that would pass
---batch-cap. Running trials are always let finish. Progress lines go to stdout and to
+--batch-cap. Running trials are always let finish, except under the refusal rule (Amendment 2): an Anthropic trial
+whose trajectory shows REFUSAL_LIMIT refused replies (empty text, no tool call, 0 output tokens: the API's refusal as
+LiteLLM passes it on) is stopped at once (SIGTERM; Harbor still writes its result, reward none), its leftover
+containers are removed, and no further trial of that model starts. Progress lines go to stdout and to
 validation/agent_trials_run.log (no paths, no keys).
 """
 
@@ -27,6 +30,7 @@ import argparse
 import json
 import os
 import shlex
+import signal
 import subprocess
 import sys
 import time
@@ -45,7 +49,10 @@ MODELS = ["anthropic/claude-opus-5-5", "openai/gpt-6.2-astra", "subq/subq-savant
           "anthropic/claude-sonnet-5-5", "anthropic/claude-haiku-5-5", "openai/gpt-6.2-sol", "openai/gpt-6-luna",
           "anthropic/claude-fable-5-2",
           # Amendment 1: the base and GRPO-trained Qwen3-4B, served locally by tools/local_agent_server.py
-          "local/qwen3-4b-base", "local/qwen3-4b-trained"]
+          "local/qwen3-4b-base", "local/qwen3-4b-trained",
+          # Amendment 2 (2026-12-10, the user's request): two other Sonnet versions, which answered the task prompt
+          # that claude-sonnet-5-5 refused
+          "anthropic/claude-sonnet-5", "anthropic/claude-sonnet-4-6"]
 # How each model is called: LiteLLM's model name, the provider (for --per-provider), extra agent kwargs, and a shell
 # snippet run before Harbor for that trial only. SubQ's API is OpenAI-compatible (https://docs.subq.ai/using-the-api/),
 # so LiteLLM calls it as an OpenAI model at SubQ's base URL with the SubQ key in OPENAI_API_KEY; the local server
@@ -63,6 +70,8 @@ CALL = {
     "anthropic/claude-fable-5-2": ("anthropic/claude-fable-5-2", "anthropic", [], ""),
     "local/qwen3-4b-base": ("openai/qwen3-4b-base", "local", LOCAL, "export OPENAI_API_KEY=local-no-key; "),
     "local/qwen3-4b-trained": ("openai/qwen3-4b-trained", "local", LOCAL, "export OPENAI_API_KEY=local-no-key; "),
+    "anthropic/claude-sonnet-5": ("anthropic/claude-sonnet-5", "anthropic", [], ""),
+    "anthropic/claude-sonnet-4-6": ("anthropic/claude-sonnet-4-6", "anthropic", [], ""),
 }
 # Per-trial cost estimate (USD) for the 2x stop rule. Pilot (h001, 2026-12-09): Opus $0.068, GPT $0.069; the
 # estimate is 3x that, rounded up to $0.20 (the pilot task's setting may be the easiest). Before the pilot they
@@ -81,7 +90,12 @@ ESTIMATE = {
     "anthropic/claude-fable-5-2": 0.60,
     "local/qwen3-4b-base": 0.0,  # local GPU, no API cost
     "local/qwen3-4b-trained": 0.0,
+    # Amendment 2: claude-sonnet-5-5's solved trials cost $0.042; Sonnet 5 has its prices and adaptive thinking on
+    # by default (more output tokens), Sonnet 4.6 has 1.5x the prices.
+    "anthropic/claude-sonnet-5": 0.15,
+    "anthropic/claude-sonnet-4-6": 0.10,
 }
+REFUSAL_LIMIT = 10  # Amendment 2: refused replies after which a trial, and its model, are stopped
 
 
 def plan_tasks():
@@ -125,6 +139,28 @@ def trial_result(job_dir):
         return None
     path = trials[0] / "result.json"
     return json.loads(path.read_text()) if path.is_file() else None
+
+
+def refused_replies(job_dir):
+    """Refused replies so far in a (running) trial: agent turns with no text, no tool call and 0 output tokens."""
+    for traj in job_dir.glob("*/agent/trajectory.json"):
+        try:
+            steps = json.loads(traj.read_text()).get("steps", [])
+        except (OSError, ValueError):  # being rewritten; look again later
+            return 0
+        return sum(1 for s in steps if s.get("source") == "agent" and not (s.get("message") or "").strip()
+                   and not s.get("tool_calls") and not (s.get("metrics") or {}).get("completion_tokens"))
+    return 0
+
+
+def remove_containers(job_dir):
+    """Remove the Docker Compose projects left by a stopped trial (named after its trial directory)."""
+    for trial in (p for p in job_dir.iterdir() if p.is_dir()):
+        out = subprocess.run(["docker", "ps", "-a", "--format", '{{.Label "com.docker.compose.project"}}'],
+                             capture_output=True, text=True).stdout.split()
+        for project in sorted(set(x for x in out if x.startswith(trial.name.lower()))):
+            subprocess.run(["docker", "compose", "-p", project, "down", "--remove-orphans"], capture_output=True)
+            log(f"removed leftover containers of {job_dir.name} ({project.split('__', 1)[1]})")
 
 
 def provider(model):
@@ -194,13 +230,25 @@ def main():
         for m, v in pending:
             print(" ", job_name(m, v))
         return
-    running, spent, stop = {}, 0.0, None
+    running, spent, stop, refused_models, signalled = {}, 0.0, None, set(), set()
     while running or (pending and not stop):
         for name in list(running):
             model, vid, proc = running[name]
             if proc.poll() is None:
+                if provider(model) == "anthropic" and name not in signalled:
+                    n = refused_replies(args.jobs_dir / name)
+                    if n >= REFUSAL_LIMIT:
+                        signalled.add(name)
+                        refused_models.add(model)
+                        dropped = [v for m, v in pending if m == model]
+                        pending[:] = [(m, v) for m, v in pending if m != model]
+                        log(f"refusal stop: {name} had {n} refused replies; stopping it; {len(dropped)} more "
+                            f"{model.split('/')[1]} trials not started ({', '.join(dropped) or 'none'})")
+                        proc.send_signal(signal.SIGTERM)
                 continue
             del running[name]
+            if name in signalled:
+                remove_containers(args.jobs_dir / name)
             cost, reason = finish(model, vid, proc.returncode)
             spent += cost
             log(f"batch total ${spent:.2f} after {name}")

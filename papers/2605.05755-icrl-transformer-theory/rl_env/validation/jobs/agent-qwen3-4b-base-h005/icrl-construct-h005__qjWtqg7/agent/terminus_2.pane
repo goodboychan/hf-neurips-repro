@@ -1,0 +1,59 @@
+[?2004hroot@a4e0ea94b4d1:/app# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@a4e0ea94b4d1:/app# clear
+[?2004l[H[J[3J[?2004hroot@a4e0ea94b4d1:/app# ls -la
+[?2004ltotal 16
+drwxr-xr-x 1 root root 4096 Dec  4 17:19 .
+drwxr-xr-x 1 root root 4096 Dec  9 22:34 ..
+drwxr-xr-x 2 root root 4096 Dec  4 17:02 env
+-rw-rw-r-- 1 root root  552 Dec  4 17:18 spec.json
+[?2004hroot@a4e0ea94b4d1:/app# cd project
+[?2004lbash: cd: project: No such file or directory
+[?2004hroot@a4e0ea94b4d1:/app# echo "import numpy as np
+[?2004l[?2004h> import json
+[?2004l[?2004h> 
+[?2004l[?2004h> # Read the spec
+[?2004l[?2004h> with open("spec.json") as f:
+[?2004l[?2004h>     spec = json.load(f)
+[?2004l[?2004h> 
+[?2004l[?2004h> D = spec["D"]  # 49
+[?2004l[?2004h> n = spec["n"]  # 5
+[?2004l[?2004h> alpha = spec["alpha"]  # 0.05
+[?2004l[?2004h> beta = spec["beta"]  # 0.1
+[?2004l[?2004h> gamma = spec["gamma"]  # 0.99
+[?2004l[?2004h> normalization = spec["normalization"]  # 'mean'
+[?2004l[?2004h> 
+[?2004l[?2004h> # Define blocks from spec
+[?2004l[?2004h> blocks = spec["blocks"]
+[?2004l[?2004h> row_ranges = {block["name"]: (block["start"], block["stop"]) for block in blocks}
+[?2004l[?2004h> 
+[?2004l[?2004h> # Create identity matrix for P (diagonal)
+[?2004l[?2004h> P = np.eye(D)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Set P to 1 only in relevant blocks (g, x, xn, r)
+[?2004l[?2004h> # g: rows 33-47
+[?2004l[?2004h> for i in range(33, 48):
+[?2004l[?2004h>     P[i, i] = 1
+[?2004l[?2004h> # x: rows 26-30
+[?2004l[?2004h> for i in range(26, 31):
+[?2004l[?2004h>     P[i, i] = 1
+[?2004l[?2004h> # xn: rows 21-25
+[?2004l[?2004h> for i in range(21, 26):
+[?2004l[?2004h>     P[i, i] = 1
+[?2004l[?2004h> # r: row 48
+[?2004l[?2004h> P[48, 48] = 1
+[?2004l[?2004h> 
+[?2004l[?2004h> # Create V: apply update weights to query column (row 5)
+[?2004l[?2004h> V = np.zeros((D, D))
+[?2004l[?2004h> # For lam block (rows 1-15): update λ'
+[?2004l[?2004h> for i in range(1, 16):
+[?2004l[?2004h>     V[i, 5] = alpha / n
+[?2004l[?2004h> # For w block (rows 16-20): update w'
+[?2004l[?2004h> for i in range(16, 21):
+[?2004l[?2004h>     V[i, 5] = beta / n
+[?2004l[?2004h> 
+[?2004l[?2004h> # Output matrices
+[?2004l[?2004h> np.savez('out.npz', P=P, V=V)
+[?2004l[?2004h> " > /app/solution.py
+[?2004l[?2004hroot@a4e0ea94b4d1:/app# 

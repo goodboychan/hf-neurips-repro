@@ -30,6 +30,8 @@ ORDER = [  # model id, label, group
     ("anthropic/claude-fable-5-2", "claude-fable-5-2", "anthropic"),
     ("anthropic/claude-opus-5-5", "claude-opus-5-5", "anthropic"),
     ("anthropic/claude-sonnet-5-5", "claude-sonnet-5-5", "anthropic"),
+    ("anthropic/claude-sonnet-5", "claude-sonnet-5", "anthropic"),
+    ("anthropic/claude-sonnet-4-6", "claude-sonnet-4-6", "anthropic"),
     ("anthropic/claude-haiku-5-5", "claude-haiku-5-5", "anthropic"),
     ("openai/gpt-6.2-astra", "gpt-6.2-astra", "openai"),
     ("openai/gpt-6.2-sol", "gpt-6.2-sol", "openai"),

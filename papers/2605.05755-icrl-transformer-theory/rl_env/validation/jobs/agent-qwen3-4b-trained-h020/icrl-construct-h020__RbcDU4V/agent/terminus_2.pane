@@ -1,0 +1,115 @@
+[?2004hroot@ce17a56c0db5:/app# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@ce17a56c0db5:/app# clear
+[?2004l[H[J[3J[?2004hroot@ce17a56c0db5:/app# echo 'import json
+[?2004l[?2004h> import numpy as np
+[?2004l[?2004h> 
+[?2004l[?2004h> # Read spec file
+[?2004l[?2004h> with open("/app/spec.json") as f:
+[?2004l[?2004h>     spec = json.load(f)
+[?2004l[?2004h> 
+[?2004ls[?2004h> D = spec["D"]
+[?2004l[?2004h> n = spec["n"]
+[?2004l[?2004h> alpha = spec["alpha"]
+[?2004l[?2004h> beta = spec["beta"]
+[?2004l[?2004h> gamma = spec["gamma"]
+[?2004l[?2004h> normalization = spec["normalization"]
+[?2004l[?2004h> next_features = spec["next_features"]
+[?2004l[?2004h> 
+[?2004l[?2004h> # Extract block bounds
+[?2004li[?2004h> blocks = spec["blocks"]
+[?2004l[?2004h> 
+[?2004l[?2004h> lam_start, lam_stop = blocks[0]["start"], blocks[0]["stop"]
+[?2004l[?2004h> aux_start, aux_stop = blocks[1]["start"], blocks[1]["stop"]
+[?2004l[?2004h> x_start, x_stop = blocks[2]["start"], blocks[2]["stop"]
+[?2004l[?2004h> g_start, g_stop = blocks[3]["start"], blocks[3]["stop"]
+[?2004l[?2004h> w_start, w_stop = blocks[4]["start"], blocks[4]["stop"]
+[?2004l[?2004h> xn_start, xn_stop = blocks[5]["start"], blocks[5]["stop"]
+[?2004l[?2004h> one_start, one_stop = blocks[6]["start"], blocks[6]["stop"]
+[?2004l[?2004h> r_start, r_stop = blocks[7]["start"], blocks[7]["stop"]
+[?2004l[?2004h> 
+[?2004lt[?2004h> # Initialize P and V as zero matrices
+[?2004l[?2004h> P = np.zeros((D, D), dtype=np.float64)
+[?2004l[?2004h> V = np.zeros((D, D), dtype=np.float64)
+[?2004l[?2004h> 
+[?2004lh[?2004h> # Set up the update logic
+[?2004l[?2004h> # For each transition j in 0 to 9, compute δ_j = r_j + w · xn_j − w · x_j
+[?2004l[?2004h> # Then update λ' = λ + α * Σ_j δ_j * g_j and w' = w + β * Σ_j δ_j * x_j
+[?2004l[?2004h> 
+[?2004l[?2004h> # P matrix: we need H^T * P * H to extract the sum over j of δ_j * g_j and δ_j * x_j
+[?2004l[?2004h> # The structure of P should be such that:
+[?2004l[?2004h> # - For row g_start to g_stop-1 (g_j), column g_start to g_stop-1: P[g_start:g_stop, g_start:g_stop] should capture the g_j terms
+[?2004l[?2004h> # - For row w_start to w_stop-1 (w), column x_start to x_stop-1: P[w_start:w_stop, x_start:x_stop] should capture the x_j terms
+[?2004l[?2004h> # - For row w_start to w_stop-1 (w), column xn_start to xn_stop-1: P[w_start:w_stop, xn_start:xn_stop] should capture the xn_j terms
+[?2004l[?2004h> # - For row lam_start to lam_stop-1 (λ), column g_start to g_stop-1: P[lam_start:lam_stop, g_start:g_stop] should capture the g_j terms
+[?2004l[?2004h> # - For row lam_start to lam_stop-1 (λ), column x_start to x_stop-1: P[lam_start:lam_stop, x_start:x_stop] should capture the x_j terms
+[?2004l[?2004h> # - For row lam_start to lam_stop-1 (λ), column xn_start to xn_stop-1: P[lam_start:lam_stop, xn_start:xn_stop] should capture the xn_j terms
+[?2004l[?2004h> # - For row w_start to w_stop-1 (w), column x_start to x_stop-1: P[w_start:w_stop, x_start:x_stop] should capture the x_j terms
+[?2004l[?2004h> # - For row w_start to w_stop-1 (w), column xn_start to xn_stop-1: P[w_start:w_stop, xn_start:xn_stop] should capture the xn_j terms
+[?2004l[?2004h> # - For row w_start to w_stop-1 (w), column r_start to r_stop-1: P[w_start:w_stop, r_start:r_stop] should capture the r_j terms
+[?2004l[?2004h> # But note: δ_j = r_j + w · xn_j − w · x_j
+[?2004l[?2004h> # So we need to form P such that (H^T * P * H)[j][k] corresponds to δ_j * g_k or δ_j * x_k
+[?2004l[?2004h> # We build P as:
+[?2004l[?2004h> # P[g_start:g_stop, g_start:g_stop] = alpha * np.eye(g_stop - g_start)
+[?2004l[?2004h> # P[w_start:w_stop, x_start:x_stop] = -beta * np.eye(x_stop - x_start)
+[?2004l[?2004h> # P[w_start:w_stop, xn_start:xn_stop] = beta * np.eye(xn_stop - xn_start)
+[?2004l[?2004h> # P[lam_start:lam_stop, g_start:g_stop] = alpha * np.eye(g_stop - g_start)
+[?2004l[?2004h> # P[lam_start:lam_stop, x_start:x_stop] = -beta * np.eye(x_stop - x_start)
+[?2004l[?2004h> # P[lam_start:lam_stop, xn_start:xn_stop] = beta * np.eye(xn_stop - xn_stop)
+[?2004l[?2004h> # P[w_start:w_stop, r_start:r_stop] = np.eye(r_stop - r_start)
+[?2004l[?2004h> # But note: the update does not divide by n, so normalization is 'sum'
+[?2004l[?2004h> # So we do not normalize by n
+[?2004l[?2004h> 
+[?2004l[?2004h> # Fill P matrix
+[?2004l[?2004h> P[g_start:g_stop, g_start:g_stop] = alpha * np.eye(g_stop - g_start)
+[?2004l[?2004h> V[g_start:g_stop, g_start:g_stop] = alpha * np.eye(g_stop - g_start)
+[?2004l[?2004h> 
+[?2004l[?2004h> P[w_start:w_stop, x_start:x_stop] = -beta * np.eye(x_stop - x_start)
+[?2004l[?2004h> V[w_start:w_stop, x_start:x_stop] = -beta * np.eye(x_stop - x_start)
+[?2004l[?2004h> 
+[?2004l[?2004h> P[w_start:w_stop, xn_start:xn_stop] = beta * np.eye(xn_stop - xn_start)
+[?2004l[?2004h> V[w_start:w_stop, xn_start:xn_stop] = beta * np.eye(xn_stop - xn_stop)
+[?2004l[?2004h> 
+[?2004l[?2004h> P[lam_start:lam_stop, g_start:g_stop] = alpha * np.eye(g_stop - g_start)
+[?2004l[?2004h> V[lam_start:lam_stop, g_start:g_stop] = alpha * np.eye(g_stop - g_start)
+[?2004l[?2004h> 
+[?2004l[?2004h> P[lam_start:lam_stop, x_start:x_stop] = -beta * np.eye(x_stop - x_start)
+[?2004l[?2004h> V[lam_start:lam_stop, x_start:x_stop] = -beta * np.eye(x_stop - x_start)
+[?2004l[?2004h> 
+[?2004l[?2004h> P[lam_start:lam_stop, xn_start:xn_stop] = beta * np.eye(xn_stop - xn_stop)
+[?2004l[?2004h> V[lam_start:lam_stop, xn_start:xn_stop] = beta * np.eye(xn_stop - xn_stop)
+[?2004l[?2004h> 
+[?2004l[?2004h> P[w_start:w_stop, r_start:r_stop] = np.eye(r_stop - r_start)
+[?2004l[?2004h> V[w_start:w_stop, r_start:r_stop] = np.eye(r_stop - r_stop)
+[?2004l[?2004h> 
+[?2004l[?2004h> # V matrix: V is used in the term (1/n) * V * H * (H^T * P * H)
+[?2004l[?2004h> # The structure of V must be such that when multiplied by H, it gives the correct update
+[?2004l[?2004h> # We set V to be zero except for the blocks that contribute to the update
+[?2004l[?2004h> # For the update: (1/n) * V * H * (H^T * P * H)
+[?2004l[?2004h> # We need to ensure that the output matches the update
+[?2004l[?2004h> # So we set V such that:
+[?2004l[?2004h> # - V[lam_start:lam_stop, g_start:g_stop] = alpha * np.eye(g_stop - g_start)
+[?2004l[?2004h> # - V[lam_start:lam_stop, x_start:x_stop] = -beta * np.eye(x_stop - x_start)
+[?2004l[?2004h> # - V[lam_start:lam_stop, xn_start:xn_stop] = beta * np.eye(xn_stop - xn_stop)
+[?2004l[?2004h> # - V[w_start:w_stop, x_start:x_stop] = beta * np.eye(x_stop - x_start)
+[?2004l[?2004h> # - V[w_start:w_stop, xn_start:xn_stop] = beta * np.eye(xn_stop - xn_stop)
+[?2004l[?2004h> # - V[w_start:w_stop, r_start:r_stop] = np.eye(r_stop - r_stop)
+[?2004l[?2004h> # But note: the update is applied directly to the query column, so we only need to modify the rows of lam and w
+[?2004l[?2004h> # So we set V accordingly
+[?2004l[?2004h> 
+[?2004l[?2004h> # Set V for lam update
+[?2004l[?2004h> V[lam_start:lam_stop, g_start:g_stop] = alpha * np.eye(g_stop - g_start)
+[?2004l[?2004h> V[lam_start:lam_stop, x_start:x_stop] = -beta * np.eye(x_stop - x_start)
+[?2004l[?2004h> V[lam_start:lam_stop, xn_start:xn_stop] = beta * np.eye(xn_stop - xn_stop)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Set V for w update
+[?2004l[?2004h> V[w_start:w_stop, x_start:x_stop] = beta * np.eye(x_stop - x_start)
+[?2004l[?2004h> V[w_start:w_stop, xn_start:xn_stop] = beta * np.eye(xn_stop - xn_stop)
+[?2004l[?2004h> V[w_start:w_stop, r_start:r_stop] = np.eye(r_stop - r_stop)
+[?2004l[?2004h> 
+[?2004l[?2004h> # Save to output file
+[?2004l[?2004h> np.savez_compressed("/tmp/out.npz", P=P, V=V)
+[?2004l[?2004h> ' > /app/solution.py
+[?2004l[?2004hroot@ce17a56c0db5:/app# chmod +x /app/solution.py
+[?2004l[?2004hroot@ce17a56c0db5:/app# 

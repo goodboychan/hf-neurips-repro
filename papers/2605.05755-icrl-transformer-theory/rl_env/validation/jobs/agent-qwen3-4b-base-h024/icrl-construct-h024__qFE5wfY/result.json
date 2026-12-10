@@ -1,0 +1,149 @@
+{
+    "schema_version": 1,
+    "id": "6feb3586-24ea-440f-8277-569eb30b82d7",
+    "task_name": "neurips26/icrl-construct-h024",
+    "trial_name": "icrl-construct-h024__qFE5wfY",
+    "trial_uri": "file://<jobs-dir>/agent-qwen3-4b-base-h024/icrl-construct-h024__qFE5wfY",
+    "task_id": {
+        "path": "<home>/.cache/hf-neurips-repro/rl-agent-trials/tasks/icrl-construct-h024"
+    },
+    "source": null,
+    "task_checksum": "0f303dcc8b8034d57f227ddee992f7edc5c36daa91a444da5a9bc0ead3a5e1a0",
+    "config": {
+        "schema_version": 1,
+        "task": {
+            "path": "<home>/.cache/hf-neurips-repro/rl-agent-trials/tasks/icrl-construct-h024",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "icrl-construct-h024__qFE5wfY",
+        "trials_dir": "<jobs-dir>/agent-qwen3-4b-base-h024",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "terminus-2",
+            "import_path": null,
+            "model_name": "openai/qwen3-4b-base",
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {
+                "max_turns": 100,
+                "api_base": "http://127.0.0.1:8765/v1"
+            },
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "stream": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "override_error_policy": {},
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "8462a1e5-75f1-45c6-b228-d10d2eafbf00",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "terminus-2",
+        "version": "2.0.0",
+        "model_info": {
+            "name": "qwen3-4b-base",
+            "provider": "openai"
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 74040,
+        "n_cache_tokens": 0,
+        "n_output_tokens": 5814,
+        "cost_usd": null,
+        "model_usage": {
+            "qwen3-4b-base": {
+                "n_input_tokens": 74040,
+                "n_cache_tokens": 0,
+                "n_output_tokens": 5814,
+                "cost_usd": null
+            }
+        },
+        "rollout_details": [],
+        "metadata": {
+            "n_episodes": 6,
+            "api_request_times_msec": [
+                75046.95320129395,
+                77746.73390388489,
+                54719.765186309814,
+                55332.571268081665,
+                22472.09620475769,
+                19159.038066864014
+            ],
+            "summarization_count": 0
+        }
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 0.0,
+            "valid": 0.0
+        }
+    },
+    "verifier_environment_mode": "separate",
+    "exception_info": null,
+    "started_at": "2026-12-10T00:07:53.892982Z",
+    "finished_at": "2026-12-10T00:18:55.677660Z",
+    "environment_setup": {
+        "started_at": "2026-12-10T00:07:53.905292Z",
+        "finished_at": "2026-12-10T00:07:58.510662Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-12-10T00:07:58.510767Z",
+        "finished_at": "2026-12-10T00:08:00.165452Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-12-10T00:08:00.165884Z",
+        "finished_at": "2026-12-10T00:18:28.652666Z"
+    },
+    "verifier": {
+        "started_at": "2026-12-10T00:18:39.788723Z",
+        "finished_at": "2026-12-10T00:18:55.677643Z"
+    },
+    "step_results": null,
+    "reward_valid": true
+}

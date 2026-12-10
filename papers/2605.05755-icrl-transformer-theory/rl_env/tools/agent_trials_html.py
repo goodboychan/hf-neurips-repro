@@ -16,7 +16,7 @@ from pathlib import Path
 
 RL_ENV = Path(__file__).resolve().parents[1]
 FIELDS = ("job", "model", "task", "algorithm", "normalization", "next_features", "reward", "cost_usd", "input_tokens",
-          "cached_tokens", "output_tokens", "agent_seconds", "trial_seconds", "turns", "empty_replies", "public_scorer_runs",
+          "cached_tokens", "output_tokens", "agent_seconds", "trial_seconds", "turns", "empty_replies", "refused_replies", "public_scorer_runs",
           "exception", "trial_started_at", "trial_finished_at", "agent_started_at", "agent_finished_at")
 
 PAGE = r"""<!DOCTYPE html>
@@ -113,9 +113,10 @@ button.toggle { font:inherit; font-size:15px; color:var(--ink); background:var(-
   </figure>
   <figure>
     <figcaption><div><h2>Per model</h2><p>Means and medians over each model's trials. Cost is Harbor's
-      <code>cost_usd</code> (LiteLLM prices). "Refused" counts trials with at least one empty reply. Re-sent, such
-      requests came back as API refusals (stop reason <code>refusal</code>), which LiteLLM passes on as empty text;
-      terminus-2 then asks again, up to its 100-turn limit.</p></div></figcaption>
+      <code>cost_usd</code> (LiteLLM prices). An empty reply has no text and no command, and terminus-2 asks again, up
+      to its 100-turn limit. "Refused" counts trials with empty replies of 0 output tokens: re-sent, such requests came
+      back as API refusals (stop reason <code>refusal</code>), which LiteLLM passes on as empty text. "Thinking only"
+      counts trials with empty replies that did use output tokens, most likely adaptive thinking without text.</p></div></figcaption>
     <div class="scroll"><table id="summary"></table></div>
   </figure>
   <figure>
@@ -150,6 +151,8 @@ const ORDER = [
   ["anthropic/claude-fable-5-2", "claude-fable-5-2", "anthropic"],
   ["anthropic/claude-opus-5-5", "claude-opus-5-5", "anthropic"],
   ["anthropic/claude-sonnet-5-5", "claude-sonnet-5-5", "anthropic"],
+  ["anthropic/claude-sonnet-5", "claude-sonnet-5", "anthropic"],
+  ["anthropic/claude-sonnet-4-6", "claude-sonnet-4-6", "anthropic"],
   ["anthropic/claude-haiku-5-5", "claude-haiku-5-5", "anthropic"],
   ["openai/gpt-6.2-astra", "gpt-6.2-astra", "openai"],
   ["openai/gpt-6.2-sol", "gpt-6.2-sol", "openai"],
@@ -243,7 +246,8 @@ function trialTip(r, x, y) {
     ["whole trial", fmtSec(r.trial_seconds)],
     ["input tokens", fmtInt(r.input_tokens) + (r.cached_tokens ? ` (${fmtInt(r.cached_tokens)} cached)` : "")],
     ["output tokens", fmtInt(r.output_tokens)],
-    ["turns", String(r.turns) + (r.empty_replies ? ` (${r.empty_replies} empty: refused)` : "")],
+    ["turns", String(r.turns)],
+    ["empty replies", r.empty_replies ? `${r.refused_replies} refused, ${r.empty_replies - r.refused_replies} thinking only` : "none"],
     ["public scorer runs", String(r.public_scorer_runs)],
     ["cost", r.cost_usd == null ? (NO_PRICE[r.model] || "no price") : fmtUsd(r.cost_usd)],
     ["ran (UTC)", clock(ms(r.trial_started_at)) + "–" + clock(ms(r.trial_finished_at))],
@@ -297,7 +301,7 @@ function cell(tr, s, cls, tag) { const c = document.createElement(tag || "td"); 
 function renderSummary() {
   const t = document.getElementById("summary"); t.replaceChildren(); t.className = "stack";
   const heads = ["model", "reward 1.0", "mean reward", "cost per trial", "total cost", "median agent time",
-                 "median tokens in / out", "median turns", "refused"];
+                 "median tokens in / out", "median turns", "refused", "thinking only"];
   const thead = document.createElement("thead"), hr = document.createElement("tr"), body = document.createElement("tbody");
   heads.forEach((h, i) => cell(hr, h, i ? null : "l", "th"));
   thead.appendChild(hr); t.append(thead, body);
@@ -309,7 +313,8 @@ function renderSummary() {
     cell(tr, s.costMean == null ? NO_PRICE[m.id] || "no price" : fmtUsd(s.costMean));
     cell(tr, s.costTotal == null ? "–" : fmtUsd(s.costTotal));
     cell(tr, fmtSec(s.time)); cell(tr, `${fmtInt(s.inTok)} / ${fmtInt(s.outTok)}`); cell(tr, String(s.turns));
-    cell(tr, String(s.rs.filter(r => r.empty_replies > 0).length));
+    cell(tr, String(s.rs.filter(r => r.refused_replies > 0).length));
+    cell(tr, String(s.rs.filter(r => r.empty_replies > r.refused_replies).length));
     [...tr.children].forEach((td, i) => { if (i) td.dataset.l = heads[i]; });
     body.appendChild(tr);
   }
@@ -318,7 +323,7 @@ function renderTable() {
   const box = document.getElementById("tbl"); box.replaceChildren();
   const t = document.createElement("table"), hr = document.createElement("tr");
   ["model", "task", "setting", "reward", "agent time (s)", "trial (s)", "input tokens", "cached", "output tokens",
-   "turns", "empty replies", "scorer runs", "cost (USD)", "start (UTC)"].forEach((h, i) => cell(hr, h, i < 3 ? "l" : null, "th"));
+   "turns", "empty replies", "refused", "scorer runs", "cost (USD)", "start (UTC)"].forEach((h, i) => cell(hr, h, i < 3 ? "l" : null, "th"));
   t.appendChild(hr);
   for (const m of models()) for (const r of trialsOf(m)) {
     const tr = document.createElement("tr");
@@ -327,7 +332,7 @@ function renderTable() {
     cell(tr, r.agent_seconds == null ? "–" : r.agent_seconds.toFixed(0));
     cell(tr, r.trial_seconds == null ? "–" : r.trial_seconds.toFixed(0));
     cell(tr, fmtInt(r.input_tokens)); cell(tr, fmtInt(r.cached_tokens)); cell(tr, fmtInt(r.output_tokens));
-    cell(tr, String(r.turns)); cell(tr, String(r.empty_replies)); cell(tr, String(r.public_scorer_runs));
+    cell(tr, String(r.turns)); cell(tr, String(r.empty_replies)); cell(tr, String(r.refused_replies)); cell(tr, String(r.public_scorer_runs));
     cell(tr, r.cost_usd == null ? "–" : r.cost_usd.toFixed(4));
     cell(tr, new Date(ms(r.trial_started_at)).toISOString().slice(11, 19));
     t.appendChild(tr);
@@ -513,7 +518,7 @@ function renderHead() {
   const apiRs = api.flatMap(trialsOf), fails = apiRs.filter(r => r.reward !== 1);
   const full = api.filter(m => { const rs = trialsOf(m); return rs.length === tasks && rs.every(r => r.reward === 1); });
   let h = `${full.length} of ${api.length} API models solved all ${tasks} tasks`;
-  if (fails.length && fails.every(r => r.empty_replies > 0)) h += "; every API trial below 1.0 had its replies refused";
+  if (fails.length && fails.every(r => r.empty_replies >= r.turns / 2)) h += "; every API trial below 1.0 ended in empty replies";
   document.getElementById("h1").textContent = h;
   const box = document.getElementById("tiles"); box.replaceChildren();
   tile(box, `${apiRs.length - fails.length} of ${apiRs.length}`, "API-model trials at reward 1.0");
@@ -524,8 +529,8 @@ function renderHead() {
   const timed = api.map(m => [m, stats(m)]).filter(([, s]) => s.time != null).sort((a, b) => a[1].time - b[1].time);
   if (timed.length > 1) { const [lo, hi] = [timed[0], timed[timed.length - 1]];
     tile(box, `${Math.round(lo[1].time)}–${Math.round(hi[1].time)} s`, `median agent time per trial, ${lo[0].name} to ${hi[0].name}`); }
-  const refused = apiRs.filter(r => r.empty_replies > 0);
-  tile(box, String(refused.length), `API trials with empty (refused) replies; ${refused.filter(r => r.reward !== 1).length} of them below 1.0`);
+  const refused = apiRs.filter(r => r.refused_replies > 0);
+  tile(box, String(refused.length), `API trials with replies refused by the API; ${refused.filter(r => r.reward !== 1).length} of them below 1.0`);
   if (loc.length) { const rs = loc.flatMap(trialsOf);
     tile(box, `${rs.filter(r => r.reward === 1).length} of ${rs.length}`, `local Qwen3-4B trials at 1.0` +
       (rs.length < tasks * loc.length ? ` (${rs.length} of ${tasks * loc.length} run so far)` : "")); }
