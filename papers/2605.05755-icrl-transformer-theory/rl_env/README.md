@@ -774,7 +774,8 @@ Per model, from [`validation/agent_trials.md`](validation/agent_trials.md) (per 
   Fable only (cap $7.50, the rest of the $12).
 - **Probes outside the plan**, with the user's approval, all logged in `validation/empty_reply_probe.log`: Sonnet
   5.5 with h004's first request through the SDK and through LiteLLM, with h001's first request at 21:45 and 22:30
-  and then every 30 minutes (at most 24 times, until it is answered), one unrelated control prompt each to Sonnet 5.5
+  and then every 30 minutes until 03:31 UTC (13 re-sends in all, every one refused; the user stopped the re-checks
+  at 03:57), one unrelated control prompt each to Sonnet 5.5
   and Haiku, and h001's first request to `claude-sonnet-5` and `claude-sonnet-4-6` (at most 300 output tokens). An earlier SDK attempt on h004
   lost its output to a broken pipe in the shell, so one more request may have been sent.
 
