@@ -834,8 +834,9 @@ copies of the cards inside the dataset's `rl_env/` folder are the snapshot of 26
 **Submission page, demo link and the dataset's `rl_env/` copy (2026-12-10, with the user's approval).** The paper's
 submission Space linked the Table-1 Harbor task and the RL demo, but not this environment's dataset, the model or the
 agent trials. A "Construction RL environment" section was added to the paper README and `hub/index.html` (Space
-`388e3440` -> `b0fcb487`, only those two files changed); the form's checks give complete, and the paper is to be
-resubmitted through the form. The demo's Links slide now links the agent-trials page (Space `01a23cab` -> `0693381e`).
+`388e3440` -> `b0fcb487`), then links to the dataset, model, demo and agent trials under the page title and at the
+top of the card (`e1492436`); only those two files changed. The form's checks give complete at `e1492436`, and the
+paper is to be resubmitted through the form. The demo's Links slide now links the agent-trials page (Space `01a23cab` -> `0693381e`).
 An audit then staged every Space, dataset and model of the project from the repository and compared each with the
 Hub. All matched except this dataset's `rl_env/` copy, still the snapshot of 26ffe62f: 3,346 files (18.6 MB: the
 agent-trial tools, results and validation files, the 209 saved Harbor jobs, and 5 files with newer versions) were

@@ -7,6 +7,7 @@
 - Compute: CPU only, Hugging Face Jobs / sandbox CPU (8 vCPU); about 12 min per SARSA run and 14–20 min per actor-critic run with 8 runs in parallel (authors: ~2 min / ~3 min single-threaded on an Apple M5)
 - Submission Space: https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.05755
 - Artifacts dataset (checkpoints, plots, unrounded JSONs): https://huggingface.co/datasets/chans/transformer-icrl-table1-repro
+- RL environments: [Harbor task (Table 1)](https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-2605.05755) · [construction RL environment](https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-2605.05755) with its [trained model](https://huggingface.co/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-qwen3-4b-instruct-2507), [demo](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-demo) and [frontier-agent trials](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-agent-trials) (section [Construction RL environment](#construction-rl-environment))
 
 ## Claim (from the hackathon claim list)
 
