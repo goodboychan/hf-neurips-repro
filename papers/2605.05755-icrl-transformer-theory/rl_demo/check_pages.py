@@ -6,8 +6,13 @@ For each width: no sideways scroll (document scrollWidth equals the viewport wid
 walkthrough slide, with both accordions open and after a re-score; the walkthrough's controls (next, the slide
 buttons, pause) and its "Skip to the demo" link; that the try-it part is in the page without waiting for the slides;
 that a re-score of a recorded program says it gives the recorded result. With prefers-reduced-motion the walkthrough
-starts paused and does not advance; without it, it advances after one slide's time. Console errors are listed.
-Writes OUT_DIR/check_pages.json and screenshots.
+starts paused and does not advance; without it, it advances after one slide's time, holds while the mouse is over the
+slides and goes on after it leaves, and stops on keyboard focus inside it and when a slide's details are opened (the
+next slide closes them). On the first view: text below 4.5:1 contrast (the white labels on the layout blocks are
+listed but not counted as a problem), text below 12 px, the headings (one h1), the variant summary and the accordion
+labels inside their boxes, and the walkthrough's title below the Hub's fixed header (a stand-in of the header's size
+and place when the page is not on the Space's own host). Console errors are listed. Writes OUT_DIR/check_pages.json
+and screenshots.
 """
 
 import argparse
@@ -33,6 +38,38 @@ def pick_variant():
         if x["has_program"] and x["reward"] > 0:
             return v["id"]
     return rec["variants"][0]["id"]
+
+
+READING = r"""() => {
+  const lum = (c) => { const m = c.match(/[\d.]+/g).slice(0, 3).map((v) => { v /= 255;
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]; };
+  const bg = (el) => { for (let e = el; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor;
+    const a = c.match(/[\d.]+/g); if (a && (a.length < 4 || +a[3] > 0.5)) return c; } return 'rgb(255, 255, 255)'; };
+  const shown = (el) => { const r = el.getBoundingClientRect(), s = getComputedStyle(el);
+    return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && +s.opacity > 0.05; };
+  const low = [], small = [], seen = new Set();
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (w.nextNode()) {
+    const el = w.currentNode.parentElement, text = w.currentNode.textContent.trim();
+    if (!text || !el || seen.has(el) || el.closest('svg') || !shown(el)) continue;
+    seen.add(el);
+    const s = getComputedStyle(el), size = parseFloat(s.fontSize), b = bg(el);
+    const x = lum(s.color), y = lum(b), ratio = (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+    const large = size >= 24 || (+s.fontWeight >= 700 && size >= 18.66);
+    if (ratio < (large ? 3 : 4.5)) low.push([text.slice(0, 30), +ratio.toFixed(2), size, !!el.closest('.wt-seg')]);
+    if (size < 12) small.push([text.slice(0, 30), size]);
+  }
+  const over = (sel) => [...document.querySelectorAll(sel)].filter((e) => e.scrollWidth > e.clientWidth + 1).length;
+  return {contrast_below: low, text_below_12px: small,
+          headings: [...document.querySelectorAll('h1, h2, h3, h4, h5, h6')].filter(shown).map((h) => h.tagName),
+          spec_overflowing: over('.rl-spec'), accordion_labels_overflowing: over('#try .label-wrap')};
+}"""
+
+HUB_HEADER = """() => { let h = document.getElementById('huggingface-space-header'), made = false;
+  if (!h) { h = document.createElement('div'); h.id = 'huggingface-space-header'; made = true;
+    h.style.cssText = 'position:fixed;top:12px;right:12px;height:42px;width:min(674px, calc(100vw - 12px));z-index:20';
+    document.body.appendChild(h); }
+  return made; }"""
 
 
 def overflow(page):
@@ -102,6 +139,26 @@ def main():
             r["first_view"] = overflow(page)
             r["try_in_page"] = page.evaluate("() => !!document.getElementById('try')")
             r["playing_with_reduced_motion"] = page.evaluate("() => document.querySelector('.wt').classList.contains('playing')")
+            page.wait_for_timeout(800)                 # page.js darkens the code colours 200 ms after the page changes
+            r["reading"] = rd = page.evaluate(READING)
+            if [x for x in rd["contrast_below"] if not x[3]]:
+                problem(f"{width}px: text below 4.5:1: {[x for x in rd['contrast_below'] if not x[3]][:5]}")
+            if rd["text_below_12px"]:
+                problem(f"{width}px: text below 12 px: {rd['text_below_12px'][:5]}")
+            if rd["headings"].count("H1") != 1:
+                problem(f"{width}px: headings {rd['headings']}")
+            if rd["spec_overflowing"] or rd["accordion_labels_overflowing"]:
+                problem(f"{width}px: variant summary or accordion label wider than its box")
+            made = page.evaluate(HUB_HEADER)
+            page.wait_for_timeout(200)
+            r["hub_header_stand_in"] = made
+            r["hub_header_bottom_title_top"] = page.evaluate(
+                "() => [Math.round(document.getElementById('huggingface-space-header').getBoundingClientRect().bottom),"
+                " Math.round(document.querySelector('.wt-head').getBoundingClientRect().top)]")
+            if made:
+                page.evaluate("() => document.getElementById('huggingface-space-header').remove()")
+            if r["hub_header_bottom_title_top"][1] < r["hub_header_bottom_title_top"][0]:
+                problem(f"{width}px: the Hub header covers the walkthrough's title {r['hub_header_bottom_title_top']}")
             page.screenshot(path=str(args.out / f"w{width}_top.png"))
             slides = page.locator(".wt-dot").count()
             r["slides"] = slides
@@ -195,12 +252,49 @@ def main():
             problem(f"autoplay: {report['autoplay_count_after_9.6s']} after 9.6 s")
         if report["after_pause_9.6s"] != report["autoplay_count_after_9.6s"]:
             problem("pause did not stop the walkthrough")
+        # the mouse over the slides holds the timer; keyboard focus inside, or opening a slide's details, stops it
+        count = lambda: page.evaluate("() => document.querySelector('.wt-count').textContent")  # noqa: E731
+        playing = lambda: page.evaluate("() => document.querySelector('.wt').classList.contains('playing')")  # noqa: E731
+        page.locator("[data-play]").click()                 # plays again; the mouse is on the controls, not the slides
+        box = page.locator(".wt-stage").bounding_box()
+        page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+        c0 = count()
+        page.wait_for_timeout(9600)
+        report["under_mouse_9.6s"] = [c0, count()]
+        page.mouse.move(2, 760)
+        page.wait_for_timeout(9600)
+        report["after_mouse_left_9.6s"] = count()
+        if report["under_mouse_9.6s"][1] != c0:
+            problem("the walkthrough advanced under the mouse")
+        if report["after_mouse_left_9.6s"] == c0:
+            problem("the walkthrough did not go on after the mouse left")
+        page.evaluate("() => document.querySelector('.wt-skip').focus()")
+        page.keyboard.press("Shift+Tab")                    # keyboard focus onto the walkthrough itself
+        report["playing_after_keyboard_focus"] = playing()
+        if report["playing_after_keyboard_focus"]:
+            problem("keyboard focus inside the walkthrough did not stop it")
+        summary = page.locator(".wt-slide details summary")
+        if summary.count():
+            k = page.evaluate("() => [...document.querySelectorAll('.wt-slide')].findIndex(s => s.querySelector('details'))")
+            page.locator(".wt-dot").nth(k).click()
+            page.locator("[data-play]").click()
+            page.mouse.move(2, 760)
+            page.locator(".wt-slide.on details summary").click()
+            page.wait_for_timeout(300)
+            report["playing_after_details_opened"] = playing()
+            page.locator("[data-next]").click()
+            page.wait_for_timeout(200)
+            report["details_open_after_next"] = page.evaluate(
+                "() => [...document.querySelectorAll('.wt-slide details')].some(d => d.open)")
+            if report["playing_after_details_opened"] or report["details_open_after_next"]:
+                problem("opening a slide's details did not stop the walkthrough, or the next slide left it open")
         ctx.close()
         browser.close()
     (args.out / "check_pages.json").write_text(json.dumps(report, indent=1) + "\n")
     print(json.dumps({k: v for k, v in report.items() if k != "widths"}, indent=1))
     for w, r in report["widths"].items():
-        print(w, {k: v for k, v in r.items() if k not in ("slide_widths", "rescore_text", "live_text")})
+        print(w, {k: v for k, v in r.items() if k not in ("slide_widths", "rescore_text", "live_text", "reading")})
+        print(w, "reading:", {k: (v if k != "contrast_below" else [x[:3] for x in v]) for k, v in r["reading"].items()})
     return 1 if report["problems"] else 0
 
 

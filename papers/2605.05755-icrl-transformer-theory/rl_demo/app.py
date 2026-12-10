@@ -83,17 +83,18 @@ def sample_name(x):
 def spec_html(v):
     s = v["spec"]
     algo = "SARSA" if s["algorithm"] == "sarsa" else "actor-critic"
-    order = " · ".join(f"{b['name']} ({b['stop'] - b['start']})" for b in s["blocks"])
+    order = " · ".join(f"{b['name']}\u00a0({b['stop'] - b['start']})" for b in s["blocks"])  # breaks only at the dots
     parts = [("algorithm", algo), ("d", s["d"])] + ([("m", s["m"])] if s["m"] else []) + [
         ("n", s["n"]), ("α", s["alpha"])] + ([("β", s["beta"])] if "beta" in s else []) + [
         ("γ", s["gamma"]), ("next features", s["next_features"]), ("normalization", s["normalization"]), ("D", s["D"])]
-    means = " · ".join(f"{MODEL_NAMES[m].split(' (')[0].lower()}: <b>{dc.variant_mean(REC, m, v['id']):.3f}</b>"
-                       for m in MODELS)
+    means = " · ".join(f"{MODEL_NAMES[m].split(' (')[0].lower().replace(' ', '&nbsp;')}:&nbsp;"
+                       f"<b>{dc.variant_mean(REC, m, v['id']):.3f}</b>" for m in MODELS)
     split = ("the paper's own setting, held out" if v["id"].startswith("paper-") else
              "held-out variant" if v["split"] == "heldout" else "training variant (calibration set)")
     return (f'<div class="rl-spec">' + "".join(f"<span>{k} <b>{e(str(val))}</b></span>" for k, val in parts)
-            + f'</div><div class="rl-spec"><span>rows: {e(order)}</span></div>'
-            f'<div class="rl-spec"><span>{e(split)}</span><span>mean reward of the 8 samples: {means}</span></div>')
+            + f'</div><div class="rl-spec"><span class="rl-wrap">rows: {e(order)}</span></div>'
+            f'<div class="rl-spec"><span>{e(split)}</span><span class="rl-wrap">mean reward of the 8 samples: {means}'
+            f'</span></div>')
 
 
 def tables_html(vid, selected=None):
@@ -117,12 +118,12 @@ def tables_html(vid, selected=None):
         greedy = next((x for x in xs if x["greedy"]), None)
         sub = (f"mean of the 8 samples {mean:.3f}" + (f"; greedy {greedy['reward']:.3f}" if greedy else
                                                        "; no greedy sample in this protocol"))
-        out.append(f'<div class="rl-model"><h4><i style="background:{MODEL_COLORS[m]}"></i>{e(MODEL_NAMES[m])}</h4>'
+        out.append(f'<div class="rl-model"><h3><i style="background:{MODEL_COLORS[m]}"></i>{e(MODEL_NAMES[m])}</h3>'
                    f'<p class="rl-sub">{e(sub)}. e_b: largest relative error of block b over the hidden prompts.</p>'
                    f'<div class="rl-tablewrap"><table class="rl-t"><thead>{head}</thead><tbody>{"".join(rows)}'
                    f'</tbody></table></div></div>')
     if "trained" not in MODELS:
-        out.append('<div class="rl-model"><h4><i style="background:#f47230"></i>Trained model (GRPO, LoRA)</h4>'
+        out.append('<div class="rl-model"><h3><i style="background:#f47230"></i>Trained model (GRPO, LoRA)</h3>'
                    '<p class="rl-sub">Not in the stand-in data: the trained model is evaluated on the held-out '
                    'variants after training.</p></div>')
     out.append("</div>")
@@ -353,7 +354,6 @@ FOOTER = (
     ' Code: <a href="https://github.com/goodboychan/hf-neurips-repro/tree/main/papers/'
     '2605.05755-icrl-transformer-theory/rl_demo" target="_blank" rel="noopener">rl_demo/</a> (MIT).</p>')
 
-FORCE_LIGHT = "() => { document.body.classList.remove('dark'); document.documentElement.style.colorScheme = 'light'; }"
 
 with gr.Blocks(title="Construction environment demo · arXiv 2605.05755") as demo:
     gr.HTML(walkthrough.build(FACTS), js_on_load=walkthrough.JS, apply_default_css=False, padding=False,
@@ -416,5 +416,6 @@ with gr.Blocks(title="Construction environment demo · arXiv 2605.05755") as dem
     demo.load(on_variant, variant, view, api_visibility="private")
 
 if __name__ == "__main__":
-    demo.launch(css=walkthrough.CSS, js=FORCE_LIGHT, theme=gr.themes.Default(primary_hue="blue"),
-                footer_links=["api"])
+    theme = gr.themes.Default(primary_hue="blue").set(       # primary buttons: white on blue-600 is 5.2:1
+        button_primary_background_fill="*primary_600", button_primary_background_fill_hover="*primary_700")
+    demo.launch(css=walkthrough.CSS, js=walkthrough.PAGE_JS, theme=theme, footer_links=["api"])

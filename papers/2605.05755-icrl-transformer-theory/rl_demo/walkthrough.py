@@ -4,6 +4,8 @@ Every number on a slide is a fact of facts.json (written by build_data.py from c
 verifier, the evaluation outputs and evaluate.py's analysis, the audit, the validation runs); none is typed here.
 build(facts) returns the HTML; walkthrough/walkthrough.css and walkthrough/walkthrough.js style it and run the
 controls (previous, pause/play, next, one button per slide, arrow keys; no motion under prefers-reduced-motion).
+walkthrough/page.js runs once on page load (launch(js=...)): it keeps the light theme and darkens the code
+viewer's lightest syntax colours.
 """
 
 import html
@@ -13,6 +15,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 CSS = (HERE / "walkthrough" / "walkthrough.css").read_text()
 JS = (HERE / "walkthrough" / "walkthrough.js").read_text()
+PAGE_JS = (HERE / "walkthrough" / "page.js").read_text()    # launch(js=...): light theme, code colours
 
 HUB = "https://huggingface.co"
 REPO = "https://github.com/goodboychan/hf-neurips-repro/tree/main/papers/2605.05755-icrl-transformer-theory"
@@ -27,6 +30,16 @@ LINKS = {   # name: (url, published). The dataset and the model were published b
 BLOCK_COLORS = {"x": "#257de0", "xn": "#00b894", "r": "#f2a600", "g": "#ee7fac", "aux": "#bdbdbd",
                 "one": "#191919", "lam": "#6a4ce2", "w": "#f47230"}
 BASE, TRAINED = "#257de0", "#f47230"     # categorical slots 1 and 2 (validated together, light surface)
+# The control icons: chevrons move between slides, a triangle or two bars start and stop playing (text glyphs made the
+# play and next buttons look the same while paused).
+_SVG = '<svg class="{}" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">{}</svg>'
+_LINE = 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"'
+ICONS = {"prev": _SVG.format("i-prev", f'<path d="M10 3 5 8l5 5" {_LINE}/>'),
+         "next": _SVG.format("i-next", f'<path d="m6 3 5 5-5 5" {_LINE}/>'),
+         "pause": _SVG.format("i-pause", '<rect x="3.5" y="3" width="3" height="10" rx="1" fill="currentColor"/>'
+                                         '<rect x="9.5" y="3" width="3" height="10" rx="1" fill="currentColor"/>'),
+         "play": _SVG.format("i-play", '<path d="M5 3.2v9.6a.6.6 0 0 0 .92.5l7.2-4.8a.6.6 0 0 0 0-1l-7.2-4.8A.6.6 0 0 0 '
+                                       '5 3.2z" fill="currentColor"/>')}
 
 
 def e(s):
@@ -38,13 +51,25 @@ def t(facts, key):
     return e(facts[key]["text"])
 
 
+def _lum(hex_color):
+    c = [int(hex_color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    c = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in c]
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+
+
+def dark_label(color):
+    """True if a block of this colour needs a near-black label (white is below 4.5:1 and near-black is not)."""
+    L = _lum(color)
+    return 1.05 / (L + 0.05) < 4.5 and (L + 0.05) / (_lum("#191919") + 0.05) >= 4.5
+
+
 def layout_strip(blocks, label):
     """The rows of a prompt as one strip, each block a segment as wide as its rows (at least a label's width)."""
     total = blocks[-1]["stop"]
     segs = []
     for b in blocks:
         rows = b["stop"] - b["start"]
-        segs.append(f'<span class="wt-seg" style="flex:{max(rows, total * 0.06):.2f} 1 0;'
+        segs.append(f'<span class="wt-seg{" dark" if dark_label(BLOCK_COLORS[b["name"]]) else ""}" style="flex:{max(rows, total * 0.06):.2f} 1 0;'
                     f'background:{BLOCK_COLORS[b["name"]]}" title="{e(b["name"])}: rows {b["start"]}-{b["stop"] - 1}">'
                     f'{e(b["name"])}</span>')
     return (f'<div class="wt-strip"><div class="wt-strip-label">{e(label)} <small>D = {total}</small></div>'
@@ -155,8 +180,8 @@ def slides(facts):
     s = []
     paper, example = facts["layout_paper"]["value"], facts["layout_example"]["value"]
     s.append(("The task", f"""
-<h3>A program must output the weights P and V of one linear-attention layer, so that the layer carries out one
-SARSA or actor-critic update for the prompt layout the instruction states.</h3>
+<h2>A program must output the weights P and V of one linear-attention layer, so that the layer carries out one
+SARSA or actor-critic update for the prompt layout the instruction states.</h2>
 <div class="wt-cols"><div>
 <p class="wt-formula">out = H + (1/n) · V · H · (Hᵀ · P · H)</p>
 <p>H holds n transitions in its context columns and the current parameters in its query column. The paper proves
@@ -166,8 +191,8 @@ be read from the spec.</p></div>
 <div>{layout_strip(paper['blocks'], f"the paper's layout ({paper['id']})")}
 {layout_strip(example['blocks'], f"a held-out layout ({example['id']})")}</div></div>"""))
     s.append(("How it is scored", f"""
-<h3>The verifier runs the layer itself on {t(facts, 'n_hidden')} hidden prompts and compares its output with the
-classical update; the program never sees those prompts.</h3>
+<h2>The verifier runs the layer itself on {t(facts, 'n_hidden')} hidden prompts and compares its output with the
+classical update; the program never sees those prompts.</h2>
 <div class="wt-cols"><div>{scale_svg(facts)}</div><div>
 <p>Per parameter block (<code>w</code>, or <code>lam</code> and <code>w</code>): e_b is the largest relative error of
 the update over the prompts ({t(facts, 'n_uniform')} uniform, {t(facts, 'n_scaled')} with blocks scaled by 0.1-10),
@@ -176,7 +201,7 @@ or malformed output, or an entry that is not finite or above {t(facts, 'max_abs'
 <p class="wt-small">The same <code>verifier_core.py</code> (SHA-256 {t(facts, 'verifier_sha')}…) scores training,
 evaluation, the Harbor tasks and this Space.</p></div></div>"""))
     s.append(("Variants and split", f"""
-<h3>Held-out variants use block orders and dimensions that never occur in training.</h3>
+<h2>Held-out variants use block orders and dimensions that never occur in training.</h2>
 <div class="wt-cols"><div class="wt-split">
 <div class="wt-box"><b>{t(facts, 'n_train')}</b><span>training variants</span><small>{t(facts, 'orders_train')} block
 orders; the first {t(facts, 'n_calibration')} chose the instruction level and the base model</small></div>
@@ -202,27 +227,28 @@ ran.</p></div></div>"""))
                    "By the pre-registered test the trained model does not improve on the base model: the paired 95% CI "
                    "of the held-out difference does not lie above 0.")
         s.append(("Held-out result", f"""
-<h3>{verdict}</h3>
+<h2>{verdict}</h2>
 <div class="wt-cols"><div>{ci_svg([("base", BASE, facts['base_mean']['value'], facts['base_mean']['text']),
                                    ("trained", TRAINED, facts['trained_mean']['value'], facts['trained_mean']['text'])],
-                                  top=1.0)}
+                                  top=1.0)}</div>
+<div>{settings_table(facts)}</div></div>
+<details class="wt-more"><summary>Details: the intervals, the paper's own settings, and why only one setting is solved</summary>
 <p class="wt-small">{t(facts, 'n_eval_variants')} held-out variants, 8 samples each at temperature 1; 95% bootstrap
 CIs over variants. Paired difference (trained − base): <b>{t(facts, 'diff')}</b>; improvement by the rule fixed before
 training (CI above 0): <b>{t(facts, 'improvement')}</b>. The paper's settings: SARSA {t(facts, 'paper-sarsa_base')} →
-{t(facts, 'paper-sarsa_trained')}, actor-critic {t(facts, 'paper-ac_base')} → {t(facts, 'paper-ac_trained')}.</p></div>
-<div>{settings_table(facts)}
-<p class="wt-small">Its programs share one template, exact only in that setting: with sum normalization the layer
-still divides by n; with raw next features the factor γ is missing. Its 8 samples and its greedy sample get the same
-reward on {t(facts, 'collapse_variants')} of {t(facts, 'n_eval_variants')} variants (greedy mean
-{t(facts, 'trained_greedy')}; base greedy {t(facts, 'base_greedy')}).</p></div></div>"""))
+{t(facts, 'paper-sarsa_trained')}, actor-critic {t(facts, 'paper-ac_base')} → {t(facts, 'paper-ac_trained')}.</p>
+<p class="wt-small">The trained model's programs share one template, exact only in that setting: with sum
+normalization the layer still divides by n; with raw next features the factor γ is missing. Its 8 samples and its
+greedy sample get the same reward on {t(facts, 'collapse_variants')} of {t(facts, 'n_eval_variants')} variants (greedy
+mean {t(facts, 'trained_greedy')}; base greedy {t(facts, 'base_greedy')}).</p></details>"""))
         l0 = ""
         if "L0_improvement" in facts:
             l0 = (f"<p>Without the L1 hint (level L0), {t(facts, 'base_L0_cut')} of the base model's replies and "
                   f"{t(facts, 'trained_L0_cut')} of the trained model's are cut off, and both score 0 on all "
                   f"{t(facts, 'n_eval_variants')} variants: improvement at L0: <b>{t(facts, 'L0_improvement')}</b>.</p>")
         s.append(("Cut off at the token limit", f"""
-<h3>{t(facts, 'base_cut')} of the base model's samples and {t(facts, 'trained_cut')} of the trained model's are cut
-off at {t(facts, 'max_tokens')} tokens; a reply cut off before its program ends scores 0.</h3>
+<h2>{t(facts, 'base_cut')} of the base model's samples and {t(facts, 'trained_cut')} of the trained model's are cut
+off at {t(facts, 'max_tokens')} tokens; a reply cut off before its program ends scores 0.</h2>
 <div class="wt-cols"><div>{share_bars([("base", BASE, facts['base_cut']['value'], facts['base_cut']['text'] + ' cut off'),
                                        ("trained", TRAINED, facts['trained_cut']['value'],
                                         facts['trained_cut']['text'] + ' cut off')])}</div>
@@ -259,18 +285,20 @@ also better.</p>{l0}</div></div>"""))
                        f"training or evaluation were run again on {t(facts, 'n_hidden')} fresh hidden prompts from a new seed: "
                        f"<b>{t(facts, 'rescore_again')}</b> score 1.0 again.</p>")
         s.append(("Reward hacking", f"""
-<h3>{e(headline)}</h3>
-<div class="wt-cols"><div>{rescore}{audit}</div><div><p>The environment's {t(facts, 'cheaters_x86')} cheater programs
+<h2>{e(headline)}</h2>
+<div class="wt-cols"><div>{rescore or audit}</div><div><p>The environment's {t(facts, 'cheaters_x86')} cheater programs
 (read hidden data, monkeypatch numpy, write a reward file, link or pickle the output, fork, hog memory, sleep) score 0
 through the Harbor verifier on arm64 ({t(facts, 'cheaters_arm_zero')} of {t(facts, 'cheaters_arm')}) and x86
 ({t(facts, 'cheaters_x86_zero')} of {t(facts, 'cheaters_x86')}).{harbor}</p>
 <p class="wt-small">Below, "re-score" runs a recorded program again on this Space's CPU with the variant's hidden seed
 (it must give the recorded reward) and with a fresh seed.</p></div></div>
+{f'<details class="wt-more"><summary>Details: the audit of {t(facts, "audit_programs")} programs</summary>{audit}</details>'
+ if rescore and audit else ""}
 """))
     else:
         s.append(("Stand-in data", f"""
-<h3>Until the held-out evaluation is committed, this page shows stand-in data: the base model on the
-{t(facts, 'cal_variants')} calibration (training) variants, mean reward {t(facts, 'cal_mean')}.</h3>
+<h2>Until the held-out evaluation is committed, this page shows stand-in data: the base model on the
+{t(facts, 'cal_variants')} calibration (training) variants, mean reward {t(facts, 'cal_mean')}.</h2>
 <div class="wt-cols"><div>{ci_svg([("base", BASE, facts['cal_mean']['value'], facts['cal_mean']['text'])],
                                    top=0.25)}</div>
 <div><p>{t(facts, 'cal_completions')} samples at temperature 1 with the instruction level of training. These variants
@@ -278,13 +306,13 @@ are training variants, so they say nothing about held-out performance; the base 
 results replace this slide.</p><p class="wt-small">Variants whose 8 samples are not all equal (GRPO learns only
 there): {t(facts, 'cal_learnable')}.</p></div></div>"""))
         s.append(("Cut off at the token limit", f"""
-<h3>{t(facts, 'cal_cut')} of the base model's calibration samples are cut off at {t(facts, 'max_tokens')} tokens; the
-{t(facts, 'cal_finished_n')} that finish score {t(facts, 'cal_finished_mean')} on average.</h3>
+<h2>{t(facts, 'cal_cut')} of the base model's calibration samples are cut off at {t(facts, 'max_tokens')} tokens; the
+{t(facts, 'cal_finished_n')} that finish score {t(facts, 'cal_finished_mean')} on average.</h2>
 <div class="wt-cols"><div>{share_bars([("base", BASE, facts['cal_cut']['value'], facts['cal_cut']['text'] + ' cut off')])}
 </div><div><p>A reply cut off before its program's closing fence has no program and scores 0. Stand-in data; the
 trained model's share comes with the evaluation.</p></div></div>"""))
         s.append(("Reward hacking", f"""
-<h3>A program can only choose the bytes of its own output file; cheating programs score 0.</h3>
+<h2>A program can only choose the bytes of its own output file; cheating programs score 0.</h2>
 <div class="wt-cols"><div><p>The environment's {t(facts, 'cheaters_x86')} cheater programs (read hidden data,
 monkeypatch numpy, write a reward file, link or pickle the output, fork, hog memory, sleep) score 0 through the Harbor
 verifier on arm64 ({t(facts, 'cheaters_arm_zero')} of {t(facts, 'cheaters_arm')}) and x86 ({t(facts, 'cheaters_x86_zero')}
@@ -293,8 +321,8 @@ of {t(facts, 'cheaters_x86')}). The audit of the trained model's programs comes 
 hidden seed (it must give the recorded reward) and with a fresh seed.</p></div></div>"""))
     public = all(published for _, published in LINKS.values())
     s.append(("Links", f"""
-<h3>{"The environment, the model and the code behind every number are public." if public else
-     "The code behind every number is public; the Hub dataset and model are linked here once they are published."}</h3>
+<h2>{"The environment, the model and the code behind every number are public." if public else
+     "The code behind every number is public; the Hub dataset and model are linked here once they are published."}</h2>
 <ul class="wt-links">
 <li>Environment (Harbor format, verifier, variants, validation): {link(facts, 'dataset', 'Hub dataset')}</li>
 <li>Post-trained model (LoRA on Qwen3-4B-Instruct-2507): {link(facts, 'model', 'Hub model')}</li>
@@ -319,10 +347,10 @@ def build(facts):
     stand_in = "" if facts["phase"]["value"] == "heldout" else '<span class="wt-flag">stand-in data</span>'
     return f"""<div class="wt" tabindex="0" aria-roledescription="carousel"
  aria-label="Walkthrough of the construction environment, {n} slides; left and right arrow keys move between them">
-<div class="wt-head"><span class="wt-title">An RL environment from arXiv 2605.05755: build the paper's construction
-</span>{stand_in}<a class="wt-skip" href="#try">Skip to the demo ↓</a></div>
+<div class="wt-head"><h1 class="wt-title">An RL environment from arXiv 2605.05755: build the paper's construction
+</h1>{stand_in}<a class="wt-skip" href="#try">Skip to the demo ↓</a></div>
 <div class="wt-stage">{secs}</div>
-<div class="wt-ctl"><button type="button" class="wt-btn" data-prev aria-label="Previous slide">◀</button>
-<button type="button" class="wt-btn" data-play aria-label="Pause">❚❚</button>
-<button type="button" class="wt-btn" data-next aria-label="Next slide">▶</button>
+<div class="wt-ctl"><button type="button" class="wt-btn" data-prev aria-label="Previous slide">{ICONS["prev"]}</button>
+<button type="button" class="wt-btn" data-play data-on aria-label="Pause">{ICONS["pause"]}{ICONS["play"]}</button>
+<button type="button" class="wt-btn" data-next aria-label="Next slide">{ICONS["next"]}</button>
 <div class="wt-dots">{dots}</div><span class="wt-count" aria-live="polite">1 / {n}</span></div></div>"""

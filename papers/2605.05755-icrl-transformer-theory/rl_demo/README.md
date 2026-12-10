@@ -44,7 +44,12 @@ This Space shows the environment and the result in a minute:
 
 - **A walkthrough** on top (7 slides, one claim each): the task, the scoring, the split, the held-out result with its
   CI, the share of replies cut off at the token limit, the reward-hacking checks, and links. Every number on it is
-  read from a committed file when the data is built (`records/facts.json`, each fact with its source file).
+  read from a committed file when the data is built (`records/facts.json`, each fact with its source file). It moves
+  on every 9 s; it holds while the mouse is over the slides or the walkthrough is out of view, and stops on keyboard
+  focus inside it or when a slide's details are opened (with `prefers-reduced-motion` it starts paused).
+- **Light theme only.** The page's own HTML and CSS have no dark-mode colours, so it keeps the light theme whatever
+  the browser's setting (`walkthrough/page.js`). Switched to Gradio's dark theme, the headings and notes came out
+  near-black on near-black (1.1:1).
 - **Recorded mode** (the default; CPU, no GPU quota): pick a variant (filters for algorithm, normalization, next
   features and the `aux` block) and see the instruction exactly as the model saw it, then for each model the 8
   samples at temperature 1 and the greedy one, each with its reward, its block errors, whether it was cut off, and
@@ -61,6 +66,7 @@ This Space shows the environment and the result in a minute:
 | app, data build, test, browser checks | done on stand-in data (2026-12-05), then on the **held-out evaluation** (2026-12-06) |
 | held-out data (base and trained) and the walkthrough's result slides | done (2026-12-06), from `rl_env` commits `179b3a7` to `4c6a7f0` |
 | Live mode | off: the model repository is published (2026-12-06) and `live.py` pins it; ZeroGPU hardware is not set up |
+| interface review (2026-12-10) | fixes done and checked on the local app (below, *Browser check*); upload to the Space waits for the user's approval |
 | Space | created **private** on CPU Basic (2026-12-05); held-out version uploaded 2026-12-06 (Space commit `740626c9`, from project commit `79fbc89`) and checked there; **public** since 2026-12-06, with the user's approval; scorer fix uploaded 2026-12-06 (Space commit `400c107f`, from project commit `461fb34`) and checked there |
 
 ## The result, as `rl_env/README.md` reports it
@@ -282,8 +288,34 @@ is disabled.
 each of the 7 slides (and inside the slide's tables), with both accordions open, after a re-score and with the Live
 panel shown (its label present, its button off while Live is off; Recorded mode comes back after it); the slide
 buttons, next, pause and the "Skip to the demo" link work; with `prefers-reduced-motion` the walkthrough starts
-paused and does not move; no console errors. Run against the app with server-side rendering on, as on Spaces
+paused and does not move; no console errors. Since 2026-12-10 also: without reduced motion, the walkthrough holds
+while the mouse is over the slides and goes on after it leaves, and stops on keyboard focus inside it and when a
+slide's details are opened (the next slide closes them); on the first view, text below 4.5:1 contrast (the white
+labels on the layout blocks are listed, not counted as a problem), text below 12 px, one h1, the variant summary and
+the accordion labels inside their boxes, and the walkthrough's title below the Hub's fixed header (on a local run, a
+stand-in of the header's size and place). Run against the app with server-side rendering on, as on Spaces
 (`GRADIO_SSR_MODE=true`), and against the private Space itself (`--hf-auth`).
+
+- *Interface review, local app (2026-12-10):* a review of the public Space (Space commit `8105d805`, card only since
+  `400c107f`) at 390, 720 and 1366 px, then the extended check on it, found: the Hub's fixed header on the Space's
+  host over the walkthrough's title line (title at 39-41 px, header to 54 px); about 180 text runs below 4.5:1
+  (Gradio's help text, code line numbers and API link at 1.9:1, the code viewer's light syntax colours at 2.0-4.1:1,
+  white labels on the light layout blocks, the primary button at 3.7:1) and 20 below 12 px (the layouts' `D = …`, the
+  outcome tags); at 390 px the variant summary and the first accordion's arrow past the right edge; headings h3, h2,
+  h4, h4 with no h1; the slide area as tall as slide 4, which left up to 285 px empty under the first slide at
+  390 px; autoplay that went on under the mouse and with keyboard focus in the slides; the play and next buttons
+  drawn with the same glyph while paused; the slide buttons 19 px wide at 390 px. Changed: the walkthrough starts
+  below the Hub header when there is one; `page.js` scales each code colour below 4.5:1 to 4.6:1 at the same hue;
+  Gradio's greys, the primary button (blue-600) and the block labels (near-black on light blocks) pass 4.5:1; the
+  small texts are 12-12.5 px; the variant summary wraps between items; the accordion arrow is a centred square; the
+  page title is an h1, slide claims h2, the model tables h3; slide 4's interval and template notes and slide 6's audit
+  paragraph are under *Details* (one click), so the slide area is 345 px at 1366 (was 400) and 703 px at 390 (was
+  968); the holds and stops above; SVG icons (chevrons, play, pause); the slide buttons on their own row below
+  520 px; a shadow on the side of a table that scrolls. The extended check on the public Space: 12 problems; on the
+  local app: none at either width, 2 text runs below 4.5:1 (the white `x` labels on their blue block, 4.1:1 with a
+  text shadow; near-black would be 4.3:1), headings h1, h2, h2, h3, h3, the title 31-33 px below the stand-in
+  header. `test_app.py --quick`: all pass. Not changed: on a phone the interval chart on slide 4 is scaled to about
+  60%, so its labels are small; the same numbers are in the slide's claim and table.
 
 - *Held-out data, local app (2026-12-06):* no problem at either width. The first run found the by-setting table
   on slide 4 wider than the slide at 390 px; the table was narrowed and the check now also measures tables. Two of
@@ -314,7 +346,7 @@ paused and does not move; no console errors. Run against the app with server-sid
 | `live.py` | Live mode: one completion on ZeroGPU (off on CPU hardware) |
 | `demo_core.py` | data, filters, the instruction, the runner call, `score()` (as `SandboxRunner.score`), the Live gate |
 | `run_program.py` | runs one program with the sandbox's limits and returns its output file |
-| `walkthrough.py`, `walkthrough/` | the slides (HTML built from `records/facts.json`), their CSS and JS |
+| `walkthrough.py`, `walkthrough/` | the slides (HTML built from `records/facts.json`), their CSS and JS, and `page.js` (on page load: keeps the light theme, darkens the code viewer's lightest colours) |
 | `build_data.py` | builds `records/` from the evaluation outputs and checks it against `evaluate.py` |
 | `records/recorded.json.gz`, `records/facts.json` | the data file and the walkthrough's facts |
 | `test_app.py` | the tests above (`--quick` in the staged Space; `--cheaters` only in a container) |
