@@ -672,6 +672,9 @@ first request at 01:52 UTC, on the same 18 tasks with the same settings.
   `claude-sonnet-4-6` ($3 / $15).
 - **Estimates and cap.** Sonnet 5.5's solved trials cost $0.042: $0.15 per trial for Sonnet 5 (more output from
   thinking) and $0.10 for Sonnet 4.6, about $4.5 for the 36 trials at the estimates. Cap $5, approved by the user.
+  After the first two trials (Sonnet 5 h001 $0.193, Sonnet 4.6 h001 $0.098) the user raised the cap to $7 and Sonnet
+  5's estimate to $0.20. The running batch keeps the old values; if it stops at them, the rest runs in a new batch
+  with the new ones.
 - **Refusal rule (new).** A trial whose trajectory shows 10 refused replies (no text, no command, 0 output tokens)
   is stopped at once and counted with reward 0, and no further trial of that model starts. One Anthropic trial runs
   at a time (`--per-provider 1`), so that the requests come more slowly than in the first batches.

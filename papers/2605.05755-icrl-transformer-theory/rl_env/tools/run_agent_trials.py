@@ -92,7 +92,7 @@ ESTIMATE = {
     "local/qwen3-4b-trained": 0.0,
     # Amendment 2: claude-sonnet-5-5's solved trials cost $0.042; Sonnet 5 has its prices and adaptive thinking on
     # by default (more output tokens), Sonnet 4.6 has 1.5x the prices.
-    "anthropic/claude-sonnet-5": 0.15,
+    "anthropic/claude-sonnet-5": 0.20,  # was 0.15; raised after its h001 trial cost $0.193 (user, 2026-12-10)
     "anthropic/claude-sonnet-4-6": 0.10,
 }
 REFUSAL_LIMIT = 10  # Amendment 2: refused replies after which a trial, and its model, are stopped
