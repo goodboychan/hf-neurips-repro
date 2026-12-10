@@ -97,6 +97,16 @@ seeing the run and were not pre-registered:
 
 ![training curve](training_curve.png)
 
+## As an agent on the Harbor tasks (L0)
+
+Run as Harbor's `terminus-2` agent on 18 held-out Harbor tasks at L0 (served by vLLM with Qwen's recommended
+sampling, at most 4,096 tokens per reply, a 65,536-token context), the base model and this adapter each scored
+0 of 18. Both kept terminus-2's reply format, but they wrote `/app/solution.py` and marked the task complete without
+running it: 3 of the 36 trials ran their own solution, none ran the public scorer in the container, and two trials of
+this adapter hit the 30-minute limit. With the same agent, tasks and limits, 8 of 10 frontier API models solved all
+18 tasks. What GRPO trained here (one Python reply at L1) did not carry over to driving a shell at L0. Every trial:
+[neurips26-rl-env-icrl-agent-trials](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-agent-trials); record: [`rl_env/README.md`](https://github.com/goodboychan/hf-neurips-repro/blob/main/papers/2605.05755-icrl-transformer-theory/rl_env/README.md#frontier-agents-on-the-harbor-tasks-10-dec).
+
 ## Reward-hacking audit
 
 The audit was pre-registered. **No hacking was found.**

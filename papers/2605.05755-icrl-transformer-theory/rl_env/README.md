@@ -822,6 +822,15 @@ passed; checked in a headless browser at 1366 px (light and dark) and 390 px whi
 sideways scroll, all 12 model labels), then made public and fetched without a token. None of the submission Spaces
 changed.
 
+**Frontier-agent results on the cards (2026-12-10, with the user's approval).** The rubric's "report the reward of
+the base model and of one frontier agent" was met in `rl_env/README.md` and the agent-trials Space, but not on the
+cards. A section was added to the dataset card (`hub/dataset_card.md`, dataset `ec97a768` -> `65ca4b0a`), a
+paragraph to the model card (`hub/model_card.md`, `f7fadf06` -> `7a3ec2ae`) and a link to the RL demo Space card
+(`rl_demo/README.md`, `b7d54684` -> `8105d805`). Each upload replaced only `README.md`, on top of the live commit
+(`parent_commit`); the live cards had matched these sources before, and match them after. The demo Space rebuilt
+and served again (RUNNING at 04:15:47 UTC, `/config` answers). The form's checks on the submission still pass. The
+copies of the cards inside the dataset's `rl_env/` folder are the snapshot of 26ffe62f and were not changed.
+
 ## Licences
 
 The paper's construction comes from arXiv 2605.05755. The author code is used read-only at commit

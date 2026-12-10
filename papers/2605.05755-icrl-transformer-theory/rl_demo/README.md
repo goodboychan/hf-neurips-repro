@@ -30,6 +30,7 @@ datasets:
 [Trained model (LoRA adapter)](https://huggingface.co/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-qwen3-4b-instruct-2507) ·
 [Environment and training (rl_env/)](https://github.com/goodboychan/hf-neurips-repro/tree/main/papers/2605.05755-icrl-transformer-theory/rl_env) ·
 [Demo source (rl_demo/)](https://github.com/goodboychan/hf-neurips-repro/tree/main/papers/2605.05755-icrl-transformer-theory/rl_demo) ·
+[Frontier agents on the tasks](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-agent-trials) ·
 [Reproduction page](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.05755)
 
 The paper proves that a one-layer linear-attention transformer with weights P\*, V\* carries out one in-context SARSA

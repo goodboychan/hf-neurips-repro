@@ -192,6 +192,43 @@ all 4,644 rows (`rl_env/validation/test_unreadable_output.py`, `rescore_eval.log
 The training curve (`rl_env/results/training_curve.png`), every rollout and the full record are in `rl_env/`. The
 record is in `rl_env/README.md`, steps 5 and 6.
 
+## Frontier agents on these tasks
+
+Twelve models ran Harbor 0.27.0's `terminus-2` agent on 18 of the held-out tasks (the first two in id order for each
+of the 8 settings of algorithm, normalization and next features, plus the paper's two tasks), at instruction level L0
+and dataset revision `ec97a768`: one trial per model and task, at most 100 turns, the tasks' 30-minute limit, on
+9 and 10 Dec 2026. The plan was committed before the first trial; two amendments, each committed before its trials,
+added models. Every trial's reward, time, tokens and cost, on an interactive page:
+[neurips26-rl-env-icrl-agent-trials](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-agent-trials). Plan, deviations and every saved job:
+[`rl_env/README.md`](https://github.com/goodboychan/hf-neurips-repro/blob/main/papers/2605.05755-icrl-transformer-theory/rl_env/README.md#frontier-agents-on-the-harbor-tasks-10-dec).
+
+| agent model | at reward 1.0 | mean cost per trial (USD) | median agent time |
+|---|---|---|---|
+| `claude-opus-5-5` | 18 of 18 | 0.087 | 24 s |
+| `claude-fable-5-2` | 18 of 18 | 0.301 | 59 s |
+| `claude-sonnet-5` | 18 of 18 | 0.231 | 190 s |
+| `claude-sonnet-4-6` | 18 of 18 | 0.116 | 87 s |
+| `claude-sonnet-5-5` | 3 of 9 (stopped after API refusals) | 0.085 | 103 s |
+| `claude-haiku-5-5` | 15 of 18 | 0.013 | 146 s |
+| `gpt-6.2-astra` | 18 of 18 | 0.068 | 22 s |
+| `gpt-6.2-sol` | 18 of 18 | 0.018 | 17 s |
+| `gpt-6-luna` | 18 of 18 | 0.0015 | 17 s |
+| `subq-savant-1.4` | 18 of 18 | – (free preview) | 68 s |
+| Qwen3-4B-Instruct-2507, base (local) | 0 of 18 | – (local GPU) | 402 s |
+| the same with the GRPO adapter above (local) | 0 of 18 | – (local GPU) | 228 s |
+
+- **At L0 these tasks do not separate frontier agents.** Every API trial at 1.0 ran the public scorer in its
+  container (`verifier_core.py check`) before finishing: with a shell, that scorer and 30 minutes, an agent checks
+  its construction until it passes. The base and trained 4B models above get one reply, no shell and no scorer.
+- **The nine API trials below 1.0 ended in empty replies**, which the agent cannot act on. Seven were refused by
+  the API (0 output tokens): Sonnet 5.5's six, after which the user stopped it, and one Haiku trial. Two were
+  Haiku replies with thinking but no text; one of those trials had written a wrong solution before.
+- **The 4B models as agents** (vLLM, Qwen's recommended sampling, at most 4,096 tokens per reply) kept the agent's
+  reply format but wrote `/app/solution.py` and marked the task complete without running it. What GRPO trained
+  (one reply at L1) did not carry over to driving a shell at L0.
+- One trial per model and task, so no error bars. Costs are Harbor's `cost_usd`, from LiteLLM's list prices at run
+  time.
+
 ## Known limitations
 
 - **A hedged discount earns partial credit** (the audit's finding F2). A program that does not tell raw from
