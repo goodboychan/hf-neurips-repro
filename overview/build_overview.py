@@ -220,8 +220,8 @@ PAPERS = {
                  "weights match the weights the paper builds by hand for SARSA and actor-critic?",
         verdict="verified", qualifier="",
         headline=[
-            "Cosine similarity between learned and hand-built weight blocks after 5,000 updates: paper "
-            "{paper_cos:.3f} in all {n_blocks} blocks · ours at least {min_abs_cos:.7f} in absolute value in all "
+            "Cosine similarity between learned and hand-built weight blocks after training on 5,000 sampled MDP "
+            "tasks (K = 5,000): paper {paper_cos:.3f} in all {n_blocks} blocks · ours at least {min_abs_cos:.7f} in absolute value in all "
             "{n_meas} measurements ({n_blocks} blocks × {n_seeds} seeds; spread between seeds at most "
             "{max_spread_e6:.1f}e-6).",
             "{n_negative} of the {n_meas} have a negative sign: the negated weights give the same model output.",
