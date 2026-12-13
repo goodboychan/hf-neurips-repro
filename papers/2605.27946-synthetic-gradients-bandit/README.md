@@ -38,8 +38,9 @@ on the same runs, an estimator that always outputs zero has a lower MSE than bot
 > the figure), but no 3-seed subset of the 40 seeds reaches it at all four steps 400-1000 together (0 of 9,880), and
 > the paper's error bars are 1.2-4.6 times smaller than the median 3-seed SEM of this code. Neither the SG learning rate, the entropy coefficient nor the device explains it, nor
 > one SG step per policy step (the paper's description) instead of the sweep script's two (an independent reviewer's
-> check), nor `train.py`'s default policy lr 3e-3 for sgprop (40 seeds: sgprop then falls behind backprop), and we
-> found no bug in the code that would. The kind of problem: the paper's Table 4 does not match what its released code produces at the
+> check), nor `train.py`'s default policy lr 3e-3 for sgprop (40 seeds: sgprop then falls behind backprop), nor the
+> authors' main-experiment script at the main experiments' SG lr (sgprop hardly learns there; *Root-cause check*),
+> and we found no bug in the code that would. The kind of problem: the paper's Table 4 does not match what its released code produces at the
 > stated settings, and our runs do not show where the paper's numbers came from.
 
 Reward gap sgprop minus backprop. Ours: sg_same at SG lr 3e-5 (chosen on seeds 0-9 by the author summarizer's rule),
@@ -202,7 +203,7 @@ $3.39, and the end-to-end test of the PASS/DIFF check on 6 Dec $0.20: **$9.15 in
 | [`falsify.sh`](falsify.sh) | the short Modal check (`quick`), then the PASS/DIFF check against the committed report |
 | [`setup.sh`](setup.sh), [`run_all.sh`](run_all.sh) | the first run: the authors' 48-run sweep on one GPU (HF T4 sandbox, ML Intern) |
 | [`env/`](env/) | pinned requirements |
-| [`scripts/`](scripts/) | analysis and helpers: `analysis_seeds.py` (40-seed analysis, committed before the runs), `aggregate.py`, `compare_hf.py`, `recompute_from_csv.py` (level a), `plot_gap.py` (gap figure), `plot_mse.py` (MSE figure with the always-zero estimator), `mse_baseline.py` (what the MSE number measures, post hoc), `compare_reruns.py` (rerun parity), `check_rerun.py` (PASS/DIFF check at the end of `falsify.sh`) and `test_check_rerun.py` (its local tests), `paper_sem_check.py` (our gap against the paper's with its SEMs), `lead_policy_lr.py` (open lead: policy lr 3e-3, decision fixed before the runs), `lead_entropy.py` (policy entropy in the lead runs, descriptive), `cpu_parity.sh` (two CPU runs against the committed rows, no Modal), `stage_space.sh` (Space folder), `modal_attempts.py` (list of Modal app runs); HF follow-up `diag_run.sh`, `diag_aggregate.py`, `pusher.py`; `index_modal_logs.py`, `local_timing.sh` |
+| [`scripts/`](scripts/) | analysis and helpers: `analysis_seeds.py` (40-seed analysis, committed before the runs), `aggregate.py`, `compare_hf.py`, `recompute_from_csv.py` (level a), `plot_gap.py` (gap figure), `plot_mse.py` (MSE figure with the always-zero estimator), `mse_baseline.py` (what the MSE number measures, post hoc), `compare_reruns.py` (rerun parity), `check_rerun.py` (PASS/DIFF check at the end of `falsify.sh`) and `test_check_rerun.py` (its local tests), `paper_sem_check.py` (our gap against the paper's with its SEMs), `lead_policy_lr.py` (open lead: policy lr 3e-3, decision fixed before the runs), `lead_entropy.py` (policy entropy in the lead runs, descriptive), `cpu_parity.sh` (two CPU runs against the committed rows, no Modal), `stage_space.sh` (Space folder), `modal_attempts.py` (list of Modal app runs); HF follow-up `diag_run.sh`, `diag_aggregate.py`, `pusher.py`; `index_modal_logs.py`, `local_timing.sh`; root-cause check (13 Dec) `mainpy_check.sh`, `mainpy_check_report.py` |
 | [`results/`](results/) | tables and run summaries; Modal outputs in [`results/modal/`](results/modal/), every Modal app run in [`results/modal/attempts.md`](results/modal/attempts.md), the figures in [`results/figures/`](results/figures/), the zero-estimator analysis in [`results/mse_baseline/`](results/mse_baseline/) |
 | [`explorer/`](https://github.com/goodboychan/hf-neurips-repro/blob/main/papers/2605.27946-synthetic-gradients-bandit/explorer) | Gradio seed explorer ([Space](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-falsify-explorer-2605.27946)): app, `core.py` (numbers from `analysis_seeds.py`), test and log, pinned requirements, Space card, `stage_space.sh` |
 | [`logs/`](logs/) | driver logs of every Modal launch ([`logs/modal/`](logs/modal/); Modal client output in [`logs/modal/console/`](logs/modal/console/), billing rows in [`logs/modal/billing_report_2026-12-02.json`](logs/modal/billing_report_2026-12-02.json)), indexes of the per-run logs with SHA-256, local timing |
@@ -774,10 +775,53 @@ In plain words, from the numbers above:
 - `train.py`'s default policy lr for sgprop (3e-3, "their respective best lrs") does not explain it either. Over
   40 seeds at that lr, with the same pre-registered design, sgprop is behind backprop at steps 400-800 and level at
   step 1000, and with small SG lrs the policy collapses (*Open lead*).
+- The main-experiment script does not explain it either (13 Dec, *Root-cause check* below). App. K.1 calls
+  sgprop "the setting we used in our main experiments". The ablation script `train.py` takes its SG and policy
+  updates from the same `trainers.py` as the main-experiment script `main.py`, so the two differ only in their
+  settings. With `main.py` at the main experiments' SG lr 5e-3 (Table 1; outside the sweep's grid) and Table 4's
+  policy lr 1e-3 and fixed λ = 0.5, sgprop hardly learns (0.114 at step 400, paper 0.361), while backprop does.
 - The kind of problem is therefore a mismatch between the paper's Table 4 and its released code: the table
   cannot be reproduced from the code and settings it names. Our experiments do not show where the paper's
   numbers came from, for example another code version, setting or set of runs. We found no bug in the code
   that would explain it.
+
+### Root-cause check: the main-experiment script (13 Dec)
+
+The question: does Table 4's sgprop row come from the main-experiment code at the main experiments' SG lr? App.
+K.1 gives "learning rate 1e-3", λ fixed at 0.5 and sgprop as "the setting we used in our main experiments", but no
+SG lr. The main experiments use SG lr 0.005 (Table 1), which the ablation sweep's grid (1e-5 to 1e-3) leaves out.
+
+[`scripts/mainpy_check.sh`](scripts/mainpy_check.sh) runs the authors' `exp-mnist-bandit/main.py` (`fb5c6e6`) for
+backprop and sgprop, seeds 0-9: 1000 steps, policy lr 1e-3 for both, SG lr 5e-3, λ fixed at 0.5 (`--theta 0.5` for
+the five layers, `--theta_momentum 1.0`), one SG step per policy step on the policy batch
+(`--reuse_policy_batch_for_sg`), shared keys frozen in the SG phase, 10 classes, p_flip 0.4, SparseNet 5 x 200,
+residual, batch 64, evaluation batch 4000. `main.py` has no entropy term and records the evaluation reward only (no
+gradient MSE), at 20 evenly spaced steps (1, 53, ..., 1000); [`scripts/mainpy_check_report.py`](scripts/mainpy_check_report.py)
+interpolates linearly to steps 200-1000 and pairs the two methods by seed.
+
+| | Step 200 | Step 400 | Step 600 | Step 800 | Step 1000 |
+|---|---|---|---|---|---|
+| backprop, `main.py`, 10 seeds (mean ± SEM) | 0.184 ± 0.009 | 0.305 ± 0.018 | 0.390 ± 0.029 | 0.430 ± 0.026 | 0.481 ± 0.023 |
+| backprop, paper Table 4 | 0.186 | 0.252 | 0.363 | 0.438 | 0.521 |
+| sgprop, `main.py`, SG lr 5e-3, 10 seeds (mean ± SEM) | 0.105 ± 0.001 | 0.114 ± 0.002 | 0.124 ± 0.001 | 0.139 ± 0.004 | 0.178 ± 0.007 |
+| sgprop, paper Table 4 | 0.223 | 0.361 | 0.474 | 0.532 | 0.602 |
+| gap sgprop minus backprop, paired by seed (95% t-interval) | -0.079 [-0.101, -0.057] | -0.191 [-0.233, -0.149] | -0.266 [-0.332, -0.200] | -0.291 [-0.348, -0.234] | -0.303 [-0.355, -0.250] |
+| paper gap | +0.037 | +0.109 | +0.111 | +0.094 | +0.081 |
+
+- sgprop at this SG lr hardly learns at the Table 4 settings (0.178 at step 1000, against 0.481 for backprop), so
+  Table 4's sgprop row did not come from the main experiments' SG lr at these settings. The main experiments' sgprop runs
+  with adaptive λ and policy lr 5e-3 (Table 1); with λ fixed at 0.5 and policy lr 1e-3, the same SG lr fails here,
+  as it did with the ablation script in our earlier diagnostic ([`results/diag_report.md`](results/diag_report.md),
+  SG lr 5e-3: reward 0.104 to 0.123).
+- Paper versions: the ablation (App. K.1, Table 4) is in v2 (7 Nov 2026); we did not find it in v1 (27 May 2026).
+  The authors' ablation code was committed on 6 Nov 2026 (`554cf3d`); `fb5c6e6` after it changes only text. The
+  dates do not point to an older code version.
+- Deviations: a local aarch64 CPU, one thread per run (the 40 seeds ran on x86 CPUs on Modal; ARM and x86 runs of
+  one seed take different paths, *x86 vs ARM CPU* above), 10 seeds, no cost; 16 min wall time for the 20 runs, 10 at a time.
+  Logs: [`logs/mainpy_check/`](logs/mainpy_check/) (tqdm progress-bar updates removed, the final state kept);
+  per-run CSVs and configs (absolute output path replaced by the relative one):
+  [`results/mainpy_check/`](results/mainpy_check/), with the printed table in
+  [`results/mainpy_check/report.md`](results/mainpy_check/report.md).
 
 ### Falsification script
 

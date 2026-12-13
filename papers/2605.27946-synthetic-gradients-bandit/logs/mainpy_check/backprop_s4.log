@@ -1,0 +1,29 @@
+using device cpu
+method=backprop
+policy_model=sparse
+method_name=k1_backprop
+theta_init=[1.0, 1.0, 1.0, 1.0, 1.0]
+theta_momentum=1.0
+update_shared_keys_in_sg_phase=False
+policy_param_count=2820000
+Training (backprop): 100%|██████████| 1000/1000 [04:20<00:00,  3.83it/s, policy_loss=0.2258, sg_losses=-, theta=1.000,1.000,1.000,1.000,1.000]
+[Eval 1/20] step=1 expected_reward=0.102500
+[Eval 2/20] step=53 expected_reward=0.124000
+[Eval 3/20] step=106 expected_reward=0.161500
+[Eval 4/20] step=158 expected_reward=0.171750
+[Eval 5/20] step=211 expected_reward=0.188250
+[Eval 6/20] step=263 expected_reward=0.203250
+[Eval 7/20] step=316 expected_reward=0.226250
+[Eval 8/20] step=369 expected_reward=0.198750
+[Eval 9/20] step=421 expected_reward=0.248750
+[Eval 10/20] step=474 expected_reward=0.265000
+[Eval 11/20] step=526 expected_reward=0.259000
+[Eval 12/20] step=579 expected_reward=0.260500
+[Eval 13/20] step=631 expected_reward=0.266000
+[Eval 14/20] step=684 expected_reward=0.235500
+[Eval 15/20] step=737 expected_reward=0.231750
+[Eval 16/20] step=789 expected_reward=0.287250
+[Eval 17/20] step=842 expected_reward=0.340750
+[Eval 18/20] step=894 expected_reward=0.339000
+[Eval 19/20] step=947 expected_reward=0.303000
+[Eval 20/20] step=1000 expected_reward=0.355750

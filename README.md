@@ -248,6 +248,10 @@ session, and that session's trace is published with the paper.
   and the explainer (content unchanged), and an "At a glance" table on the construction environment's card.
   Spaces: 2605.27946 `a2b56250`, 2605.25267 `764b1f8f`, 2509.23209 `5207b08a`, 2603.20103 `1afa8013`, workflow app
   `f971d64e`, explainer `30658b9f`; dataset `27477eea`. The form's checks: complete for all four papers.
+- 13 Dec: 2605.27946 root-cause check. The authors' main-experiment script (`main.py`) at the main experiments' SG lr
+  (5e-3) and Table 4's other settings, 10 seeds on a local CPU: sgprop hardly learns (0.178 at step 1000, backprop
+  0.481), so Table 4's sgprop row does not come from it either; verdict unchanged. Space 2605.27946 `fd0e558a`; the
+  form's check: complete.
 - Next: the user submits 2605.27946, 2605.25267, 2509.23209 and 2603.20103 again (deadline Dec 13, 23:59 AoE).
 
 ## Layout
