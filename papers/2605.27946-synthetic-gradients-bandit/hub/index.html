@@ -150,6 +150,7 @@ svg.mark line.p,svg.mark line.o{fill:none;stroke-width:2;stroke-linecap:round}
 <dt>Author code</dt><dd>pinned at <a href="https://github.com/jackyzyb/sgprop/commit/fb5c6e6dd6909bb61529f6e5f830e03a9f16f91c" title="fb5c6e6dd6909bb61529f6e5f830e03a9f16f91c"><code>fb5c6e6</code></a> on
 <a href="https://github.com/jackyzyb/sgprop">github.com/jackyzyb/sgprop</a></dd>
 <dt>Agent</dt><dd data-src="overview/data.json#agent">ML Intern, then Claude Code</dd>
+<dt>Agent model</dt><dd>ML Intern ran on <code>zai-org/GLM-5.3-Flash</code>, the model its trace records · <a target="_self" href="#how-ml-intern-was-used">how ML Intern was used</a></dd>
 <dt>Compute</dt><dd data-src="overview/data.json#compute">Hugging Face T4, then Modal</dd>
 </dl>
 
@@ -572,6 +573,22 @@ the wording of the MSE part only.</li>
 </ul>
 <p class="note">Full table with push times and every later change to the analysis code:
 <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/README.md">README</a>, section “Pre-registration”.</p>
+
+<h2 id="how-ml-intern-was-used">How ML Intern was used (the first run)</h2>
+<ul>
+<li><b>Agent:</b> ML Intern in Hugging Face Chat. Its trace records the model <a href="https://huggingface.co/zai-org/GLM-5.3-Flash"><code>zai-org/GLM-5.3-Flash</code></a> for the session and on all
+191 of its replies.</li>
+<li><b>Task:</b> the task file we gave it is <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.27946/blob/main/tasks/ml_intern_task.md">tasks/ml_intern_task.md</a>.</li>
+<li><b>Session:</b> 1 Dec 2026, 00:32–09:48 UTC (<a href="https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/d031a62d.jsonl">trace</a>). ML Intern ran the authors' 48-run
+Table 4 sweep on a Hugging Face t4-small, aggregated the results and wrote the first version of this Space and the results
+dataset. It made 241 tool calls, plus one reply that issued 1,518 malformed sandbox commands at once; the sandbox
+rejected all of them.</li>
+<li><b>Our messages (9)</b> included: stop a rerun of 6 runs that were already complete (the summary had been run before the
+sweep finished); put the paper's full Table 4 next to ours; fix a wrong “companion paper” link; run the
+entropy-coefficient and extra-seed diagnostics with a $1.5 cap; and reword the verdict to the 6-seed numbers. The Modal
+rerun and the 40 seeds came later, with Claude Code.</li>
+</ul>
+<p>The verdict that session ended with, its tables and how to rerun it are under History below.</p>
 
 <details id="history">
 <summary><b>History: the verdicts as written after each session, and the first run (ML Intern, Hugging Face T4)</b></summary>

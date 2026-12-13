@@ -114,6 +114,7 @@ svg.mark line.p,svg.mark line.o{fill:none;stroke-width:2;stroke-linecap:round}
 <dt>Author code</dt><dd>pinned at <a href="https://github.com/harris-liang/Transformer-in-context-RL/commit/e9ad857a9603f89f69fa47a40bae45d4cc4757db" title="e9ad857a9603f89f69fa47a40bae45d4cc4757db"><code>e9ad857</code></a> on
 <a href="https://github.com/harris-liang/Transformer-in-context-RL">github.com/harris-liang/Transformer-in-context-RL</a></dd>
 <dt>Agent</dt><dd data-src="overview/data.json#agent">ML Intern</dd>
+<dt>Agent model</dt><dd>ML Intern ran on <code>zai-org/GLM-5.3-Flash</code>, the model its trace records · <a target="_self" href="#how-ml-intern-was-used">how ML Intern was used</a></dd>
 <dt>Compute</dt><dd data-src="overview/data.json#compute">CPU (Hugging Face Jobs)</dd>
 </dl>
 
@@ -241,6 +242,25 @@ evaluations).</li>
 <li>Full experiment: ≈60–75 min with <code>--workers 8</code> on 8 vCPUs.</li>
 <li>Authors' reference (Apple M5, single thread): ~120 s SARSA / ~159 s actor-critic training to K = 5000; ~312 s
 actor-critic evaluation; ~28 min + ~5 min total.</li>
+</ul>
+
+<h2 id="how-ml-intern-was-used">How ML Intern was used</h2>
+<ul>
+<li><b>Agent:</b> ML Intern in Hugging Face Chat. Its trace records the model <a href="https://huggingface.co/zai-org/GLM-5.3-Flash"><code>zai-org/GLM-5.3-Flash</code></a> for the session and on all
+158 of its replies.</li>
+<li><b>Task:</b> the prompt we gave it is <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.05755/blob/main/ml_intern_task.md">ml_intern_task.md</a>:
+the claim, the falsification rule, the pinned author code and our notes from reading it.</li>
+<li><b>Session:</b> 30 Nov 2026, 16:15–23:31 UTC, 190 tool calls (<a href="https://huggingface.co/datasets/chans/neurips26-repro-traces/blob/main/f5a3b010.jsonl">trace</a>). ML Intern read the
+paper and the author code, wrote <code>run_all.py</code> and ran the experiment in Hugging Face CPU sandboxes. When its
+connection to the first sandbox broke, it started an identical second run. It then wrote the first version of this Space
+and the results dataset; the page was later restyled with Claude Code (traces under Links). One turn failed with a
+provider error (HTTP 400, model not supported by the provider); after a resume message ML Intern continued where it had
+stopped.</li>
+<li><b>Our messages (6):</b> the task, the resume message, two review rounds, a wording fix and a note that the Space
+already existed. The reviews asked for |cos| over seeds instead of averaged signed cosines (0.60 / −0.20, which read as a
+failure), with the sign per seed; a numerical check, on one SARSA and one actor-critic checkpoint, that the sign flip is a
+symmetry of the model; 8 of 20 values at −1.000 instead of 5 of 20; the precision bound per K (1.4×10⁻⁶ held only at
+K = 5,000); the missing driver log of the training pass; and a Deviations list that matches the logs.</li>
 </ul>
 
 <h2 id="independent-re-run-clean-room">Independent re-run (clean room)</h2>
