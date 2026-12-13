@@ -256,7 +256,7 @@ Task for the Claude Code session: [`task.md`](task.md).
 - [x] Train the stage 2 CV-ICRL policy, seed 0, both tasks (no checkpoint is released; stage 1 PPO is skipped because its trajectories are released).
 - [x] Run the 8,000-step intervention with normal / zero / frozen value-token arms over 20 streams; keep raw critic outputs and fed tokens; normal with 2 more torch seeds; frozen_final control.
 - [x] Optional (user's call): a second training seed per task. Run on 7 Dec (approved by the user that day; task:
-  [`tasks/cvicrl_seed1_task.md`](../../tasks/cvicrl_seed1_task.md)): seed 1, both tasks, all arms; reporting fixed
+  [`tasks/cvicrl_seed1_task.md`](https://github.com/goodboychan/hf-neurips-repro/blob/main/tasks/cvicrl_seed1_task.md)): seed 1, both tasks, all arms; reporting fixed
   before the training (*Decision rule*, *Second training seed*); results under *Results*, *Second training seed*.
 - [x] Write-up (results, token-state checks, verdict).
 - [x] Space and Hub dataset (created and uploaded with the user's approval).
@@ -269,7 +269,7 @@ Task for the Claude Code session: [`task.md`](task.md).
   and traces by `scripts/build_explainer.py` and re-derived by `scripts/check_explainer.py`; illustrative clips by
   `scripts/render_episodes.py` (`logs/explainer/`).
 - [x] x86 check of the published checkpoints in the judges' environment (task:
-  [`tasks/cvicrl_x86_eval_task.md`](../../tasks/cvicrl_x86_eval_task.md); *Re-running*, *x86 check*):
+  [`tasks/cvicrl_x86_eval_task.md`](https://github.com/goodboychan/hf-neurips-repro/blob/main/tasks/cvicrl_x86_eval_task.md); *Re-running*, *x86 check*):
   - [x] `fetch` stage in `run.sh`, comparison plan and `scripts/compare_x86.py` committed before any x86 run
   - [x] smoke test of the chain on the CPU (`logs/smoke_fetch/cpu/`)
   - [x] smoke test on the local GPU with `LOCAL_GUARD=1`, after the FB runs had ended (`logs/smoke_fetch/gpu/`)

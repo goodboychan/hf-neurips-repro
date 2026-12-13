@@ -242,7 +242,13 @@ session, and that session's trace is published with the paper.
   above (2605.05755 `388e3440`, 2605.27946 `0ad8b3fc`, 2509.23209 `d5c4ee89`, 2603.20103 `3bf5d4d2`, 2605.25267
   `e8c899f0`). The takeaways are the user's own text; agents checked their numbers against the READMEs. A change
   to any of these five Spaces before the deadline would need that paper to be submitted again.
-- Next: none before the deadline (Dec 13, 23:59 AoE).
+- 13 Dec: links in the Space READMEs that leave the paper folder (`../../cleanroom/`, `../../tasks/`, and
+  2603.20103's `hub/` files) gave 404 in the Spaces; they now point at GitHub. Without the Modal CLI, `falsify.sh`
+  stops and names the two checks that need no account. Grammar of the submitter's own sections on the workflow app
+  and the explainer (content unchanged), and an "At a glance" table on the construction environment's card.
+  Spaces: 2605.27946 `a2b56250`, 2605.25267 `764b1f8f`, 2509.23209 `5207b08a`, 2603.20103 `1afa8013`, workflow app
+  `f971d64e`, explainer `30658b9f`; dataset `27477eea`. The form's checks: complete for all four papers.
+- Next: the user submits 2605.27946, 2605.25267, 2509.23209 and 2603.20103 again (deadline Dec 13, 23:59 AoE).
 
 ## Layout
 

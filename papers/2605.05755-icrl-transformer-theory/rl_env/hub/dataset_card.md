@@ -27,6 +27,18 @@ prompt hold features, next features, rewards, the current parameters, and unused
 sizes, a discount and a normalization. The agent writes a program that returns P and V. The verifier runs the layer
 on hidden prompts and compares its output with the classical update.
 
+**At a glance** (details in the sections below)
+
+| | |
+|---|---|
+| Tasks | 1,282 variants of the construction: 1,024 for training, 258 held out (the paper's two settings included) |
+| Verifier | runs the submitted layer on 64 hidden prompts drawn after the program has finished; reward clip(log10(1/e)/4, 0, 1) per parameter block, e the largest relative error |
+| Checks | the construction scores 1.0 on all 1,282 variants (on all 258 held-out tasks through Harbor); 8 cheating programs score 0 |
+| Trained model | Qwen3-4B-Instruct-2507 with GRPO: held-out mean reward 0.034 → **0.470**, paired difference 0.436 [0.387, 0.488] (plan and decision rule committed before training). It solves all 99 held-out variants with mean normalization and discounted next features, and none of the other 159 |
+| Frontier agents | 8 of 10 API models solve all 18 tasks tried; with a shell and the public scorer, at L0 the tasks do not separate them |
+| Limits | a hedged discount earns partial credit (up to 0.573); the hidden seeds are public |
+| Links | [trained model](https://huggingface.co/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-qwen3-4b-instruct-2507) · [every agent trial](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-agent-trials) · [demo](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-demo) · [the reproduction](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.05755) |
+
 ```bash
 uv tool install harbor                                   # tested with harbor 0.27.0
 harbor run --repo Neurips-2026-MLIntern-Repro/neurips26-rl-env-icrl-construct-2605.05755 \

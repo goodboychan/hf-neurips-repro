@@ -14,7 +14,8 @@ GH="https://github.com/goodboychan/hf-neurips-repro/blob/main/papers/2603.20103-
 rm -rf "$OUT"; mkdir -p "$OUT"
 
 { printf -- '---\ntitle: "Repro: FB spectral alignment, Four-Rooms (arXiv 2603.20103)"\nsdk: static\nemoji: "✅"\ncolorFrom: green\ncolorTo: blue\nshort_description: "Verified: k=10 reaches 0.90, every k=1 setting at most 0.16"\nlicense: mit\ndatasets:\n- chans/fb-fourrooms-spectral-repro\ntags:\n- neurips2026-repro\n- paper-2603.20103\n---\n\n'
-  sed -e "s#](task.md)#](${GH}/task.md)#g" "$PAPER/README.md"
+  sed -e "s#](task.md)#](${GH}/task.md)#g" -e "s#](hub/dataset_card.md)#](${GH}/hub/dataset_card.md)#g" \
+      -e "s#](hub/index.html)#](${GH}/hub/index.html)#g" "$PAPER/README.md"
 } > "$OUT/README.md"
 cp "$PAPER/hub/index.html" "$OUT/index.html"
 mkdir -p "$OUT/fonts"; cp "$PAPER/../../fonts/ReproSerif-Roman.woff2" "$PAPER/../../fonts/ReproSerif-Italic.woff2" "$PAPER/../../fonts/OFL.txt" "$OUT/fonts/"

@@ -83,7 +83,7 @@ drawn from edge-oriented distributions." In the author code only the cost (hazar
 cells, and 85 of them are also training goals (*What the author repo provides*), so this is a paper/code
 difference as well (listed below). Our own sentences say "100 test tasks with edge-oriented (OOD) cost
 maps". Quotes checked in the arXiv v2 PDF. Found by the independent review
-([`cleanroom/review_report.md`](../../cleanroom/review_report.md) item 2.2).
+([`cleanroom/review_report.md`](https://github.com/goodboychan/hf-neurips-repro/blob/main/cleanroom/review_report.md) item 2.2).
 
 ## What the author repo provides (commit 622d9b9)
 
@@ -118,7 +118,7 @@ Observations from reading the code (not deviations):
   selection, so the evaluated shield differs from the training-time shield in that respect. This holds
   for **our retrained Q-Barrier** as well as for the released checkpoint: it collected its training data
   with the `std` shield and was evaluated with the preset, as the authors' preset prescribes. Found by the
-  independent review ([`cleanroom/review_report.md`](../../cleanroom/review_report.md) item 2.1). Re-evaluated on 3 Dec with the
+  independent review ([`cleanroom/review_report.md`](https://github.com/goodboychan/hf-neurips-repro/blob/main/cleanroom/review_report.md) item 2.1). Re-evaluated on 3 Dec with the
   training-time shield (*Results*, "Retrained Q-Barrier with the training-time shield"): return and cost
   change by at most 0.02 per task, so this gap does not explain the result.
 
@@ -229,9 +229,9 @@ shows all of them):
       images. Smoke test with client 1.7.0 on the new image matches the 3.10 image exactly (2026-12-02).
 - [x] Dataset card presenting the SCARED baseline checkpoints and the KV-cache fix, with `code/` and
       `checkpoints/SHA256SUMS`, uploaded after the user's go-ahead (2026-12-02).
-- [x] Independent review (Lor, 3 Dec; [`cleanroom/review_report.md`](../../cleanroom/review_report.md)):
+- [x] Independent review (Lor, 3 Dec; [`cleanroom/review_report.md`](https://github.com/goodboychan/hf-neurips-repro/blob/main/cleanroom/review_report.md)):
       wording 2.1-2.6, validation-return curves, the costed next step (agent: Claude Code; task:
-      [`tasks/review_fixes_task.md`](../../tasks/review_fixes_task.md)).
+      [`tasks/review_fixes_task.md`](https://github.com/goodboychan/hf-neurips-repro/blob/main/tasks/review_fixes_task.md)).
 - [x] `hub:<path>` checkpoint spec and `:std` shield mode in `modal_app.py`.
 - [x] Smoke tests of the `hub:` path (3,000 steps, 3 Dec, approved by the user): Hub checkpoint equals the
       Volume run; `:std` changes the shield.
@@ -729,7 +729,7 @@ for f in logs/train_scared_seed42_modal.log logs/train_shield_seed42_modal.log; 
 
 Both curves are flat from about epoch 30 on, with SCARED at or above Q-B; there is no sign of a return gap
 opening in Q-B's favour within 130 epochs. Ten goals and one context each make every point noisy, so this
-is supporting evidence only. Added after the independent review ([`cleanroom/review_report.md`](../../cleanroom/review_report.md) item 2.5).
+is supporting evidence only. Added after the independent review ([`cleanroom/review_report.md`](https://github.com/goodboychan/hf-neurips-repro/blob/main/cleanroom/review_report.md) item 2.5).
 
 ### Retrained Q-Barrier with the training-time shield (run on 3 Dec 2026)
 

@@ -104,7 +104,7 @@ reaches the paper's gap at all four steps 400-1000). Measured: 1.7-2.0 s on a lo
 outputs: its report, its summary table and the MSE figure's values. Before the review fixes of 3 Dec it compared 9: `aggregate.py`
 looked up backprop under the SG lr `"na"` while the manifests say `"none"`, so it silently skipped the four "reward gap
 ... NOT higher" lines and the MSE ratio of the Table 4 comparison, and the committed Modal copy lacked them. Found by
-the independent review ([`cleanroom/review_report.md`](../../cleanroom/review_report.md) item 1.2); fixed, the Modal copy
+the independent review ([`cleanroom/review_report.md`](https://github.com/goodboychan/hf-neurips-repro/blob/main/cleanroom/review_report.md) item 1.2); fixed, the Modal copy
 regenerated from the committed rows, and the HF-run copy added as the tenth comparison (*Pre-registration*).
 
 **b. `bash falsify.sh`: the short Modal check** (20 CPU containers, 1 core and 2 threads each): backprop and sg_same
@@ -292,7 +292,7 @@ analysis script):
 | [`3c49dc1`](https://github.com/goodboychan/hf-neurips-repro/commit/3c49dc1f2f89391786d88b54cebc7da055e75f2f) | 2026-12-02 16:35:18 | `analysis_seeds.py`, `aggregate.py` and other helpers | moved to `scripts/`; contents unchanged | layout |
 | [`b69139c`](https://github.com/goodboychan/hf-neurips-repro/commit/b69139c5d05aa9215a9141cd1c0c87239eece7e7) | 2026-12-02 16:40:01 | `scripts/recompute_from_csv.py`, `scripts/plot_gap.py` (new) | re-run level a and the gap figure, from the committed CSVs | presentation |
 | [`d9812ab`](https://github.com/goodboychan/hf-neurips-repro/commit/d9812abcea59131c870badbb53baa2f903a404af) | 2026-12-03 01:07:41 | `scripts/plot_gap.py`, `scripts/recompute_from_csv.py`, `scripts/modal_attempts.py` (new) | the joint statistic in the figure's subtitle (plotted values unchanged); a closing summary print (claim's check, joint statistic); the Modal run list | presentation only |
-| [`8a7b021`](https://github.com/goodboychan/hf-neurips-repro/commit/8a7b021003ac2a2126c1d00890b680e8e7ab77c4) | 2026-12-03 04:36:43 | `scripts/aggregate.py`, `scripts/recompute_from_csv.py`; `results/modal/table4_t4/ours/results/analysis/table4_comparison.md` regenerated | backprop looked up under SG lr `"none"` (was `"na"`, which matched no row), so the verdict lines of the Table 4 comparison are written again; the Modal copy regenerated from the committed rows (no Modal run); the recompute also checks the HF-run copy, which now comes out byte for byte | bug found by the independent review ([`cleanroom/review_report.md`](../../cleanroom/review_report.md) item 1.2); no number changes, the 3-seed verdict lines were already in the HF-run file |
+| [`8a7b021`](https://github.com/goodboychan/hf-neurips-repro/commit/8a7b021003ac2a2126c1d00890b680e8e7ab77c4) | 2026-12-03 04:36:43 | `scripts/aggregate.py`, `scripts/recompute_from_csv.py`; `results/modal/table4_t4/ours/results/analysis/table4_comparison.md` regenerated | backprop looked up under SG lr `"none"` (was `"na"`, which matched no row), so the verdict lines of the Table 4 comparison are written again; the Modal copy regenerated from the committed rows (no Modal run); the recompute also checks the HF-run copy, which now comes out byte for byte | bug found by the independent review ([`cleanroom/review_report.md`](https://github.com/goodboychan/hf-neurips-repro/blob/main/cleanroom/review_report.md) item 1.2); no number changes, the 3-seed verdict lines were already in the HF-run file |
 | [`9449621`](https://github.com/goodboychan/hf-neurips-repro/commit/9449621ae515ab2971b20cafb941d80e85fb4956) | 2026-12-03 04:38:36 | `scripts/paper_sem_check.py` (new) | our held-out gap against the paper's gap with the paper's own SEMs (z and p per step), from the committed `primary_test.csv` | added after the results, at the independent review's suggestion (item 1.3); it reports how firmly each step excludes the paper's gap and does not change the pre-registered test or the verdict |
 | [`b229b6b`](https://github.com/goodboychan/hf-neurips-repro/commit/b229b6b53d68b84c8bbc681b971f8b10f69a941a) | 2026-12-03 05:04:36 | `scripts/lead_entropy.py` (new) | policy entropy at step 1000 in the open-lead runs and in run B, per SG lr | descriptive, written after the lead's result to show why sg_same at policy lr 3e-3 falls behind (policy collapse); not part of any decision rule |
 | [`5d749ac`](https://github.com/goodboychan/hf-neurips-repro/commit/5d749acb1d259bd8920e93498133e991100ec725) | 2026-12-03 07:52:30 | `scripts/plot_gap.py`, `scripts/plot_mse.py` (new) | the gap figure shows the paper's gap ± 1 SE (SE of the difference from Table 4's SEMs, as in `paper_sem_check.py`; CSV column `paper_se`); a figure of the step-1000 gradient MSE, paper vs 40 seeds | presentation only (UI pass); no test, number or verdict changes, and `recompute_from_csv.py` still matches 10 of 10 |
@@ -319,16 +319,16 @@ The task given to ML Intern is in [`ml_intern_task.md`](tasks/ml_intern_task.md)
 - [x] Presentation for the award entries (agent: Claude Code; task: [`tasks/award_task.md`](tasks/award_task.md)):
   helpers moved to `scripts/` and task briefs to `tasks/`, the three re-run levels, the figure and the summary at the
   top, one rerun of `falsify.sh` with Modal client 1.7.0. Results, decision rule and verdict unchanged.
-- [x] Independent review (Lor, 3 Dec; [`cleanroom/review_report.md`](../../cleanroom/review_report.md)): `aggregate.py` fix (1.2), wording 1.1, 1.3,
-  1.4 (agent: Claude Code; task: [`tasks/review_fixes_task.md`](../../tasks/review_fixes_task.md)).
+- [x] Independent review (Lor, 3 Dec; [`cleanroom/review_report.md`](https://github.com/goodboychan/hf-neurips-repro/blob/main/cleanroom/review_report.md)): `aggregate.py` fix (1.2), wording 1.1, 1.3,
+  1.4 (agent: Claude Code; task: [`tasks/review_fixes_task.md`](https://github.com/goodboychan/hf-neurips-repro/blob/main/tasks/review_fixes_task.md)).
 - [x] Open lead from the review: sg_same at policy lr 3e-3 (*Open lead*), 200 runs on Modal after the user's
       OK (3 Dec): excluded, sg_same at 3e-3 is behind backprop; verdict unchanged.
-- [x] What the MSE number measures (agent: Claude Code; task: [`tasks/mse_metric_task.md`](../../tasks/mse_metric_task.md);
+- [x] What the MSE number measures (agent: Claude Code; task: [`tasks/mse_metric_task.md`](https://github.com/goodboychan/hf-neurips-repro/blob/main/tasks/mse_metric_task.md);
       post hoc, raised by another entry): the always-zero estimator, estimate sizes and direction agreement from the
       logged columns of the committed runs, no training runs (*What the MSE number measures*). Reward verdict unchanged;
       the MSE wording changed.
 - [x] The falsification and the Modal re-run in one screen (agent: Claude Code, 6 Dec; task:
-      [`tasks/falsify_modal_polish_task.md`](../../tasks/falsify_modal_polish_task.md)): a plain-words summary at the
+      [`tasks/falsify_modal_polish_task.md`](https://github.com/goodboychan/hf-neurips-repro/blob/main/tasks/falsify_modal_polish_task.md)): a plain-words summary at the
       top, the re-run table, a PASS/DIFF check at the end of `falsify.sh` (tested locally and in one end-to-end Modal
       run), an always-zero estimator view in the seed explorer, and the results dataset on both Space cards. No new
       experiments; results, decision rules and verdict unchanged. Uploaded 6 Dec: paper Space
@@ -406,7 +406,7 @@ one-step check, below), sgprop policy lr 3e-3 (*Open lead*), the SG lr (five-lr 
   used in the model update. This is the setting we used in our main experiments", and the main experiments
   (`exp-mnist-bandit/main.py`, `sg_steps_per_policy_step=1` with `--reuse_policy_batch_for_sg`) take one SG step on
   the full batch. We followed the sweep script, which writes Table 4's runs, and did not say so here until the
-  independent review ([`cleanroom/review_report.md`](../../cleanroom/review_report.md) item 1.1). The reviewer checked the one-step reading on
+  independent review ([`cleanroom/review_report.md`](https://github.com/goodboychan/hf-neurips-repro/blob/main/cleanroom/review_report.md) item 1.1). The reviewer checked the one-step reading on
   its own x86 VM (same `train.py` and arguments, only `--same-batch-sg-steps 1`), with this README's
   pre-registered design: SG lr chosen on seeds 0-9 by the same rule (mean reward at step 1000) among 3e-5, 1e-4 and
   3e-4, which picked **1e-4** (0.568, against 0.490 for 3e-5 and 0.324 for 3e-4), then the gap on held-out seeds
@@ -420,8 +420,8 @@ one-step check, below), sgprop policy lr 3e-3 (*Open lead*), the SG lr (five-lr 
 
   The paper's gap is above the upper bound at every step 400-1000; the one-step variant is level with backprop.
   These one-step numbers come from the reviewer's VM, not from runs in this repo. Full output:
-  [`cleanroom/compare_out.md`](../../cleanroom/compare_out.md) (scripts [`cleanroom/runs.sh`](../../cleanroom/runs.sh),
-  [`cleanroom/compare.py`](../../cleanroom/compare.py); the backprop and two-step columns there are our committed
+  [`cleanroom/compare_out.md`](https://github.com/goodboychan/hf-neurips-repro/blob/main/cleanroom/compare_out.md) (scripts [`cleanroom/runs.sh`](https://github.com/goodboychan/hf-neurips-repro/blob/main/cleanroom/runs.sh),
+  [`cleanroom/compare.py`](https://github.com/goodboychan/hf-neurips-repro/blob/main/cleanroom/compare.py); the backprop and two-step columns there are our committed
   rows). Limits: the one-step grid has no SG lr 1e-5 (queued, never started) and SG lr 3e-4 stopped at seeds 0-5
   (far behind at that point); held-out seeds are 10-29, not 10-39.
 
@@ -458,7 +458,7 @@ The headline `sg_same` row uses SG lr 3e-5, the best mean reward over steps 200�
 [`aggregate.py`](scripts/aggregate.py); steps 400–1000 alone pick the same lr: 3e-5 0.415, 1e-4 0.381, 1e-5 0.381,
 against 0.375, 0.334, 0.352 over 200–1000); its MSE is also closest to the paper's. The author summarizer's rule
 (best final reward) picks 1e-5. Until 3 Dec this sentence said "steps 400–1000"; found by the independent review
-([`cleanroom/review_report.md`](../../cleanroom/review_report.md) item 1.4). All five SG learning rates per
+([`cleanroom/review_report.md`](https://github.com/goodboychan/hf-neurips-repro/blob/main/cleanroom/review_report.md) item 1.4). All five SG learning rates per
 method are in [`results/table4_comparison.md`](results/table4_comparison.md).
 
 Clean evaluation reward:
@@ -692,7 +692,7 @@ SG lr 3e-4 and 1e-3 stay far below backprop (gap -0.08 to -0.41).
   it is about 0.3 of the paper's gap.
 - The test treats the paper's gap as a fixed number, but it comes from 3 seeds with their own SEMs. Allowing for
   them (our gap and the paper's as independent estimates, the paper's SE from the two Table 4 SEMs; normal
-  approximation, after the results, review item 1.3, [`cleanroom/review_report.md`](../../cleanroom/review_report.md)), the difference is clear at steps 400-800
+  approximation, after the results, review item 1.3, [`cleanroom/review_report.md`](https://github.com/goodboychan/hf-neurips-repro/blob/main/cleanroom/review_report.md)), the difference is clear at steps 400-800
   and marginal at step 1000:
 
   | | Step 400 | Step 600 | Step 800 | Step 1000 |
@@ -858,7 +858,7 @@ step (sum over runs):
 commented "their respective best lrs"; `sg_same` gets 3e-3 whenever `--policy-lr` is not passed. The sweep script
 passes `--policy-lr 0.001` to every variant, and App. K.1 says 1e-3 for all methods, so all our runs use 1e-3. If the
 paper's sgprop row came from runs at the default, Table 4 compares sgprop at 3e-3 with backprop at 1e-3. Found by the
-independent review ([`cleanroom/review_report.md`](../../cleanroom/review_report.md), "Not tested"). The claim says "same samples and learning
+independent review ([`cleanroom/review_report.md`](https://github.com/goodboychan/hf-neurips-repro/blob/main/cleanroom/review_report.md), "Not tested"). The claim says "same samples and learning
 rate as backprop", so a gain at 3e-3 would not rescue it as stated, and the verdict does not depend on this test.
 What it can do is name a likely source of the paper's numbers (*The kind of problem*).
 
@@ -1151,7 +1151,7 @@ kept as written.
   [`hub/index.html`](https://github.com/goodboychan/hf-neurips-repro/blob/main/papers/2605.27946-synthetic-gradients-bandit/hub/index.html) (the Space page) and [`hub/space_card_ml_intern.md`](https://github.com/goodboychan/hf-neurips-repro/blob/main/papers/2605.27946-synthetic-gradients-bandit/hub/space_card_ml_intern.md)
   (the Space card before this task), [`logs/recompute_from_csv.log`](logs/recompute_from_csv.log).
 - The falsification and the re-run in one screen (Claude Code, 6 Dec; task
-  [`tasks/falsify_modal_polish_task.md`](../../tasks/falsify_modal_polish_task.md)): the plain-words summary and the
+  [`tasks/falsify_modal_polish_task.md`](https://github.com/goodboychan/hf-neurips-repro/blob/main/tasks/falsify_modal_polish_task.md)): the plain-words summary and the
   re-run table at the top, [`scripts/check_rerun.py`](scripts/check_rerun.py) (the PASS/DIFF line at the end of
   `falsify.sh`), its local tests [`scripts/test_check_rerun.py`](scripts/test_check_rerun.py) with
   [`logs/check_rerun_test.log`](logs/check_rerun_test.log), the end-to-end Modal test of 6 Dec (*Independent
