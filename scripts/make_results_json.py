@@ -69,7 +69,7 @@ def paper_2605_05755(p):
             claims.append({
                 "claim_id": f"2605.05755/table-1/{algo}/{block}/K=5000",
                 "quantity": f"cosine similarity between the learned and the hand-built {block} block ({algo}), "
-                            "after K = 5,000 updates",
+                            "after training on 5,000 sampled MDP tasks (K = 5,000)",
                 "reported": printed[(algo, block)],
                 "measured": min(map(abs, per_seed)),
                 "measured_statistic": "smallest |cosine| over 5 training seeds (negated weights give the same "
