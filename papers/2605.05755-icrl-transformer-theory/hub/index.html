@@ -114,7 +114,7 @@ svg.mark line.p,svg.mark line.o{fill:none;stroke-width:2;stroke-linecap:round}
 <dt>Author code</dt><dd>pinned at <a href="https://github.com/harris-liang/Transformer-in-context-RL/commit/e9ad857a9603f89f69fa47a40bae45d4cc4757db" title="e9ad857a9603f89f69fa47a40bae45d4cc4757db"><code>e9ad857</code></a> on
 <a href="https://github.com/harris-liang/Transformer-in-context-RL">github.com/harris-liang/Transformer-in-context-RL</a></dd>
 <dt>Agent</dt><dd data-src="overview/data.json#agent">ML Intern</dd>
-<dt>Agent model</dt><dd>ML Intern ran on <code>zai-org/GLM-5.3-Flash</code>, the model its trace records · <a target="_self" href="#how-ml-intern-was-used">how ML Intern was used</a></dd>
+<dt>Agent model</dt><dd>Omni, ML Intern's default router; the trace records <code>zai-org/GLM-5.3-Flash</code> on every reply · <a target="_self" href="#how-ml-intern-was-used">how ML Intern was used</a></dd>
 <dt>Compute</dt><dd data-src="overview/data.json#compute">CPU (Hugging Face Jobs)</dd>
 </dl>
 
@@ -246,7 +246,8 @@ actor-critic evaluation; ~28 min + ~5 min total.</li>
 
 <h2 id="how-ml-intern-was-used">How ML Intern was used</h2>
 <ul>
-<li><b>Agent:</b> ML Intern in Hugging Face Chat. Its trace records the model <a href="https://huggingface.co/zai-org/GLM-5.3-Flash"><code>zai-org/GLM-5.3-Flash</code></a> for the session and on all
+<li><b>Agent:</b> ML Intern in Hugging Face Chat, with the model setting left at its default, Omni, which routes each
+message to an underlying model depending on the request. The trace records <a href="https://huggingface.co/zai-org/GLM-5.3-Flash"><code>zai-org/GLM-5.3-Flash</code></a> for the session and on all
 158 of its replies.</li>
 <li><b>Task:</b> the prompt we gave it is <a href="https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-repro-2605.05755/blob/main/ml_intern_task.md">ml_intern_task.md</a>:
 the claim, the falsification rule, the pinned author code and our notes from reading it.</li>
@@ -261,6 +262,10 @@ already existed. The reviews asked for |cos| over seeds instead of averaged sign
 failure), with the sign per seed; a numerical check, on one SARSA and one actor-critic checkpoint, that the sign flip is a
 symmetry of the model; 8 of 20 values at −1.000 instead of 5 of 20; the precision bound per K (1.4×10⁻⁶ held only at
 K = 5,000); the missing driver log of the training pass; and a Deviations list that matches the logs.</li>
+<li><b>In my own words:</b> I could choose the model, but the default, Omni, picked <code>zai-org/GLM-5.3-Flash</code>
+automatically, and I don't know on what basis. In a reproduction hallucination is an important concern, and without
+knowing how well each model handles it, choosing one myself was hard too. That lowered my trust in its output. On the
+other hand, I liked that I could see in detail how it re-ran the experiments on Hugging Face.</li>
 </ul>
 
 <h2 id="independent-re-run-clean-room">Independent re-run (clean room)</h2>
